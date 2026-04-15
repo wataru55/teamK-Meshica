@@ -1,0 +1,75 @@
+name: Build
+
+on:
+  pull_request:
+    branches:
+      - release
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    name: setup
+    if: ${{ ((github.event.pull_request.head.ref == 'develop' && github.event.pull_request.base.ref == 'release') || (github.event.pull_request.head.ref == 'release' && github.event.pull_request.base.ref == 'main')) && (github.event.action != 'edited' || github.event.changes.base.ref.from != null) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Flutter セットアップ
+        uses: ./.github/actions/flutter-setup
+
+  build-android:
+    needs: setup
+    if: ${{ ((github.event.pull_request.head.ref == 'develop' && github.event.pull_request.base.ref == 'release') || (github.event.pull_request.head.ref == 'release' && github.event.pull_request.base.ref == 'main')) && (github.event.action != 'edited' || github.event.changes.base.ref.from != null) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+ 
+      - name: Flutter セットアップ
+        uses: ./.github/actions/flutter-setup
+
+      - name: Cache Gradle
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+ 
+      - name: Setup Gradle memory
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -XX:+HeapDumpOnOutOfMemoryError" >> ~/.gradle/gradle.properties
+          echo "org.gradle.daemon=false" >> ~/.gradle/gradle.properties
+ 
+      - name: Build app bundle
+        working-directory: mobile
+        run: mise exec -- flutter build appbundle --debug
+
+  build-ios:
+    needs: setup
+    if: ${{ ((github.event.pull_request.head.ref == 'develop' && github.event.pull_request.base.ref == 'release') || (github.event.pull_request.head.ref == 'release' && github.event.pull_request.base.ref == 'main')) && (github.event.action != 'edited' || github.event.changes.base.ref.from != null) }}
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Flutter セットアップ
+        uses: ./.github/actions/flutter-setup
+
+      - name: Build iOS
+        working-directory: mobile
+        run: mise exec -- flutter build ios --release --no-codesign

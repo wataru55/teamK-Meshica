@@ -1,0 +1,46 @@
+name: Flutter CI
+
+on:
+  pull_request:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Flutter セットアップ
+        uses: ./.github/actions/flutter-setup
+
+  analyze:
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Flutter セットアップ
+        uses: ./.github/actions/flutter-setup
+
+      - name: Format check
+        working-directory: mobile
+        run: mise exec -- dart format --set-exit-if-changed .
+
+      - name: Analyze
+        working-directory: mobile
+        run: mise exec -- flutter analyze
+
+  test:
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Flutter セットアップ
+        uses: ./.github/actions/flutter-setup
+
+      - name: Run tests
+        working-directory: mobile
+        run: mise exec -- flutter test
