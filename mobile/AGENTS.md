@@ -1,0 +1,58 @@
+# mobile領域ガイド
+
+この領域は、`Meshica` のユーザー向けアプリ体験を担当します。
+
+## 技術選定
+
+- 言語 / FW: Dart / Flutter（iOS / Android 両プラットフォーム対応）
+- CI: GitHub Actions
+- CD: GitHub Actions + Fastlane + Firebase Distribution
+- 状態管理: Riverpod + Flutter Hooks（画面内と外で状態管理を分割）
+- ルーティング: go_router（Navigator 2.0 対応、Flutter 公式）
+- データモデル: freezed + json_serializable（コード自動生成）
+- HTTP クライアント: Dio + Retrofit（型安全な API クライアント）
+
+## 対象範囲
+
+- オンボーディングと参加導線
+- PERMAN 認証によるログイン画面
+- ランチマッチ参加導線
+- マッチ結果画面
+- チャット導線、またはチャット画面への遷移
+- 通知、loading、empty、error 状態
+
+## この領域で残すべき成果物
+
+- ユーザージャーニー
+- 画面一覧
+- 重要フローの状態遷移図
+- mobile 視点で必要な API 契約
+- frontend 検証観点
+
+## ルール
+
+- backend の response は契約として扱い、暗黙仕様を UI 側で作らない
+- 初回利用、再訪、loading、empty、failure の状態を docs に残す
+- 重要な selector、analytics event、observable state を明示する
+- 他領域への API 要求は prompt ではなく docs に残す
+- 単一領域タスクでは `mobile/` 配下だけを編集する
+
+## まず読むもの
+
+1. `../AGENTS.md`
+2. `ARCHITECTURE.md`
+3. `../docs/PRODUCT_SENSE.md`
+4. `../docs/MVP_SCOPE.md`
+5. `../docs/FRONTEND.md`
+6. `../docs/RELIABILITY.md`
+7. 関連する execution plan
+
+## 想定ディレクトリ
+
+```text
+mobile/
+  AGENTS.md
+  ARCHITECTURE.md
+  docs/
+  src/
+```
