@@ -1,0 +1,63 @@
+variable "manage_alb_certificate" {
+  type        = bool
+  description = "ALB 用の ACM 証明書を Terraform で発行・検証するか"
+  default     = false
+}
+
+variable "alb_domain_name" {
+  type        = string
+  description = "ALB に割り当てる ACM 証明書の FQDN"
+  default     = ""
+}
+
+variable "route53_zone_name" {
+  type        = string
+  description = "DNS 検証に使う Route53 ホストゾーン名。末尾ドット付き/なしどちらでも可"
+  default     = ""
+}
+
+variable "existing_alb_certificate_arn" {
+  type        = string
+  description = "既存の ACM 証明書 ARN。指定した場合はこの ARN を優先して利用"
+  default     = ""
+}
+
+variable "frontdoor_record_name" {
+  type        = string
+  description = "統一フロントドアを公開するサブドメイン"
+  default     = "api-dev"
+}
+
+variable "cloudfront_price_class" {
+  type        = string
+  description = "CloudFront の price class"
+  default     = "PriceClass_200"
+}
+
+variable "api_origin_protocol_policy" {
+  type        = string
+  description = "CloudFront から ALB へ接続する際のプロトコル"
+  default     = "http-only"
+}
+
+variable "waf_rate_limit" {
+  type        = number
+  description = "WAF の IP 単位レート制限"
+  default     = 2000
+}
+
+variable "waf_enable_bot_control" {
+  type        = bool
+  description = "WAF で Bot Control を有効にするか"
+  default     = false
+}
+
+variable "image_bucket_force_destroy" {
+  type        = bool
+  description = "画像バケット削除時にオブジェクトを強制削除するか"
+  default     = true
+}
+
+locals {
+  normalized_route53_zone_name = var.route53_zone_name == "" ? "" : "${trimsuffix(var.route53_zone_name, ".")}."
+}

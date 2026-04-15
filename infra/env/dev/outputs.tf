@@ -1,0 +1,59 @@
+# output "github_actions_role_arn" {
+#   description = "GitHub Secrets に設定する IAM ロールの ARN"
+#   value       = module.github_actions_role.iam_role_arn
+# }
+
+output "ecs_cluster_name" {
+  description = "ECS Cluster Name"
+  value       = module.ecs_cluster.cluster_name
+}
+
+output "alb_dns_name" {
+  description = "ALB DNS Name"
+  value       = module.alb.alb_fqdn
+}
+
+output "ecr_repository_url" {
+  description = "ECR Repository URL"
+  value       = module.ecr_web.repository_url
+}
+
+output "alb_https_certificate_arn" {
+  description = "ALB HTTPS Listener で利用する ACM 証明書 ARN"
+  value       = local.alb_https_certificate_arn
+}
+
+output "frontdoor_domain_name" {
+  description = "統一フロントドアのカスタムドメイン"
+  value       = module.frontdoor.frontdoor_fqdn
+}
+
+output "frontdoor_cloudfront_domain_name" {
+  description = "統一 CloudFront の domain name"
+  value       = module.frontdoor.cloudfront_domain_name
+}
+
+output "frontdoor_cloudfront_distribution_id" {
+  description = "統一 CloudFront distribution id"
+  value       = module.frontdoor.cloudfront_distribution_id
+}
+
+output "frontdoor_waf_web_acl_arn" {
+  description = "統一 CloudFront 用 WAF Web ACL ARN"
+  value       = module.frontdoor.waf_web_acl_arn
+}
+
+output "api_base_url" {
+  description = "API のベース URL"
+  value       = "https://${module.frontdoor.frontdoor_fqdn}"
+}
+
+output "image_base_url" {
+  description = "画像配信のベース URL"
+  value       = "https://${module.frontdoor.frontdoor_fqdn}${trimsuffix(module.frontdoor.image_path_prefix, "/")}"
+}
+
+output "image_bucket_name" {
+  description = "画像格納用 S3 バケット名"
+  value       = module.frontdoor.bucket_name
+}
