@@ -1,0 +1,25 @@
+name: Auto PR Assign
+
+on:
+  pull_request:
+    types: ["opened"]
+
+permissions:
+  pull-requests: write
+  repository-projects: read
+
+jobs:
+  assign:
+    # ボットが作成した PR をスキップする
+    if: endsWith(github.actor, '[bot]') == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Add event actor to assignees
+        run: |
+          if ! gh pr edit ${{ github.event.number }} --add-assignee ${{ github.actor }}; then
+            echo "Skipping assignee auto-assign because the actor could not be assigned."
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
