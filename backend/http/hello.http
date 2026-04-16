@@ -1,0 +1,15 @@
+@baseUrl = http://localhost:8080
+
+### SayHello
+POST {{baseUrl}}/public.hello.v1.HelloService/SayHello
+Content-Type: application/json
+
+{
+  "name": "Taro"
+}
+
+### SayHello Default Name
+POST {{baseUrl}}/public.hello.v1.HelloService/SayHello
+Content-Type: application/json
+
+{}

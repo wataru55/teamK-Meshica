@@ -2,14 +2,25 @@ package main
 
 import (
 	"log"
-	"net/http"
+
+	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/route"
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
 )
 
 func main() {
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("ok"))
-	})
 
-	log.Println("listening on :8080 hot reload check v2")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	// Echo setup
+	e := echo.New()
+
+	// Middleware
+	e.Use(middleware.Recover())
+	e.Use(middleware.CORS())
+
+	// ルート登録
+	route.RegisterRoutes(e)
+
+	// サーバー起動
+	log.Println("Starting server on :8080")
+	e.Logger.Fatal(e.Start(":8080"))
 }

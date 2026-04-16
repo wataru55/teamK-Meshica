@@ -25,7 +25,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: backend/dockerfile
+      dockerfile: backend/Dockerfile
     container_name: meshica-backend
     environment:
       # Database configuration
@@ -57,7 +57,7 @@ services:
   matchmaker:
     build:
       context: .
-      dockerfile: deploy/python/dockerfile
+      dockerfile: deploy/python/Dockerfile
     container_name: meshica-matchmaker
     environment:
       # gRPC configuration
