@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package identity_org.v1;
+package public.identity_org.v1;
 
 message Organization {
   string id = 1;

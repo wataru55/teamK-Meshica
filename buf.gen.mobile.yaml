@@ -1,0 +1,10 @@
+version: v2
+clean: true
+
+plugins:
+  - remote: buf.build/connectrpc/dart
+    out: ../mobile/lib/data/service/connect/generated
+  - remote: buf.build/protocolbuffers/dart
+    out: ../mobile/lib/data/service/connect/generated
+    include_imports: true
+    include_wkt: true

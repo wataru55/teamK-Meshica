@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package interaction.v1;
+package public.interaction.v1;
 
 message Interaction {
   string id = 1;

@@ -22,6 +22,7 @@
 ├── CLAUDE.md
 ├── GEMINI.md
 ├── ARCHITECTURE.md
+├── Makefile
 ├── README.md
 ├── mobile/
 │   ├── AGENTS.md
@@ -38,6 +39,10 @@
 │   ├── ARCHITECTURE.md
 │   ├── docs/
 │   └── src/
+├── proto/
+│   ├── public/
+│   ├── internal/
+│   └── buf.yaml
 ├── docs/
 └── scripts/
 ```
@@ -156,7 +161,21 @@ git submodule update --remote wiki
 
 ## Proto からコード自動生成する
 
-Go と Flutter の間で使う API 契約は `proto/` に置き、生成はリポジトリルートから `make gen` で行います。
+API 契約は `proto/` に置きます。`mobile -> backend` の公開契約は `proto/public/`、`backend -> ml` の内部契約は `proto/internal/` で管理します。
+
+```text
+proto/
+  public/
+    matchmaking/v1/
+    user_social/v1/
+  internal/
+    # backend -> ml 向け契約を今後ここへ追加する
+```
+
+現在のコード生成は境界ごとに分かれています。
+
+- `public`: Flutter と Go backend に生成する
+- `internal`: Go backend と Python ML に生成する
 
 ### 初回セットアップ
 
@@ -181,27 +200,55 @@ go install connectrpc.com/connect/cmd/protoc-gen-connect-go@latest
 
 `protoc-gen-dart` はローカルインストール不要です。Dart 側は Buf の remote plugin を使います。
 
+4. Go internal gRPC generator をインストールする
+
+```bash
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+```
+
+Python internal gRPC 生成は root `Makefile` から `ml/match-maker/.venv` 上の `grpc_tools.protoc` を直接呼びます。
+
 ### 生成手順
 
-1. `proto/` 配下の `.proto` を編集する
-2. リポジトリルートで次を実行する
+1. `proto/public/` または `proto/internal/` 配下の `.proto` を編集する
+2. リポジトリルートで次のいずれかを実行する
 
 ```bash
 make gen
+make gen public
+make gen internal
 ```
 
-このコマンドは次をまとめて実行します。
+`make gen` は `public` と `internal` の両方を生成します。
 
-- `mobile/` 配下の `mise install`
-- `mobile/` 配下の `flutter pub get`
-- `buf generate proto --template buf.gen.yaml`
+- `make gen public`
+  - Flutter 向け public 生成
+  - Go backend 向け public 生成
+- `make gen internal`
+  - Go backend 向け internal 生成
+  - Python ML 向け internal 生成
+
+各ターゲットの中身は以下です。
+
+- `make gen public`
+  - `mobile/` 配下の `make setup`
+  - `cd proto && buf generate --template ../buf.gen.mobile.yaml --path public`
+  - `cd proto && buf generate --template ../buf.gen.backend.public.yaml --path public`
+- `make gen internal`
+  - `cd proto && buf generate --template ../buf.gen.backend.internal.yaml --path internal`
+  - `cd ml/match-maker && make setup`
+  - `cd ml/match-maker && .venv/bin/python -m grpc_tools.protoc ...`
 
 ### 生成先
 
-- Go の生成コード: `backend/gen`
-- Flutter の生成コード: `mobile/lib/gen`
+- Go public の生成コード: `backend/gen/public`
+- Go internal の生成コード: `backend/gen/internal`
+- Flutter の生成コード: `mobile/lib/data/service/connect/generated/public`
+- Python ML の生成コード: `ml/match-maker/src/generated/internal`
 
-たとえば `proto/hello/v1/hello.proto` を更新すると、Go 側には `*.pb.go` と `*.connect.go`、Flutter 側には `*.pb.dart` と `*.connect.client.dart` が生成されます。
+たとえば `proto/public/hello/v1/hello.proto` を更新すると、Go 側には `*.pb.go` と `*.connect.go`、Flutter 側には `*.pb.dart` と `*.connect.client.dart` が生成されます。
+
+`proto/internal/matchmaking/v1/matching.proto` を更新すると、Go 側には `*.pb.go` と `*_grpc.pb.go`、Python 側には `*_pb2.py` と `*_pb2_grpc.py` が生成されます。
 
 ## 検証
 

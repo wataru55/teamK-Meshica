@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package user_social.v1;
+package public.user_social.v1;
 
 message UserSocialProfile {
   string user_id = 1;

@@ -1,5 +1,5 @@
 syntax = "proto3";
-package meshica.matching.v1;
+package internal.matchmaking.v1;
 
 service MatchmakingService {
   rpc CreateMatches(CreateMatchesRequest) returns (CreateMatchesResponse);

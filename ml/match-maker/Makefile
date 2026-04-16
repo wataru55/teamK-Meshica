@@ -1,8 +1,6 @@
-.PHONY: help setup proto lint fmt test serve clean
+.PHONY: help setup lint fmt test serve clean
 
-PROTO_DIR   := proto
-OUT_DIR     := src/generated
-PROTO_FILES := v1/matching.proto
+ROOT_DIR    := ../..
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -10,19 +8,6 @@ help: ## Show this help
 
 setup: ## Install dependencies via uv
 	uv sync --frozen
-
-proto: ## Generate Python stubs from .proto files
-	rm -rf $(OUT_DIR)
-	mkdir -p $(OUT_DIR)
-	uv run python -m grpc_tools.protoc \
-		--proto_path=$(PROTO_DIR) \
-		--python_out=$(OUT_DIR) \
-		--grpc_python_out=$(OUT_DIR) \
-		--pyi_out=$(OUT_DIR) \
-		$(PROTO_FILES)
-	touch $(OUT_DIR)/__init__.py
-	touch $(OUT_DIR)/v1/__init__.py
-	@echo "Proto stubs generated in $(OUT_DIR)"
 
 lint: ## Run ruff linter
 	uv run ruff check src/
@@ -38,5 +23,5 @@ serve: ## Start gRPC server
 	PYTHONPATH=src uv run python -m server
 
 clean: ## Remove generated files and caches
-	rm -rf $(OUT_DIR) .ruff_cache .pytest_cache .coverage htmlcov
+	rm -rf src/generated .ruff_cache .pytest_cache .coverage htmlcov
 	find . -type d -name __pycache__ -exec rm -rf {} +

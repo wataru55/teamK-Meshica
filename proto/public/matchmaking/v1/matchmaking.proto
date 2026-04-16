@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package matchmaking.v1;
+package public.matchmaking.v1;
 
 message MatchmakingRequest {
   string requester_id = 1;

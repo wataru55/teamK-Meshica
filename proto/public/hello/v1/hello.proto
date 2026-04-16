@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package hello.v1;
+package public.hello.v1;
 
 service HelloService {
   rpc SayHello(SayHelloRequest) returns (SayHelloResponse);
