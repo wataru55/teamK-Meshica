@@ -154,6 +154,55 @@ backend や mobile の変更が必要なら、ml/docs/ に依存関係として�
 git submodule update --remote wiki
 ```
 
+## Proto からコード自動生成する
+
+Go と Flutter の間で使う API 契約は `proto/` に置き、生成はリポジトリルートから `make gen` で行います。
+
+### 初回セットアップ
+
+1. `mise` をインストールする
+
+```bash
+brew install mise
+```
+
+2. `buf` をインストールする
+
+```bash
+brew install bufbuild/buf/buf
+```
+
+3. Go 側の generator をインストールする
+
+```bash
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+go install connectrpc.com/connect/cmd/protoc-gen-connect-go@latest
+```
+
+`protoc-gen-dart` はローカルインストール不要です。Dart 側は Buf の remote plugin を使います。
+
+### 生成手順
+
+1. `proto/` 配下の `.proto` を編集する
+2. リポジトリルートで次を実行する
+
+```bash
+make gen
+```
+
+このコマンドは次をまとめて実行します。
+
+- `mobile/` 配下の `mise install`
+- `mobile/` 配下の `flutter pub get`
+- `buf generate proto --template buf.gen.yaml`
+
+### 生成先
+
+- Go の生成コード: `backend/gen`
+- Flutter の生成コード: `mobile/lib/gen`
+
+たとえば `proto/hello/v1/hello.proto` を更新すると、Go 側には `*.pb.go` と `*.connect.go`、Flutter 側には `*.pb.dart` と `*.connect.client.dart` が生成されます。
+
 ## 検証
 
 リポジトリルールの検証:
