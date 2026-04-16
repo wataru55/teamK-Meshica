@@ -2,6 +2,79 @@ syntax = "proto3";
 
 package public.interaction.v1;
 
-message Interaction {
-  string id = 1;
+service InteractionService {
+  rpc ListParties(ListPartiesRequest) returns (ListPartiesResponse);
+  rpc SendPartyMessage(SendPartyMessageRequest) returns (SendPartyMessageResponse);
+  rpc ListPartyMessages(ListPartyMessagesRequest) returns (ListPartyMessagesResponse);
+  rpc ListPartyParticipants(ListPartyParticipantsRequest) returns (ListPartyParticipantsResponse);
+  rpc SubscribePartyMessages(SubscribePartyMessagesRequest) returns (stream PartyMessageEvent);
 }
+
+message Party {
+  string id = 1;
+  int64 created_at_unix_ms = 2;
+  int64 updated_at_unix_ms = 3;
+}
+
+message User {
+  string id = 1;
+  string name = 2;
+  string avatar_path = 3;
+}
+
+message Message {
+  string id = 1;
+  string party_id = 2;
+  string sender_id = 3;
+  string content = 4;
+  int64 created_at_unix_ms = 5;
+  int64 updated_at_unix_ms = 6;
+}
+
+message PartyMessageEvent {
+  Message message = 1;
+}
+
+message SendPartyMessageRequest {
+  string party_id = 1;
+  string content = 2;
+}
+
+message SendPartyMessageResponse {
+  Message message = 1;
+}
+
+message PartySummary {
+  Party party = 1;
+  Message last_message = 2;
+}
+
+message ListPartiesRequest {}
+
+message ListPartiesResponse {
+  repeated PartySummary parties = 1;
+}
+
+message ListPartyMessagesRequest {
+  string party_id = 1;
+  int32 limit = 2;
+  string before_message_id = 3;
+}
+
+message ListPartyMessagesResponse {
+  repeated Message messages = 1;
+}
+
+message ListPartyParticipantsRequest {
+  string party_id = 1;
+}
+
+message ListPartyParticipantsResponse {
+  repeated User users = 1;
+}
+
+message SubscribePartyMessagesRequest {
+  string party_id = 1;
+}
+
+
