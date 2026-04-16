@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package identity_org.v1;
+
+message Identity {
+  string id = 1;
+}

@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package matchmaking.v1;
+
+message MatchmakingRequest {
+  string requester_id = 1;
+}
+
+message MatchmakingResult {
+  string match_id = 1;
+}
