@@ -2,10 +2,34 @@ syntax = "proto3";
 
 package public.matchmaking.v1;
 
-message MatchmakingRequest {
-  string requester_id = 1;
+service MatchmakingService {
+  rpc GetMyMatchmakingStatus(GetMyMatchmakingStatusRequest) returns (GetMyMatchmakingStatusResponse);
+  rpc StartMatchmaking(StartMatchmakingRequest) returns (stream StartMatchmakingResponse);
+  rpc CancelMatchmaking(CancelMatchmakingRequest) returns (CancelMatchmakingResponse);
 }
 
-message MatchmakingResult {
-  string match_id = 1;
+enum MatchmakingStatus {
+  // サーバーが具体的な状態を詰めずに返した場合の異常系 fallback。
+  // ユーザー向けの状態ではなく、想定外レスポンスの検知に使う。
+  MATCHMAKING_STATUS_UNSPECIFIED = 0;
+  // マッチング未参加。マッチング開始画面を表示する。
+  MATCHMAKING_STATUS_NONE = 1;
+  // マッチング待機中。waiting 画面を表示する。
+  MATCHMAKING_STATUS_WAITING = 2;
 }
+
+message GetMyMatchmakingStatusRequest {}
+
+message GetMyMatchmakingStatusResponse {
+  MatchmakingStatus status = 1;
+}
+
+message StartMatchmakingRequest {}
+
+message StartMatchmakingResponse {
+  string group_id = 1;
+}
+
+message CancelMatchmakingRequest {}
+
+message CancelMatchmakingResponse {}
