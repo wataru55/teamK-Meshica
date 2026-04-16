@@ -2,6 +2,36 @@ syntax = "proto3";
 
 package public.user_social.v1;
 
-message UserSocialProfile {
+import "google/protobuf/empty.proto";
+
+service UserSocialService {
+  rpc UpdateMyProfile(UpdateMyProfileRequest) returns (google.protobuf.Empty);
+  rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
+}
+
+// nullの時は、更新しない。
+message UpdateMyProfileRequest {
+  optional string bio = 1;
+  optional string avatar_path = 2;
+}
+
+message GetUserProfileRequest {
   string user_id = 1;
+}
+
+message GetUserProfileResponse {
+  string user_id = 1;
+  string name = 2;
+  string bio= 3;
+  optional string avatar_path = 4;
+  Org org = 5;
+  bool is_login_user = 6;
+}
+
+message Org {
+  string org_name = 1;
+
+  // departmentsの0番目が親
+  // 例：[AI事業本部、AIShift]
+  repeated string departments = 2;
 }
