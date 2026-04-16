@@ -21,71 +21,116 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type MatchmakingRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RequesterId   string                 `protobuf:"bytes,1,opt,name=requester_id,json=requesterId,proto3" json:"requester_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
+type MatchmakingStatus int32
 
-func (x *MatchmakingRequest) Reset() {
-	*x = MatchmakingRequest{}
-	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+const (
+	// サーバーが具体的な状態を詰めずに返した場合の異常系 fallback。
+	// ユーザー向けの状態ではなく、想定外レスポンスの検知に使う。
+	MatchmakingStatus_MATCHMAKING_STATUS_UNSPECIFIED MatchmakingStatus = 0
+	// マッチング未参加。マッチング開始画面を表示する。
+	MatchmakingStatus_MATCHMAKING_STATUS_NONE MatchmakingStatus = 1
+	// マッチング待機中。waiting 画面を表示する。
+	MatchmakingStatus_MATCHMAKING_STATUS_WAITING MatchmakingStatus = 2
+)
 
-func (x *MatchmakingRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MatchmakingRequest) ProtoMessage() {}
-
-func (x *MatchmakingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+// Enum value maps for MatchmakingStatus.
+var (
+	MatchmakingStatus_name = map[int32]string{
+		0: "MATCHMAKING_STATUS_UNSPECIFIED",
+		1: "MATCHMAKING_STATUS_NONE",
+		2: "MATCHMAKING_STATUS_WAITING",
 	}
-	return mi.MessageOf(x)
+	MatchmakingStatus_value = map[string]int32{
+		"MATCHMAKING_STATUS_UNSPECIFIED": 0,
+		"MATCHMAKING_STATUS_NONE":        1,
+		"MATCHMAKING_STATUS_WAITING":     2,
+	}
+)
+
+func (x MatchmakingStatus) Enum() *MatchmakingStatus {
+	p := new(MatchmakingStatus)
+	*p = x
+	return p
 }
 
-// Deprecated: Use MatchmakingRequest.ProtoReflect.Descriptor instead.
-func (*MatchmakingRequest) Descriptor() ([]byte, []int) {
+func (x MatchmakingStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MatchmakingStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_public_matchmaking_v1_matchmaking_proto_enumTypes[0].Descriptor()
+}
+
+func (MatchmakingStatus) Type() protoreflect.EnumType {
+	return &file_public_matchmaking_v1_matchmaking_proto_enumTypes[0]
+}
+
+func (x MatchmakingStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MatchmakingStatus.Descriptor instead.
+func (MatchmakingStatus) EnumDescriptor() ([]byte, []int) {
 	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *MatchmakingRequest) GetRequesterId() string {
-	if x != nil {
-		return x.RequesterId
-	}
-	return ""
-}
-
-type MatchmakingResult struct {
+type GetMyMatchmakingStatusRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	MatchId       string                 `protobuf:"bytes,1,opt,name=match_id,json=matchId,proto3" json:"match_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *MatchmakingResult) Reset() {
-	*x = MatchmakingResult{}
+func (x *GetMyMatchmakingStatusRequest) Reset() {
+	*x = GetMyMatchmakingStatusRequest{}
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMyMatchmakingStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMyMatchmakingStatusRequest) ProtoMessage() {}
+
+func (x *GetMyMatchmakingStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMyMatchmakingStatusRequest.ProtoReflect.Descriptor instead.
+func (*GetMyMatchmakingStatusRequest) Descriptor() ([]byte, []int) {
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{0}
+}
+
+type GetMyMatchmakingStatusResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        MatchmakingStatus      `protobuf:"varint,1,opt,name=status,proto3,enum=public.matchmaking.v1.MatchmakingStatus" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMyMatchmakingStatusResponse) Reset() {
+	*x = GetMyMatchmakingStatusResponse{}
 	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *MatchmakingResult) String() string {
+func (x *GetMyMatchmakingStatusResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*MatchmakingResult) ProtoMessage() {}
+func (*GetMyMatchmakingStatusResponse) ProtoMessage() {}
 
-func (x *MatchmakingResult) ProtoReflect() protoreflect.Message {
+func (x *GetMyMatchmakingStatusResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -97,27 +142,191 @@ func (x *MatchmakingResult) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use MatchmakingResult.ProtoReflect.Descriptor instead.
-func (*MatchmakingResult) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetMyMatchmakingStatusResponse.ProtoReflect.Descriptor instead.
+func (*GetMyMatchmakingStatusResponse) Descriptor() ([]byte, []int) {
 	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *MatchmakingResult) GetMatchId() string {
+func (x *GetMyMatchmakingStatusResponse) GetStatus() MatchmakingStatus {
 	if x != nil {
-		return x.MatchId
+		return x.Status
+	}
+	return MatchmakingStatus_MATCHMAKING_STATUS_UNSPECIFIED
+}
+
+type StartMatchmakingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartMatchmakingRequest) Reset() {
+	*x = StartMatchmakingRequest{}
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartMatchmakingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartMatchmakingRequest) ProtoMessage() {}
+
+func (x *StartMatchmakingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartMatchmakingRequest.ProtoReflect.Descriptor instead.
+func (*StartMatchmakingRequest) Descriptor() ([]byte, []int) {
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{2}
+}
+
+type StartMatchmakingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GroupId       string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartMatchmakingResponse) Reset() {
+	*x = StartMatchmakingResponse{}
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartMatchmakingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartMatchmakingResponse) ProtoMessage() {}
+
+func (x *StartMatchmakingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartMatchmakingResponse.ProtoReflect.Descriptor instead.
+func (*StartMatchmakingResponse) Descriptor() ([]byte, []int) {
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *StartMatchmakingResponse) GetGroupId() string {
+	if x != nil {
+		return x.GroupId
 	}
 	return ""
+}
+
+type CancelMatchmakingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelMatchmakingRequest) Reset() {
+	*x = CancelMatchmakingRequest{}
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelMatchmakingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelMatchmakingRequest) ProtoMessage() {}
+
+func (x *CancelMatchmakingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelMatchmakingRequest.ProtoReflect.Descriptor instead.
+func (*CancelMatchmakingRequest) Descriptor() ([]byte, []int) {
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{4}
+}
+
+type CancelMatchmakingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelMatchmakingResponse) Reset() {
+	*x = CancelMatchmakingResponse{}
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelMatchmakingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelMatchmakingResponse) ProtoMessage() {}
+
+func (x *CancelMatchmakingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelMatchmakingResponse.ProtoReflect.Descriptor instead.
+func (*CancelMatchmakingResponse) Descriptor() ([]byte, []int) {
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{5}
 }
 
 var File_public_matchmaking_v1_matchmaking_proto protoreflect.FileDescriptor
 
 const file_public_matchmaking_v1_matchmaking_proto_rawDesc = "" +
 	"\n" +
-	"'public/matchmaking/v1/matchmaking.proto\x12\x15public.matchmaking.v1\"7\n" +
-	"\x12MatchmakingRequest\x12!\n" +
-	"\frequester_id\x18\x01 \x01(\tR\vrequesterId\".\n" +
-	"\x11MatchmakingResult\x12\x19\n" +
-	"\bmatch_id\x18\x01 \x01(\tR\amatchIdB\x86\x02\n" +
+	"'public/matchmaking/v1/matchmaking.proto\x12\x15public.matchmaking.v1\"\x1f\n" +
+	"\x1dGetMyMatchmakingStatusRequest\"b\n" +
+	"\x1eGetMyMatchmakingStatusResponse\x12@\n" +
+	"\x06status\x18\x01 \x01(\x0e2(.public.matchmaking.v1.MatchmakingStatusR\x06status\"\x19\n" +
+	"\x17StartMatchmakingRequest\"5\n" +
+	"\x18StartMatchmakingResponse\x12\x19\n" +
+	"\bgroup_id\x18\x01 \x01(\tR\agroupId\"\x1a\n" +
+	"\x18CancelMatchmakingRequest\"\x1b\n" +
+	"\x19CancelMatchmakingResponse*t\n" +
+	"\x11MatchmakingStatus\x12\"\n" +
+	"\x1eMATCHMAKING_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17MATCHMAKING_STATUS_NONE\x10\x01\x12\x1e\n" +
+	"\x1aMATCHMAKING_STATUS_WAITING\x10\x022\x8b\x03\n" +
+	"\x12MatchmakingService\x12\x85\x01\n" +
+	"\x16GetMyMatchmakingStatus\x124.public.matchmaking.v1.GetMyMatchmakingStatusRequest\x1a5.public.matchmaking.v1.GetMyMatchmakingStatusResponse\x12u\n" +
+	"\x10StartMatchmaking\x12..public.matchmaking.v1.StartMatchmakingRequest\x1a/.public.matchmaking.v1.StartMatchmakingResponse0\x01\x12v\n" +
+	"\x11CancelMatchmaking\x12/.public.matchmaking.v1.CancelMatchmakingRequest\x1a0.public.matchmaking.v1.CancelMatchmakingResponseB\x86\x02\n" +
 	"\x19com.public.matchmaking.v1B\x10MatchmakingProtoP\x01Z_github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1;matchmakingv1\xa2\x02\x03PMX\xaa\x02\x15Public.Matchmaking.V1\xca\x02\x16Public_\\Matchmaking\\V1\xe2\x02\"Public_\\Matchmaking\\V1\\GPBMetadata\xea\x02\x17Public::Matchmaking::V1b\x06proto3"
 
 var (
@@ -132,17 +341,30 @@ func file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP() []byte {
 	return file_public_matchmaking_v1_matchmaking_proto_rawDescData
 }
 
-var file_public_matchmaking_v1_matchmaking_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_public_matchmaking_v1_matchmaking_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_public_matchmaking_v1_matchmaking_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_public_matchmaking_v1_matchmaking_proto_goTypes = []any{
-	(*MatchmakingRequest)(nil), // 0: public.matchmaking.v1.MatchmakingRequest
-	(*MatchmakingResult)(nil),  // 1: public.matchmaking.v1.MatchmakingResult
+	(MatchmakingStatus)(0),                 // 0: public.matchmaking.v1.MatchmakingStatus
+	(*GetMyMatchmakingStatusRequest)(nil),  // 1: public.matchmaking.v1.GetMyMatchmakingStatusRequest
+	(*GetMyMatchmakingStatusResponse)(nil), // 2: public.matchmaking.v1.GetMyMatchmakingStatusResponse
+	(*StartMatchmakingRequest)(nil),        // 3: public.matchmaking.v1.StartMatchmakingRequest
+	(*StartMatchmakingResponse)(nil),       // 4: public.matchmaking.v1.StartMatchmakingResponse
+	(*CancelMatchmakingRequest)(nil),       // 5: public.matchmaking.v1.CancelMatchmakingRequest
+	(*CancelMatchmakingResponse)(nil),      // 6: public.matchmaking.v1.CancelMatchmakingResponse
 }
 var file_public_matchmaking_v1_matchmaking_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0, // 0: public.matchmaking.v1.GetMyMatchmakingStatusResponse.status:type_name -> public.matchmaking.v1.MatchmakingStatus
+	1, // 1: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:input_type -> public.matchmaking.v1.GetMyMatchmakingStatusRequest
+	3, // 2: public.matchmaking.v1.MatchmakingService.StartMatchmaking:input_type -> public.matchmaking.v1.StartMatchmakingRequest
+	5, // 3: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:input_type -> public.matchmaking.v1.CancelMatchmakingRequest
+	2, // 4: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:output_type -> public.matchmaking.v1.GetMyMatchmakingStatusResponse
+	4, // 5: public.matchmaking.v1.MatchmakingService.StartMatchmaking:output_type -> public.matchmaking.v1.StartMatchmakingResponse
+	6, // 6: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:output_type -> public.matchmaking.v1.CancelMatchmakingResponse
+	4, // [4:7] is the sub-list for method output_type
+	1, // [1:4] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_public_matchmaking_v1_matchmaking_proto_init() }
@@ -155,13 +377,14 @@ func file_public_matchmaking_v1_matchmaking_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_public_matchmaking_v1_matchmaking_proto_rawDesc), len(file_public_matchmaking_v1_matchmaking_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   2,
+			NumEnums:      1,
+			NumMessages:   6,
 			NumExtensions: 0,
-			NumServices:   0,
+			NumServices:   1,
 		},
 		GoTypes:           file_public_matchmaking_v1_matchmaking_proto_goTypes,
 		DependencyIndexes: file_public_matchmaking_v1_matchmaking_proto_depIdxs,
+		EnumInfos:         file_public_matchmaking_v1_matchmaking_proto_enumTypes,
 		MessageInfos:      file_public_matchmaking_v1_matchmaking_proto_msgTypes,
 	}.Build()
 	File_public_matchmaking_v1_matchmaking_proto = out.File

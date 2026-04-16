@@ -1,4 +1,10 @@
-.PHONY: gen gen-mobile gen-backend-public gen-backend-internal gen-ml-internal public internal
+BACKEND_GEN_DIR := backend/gen
+BACKEND_PUBLIC_GEN_DIR := $(BACKEND_GEN_DIR)/public
+BACKEND_INTERNAL_GEN_DIR := $(BACKEND_GEN_DIR)/internal
+MOBILE_PUBLIC_GEN_DIR := mobile/lib/data/service/connect/generated/public
+ML_INTERNAL_GEN_DIR := ml/match-maker/src/generated
+
+.PHONY: gen gen-mobile gen-backend-public gen-backend-internal gen-ml-internal clean clean-public clean-internal clean-mobile clean-backend-public clean-backend-internal clean-ml-internal public internal
 gen:
 	@if [ -z "$(filter public internal,$(MAKECMDGOALS))" ]; then \
 		$(MAKE) gen-mobile && \
@@ -11,19 +17,18 @@ gen:
 		$(MAKE) gen-backend-internal && $(MAKE) gen-ml-internal; \
 	fi
 
-gen-mobile:
+gen-mobile: clean-mobile
 	cd mobile && make setup
 	cd proto && buf generate --template ../buf.gen.mobile.yaml --path public
 
-gen-backend-public:
+gen-backend-public: clean-backend-public
 	cd proto && buf generate --template ../buf.gen.backend.public.yaml --path public
 
-gen-backend-internal:
+gen-backend-internal: clean-backend-internal
 	cd proto && buf generate --template ../buf.gen.backend.internal.yaml --path internal
 
-gen-ml-internal:
+gen-ml-internal: clean-ml-internal
 	cd ml/match-maker && make setup
-	cd ml/match-maker && rm -rf src/generated
 	cd ml/match-maker && mkdir -p src/generated
 	cd ml/match-maker && .venv/bin/python -m grpc_tools.protoc \
 		--proto_path=../../proto \
@@ -31,6 +36,27 @@ gen-ml-internal:
 		--grpc_python_out=src/generated \
 		--pyi_out=src/generated \
 		../../proto/internal/matchmaking/v1/matching.proto
+
+clean:
+	rm -rf $(BACKEND_GEN_DIR)
+	rm -rf $(MOBILE_PUBLIC_GEN_DIR)
+	rm -rf $(ML_INTERNAL_GEN_DIR)
+
+clean-public: clean-mobile clean-backend-public
+
+clean-internal: clean-backend-internal clean-ml-internal
+
+clean-mobile:
+	rm -rf $(MOBILE_PUBLIC_GEN_DIR)
+
+clean-backend-public:
+	rm -rf $(BACKEND_PUBLIC_GEN_DIR)
+
+clean-backend-internal:
+	rm -rf $(BACKEND_INTERNAL_GEN_DIR)
+
+clean-ml-internal:
+	rm -rf $(ML_INTERNAL_GEN_DIR)
 
 public:
 	@:
