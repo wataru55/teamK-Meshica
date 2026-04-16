@@ -1,0 +1,76 @@
+[project]
+name = "match-maker"
+version = "0.1.0"
+description = "Meshica matchmaking gRPC server"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "grpcio==1.80.0",
+    "protobuf==6.33.6",
+]
+
+[dependency-groups]
+dev = [
+    "grpcio-tools==1.80.0",
+    "pytest==9.0.3",
+    "pytest-cov==7.1.0",
+    "ruff==0.15.10",
+]
+
+[tool.uv]
+exclude-newer = "1 week"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "src/generated"]
+testpaths = ["src/tests"]
+addopts = "--cov --cov-branch -v -s"
+markers = [
+    "slow: marks tests that are slow to run",
+    "smoke: marks tests for essential functionality",
+]
+
+[tool.ruff]
+src = ["src"]
+target-version = "py312"
+exclude = [
+    ".git",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".import_linter_cache",
+    ".venv",
+    "third_party",
+]
+line-length = 120
+
+[tool.ruff.lint]
+fixable = ["ALL"]
+unfixable = []
+select = [
+    "A",  # flake8-builtin
+    "B",  # flake8-bugbear
+    "E",  # pycodestyle error
+    "F",  # Pyflakes
+    "I",  # isort
+    "N",  # pep8-naming
+    "W",  # pycodestyle warning
+    "PL", # Pylint
+    "UP", # pyupgrade
+]
+ignore = [
+    "B905",    # Zip-without-explicit-strict
+    "F403",    # Unable to detect undefined names
+    "N812",    # Lowercase imported as non-lowercase
+    "N815",    # Variable name contains mixed case
+    "N999",    # Invalid module name
+    "PLR0912", # Too many branches
+    "PLR0913", # Too many arguments in function definition
+    "PLR0915", # Too many statements
+    "PLR2004", # Magic value used in comparison
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["matching", "generated"]
+force-single-line = true
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "auto"

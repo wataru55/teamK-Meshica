@@ -1,0 +1,19 @@
+syntax = "proto3";
+package meshica.matching.v1;
+
+service MatchmakingService {
+  rpc CreateMatches(CreateMatchesRequest) returns (CreateMatchesResponse);
+}
+
+message CreateMatchesRequest {
+  repeated string user_ids = 1;
+}
+
+message CreateMatchesResponse {
+  repeated Party parties = 1;
+  repeated string unmatched_user_ids = 2;
+}
+
+message Party {
+  repeated string user_ids = 1;
+}
