@@ -6,7 +6,7 @@
 
 ## 対象範囲
 
-- ルート `README.md` と `AGENTS.md` を更新する
+- ルート `README.md` と AI 入口文書（`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`）を更新する
 - 各領域に `AGENTS.md` を追加する
 - 各領域に `ARCHITECTURE.md`、`docs/`、`src/` の足場を追加する
 - リポジトリ分割構造を説明する docs を追加する
@@ -57,4 +57,4 @@
 - 各領域の stack-specific docs を追加する
 - 将来の ML 高度化に備えた backend との契約を詳細化する
 - AI の使い方を README に明記する
-- `AGENTS.md` を短い目次として保ち、詳細知識は `docs/` に逃がす
+- ルート AI 入口文書を短い目次として保ち、詳細知識は `docs/` に逃がす

@@ -67,9 +67,13 @@ ml/
 - `backend` と `ml` の feature payload 契約
 - ログイン、マッチ、チャットをまたぐ品質・信頼性・セキュリティ要件
 
+## ルート入口文書
+
+ルートの AI 入口文書は標準では `AGENTS.md` を使います。Claude は `CLAUDE.md`、Gemini は `GEMINI.md` を使います。これらの内容の管理上の正本は `.rulesync/rules/overview.md` です。
+
 ## エージェントの基本フロー
 
-1. ルート `AGENTS.md` を読む
+1. 利用中のルート AI 入口文書を読む（標準: `AGENTS.md` / Claude: `CLAUDE.md` / Gemini: `GEMINI.md`）
 2. 共有 docs を読む
 3. 対象領域の `AGENTS.md` を読む
 4. 複数領域にまたがる前提があれば共有 docs を更新する

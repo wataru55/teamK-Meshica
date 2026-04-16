@@ -38,7 +38,7 @@
 
 ## まず読むもの
 
-1. `../AGENTS.md`
+1. ルートの AI 入口文書（標準: `../AGENTS.md` / Claude: `../CLAUDE.md` / Gemini: `../GEMINI.md`）
 2. `ARCHITECTURE.md`
 3. `../docs/PRODUCT_SENSE.md`
 4. `../docs/MVP_SCOPE.md`

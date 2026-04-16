@@ -15,7 +15,12 @@
 
 ```text
 .
+├── .rulesync/
+│   └── rules/
+│       └── overview.md
 ├── AGENTS.md
+├── CLAUDE.md
+├── GEMINI.md
 ├── ARCHITECTURE.md
 ├── README.md
 ├── mobile/
@@ -43,7 +48,7 @@
 - `backend/`: API、認証、セッション、マッチ作成、チャットルーム作成、永続化、外部連携を扱う
 - `ml/`: マッチングロジック、評価指標、将来の推薦ロジック、モデル入出力契約を扱う
 
-各領域はそれぞれ `AGENTS.md`、`ARCHITECTURE.md`、`docs/`、`src/` を持ちます。AI は最初にルート `AGENTS.md` を読み、その後で対象領域のローカル文書を読んで作業を開始します。
+各領域はそれぞれ `AGENTS.md`、`ARCHITECTURE.md`、`docs/`、`src/` を持ちます。AI は最初に利用中のルート AI 入口文書を読み、その後で対象領域のローカル文書を読んで作業を開始します。標準の入口は `AGENTS.md` で、Claude は `CLAUDE.md`、Gemini は `GEMINI.md` を使います。これらの内容の管理上の正本は `.rulesync/rules/overview.md` です。
 
 ## MVP 機能
 
@@ -56,7 +61,7 @@
 
 ## まず読むもの
 
-1. `AGENTS.md`
+1. 利用中のルート AI 入口文書（標準: `AGENTS.md` / Claude: `CLAUDE.md` / Gemini: `GEMINI.md`）
 2. `ARCHITECTURE.md`
 3. `docs/design-docs/index.md`
 4. `docs/PRODUCT_SENSE.md`
