@@ -97,14 +97,25 @@ PR では以下を優先して確認します。
 - shared に何でも集めて境界が崩れる
 - entity が単なるデータ構造になり不変条件が消える
 
-## 今後固定するコマンド
+## 固定コマンド
 
-実装が進んだら、以下をこの文書に追記します。
+- migration
+
+```bash
+cd backend
+make migrate/up ENV=local
+make migrate/down ENV=local
+make migrate/new NAME=create_users_table
+make migrate/status ENV=local
+```
+
+`.env.<ENV>` がある場合はそれを読み込みます。ない場合は現在の shell 環境変数をそのまま使います。
+
+今後この文書には次も追記します。
 
 - `go test` の実行単位
 - lint コマンド
 - code generation コマンド
-- migration コマンド
 - mock 生成コマンド
 - ローカル起動コマンド
 

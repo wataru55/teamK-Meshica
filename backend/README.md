@@ -49,6 +49,22 @@ docker run --rm -it \
 
 `docker compose` で使う場合も、Dockerfile だけ `backend/dockerfile` に切り替えて同じように `./backend:/app` を mount すれば、保存時に自動反映されます。
 
+## DB migration
+
+`sql-migrate` は `backend/tools/sql-migrate` からビルドし、`backend/Makefile` 経由で使います。
+`.env.local` がなくても、現在の shell に入っている `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` をそのまま参照できます。
+
+例:
+
+```bash
+cd backend
+DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=meshica DB_PASSWORD=meshica_dev_password DB_NAME=meshica make migrate/up
+make migrate/new NAME=create_users_table
+make migrate/status
+```
+
+`docker compose up postgres` でローカル PostgreSQL を起動している場合は、上記の値でそのまま接続できます。
+
 ## 今後この README に追記するもの
 
 - 実際のディレクトリ構成

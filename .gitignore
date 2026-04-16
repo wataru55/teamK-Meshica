@@ -32,3 +32,4 @@ opencode.jsonc
 
 # Backend local dev artifacts
 /backend/tmp/
+/backend/bin/
