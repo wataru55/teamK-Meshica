@@ -10,7 +10,7 @@
 - 状態管理: Riverpod + Flutter Hooks（画面内と外で状態管理を分割）
 - ルーティング: go_router（Navigator 2.0 対応、Flutter 公式）
 - データモデル: freezed + json_serializable（コード自動生成）
-- HTTP クライアント: Dio + Retrofit（型安全な API クライアント）
+- API クライアント: connectrpc（Connect プロトコルで backend 契約を型安全に扱う RPC クライアント）
 
 ## 対象範囲
 
