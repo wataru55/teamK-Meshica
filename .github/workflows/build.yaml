@@ -1,15 +1,7 @@
 name: Build
 
 on:
-  pull_request:
-    branches:
-      - release
-      - main
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - edited
+  workflow_call:
 
 concurrency:
   group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}

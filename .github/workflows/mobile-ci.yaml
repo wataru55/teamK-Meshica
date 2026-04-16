@@ -1,0 +1,12 @@
+name: Mobile CI
+
+on:
+  workflow_call:
+
+jobs:
+  flutter-check:
+    uses: ./.github/workflows/flutter_check.yaml
+
+  build:
+    needs: flutter-check
+    uses: ./.github/workflows/build.yaml

@@ -1,0 +1,12 @@
+name: Backend CI
+
+on:
+  workflow_call:
+
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    # ダミージョブ。実際のCIジョブはここに追加される予定。
+    steps:
+      - name: Backend CI placeholder
+        run: echo "Backend CI placeholder"

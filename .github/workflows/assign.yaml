@@ -10,8 +10,6 @@ permissions:
 
 jobs:
   assign:
-    # ボットが作成した PR をスキップする
-    if: endsWith(github.actor, '[bot]') == false
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:

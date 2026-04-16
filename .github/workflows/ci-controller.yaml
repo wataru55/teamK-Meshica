@@ -1,0 +1,56 @@
+name: Central CI Controller
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+    branches:
+      - develop
+      - main
+      - release
+
+jobs:
+  # 1. どのディレクトリが変更されたかを検知するジョブ
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      mobile: ${{ steps.changes.outputs.mobile }}
+      backend: ${{ steps.changes.outputs.backend }}
+      ml: ${{ steps.changes.outputs.ml }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dorny/paths-filter@v4
+        id: changes
+        with:
+          filters: |
+            mobile:
+              - 'mobile/**'
+              - '.github/actions/flutter-setup/**'
+              - '.github/workflows/mobile-ci.yaml'
+              - '.github/workflows/flutter_check.yaml'
+              - '.github/workflows/build.yaml'
+            backend:
+              - 'backend/**'
+              - '.github/workflows/backend-ci.yaml'
+            ml:
+              - 'ml/**'
+              - '.github/workflows/ml-ci.yaml'
+
+  # 2. 検知結果をもとに、対応するワークフローを呼び出す
+  trigger-mobile-ci:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.mobile == 'true' }}
+    uses: ./.github/workflows/mobile-ci.yaml
+
+  trigger-backend-ci:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.backend == 'true' }}
+    uses: ./.github/workflows/backend-ci.yaml
+
+  trigger-ml-ci:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.ml == 'true' }}
+    uses: ./.github/workflows/ml-ci.yaml
