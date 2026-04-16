@@ -1,0 +1,94 @@
+# Git
+.git
+.gitignore
+.gitmodules
+.githooks
+.github
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Documentation
+*.md
+docs/
+ARCHITECTURE.md
+README.md
+AGENTS.md
+
+# CI/CD
+.cache
+.agent
+.claude
+.codex
+.cursorignore
+
+# Build artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+dist/
+build/
+
+# Go
+backend/vendor/
+
+# Python
+ml/**/__pycache__/
+ml/**/*.py[cod]
+ml/**/*$py.class
+ml/**/.venv/
+ml/**/.pytest_cache/
+ml/**/.ruff_cache/
+ml/**/.mypy_cache/
+ml/**/.import_linter_cache/
+ml/**/htmlcov/
+ml/**/.coverage
+ml/**/*.egg-info/
+*.egg-info/
+
+# Mobile
+mobile/
+*.dart_tool/
+*.flutter-plugins
+*.flutter-plugins-dependencies
+
+# Infrastructure
+infra/
+
+# Scripts (if not needed in container)
+scripts/
+
+# Proto (build time only, not needed in final image)
+proto/
+
+# Compose and deploy configs (not needed inside containers)
+docker-compose.yml
+deploy/
+
+# Test files
+**/*_test.go
+**/test_*.py
+tests/
+backend/src/tests/
+
+# Lock files (handled separately in Dockerfile)
+*.lock
+uv.lock
+
+# Temporary files
+*.tmp
+*.log
+tmp/
+temp/
+
+# Rules and configs
+rulesync.jsonc
+.rulesync/
+Makefile
+buf.gen.*.yaml

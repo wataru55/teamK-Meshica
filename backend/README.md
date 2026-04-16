@@ -28,6 +28,27 @@
 - フレームワーク都合をアプリケーションコアへ持ち込まない
 - モノレポ内の他システムとの境界は明文化して扱う
 
+## ローカル開発用 Docker
+
+ECS タスク用のイメージは `deploy/go/dockerfile` を使います。
+ローカルで Go backend を開発するときは、ホットリロード付きの `backend/dockerfile` を使います。
+
+`backend/dockerfile` は `air` を同梱しており、`backend/` を bind mount した状態で `src/` と `gen/` 配下を監視して自動で再ビルド・再起動します。
+Docker bind mount 上でも安定するように、`backend/.air.toml` では `poll = true` を有効にしています。
+
+例:
+
+```bash
+docker build -f backend/dockerfile -t meshica-backend-dev .
+docker run --rm -it \
+  -p 8080:8080 \
+  -p 50051:50051 \
+  -v "$(pwd)/backend:/app" \
+  meshica-backend-dev
+```
+
+`docker compose` で使う場合も、Dockerfile だけ `backend/dockerfile` に切り替えて同じように `./backend:/app` を mount すれば、保存時に自動反映されます。
+
 ## 今後この README に追記するもの
 
 - 実際のディレクトリ構成

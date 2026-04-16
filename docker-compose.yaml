@@ -1,0 +1,82 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: meshica-postgres
+    environment:
+      POSTGRES_USER: meshica
+      POSTGRES_PASSWORD: meshica_dev_password
+      POSTGRES_DB: meshica
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --locale=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql  # Uncomment if you have init scripts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meshica"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - meshica-network
+
+  # Go Backend Service
+  backend:
+    build:
+      context: .
+      dockerfile: backend/dockerfile
+    container_name: meshica-backend
+    environment:
+      # Database configuration
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: meshica
+      DB_PASSWORD: meshica_dev_password
+      DB_NAME: meshica
+      # gRPC configuration
+      GRPC_PORT: 50051
+      # ML service endpoint
+      ML_MATCHMAKER_ENDPOINT: matchmaker:50052
+      # Go cache inside container for faster rebuilds
+      GOCACHE: /tmp/go-build
+    ports:
+      - "50051:50051"  # gRPC port
+      - "8080:8080"    # HTTP port (if any)
+    depends_on:
+      postgres:
+        condition: service_healthy
+      matchmaker:
+        condition: service_started
+    networks:
+      - meshica-network
+    volumes:
+      - ./backend:/app
+
+  # Python Match Maker Service
+  matchmaker:
+    build:
+      context: .
+      dockerfile: deploy/python/dockerfile
+    container_name: meshica-matchmaker
+    environment:
+      # gRPC configuration
+      GRPC_PORT: 50052
+      # Backend endpoint (if needed for bidirectional communication)
+      BACKEND_ENDPOINT: backend:50051
+      PYTHONUNBUFFERED: 1
+    ports:
+      - "50052:50052"  # gRPC port
+    networks:
+      - meshica-network
+    # For local development, uncomment to mount source code
+    # volumes:
+    #   - ./ml/match-maker:/app
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  meshica-network:
+    driver: bridge

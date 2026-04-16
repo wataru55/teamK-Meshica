@@ -29,3 +29,6 @@ opencode.jsonc
 /.vscode/mcp.json
 /CLAUDE.md
 /GEMINI.md
+
+# Backend local dev artifacts
+/backend/tmp/
