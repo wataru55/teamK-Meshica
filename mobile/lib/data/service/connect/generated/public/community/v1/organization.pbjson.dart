@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from public/identity_org/v1/organization.proto.
+// Generated from public/community/v1/organization.proto.
 
 // @dart = 3.3
 
@@ -20,9 +20,11 @@ const Organization$json = {
   '1': 'Organization',
   '2': [
     {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'org_name', '3': 2, '4': 1, '5': 9, '10': 'orgName'},
   ],
 };
 
 /// Descriptor for `Organization`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List organizationDescriptor =
-    $convert.base64Decode('CgxPcmdhbml6YXRpb24SDgoCaWQYASABKAlSAmlk');
+final $typed_data.Uint8List organizationDescriptor = $convert.base64Decode(
+    'CgxPcmdhbml6YXRpb24SDgoCaWQYASABKAlSAmlkEhkKCG9yZ19uYW1lGAIgASgJUgdvcmdOYW'
+    '1l');

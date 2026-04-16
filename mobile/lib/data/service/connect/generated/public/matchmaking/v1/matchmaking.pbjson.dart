@@ -15,27 +15,138 @@ import 'dart:convert' as $convert;
 import 'dart:core' as $core;
 import 'dart:typed_data' as $typed_data;
 
-@$core.Deprecated('Use matchmakingRequestDescriptor instead')
-const MatchmakingRequest$json = {
-  '1': 'MatchmakingRequest',
+@$core.Deprecated('Use matchmakingStatusDescriptor instead')
+const MatchmakingStatus$json = {
+  '1': 'MatchmakingStatus',
   '2': [
-    {'1': 'requester_id', '3': 1, '4': 1, '5': 9, '10': 'requesterId'},
+    {'1': 'MATCHMAKING_STATUS_UNSPECIFIED', '2': 0},
+    {'1': 'MATCHMAKING_STATUS_NONE', '2': 1},
+    {'1': 'MATCHMAKING_STATUS_WAITING', '2': 2},
   ],
 };
 
-/// Descriptor for `MatchmakingRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List matchmakingRequestDescriptor = $convert.base64Decode(
-    'ChJNYXRjaG1ha2luZ1JlcXVlc3QSIQoMcmVxdWVzdGVyX2lkGAEgASgJUgtyZXF1ZXN0ZXJJZA'
-    '==');
+/// Descriptor for `MatchmakingStatus`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List matchmakingStatusDescriptor = $convert.base64Decode(
+    'ChFNYXRjaG1ha2luZ1N0YXR1cxIiCh5NQVRDSE1BS0lOR19TVEFUVVNfVU5TUEVDSUZJRUQQAB'
+    'IbChdNQVRDSE1BS0lOR19TVEFUVVNfTk9ORRABEh4KGk1BVENITUFLSU5HX1NUQVRVU19XQUlU'
+    'SU5HEAI=');
 
-@$core.Deprecated('Use matchmakingResultDescriptor instead')
-const MatchmakingResult$json = {
-  '1': 'MatchmakingResult',
+@$core.Deprecated('Use getMyMatchmakingStatusRequestDescriptor instead')
+const GetMyMatchmakingStatusRequest$json = {
+  '1': 'GetMyMatchmakingStatusRequest',
+};
+
+/// Descriptor for `GetMyMatchmakingStatusRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getMyMatchmakingStatusRequestDescriptor =
+    $convert.base64Decode('Ch1HZXRNeU1hdGNobWFraW5nU3RhdHVzUmVxdWVzdA==');
+
+@$core.Deprecated('Use getMyMatchmakingStatusResponseDescriptor instead')
+const GetMyMatchmakingStatusResponse$json = {
+  '1': 'GetMyMatchmakingStatusResponse',
   '2': [
-    {'1': 'match_id', '3': 1, '4': 1, '5': 9, '10': 'matchId'},
+    {
+      '1': 'status',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.public.matchmaking.v1.MatchmakingStatus',
+      '10': 'status'
+    },
   ],
 };
 
-/// Descriptor for `MatchmakingResult`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List matchmakingResultDescriptor = $convert.base64Decode(
-    'ChFNYXRjaG1ha2luZ1Jlc3VsdBIZCghtYXRjaF9pZBgBIAEoCVIHbWF0Y2hJZA==');
+/// Descriptor for `GetMyMatchmakingStatusResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getMyMatchmakingStatusResponseDescriptor =
+    $convert.base64Decode(
+        'Ch5HZXRNeU1hdGNobWFraW5nU3RhdHVzUmVzcG9uc2USQAoGc3RhdHVzGAEgASgOMigucHVibG'
+        'ljLm1hdGNobWFraW5nLnYxLk1hdGNobWFraW5nU3RhdHVzUgZzdGF0dXM=');
+
+@$core.Deprecated('Use startMatchmakingRequestDescriptor instead')
+const StartMatchmakingRequest$json = {
+  '1': 'StartMatchmakingRequest',
+};
+
+/// Descriptor for `StartMatchmakingRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List startMatchmakingRequestDescriptor =
+    $convert.base64Decode('ChdTdGFydE1hdGNobWFraW5nUmVxdWVzdA==');
+
+@$core.Deprecated('Use startMatchmakingResponseDescriptor instead')
+const StartMatchmakingResponse$json = {
+  '1': 'StartMatchmakingResponse',
+  '2': [
+    {'1': 'group_id', '3': 1, '4': 1, '5': 9, '10': 'groupId'},
+  ],
+};
+
+/// Descriptor for `StartMatchmakingResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List startMatchmakingResponseDescriptor =
+    $convert.base64Decode(
+        'ChhTdGFydE1hdGNobWFraW5nUmVzcG9uc2USGQoIZ3JvdXBfaWQYASABKAlSB2dyb3VwSWQ=');
+
+@$core.Deprecated('Use cancelMatchmakingRequestDescriptor instead')
+const CancelMatchmakingRequest$json = {
+  '1': 'CancelMatchmakingRequest',
+};
+
+/// Descriptor for `CancelMatchmakingRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List cancelMatchmakingRequestDescriptor =
+    $convert.base64Decode('ChhDYW5jZWxNYXRjaG1ha2luZ1JlcXVlc3Q=');
+
+@$core.Deprecated('Use cancelMatchmakingResponseDescriptor instead')
+const CancelMatchmakingResponse$json = {
+  '1': 'CancelMatchmakingResponse',
+};
+
+/// Descriptor for `CancelMatchmakingResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List cancelMatchmakingResponseDescriptor =
+    $convert.base64Decode('ChlDYW5jZWxNYXRjaG1ha2luZ1Jlc3BvbnNl');
+
+const $core.Map<$core.String, $core.dynamic> MatchmakingServiceBase$json = {
+  '1': 'MatchmakingService',
+  '2': [
+    {
+      '1': 'GetMyMatchmakingStatus',
+      '2': '.public.matchmaking.v1.GetMyMatchmakingStatusRequest',
+      '3': '.public.matchmaking.v1.GetMyMatchmakingStatusResponse'
+    },
+    {
+      '1': 'StartMatchmaking',
+      '2': '.public.matchmaking.v1.StartMatchmakingRequest',
+      '3': '.public.matchmaking.v1.StartMatchmakingResponse',
+      '6': true
+    },
+    {
+      '1': 'CancelMatchmaking',
+      '2': '.public.matchmaking.v1.CancelMatchmakingRequest',
+      '3': '.public.matchmaking.v1.CancelMatchmakingResponse'
+    },
+  ],
+};
+
+@$core.Deprecated('Use matchmakingServiceDescriptor instead')
+const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
+    MatchmakingServiceBase$messageJson = {
+  '.public.matchmaking.v1.GetMyMatchmakingStatusRequest':
+      GetMyMatchmakingStatusRequest$json,
+  '.public.matchmaking.v1.GetMyMatchmakingStatusResponse':
+      GetMyMatchmakingStatusResponse$json,
+  '.public.matchmaking.v1.StartMatchmakingRequest':
+      StartMatchmakingRequest$json,
+  '.public.matchmaking.v1.StartMatchmakingResponse':
+      StartMatchmakingResponse$json,
+  '.public.matchmaking.v1.CancelMatchmakingRequest':
+      CancelMatchmakingRequest$json,
+  '.public.matchmaking.v1.CancelMatchmakingResponse':
+      CancelMatchmakingResponse$json,
+};
+
+/// Descriptor for `MatchmakingService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
+final $typed_data.Uint8List matchmakingServiceDescriptor = $convert.base64Decode(
+    'ChJNYXRjaG1ha2luZ1NlcnZpY2UShQEKFkdldE15TWF0Y2htYWtpbmdTdGF0dXMSNC5wdWJsaW'
+    'MubWF0Y2htYWtpbmcudjEuR2V0TXlNYXRjaG1ha2luZ1N0YXR1c1JlcXVlc3QaNS5wdWJsaWMu'
+    'bWF0Y2htYWtpbmcudjEuR2V0TXlNYXRjaG1ha2luZ1N0YXR1c1Jlc3BvbnNlEnUKEFN0YXJ0TW'
+    'F0Y2htYWtpbmcSLi5wdWJsaWMubWF0Y2htYWtpbmcudjEuU3RhcnRNYXRjaG1ha2luZ1JlcXVl'
+    'c3QaLy5wdWJsaWMubWF0Y2htYWtpbmcudjEuU3RhcnRNYXRjaG1ha2luZ1Jlc3BvbnNlMAESdg'
+    'oRQ2FuY2VsTWF0Y2htYWtpbmcSLy5wdWJsaWMubWF0Y2htYWtpbmcudjEuQ2FuY2VsTWF0Y2ht'
+    'YWtpbmdSZXF1ZXN0GjAucHVibGljLm1hdGNobWFraW5nLnYxLkNhbmNlbE1hdGNobWFraW5nUm'
+    'VzcG9uc2U=');

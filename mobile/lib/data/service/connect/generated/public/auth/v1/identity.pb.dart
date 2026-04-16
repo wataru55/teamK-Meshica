@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from public/identity_org/v1/organization.proto.
+// Generated from public/auth/v1/identity.proto.
 
 // @dart = 3.3
 
@@ -16,8 +16,8 @@ import 'package:protobuf/protobuf.dart' as $pb;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
-class Organization extends $pb.GeneratedMessage {
-  factory Organization({
+class Identity extends $pb.GeneratedMessage {
+  factory Identity({
     $core.String? id,
   }) {
     final result = create();
@@ -25,41 +25,39 @@ class Organization extends $pb.GeneratedMessage {
     return result;
   }
 
-  Organization._();
+  Identity._();
 
-  factory Organization.fromBuffer($core.List<$core.int> data,
+  factory Identity.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory Organization.fromJson($core.String json,
+  factory Identity.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'Organization',
-      package: const $pb.PackageName(
-          _omitMessageNames ? '' : 'public.identity_org.v1'),
+      _omitMessageNames ? '' : 'Identity',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'public.auth.v1'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Organization clone() => deepCopy();
+  Identity clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Organization copyWith(void Function(Organization) updates) =>
-      super.copyWith((message) => updates(message as Organization))
-          as Organization;
+  Identity copyWith(void Function(Identity) updates) =>
+      super.copyWith((message) => updates(message as Identity)) as Identity;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static Organization create() => Organization._();
+  static Identity create() => Identity._();
   @$core.override
-  Organization createEmptyInstance() => create();
+  Identity createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static Organization getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<Organization>(create);
-  static Organization? _defaultInstance;
+  static Identity getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Identity>(create);
+  static Identity? _defaultInstance;
 
   @$pb.TagNumber(1)
   $core.String get id => $_getSZ(0);

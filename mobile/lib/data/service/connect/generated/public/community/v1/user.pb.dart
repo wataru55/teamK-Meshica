@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from public/user_social/v1/user_social.proto.
+// Generated from public/community/v1/user.proto.
 
 // @dart = 3.3
 
@@ -14,7 +14,9 @@ import 'dart:async' as $async;
 import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
-import 'package:protobuf/well_known_types/google/protobuf/empty.pb.dart' as $0;
+import 'package:protobuf/well_known_types/google/protobuf/empty.pb.dart' as $1;
+
+import 'organization.pb.dart' as $0;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
@@ -41,8 +43,8 @@ class UpdateMyProfileRequest extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'UpdateMyProfileRequest',
-      package: const $pb.PackageName(
-          _omitMessageNames ? '' : 'public.user_social.v1'),
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'bio')
     ..aOS(2, _omitFieldNames ? '' : 'avatarPath')
@@ -107,8 +109,8 @@ class GetUserProfileRequest extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'GetUserProfileRequest',
-      package: const $pb.PackageName(
-          _omitMessageNames ? '' : 'public.user_social.v1'),
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'userId')
     ..hasRequiredFields = false;
@@ -145,19 +147,11 @@ class GetUserProfileRequest extends $pb.GeneratedMessage {
 
 class GetUserProfileResponse extends $pb.GeneratedMessage {
   factory GetUserProfileResponse({
-    $core.String? userId,
-    $core.String? name,
-    $core.String? bio,
-    $core.String? avatarPath,
-    Org? org,
+    User? user,
     $core.bool? isLoginUser,
   }) {
     final result = create();
-    if (userId != null) result.userId = userId;
-    if (name != null) result.name = name;
-    if (bio != null) result.bio = bio;
-    if (avatarPath != null) result.avatarPath = avatarPath;
-    if (org != null) result.org = org;
+    if (user != null) result.user = user;
     if (isLoginUser != null) result.isLoginUser = isLoginUser;
     return result;
   }
@@ -173,15 +167,11 @@ class GetUserProfileResponse extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'GetUserProfileResponse',
-      package: const $pb.PackageName(
-          _omitMessageNames ? '' : 'public.user_social.v1'),
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
       createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'userId')
-    ..aOS(2, _omitFieldNames ? '' : 'name')
-    ..aOS(3, _omitFieldNames ? '' : 'bio')
-    ..aOS(4, _omitFieldNames ? '' : 'avatarPath')
-    ..aOM<Org>(5, _omitFieldNames ? '' : 'org', subBuilder: Org.create)
-    ..aOB(6, _omitFieldNames ? '' : 'isLoginUser')
+    ..aOM<User>(1, _omitFieldNames ? '' : 'user', subBuilder: User.create)
+    ..aOB(2, _omitFieldNames ? '' : 'isLoginUser')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -203,6 +193,84 @@ class GetUserProfileResponse extends $pb.GeneratedMessage {
   static GetUserProfileResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<GetUserProfileResponse>(create);
   static GetUserProfileResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  User get user => $_getN(0);
+  @$pb.TagNumber(1)
+  set user(User value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUser() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUser() => $_clearField(1);
+  @$pb.TagNumber(1)
+  User ensureUser() => $_ensure(0);
+
+  @$pb.TagNumber(2)
+  $core.bool get isLoginUser => $_getBF(1);
+  @$pb.TagNumber(2)
+  set isLoginUser($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasIsLoginUser() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearIsLoginUser() => $_clearField(2);
+}
+
+class User extends $pb.GeneratedMessage {
+  factory User({
+    $core.String? userId,
+    $core.String? name,
+    $core.String? bio,
+    $core.String? avatarPath,
+    $0.Organization? organization,
+  }) {
+    final result = create();
+    if (userId != null) result.userId = userId;
+    if (name != null) result.name = name;
+    if (bio != null) result.bio = bio;
+    if (avatarPath != null) result.avatarPath = avatarPath;
+    if (organization != null) result.organization = organization;
+    return result;
+  }
+
+  User._();
+
+  factory User.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory User.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'User',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'userId')
+    ..aOS(2, _omitFieldNames ? '' : 'name')
+    ..aOS(3, _omitFieldNames ? '' : 'bio')
+    ..aOS(4, _omitFieldNames ? '' : 'avatarPath')
+    ..aOM<$0.Organization>(5, _omitFieldNames ? '' : 'organization',
+        subBuilder: $0.Organization.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  User clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  User copyWith(void Function(User) updates) =>
+      super.copyWith((message) => updates(message as User)) as User;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static User create() => User._();
+  @$core.override
+  User createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static User getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<User>(create);
+  static User? _defaultInstance;
 
   @$pb.TagNumber(1)
   $core.String get userId => $_getSZ(0);
@@ -241,100 +309,29 @@ class GetUserProfileResponse extends $pb.GeneratedMessage {
   void clearAvatarPath() => $_clearField(4);
 
   @$pb.TagNumber(5)
-  Org get org => $_getN(4);
+  $0.Organization get organization => $_getN(4);
   @$pb.TagNumber(5)
-  set org(Org value) => $_setField(5, value);
+  set organization($0.Organization value) => $_setField(5, value);
   @$pb.TagNumber(5)
-  $core.bool hasOrg() => $_has(4);
+  $core.bool hasOrganization() => $_has(4);
   @$pb.TagNumber(5)
-  void clearOrg() => $_clearField(5);
+  void clearOrganization() => $_clearField(5);
   @$pb.TagNumber(5)
-  Org ensureOrg() => $_ensure(4);
-
-  @$pb.TagNumber(6)
-  $core.bool get isLoginUser => $_getBF(5);
-  @$pb.TagNumber(6)
-  set isLoginUser($core.bool value) => $_setBool(5, value);
-  @$pb.TagNumber(6)
-  $core.bool hasIsLoginUser() => $_has(5);
-  @$pb.TagNumber(6)
-  void clearIsLoginUser() => $_clearField(6);
+  $0.Organization ensureOrganization() => $_ensure(4);
 }
 
-class Org extends $pb.GeneratedMessage {
-  factory Org({
-    $core.String? orgName,
-    $core.Iterable<$core.String>? departments,
-  }) {
-    final result = create();
-    if (orgName != null) result.orgName = orgName;
-    if (departments != null) result.departments.addAll(departments);
-    return result;
-  }
-
-  Org._();
-
-  factory Org.fromBuffer($core.List<$core.int> data,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
-  factory Org.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
-
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'Org',
-      package: const $pb.PackageName(
-          _omitMessageNames ? '' : 'public.user_social.v1'),
-      createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'orgName')
-    ..pPS(2, _omitFieldNames ? '' : 'departments')
-    ..hasRequiredFields = false;
-
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Org clone() => deepCopy();
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Org copyWith(void Function(Org) updates) =>
-      super.copyWith((message) => updates(message as Org)) as Org;
-
-  @$core.override
-  $pb.BuilderInfo get info_ => _i;
-
-  @$core.pragma('dart2js:noInline')
-  static Org create() => Org._();
-  @$core.override
-  Org createEmptyInstance() => create();
-  @$core.pragma('dart2js:noInline')
-  static Org getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Org>(create);
-  static Org? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get orgName => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set orgName($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasOrgName() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearOrgName() => $_clearField(1);
-
-  /// departmentsの0番目が親
-  /// 例：[AI事業本部、AIShift]
-  @$pb.TagNumber(2)
-  $pb.PbList<$core.String> get departments => $_getList(1);
-}
-
-class UserSocialServiceApi {
+class UserServiceApi {
   final $pb.RpcClient _client;
 
-  UserSocialServiceApi(this._client);
+  UserServiceApi(this._client);
 
-  $async.Future<$0.Empty> updateMyProfile(
+  $async.Future<$1.Empty> updateMyProfile(
           $pb.ClientContext? ctx, UpdateMyProfileRequest request) =>
-      _client.invoke<$0.Empty>(
-          ctx, 'UserSocialService', 'UpdateMyProfile', request, $0.Empty());
+      _client.invoke<$1.Empty>(
+          ctx, 'UserService', 'UpdateMyProfile', request, $1.Empty());
   $async.Future<GetUserProfileResponse> getUserProfile(
           $pb.ClientContext? ctx, GetUserProfileRequest request) =>
-      _client.invoke<GetUserProfileResponse>(ctx, 'UserSocialService',
+      _client.invoke<GetUserProfileResponse>(ctx, 'UserService',
           'GetUserProfile', request, GetUserProfileResponse());
 }
 

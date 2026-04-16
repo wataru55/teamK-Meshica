@@ -167,7 +167,8 @@ API 契約は `proto/` に置きます。`mobile -> backend` の公開契約は 
 proto/
   public/
     matchmaking/v1/
-    user_social/v1/
+    auth/v1/
+    community/v1/
   internal/
     # backend -> ml 向け契約を今後ここへ追加する
 ```

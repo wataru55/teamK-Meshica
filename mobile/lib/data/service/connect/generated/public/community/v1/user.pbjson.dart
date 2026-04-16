@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from public/user_social/v1/user_social.proto.
+// Generated from public/community/v1/user.proto.
 
 // @dart = 3.3
 
@@ -16,7 +16,9 @@ import 'dart:core' as $core;
 import 'dart:typed_data' as $typed_data;
 
 import 'package:protobuf/well_known_types/google/protobuf/empty.pbjson.dart'
-    as $0;
+    as $1;
+
+import 'organization.pbjson.dart' as $0;
 
 @$core.Deprecated('Use updateMyProfileRequestDescriptor instead')
 const UpdateMyProfileRequest$json = {
@@ -61,6 +63,27 @@ final $typed_data.Uint8List getUserProfileRequestDescriptor =
 const GetUserProfileResponse$json = {
   '1': 'GetUserProfileResponse',
   '2': [
+    {
+      '1': 'user',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.public.community.v1.User',
+      '10': 'user'
+    },
+    {'1': 'is_login_user', '3': 2, '4': 1, '5': 8, '10': 'isLoginUser'},
+  ],
+};
+
+/// Descriptor for `GetUserProfileResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getUserProfileResponseDescriptor = $convert.base64Decode(
+    'ChZHZXRVc2VyUHJvZmlsZVJlc3BvbnNlEi0KBHVzZXIYASABKAsyGS5wdWJsaWMuY29tbXVuaX'
+    'R5LnYxLlVzZXJSBHVzZXISIgoNaXNfbG9naW5fdXNlchgCIAEoCFILaXNMb2dpblVzZXI=');
+
+@$core.Deprecated('Use userDescriptor instead')
+const User$json = {
+  '1': 'User',
+  '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
     {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
     {'1': 'bio', '3': 3, '4': 1, '5': 9, '10': 'bio'},
@@ -74,71 +97,56 @@ const GetUserProfileResponse$json = {
       '17': true
     },
     {
-      '1': 'org',
+      '1': 'organization',
       '3': 5,
       '4': 1,
       '5': 11,
-      '6': '.public.user_social.v1.Org',
-      '10': 'org'
+      '6': '.public.community.v1.Organization',
+      '10': 'organization'
     },
-    {'1': 'is_login_user', '3': 6, '4': 1, '5': 8, '10': 'isLoginUser'},
   ],
   '8': [
     {'1': '_avatar_path'},
   ],
 };
 
-/// Descriptor for `GetUserProfileResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getUserProfileResponseDescriptor = $convert.base64Decode(
-    'ChZHZXRVc2VyUHJvZmlsZVJlc3BvbnNlEhcKB3VzZXJfaWQYASABKAlSBnVzZXJJZBISCgRuYW'
-    '1lGAIgASgJUgRuYW1lEhAKA2JpbxgDIAEoCVIDYmlvEiQKC2F2YXRhcl9wYXRoGAQgASgJSABS'
-    'CmF2YXRhclBhdGiIAQESLAoDb3JnGAUgASgLMhoucHVibGljLnVzZXJfc29jaWFsLnYxLk9yZ1'
-    'IDb3JnEiIKDWlzX2xvZ2luX3VzZXIYBiABKAhSC2lzTG9naW5Vc2VyQg4KDF9hdmF0YXJfcGF0'
-    'aA==');
+/// Descriptor for `User`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List userDescriptor = $convert.base64Decode(
+    'CgRVc2VyEhcKB3VzZXJfaWQYASABKAlSBnVzZXJJZBISCgRuYW1lGAIgASgJUgRuYW1lEhAKA2'
+    'JpbxgDIAEoCVIDYmlvEiQKC2F2YXRhcl9wYXRoGAQgASgJSABSCmF2YXRhclBhdGiIAQESRQoM'
+    'b3JnYW5pemF0aW9uGAUgASgLMiEucHVibGljLmNvbW11bml0eS52MS5Pcmdhbml6YXRpb25SDG'
+    '9yZ2FuaXphdGlvbkIOCgxfYXZhdGFyX3BhdGg=');
 
-@$core.Deprecated('Use orgDescriptor instead')
-const Org$json = {
-  '1': 'Org',
-  '2': [
-    {'1': 'org_name', '3': 1, '4': 1, '5': 9, '10': 'orgName'},
-    {'1': 'departments', '3': 2, '4': 3, '5': 9, '10': 'departments'},
-  ],
-};
-
-/// Descriptor for `Org`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List orgDescriptor = $convert.base64Decode(
-    'CgNPcmcSGQoIb3JnX25hbWUYASABKAlSB29yZ05hbWUSIAoLZGVwYXJ0bWVudHMYAiADKAlSC2'
-    'RlcGFydG1lbnRz');
-
-const $core.Map<$core.String, $core.dynamic> UserSocialServiceBase$json = {
-  '1': 'UserSocialService',
+const $core.Map<$core.String, $core.dynamic> UserServiceBase$json = {
+  '1': 'UserService',
   '2': [
     {
       '1': 'UpdateMyProfile',
-      '2': '.public.user_social.v1.UpdateMyProfileRequest',
+      '2': '.public.community.v1.UpdateMyProfileRequest',
       '3': '.google.protobuf.Empty'
     },
     {
       '1': 'GetUserProfile',
-      '2': '.public.user_social.v1.GetUserProfileRequest',
-      '3': '.public.user_social.v1.GetUserProfileResponse'
+      '2': '.public.community.v1.GetUserProfileRequest',
+      '3': '.public.community.v1.GetUserProfileResponse'
     },
   ],
 };
 
-@$core.Deprecated('Use userSocialServiceDescriptor instead')
+@$core.Deprecated('Use userServiceDescriptor instead')
 const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
-    UserSocialServiceBase$messageJson = {
-  '.public.user_social.v1.UpdateMyProfileRequest': UpdateMyProfileRequest$json,
-  '.google.protobuf.Empty': $0.Empty$json,
-  '.public.user_social.v1.GetUserProfileRequest': GetUserProfileRequest$json,
-  '.public.user_social.v1.GetUserProfileResponse': GetUserProfileResponse$json,
-  '.public.user_social.v1.Org': Org$json,
+    UserServiceBase$messageJson = {
+  '.public.community.v1.UpdateMyProfileRequest': UpdateMyProfileRequest$json,
+  '.google.protobuf.Empty': $1.Empty$json,
+  '.public.community.v1.GetUserProfileRequest': GetUserProfileRequest$json,
+  '.public.community.v1.GetUserProfileResponse': GetUserProfileResponse$json,
+  '.public.community.v1.User': User$json,
+  '.public.community.v1.Organization': $0.Organization$json,
 };
 
-/// Descriptor for `UserSocialService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
-final $typed_data.Uint8List userSocialServiceDescriptor = $convert.base64Decode(
-    'ChFVc2VyU29jaWFsU2VydmljZRJYCg9VcGRhdGVNeVByb2ZpbGUSLS5wdWJsaWMudXNlcl9zb2'
-    'NpYWwudjEuVXBkYXRlTXlQcm9maWxlUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eRJt'
-    'Cg5HZXRVc2VyUHJvZmlsZRIsLnB1YmxpYy51c2VyX3NvY2lhbC52MS5HZXRVc2VyUHJvZmlsZV'
-    'JlcXVlc3QaLS5wdWJsaWMudXNlcl9zb2NpYWwudjEuR2V0VXNlclByb2ZpbGVSZXNwb25zZQ==');
+/// Descriptor for `UserService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
+final $typed_data.Uint8List userServiceDescriptor = $convert.base64Decode(
+    'CgtVc2VyU2VydmljZRJWCg9VcGRhdGVNeVByb2ZpbGUSKy5wdWJsaWMuY29tbXVuaXR5LnYxLl'
+    'VwZGF0ZU15UHJvZmlsZVJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSaQoOR2V0VXNl'
+    'clByb2ZpbGUSKi5wdWJsaWMuY29tbXVuaXR5LnYxLkdldFVzZXJQcm9maWxlUmVxdWVzdBorLn'
+    'B1YmxpYy5jb21tdW5pdHkudjEuR2V0VXNlclByb2ZpbGVSZXNwb25zZQ==');

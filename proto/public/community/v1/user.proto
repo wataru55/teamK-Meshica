@@ -1,10 +1,11 @@
 syntax = "proto3";
 
-package public.user_social.v1;
+package public.community.v1;
 
 import "google/protobuf/empty.proto";
+import "public/community/v1/organization.proto";
 
-service UserSocialService {
+service UserService {
   rpc UpdateMyProfile(UpdateMyProfileRequest) returns (google.protobuf.Empty);
   rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
 }
@@ -20,18 +21,14 @@ message GetUserProfileRequest {
 }
 
 message GetUserProfileResponse {
-  string user_id = 1;
-  string name = 2;
-  string bio= 3;
-  optional string avatar_path = 4;
-  Org org = 5;
-  bool is_login_user = 6;
+  User user = 1;
+  bool is_login_user = 2;
 }
 
-message Org {
-  string org_name = 1;
-
-  // departmentsの0番目が親
-  // 例：[AI事業本部、AIShift]
-  repeated string departments = 2;
+message User {
+  string user_id = 1;
+  string name = 2;
+  string bio = 3;
+  optional string avatar_path = 4;
+  Organization organization = 5;
 }

@@ -10,120 +10,311 @@
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
 // ignore_for_file: non_constant_identifier_names, prefer_relative_imports
 
+import 'dart:async' as $async;
 import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
+import 'matchmaking.pbenum.dart';
+
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
-class MatchmakingRequest extends $pb.GeneratedMessage {
-  factory MatchmakingRequest({
-    $core.String? requesterId,
-  }) {
-    final result = create();
-    if (requesterId != null) result.requesterId = requesterId;
-    return result;
-  }
+export 'matchmaking.pbenum.dart';
 
-  MatchmakingRequest._();
+class GetMyMatchmakingStatusRequest extends $pb.GeneratedMessage {
+  factory GetMyMatchmakingStatusRequest() => create();
 
-  factory MatchmakingRequest.fromBuffer($core.List<$core.int> data,
+  GetMyMatchmakingStatusRequest._();
+
+  factory GetMyMatchmakingStatusRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory MatchmakingRequest.fromJson($core.String json,
+  factory GetMyMatchmakingStatusRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'MatchmakingRequest',
+      _omitMessageNames ? '' : 'GetMyMatchmakingStatusRequest',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.matchmaking.v1'),
       createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'requesterId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  MatchmakingRequest clone() => deepCopy();
+  GetMyMatchmakingStatusRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  MatchmakingRequest copyWith(void Function(MatchmakingRequest) updates) =>
-      super.copyWith((message) => updates(message as MatchmakingRequest))
-          as MatchmakingRequest;
+  GetMyMatchmakingStatusRequest copyWith(
+          void Function(GetMyMatchmakingStatusRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as GetMyMatchmakingStatusRequest))
+          as GetMyMatchmakingStatusRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static MatchmakingRequest create() => MatchmakingRequest._();
+  static GetMyMatchmakingStatusRequest create() =>
+      GetMyMatchmakingStatusRequest._();
   @$core.override
-  MatchmakingRequest createEmptyInstance() => create();
+  GetMyMatchmakingStatusRequest createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static MatchmakingRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<MatchmakingRequest>(create);
-  static MatchmakingRequest? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get requesterId => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set requesterId($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasRequesterId() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearRequesterId() => $_clearField(1);
+  static GetMyMatchmakingStatusRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<GetMyMatchmakingStatusRequest>(create);
+  static GetMyMatchmakingStatusRequest? _defaultInstance;
 }
 
-class MatchmakingResult extends $pb.GeneratedMessage {
-  factory MatchmakingResult({
-    $core.String? matchId,
+class GetMyMatchmakingStatusResponse extends $pb.GeneratedMessage {
+  factory GetMyMatchmakingStatusResponse({
+    MatchmakingStatus? status,
   }) {
     final result = create();
-    if (matchId != null) result.matchId = matchId;
+    if (status != null) result.status = status;
     return result;
   }
 
-  MatchmakingResult._();
+  GetMyMatchmakingStatusResponse._();
 
-  factory MatchmakingResult.fromBuffer($core.List<$core.int> data,
+  factory GetMyMatchmakingStatusResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory MatchmakingResult.fromJson($core.String json,
+  factory GetMyMatchmakingStatusResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'MatchmakingResult',
+      _omitMessageNames ? '' : 'GetMyMatchmakingStatusResponse',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.matchmaking.v1'),
       createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'matchId')
+    ..aE<MatchmakingStatus>(1, _omitFieldNames ? '' : 'status',
+        enumValues: MatchmakingStatus.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  MatchmakingResult clone() => deepCopy();
+  GetMyMatchmakingStatusResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  MatchmakingResult copyWith(void Function(MatchmakingResult) updates) =>
-      super.copyWith((message) => updates(message as MatchmakingResult))
-          as MatchmakingResult;
+  GetMyMatchmakingStatusResponse copyWith(
+          void Function(GetMyMatchmakingStatusResponse) updates) =>
+      super.copyWith(
+              (message) => updates(message as GetMyMatchmakingStatusResponse))
+          as GetMyMatchmakingStatusResponse;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static MatchmakingResult create() => MatchmakingResult._();
+  static GetMyMatchmakingStatusResponse create() =>
+      GetMyMatchmakingStatusResponse._();
   @$core.override
-  MatchmakingResult createEmptyInstance() => create();
+  GetMyMatchmakingStatusResponse createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static MatchmakingResult getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<MatchmakingResult>(create);
-  static MatchmakingResult? _defaultInstance;
+  static GetMyMatchmakingStatusResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<GetMyMatchmakingStatusResponse>(create);
+  static GetMyMatchmakingStatusResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.String get matchId => $_getSZ(0);
+  MatchmakingStatus get status => $_getN(0);
   @$pb.TagNumber(1)
-  set matchId($core.String value) => $_setString(0, value);
+  set status(MatchmakingStatus value) => $_setField(1, value);
   @$pb.TagNumber(1)
-  $core.bool hasMatchId() => $_has(0);
+  $core.bool hasStatus() => $_has(0);
   @$pb.TagNumber(1)
-  void clearMatchId() => $_clearField(1);
+  void clearStatus() => $_clearField(1);
+}
+
+class StartMatchmakingRequest extends $pb.GeneratedMessage {
+  factory StartMatchmakingRequest() => create();
+
+  StartMatchmakingRequest._();
+
+  factory StartMatchmakingRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory StartMatchmakingRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'StartMatchmakingRequest',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StartMatchmakingRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StartMatchmakingRequest copyWith(
+          void Function(StartMatchmakingRequest) updates) =>
+      super.copyWith((message) => updates(message as StartMatchmakingRequest))
+          as StartMatchmakingRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static StartMatchmakingRequest create() => StartMatchmakingRequest._();
+  @$core.override
+  StartMatchmakingRequest createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static StartMatchmakingRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<StartMatchmakingRequest>(create);
+  static StartMatchmakingRequest? _defaultInstance;
+}
+
+class StartMatchmakingResponse extends $pb.GeneratedMessage {
+  factory StartMatchmakingResponse({
+    $core.String? groupId,
+  }) {
+    final result = create();
+    if (groupId != null) result.groupId = groupId;
+    return result;
+  }
+
+  StartMatchmakingResponse._();
+
+  factory StartMatchmakingResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory StartMatchmakingResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'StartMatchmakingResponse',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'groupId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StartMatchmakingResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StartMatchmakingResponse copyWith(
+          void Function(StartMatchmakingResponse) updates) =>
+      super.copyWith((message) => updates(message as StartMatchmakingResponse))
+          as StartMatchmakingResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static StartMatchmakingResponse create() => StartMatchmakingResponse._();
+  @$core.override
+  StartMatchmakingResponse createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static StartMatchmakingResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<StartMatchmakingResponse>(create);
+  static StartMatchmakingResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get groupId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set groupId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasGroupId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearGroupId() => $_clearField(1);
+}
+
+class CancelMatchmakingRequest extends $pb.GeneratedMessage {
+  factory CancelMatchmakingRequest() => create();
+
+  CancelMatchmakingRequest._();
+
+  factory CancelMatchmakingRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory CancelMatchmakingRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CancelMatchmakingRequest',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CancelMatchmakingRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CancelMatchmakingRequest copyWith(
+          void Function(CancelMatchmakingRequest) updates) =>
+      super.copyWith((message) => updates(message as CancelMatchmakingRequest))
+          as CancelMatchmakingRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static CancelMatchmakingRequest create() => CancelMatchmakingRequest._();
+  @$core.override
+  CancelMatchmakingRequest createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static CancelMatchmakingRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CancelMatchmakingRequest>(create);
+  static CancelMatchmakingRequest? _defaultInstance;
+}
+
+class CancelMatchmakingResponse extends $pb.GeneratedMessage {
+  factory CancelMatchmakingResponse() => create();
+
+  CancelMatchmakingResponse._();
+
+  factory CancelMatchmakingResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory CancelMatchmakingResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CancelMatchmakingResponse',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CancelMatchmakingResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CancelMatchmakingResponse copyWith(
+          void Function(CancelMatchmakingResponse) updates) =>
+      super.copyWith((message) => updates(message as CancelMatchmakingResponse))
+          as CancelMatchmakingResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static CancelMatchmakingResponse create() => CancelMatchmakingResponse._();
+  @$core.override
+  CancelMatchmakingResponse createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static CancelMatchmakingResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CancelMatchmakingResponse>(create);
+  static CancelMatchmakingResponse? _defaultInstance;
+}
+
+class MatchmakingServiceApi {
+  final $pb.RpcClient _client;
+
+  MatchmakingServiceApi(this._client);
+
+  $async.Future<GetMyMatchmakingStatusResponse> getMyMatchmakingStatus(
+          $pb.ClientContext? ctx, GetMyMatchmakingStatusRequest request) =>
+      _client.invoke<GetMyMatchmakingStatusResponse>(ctx, 'MatchmakingService',
+          'GetMyMatchmakingStatus', request, GetMyMatchmakingStatusResponse());
+  $async.Future<StartMatchmakingResponse> startMatchmaking(
+          $pb.ClientContext? ctx, StartMatchmakingRequest request) =>
+      _client.invoke<StartMatchmakingResponse>(ctx, 'MatchmakingService',
+          'StartMatchmaking', request, StartMatchmakingResponse());
+  $async.Future<CancelMatchmakingResponse> cancelMatchmaking(
+          $pb.ClientContext? ctx, CancelMatchmakingRequest request) =>
+      _client.invoke<CancelMatchmakingResponse>(ctx, 'MatchmakingService',
+          'CancelMatchmaking', request, CancelMatchmakingResponse());
 }
 
 const $core.bool _omitFieldNames =

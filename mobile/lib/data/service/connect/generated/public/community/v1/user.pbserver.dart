@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from public/user_social/v1/user_social.proto.
+// Generated from public/community/v1/user.proto.
 
 // @dart = 3.3
 
@@ -14,25 +14,25 @@ import 'dart:async' as $async;
 import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
-import 'package:protobuf/well_known_types/google/protobuf/empty.pb.dart' as $0;
+import 'package:protobuf/well_known_types/google/protobuf/empty.pb.dart' as $1;
 
-import 'user_social.pb.dart' as $1;
-import 'user_social.pbjson.dart';
+import 'user.pb.dart' as $2;
+import 'user.pbjson.dart';
 
-export 'user_social.pb.dart';
+export 'user.pb.dart';
 
-abstract class UserSocialServiceBase extends $pb.GeneratedService {
-  $async.Future<$0.Empty> updateMyProfile(
-      $pb.ServerContext ctx, $1.UpdateMyProfileRequest request);
-  $async.Future<$1.GetUserProfileResponse> getUserProfile(
-      $pb.ServerContext ctx, $1.GetUserProfileRequest request);
+abstract class UserServiceBase extends $pb.GeneratedService {
+  $async.Future<$1.Empty> updateMyProfile(
+      $pb.ServerContext ctx, $2.UpdateMyProfileRequest request);
+  $async.Future<$2.GetUserProfileResponse> getUserProfile(
+      $pb.ServerContext ctx, $2.GetUserProfileRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
       case 'UpdateMyProfile':
-        return $1.UpdateMyProfileRequest();
+        return $2.UpdateMyProfileRequest();
       case 'GetUserProfile':
-        return $1.GetUserProfileRequest();
+        return $2.GetUserProfileRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -42,16 +42,15 @@ abstract class UserSocialServiceBase extends $pb.GeneratedService {
       $core.String methodName, $pb.GeneratedMessage request) {
     switch (methodName) {
       case 'UpdateMyProfile':
-        return updateMyProfile(ctx, request as $1.UpdateMyProfileRequest);
+        return updateMyProfile(ctx, request as $2.UpdateMyProfileRequest);
       case 'GetUserProfile':
-        return getUserProfile(ctx, request as $1.GetUserProfileRequest);
+        return getUserProfile(ctx, request as $2.GetUserProfileRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
   }
 
-  $core.Map<$core.String, $core.dynamic> get $json =>
-      UserSocialServiceBase$json;
+  $core.Map<$core.String, $core.dynamic> get $json => UserServiceBase$json;
   $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
-      get $messageJson => UserSocialServiceBase$messageJson;
+      get $messageJson => UserServiceBase$messageJson;
 }

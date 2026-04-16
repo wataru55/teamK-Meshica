@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from public/identity_org/v1/organization.proto.
+// Generated from public/community/v1/organization.proto.
 
 // @dart = 3.3
 

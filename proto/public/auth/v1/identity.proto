@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package public.identity_org.v1;
+package public.auth.v1;
 
 message Identity {
   string id = 1;
