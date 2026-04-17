@@ -13,11 +13,6 @@ output "alb_dns_name" {
   value       = module.alb.alb_fqdn
 }
 
-output "ecr_repository_url" {
-  description = "ECR Repository URL"
-  value       = module.ecr_web.repository_url
-}
-
 output "alb_https_certificate_arn" {
   description = "ALB HTTPS Listener で利用する ACM 証明書 ARN"
   value       = local.alb_https_certificate_arn

@@ -22,14 +22,6 @@ module "ecs_task" {
   task_exec_role_arn   = module.roles.task_exec_role_arn
 }
 
-# ECR Repository
-module "ecr_web" {
-  source       = "../../modules/ecr"
-  service_name = local.service_name
-  env          = local.env
-  role         = "web"
-}
-
 locals {
   ecs_smoke_container_definition = jsonencode([
     {
@@ -144,25 +136,6 @@ module "ecs_service" {
   ecs_service_alb_target_group_container_port = 8080
   ecs_service_additional_tags                 = {}
 }
-
-# # GitHub OIDC Provider
-# module "github_oidc_provider" {
-#   source = "../../modules/iam/provider/oidc/github"
-# }
-
-# # GitHub Actions IAM Role
-# module "github_actions_role" {
-#   source                   = "../../modules/iam/role/oidc/github"
-#   service_name             = local.service_name
-#   env                      = local.env
-#   github_organization_name = "" #TODO: kteamのorgにする
-#   github_repository_name   = "" #TODO: kteamのrepoにする
-#   inline_policy_documents = {
-#     "ImagePush" = module.ecr_web.image_push_policy_document
-#   }
-
-#   depends_on = [module.github_oidc_provider]
-# }
 
 # Aurora Serverless v2
 # module "aurora" {
