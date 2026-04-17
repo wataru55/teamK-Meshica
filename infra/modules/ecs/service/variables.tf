@@ -146,6 +146,31 @@ DESC
   }
 }
 
+# Service Connect設定
+
+variable "ecs_service_connect_enabled" {
+  type        = bool
+  description = "Service Connectを有効にするかどうか"
+  default     = false
+}
+
+variable "ecs_service_connect_namespace" {
+  type        = string
+  description = "Service ConnectのCloud Map名前空間ARN"
+  default     = ""
+}
+
+variable "ecs_service_connect_services" {
+  type = list(object({
+    port_name         = string
+    discovery_name    = string
+    client_alias_port = number
+    client_alias_dns  = string
+  }))
+  description = "Service Connectで公開するサービスのリスト"
+  default     = []
+}
+
 
 
 locals {

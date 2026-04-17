@@ -40,6 +40,27 @@ resource "aws_ecs_service" "service" {
     type = var.ecs_service_deployment_controller
   }
 
+  # Service Connect設定
+  dynamic "service_connect_configuration" {
+    for_each = var.ecs_service_connect_enabled ? [1] : []
+    content {
+      enabled   = true
+      namespace = var.ecs_service_connect_namespace
+
+      dynamic "service" {
+        for_each = var.ecs_service_connect_services
+        content {
+          port_name = service.value.port_name
+          discovery_name = service.value.discovery_name
+
+          client_alias {
+            port     = service.value.client_alias_port
+            dns_name = service.value.client_alias_dns
+          }
+        }
+      }
+    }
+  }
 
   tags = local.ecs_service_tags
 

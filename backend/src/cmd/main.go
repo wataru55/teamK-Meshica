@@ -17,6 +17,11 @@ func main() {
 	e.Use(middleware.Recover())
 	e.Use(middleware.CORS())
 
+	// ALB target group health check endpoint
+	e.GET("/health", func(c echo.Context) error {
+		return c.NoContent(200)
+	})
+
 	// ルート登録
 	route.RegisterRoutes(e)
 

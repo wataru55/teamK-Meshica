@@ -84,12 +84,54 @@ jobs:
           image: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}
           failure-threshold: high
           exit-code: 1
-          accept-keys: KEY_SHA512
           accept-filenames: usr/share/zoneinfo/zone.tab,usr/share/zoneinfo/zone1970.tab,usr/share/zoneinfo/iso3166.tab,usr/share/zoneinfo/leapseconds
 
       - name: Push image to Amazon ECR
         run: |
           docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}"
+
+      - name: Tag image as latest
+        run: |
+          docker tag "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}" \
+            "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:latest"
+          docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:latest"
+
+      - name: Get AWS Account ID
+        id: get-account-id
+        run: |
+          account_id=$(aws sts get-caller-identity --query Account --output text)
+          echo "account-id=${account_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare task definition
+        id: prepare-task-def
+        run: |
+          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:latest|g" \
+              -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
+              .github/task-definitions/python-task-def.json > python-task-def-final.json
+          cat python-task-def-final.json
+
+      - name: Register task definition
+        id: register-task-def
+        run: |
+          task_def_arn=$(aws ecs register-task-definition \
+            --cli-input-json file://python-task-def-final.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+          echo "task-def-arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
+
+      - name: Update ECS service
+        run: |
+          aws ecs update-service \
+            --cluster meshica-${{ inputs.environment }}-cluster \
+            --service meshica-python-${{ inputs.environment }}-service \
+            --task-definition ${{ steps.register-task-def.outputs.task-def-arn }} \
+            --force-new-deployment
+
+      - name: Wait for service stability
+        run: |
+          aws ecs wait services-stable \
+            --cluster meshica-${{ inputs.environment }}-cluster \
+            --services meshica-python-${{ inputs.environment }}-service
 
   go-image:
     name: Build And Push Go Image
@@ -135,9 +177,51 @@ jobs:
           image: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-image-tag.outputs.image-tag }}
           failure-threshold: high
           exit-code: 1
-          accept-keys: KEY_SHA512
           accept-filenames: usr/share/zoneinfo/zone.tab,usr/share/zoneinfo/zone1970.tab,usr/share/zoneinfo/iso3166.tab,usr/share/zoneinfo/leapseconds
 
       - name: Push image to Amazon ECR
         run: |
           docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-image-tag.outputs.image-tag }}"
+
+      - name: Tag image as latest
+        run: |
+          docker tag "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-image-tag.outputs.image-tag }}" \
+            "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:latest"
+          docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:latest"
+
+      - name: Get AWS Account ID
+        id: get-account-id
+        run: |
+          account_id=$(aws sts get-caller-identity --query Account --output text)
+          echo "account-id=${account_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare task definition
+        id: prepare-task-def
+        run: |
+          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:latest|g" \
+              -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
+              .github/task-definitions/go-task-def.json > go-task-def-final.json
+          cat go-task-def-final.json
+
+      - name: Register task definition
+        id: register-task-def
+        run: |
+          task_def_arn=$(aws ecs register-task-definition \
+            --cli-input-json file://go-task-def-final.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+          echo "task-def-arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
+
+      - name: Update ECS service
+        run: |
+          aws ecs update-service \
+            --cluster meshica-${{ inputs.environment }}-cluster \
+            --service meshica-go-${{ inputs.environment }}-service \
+            --task-definition ${{ steps.register-task-def.outputs.task-def-arn }} \
+            --force-new-deployment
+
+      - name: Wait for service stability
+        run: |
+          aws ecs wait services-stable \
+            --cluster meshica-${{ inputs.environment }}-cluster \
+            --services meshica-go-${{ inputs.environment }}-service

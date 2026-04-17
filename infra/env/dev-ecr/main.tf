@@ -23,6 +23,44 @@ module "github_oidc_provider" {
   source = "../../modules/iam/provider/oidc/github"
 }
 
+# IAM Policy for ECS Deployment
+data "aws_iam_policy_document" "ecs_deploy_policy" {
+  statement {
+    sid = "RegisterTaskDefinition"
+    actions = [
+      "ecs:RegisterTaskDefinition",
+      "ecs:DescribeTaskDefinition"
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid = "UpdateService"
+    actions = [
+      "ecs:UpdateService",
+      "ecs:DescribeServices"
+    ]
+    resources = [
+      "arn:aws:ecs:ap-northeast-1:*:service/${local.service_name}-${local.env}-cluster/*"
+    ]
+  }
+
+  statement {
+    sid = "PassRole"
+    actions = [
+      "iam:PassRole"
+    ]
+    resources = [
+      "arn:aws:iam::*:role/${local.service_name}-${local.env}-*"
+    ]
+    condition {
+      test     = "StringLike"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
 module "github_actions_role" {
   source                   = "../../modules/iam/role/oidc/github"
   service_name             = local.service_name
@@ -33,6 +71,7 @@ module "github_actions_role" {
     "ImagePushWeb"    = module.ecr_web.image_push_policy_document
     "ImagePushPython" = module.ecr_python.image_push_policy_document
     "ImagePushGo"     = module.ecr_go.image_push_policy_document
+    "EcsDeploy"       = data.aws_iam_policy_document.ecs_deploy_policy.json
   }
 
   depends_on = [module.github_oidc_provider]

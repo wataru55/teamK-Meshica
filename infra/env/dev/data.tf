@@ -8,6 +8,16 @@ data "terraform_remote_state" "common" {
   }
 }
 
+# dev-ecr環境のstateを参照（ECRリポジトリURLを取得）
+data "terraform_remote_state" "dev_ecr" {
+  backend = "s3"
+  config = {
+    bucket = "terraform-state-fresh-k"
+    key    = "dev-ecr/terraform.tfstate"
+    region = "ap-northeast-1"
+  }
+}
+
 # ECSクラスター（このモジュールで作成したものを参照）
 data "aws_ecs_cluster" "cluster" {
   cluster_name = module.ecs_cluster.cluster_name
@@ -15,9 +25,16 @@ data "aws_ecs_cluster" "cluster" {
   depends_on = [module.ecs_cluster]
 }
 
-# ECSタスク定義（このモジュールで作成したものを参照）
-data "aws_ecs_task_definition" "task_definition" {
-  task_definition = module.ecs_task.task_family_name
+# Goタスク定義（このモジュールで作成したものを参照）
+data "aws_ecs_task_definition" "task_definition_go" {
+  task_definition = module.ecs_task_go.task_family_name
 
-  depends_on = [module.ecs_task]
+  depends_on = [module.ecs_task_go]
+}
+
+# Pythonタスク定義（このモジュールで作成したものを参照）
+data "aws_ecs_task_definition" "task_definition_python" {
+  task_definition = module.ecs_task_python.task_family_name
+
+  depends_on = [module.ecs_task_python]
 }

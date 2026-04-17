@@ -1,6 +1,7 @@
 @baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
 
-### SayHello
+### SayHello Local
 POST {{baseUrl}}/public.hello.v1.HelloService/SayHello
 Content-Type: application/json
 
@@ -8,8 +9,25 @@ Content-Type: application/json
   "name": "Taro"
 }
 
-### SayHello Default Name
+### SayHello Default Name Local
 POST {{baseUrl}}/public.hello.v1.HelloService/SayHello
+Content-Type: application/json
+
+{}
+
+### Health Dev
+GET {{devBaseUrl}}/health
+
+### SayHello Dev
+POST {{devBaseUrl}}/public.hello.v1.HelloService/SayHello
+Content-Type: application/json
+
+{
+  "name": "Taro"
+}
+
+### SayHello Default Name Dev
+POST {{devBaseUrl}}/public.hello.v1.HelloService/SayHello
 Content-Type: application/json
 
 {}

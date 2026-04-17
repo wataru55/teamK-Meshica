@@ -12,36 +12,119 @@ module "ecs_cluster" {
   env          = local.env
 }
 
-# ECS Task Definition
-module "ecs_task" {
+# Service Connect Namespace
+module "service_connect_namespace" {
+  source       = "../../modules/ecs/service_connect/namespace"
+  service_name = local.service_name
+  env          = local.env
+}
+
+# CloudWatch Logs for Go
+resource "aws_cloudwatch_log_group" "go" {
+  name              = "/ecs/${local.service_name}-${local.env}/go"
+  retention_in_days = 7
+
+  tags = {
+    Name        = "${local.service_name}-${local.env}-go-logs"
+    ServiceName = local.service_name
+    Environment = local.env
+  }
+}
+
+# CloudWatch Logs for Python
+resource "aws_cloudwatch_log_group" "python" {
+  name              = "/ecs/${local.service_name}-${local.env}/python"
+  retention_in_days = 7
+
+  tags = {
+    Name        = "${local.service_name}-${local.env}-python-logs"
+    ServiceName = local.service_name
+    Environment = local.env
+  }
+}
+
+# Go Task Definition
+module "ecs_task_go" {
   source               = "../../modules/ecs/task"
-  service_name         = local.service_name
-  container_definition = local.ecs_smoke_container_definition
+  service_name         = "${local.service_name}-go"
+  container_definition = local.go_container_definition
+  env                  = local.env
+  task_role_arn        = module.roles.task_role_arn
+  task_exec_role_arn   = module.roles.task_exec_role_arn
+}
+
+# Python Task Definition
+module "ecs_task_python" {
+  source               = "../../modules/ecs/task"
+  service_name         = "${local.service_name}-python"
+  container_definition = local.python_container_definition
   env                  = local.env
   task_role_arn        = module.roles.task_role_arn
   task_exec_role_arn   = module.roles.task_exec_role_arn
 }
 
 locals {
-  ecs_smoke_container_definition = jsonencode([
+  # ECRリポジトリURL
+  ecr_go_repository_url     = data.terraform_remote_state.dev_ecr.outputs.ecr_go_repository_url
+  ecr_python_repository_url = data.terraform_remote_state.dev_ecr.outputs.ecr_python_repository_url
+
+  # Go Container Definition
+  go_container_definition = jsonencode([
     {
-      name      = "http-echo"
-      image     = "hashicorp/http-echo:1.0.0"
-      cpu       = 256
-      memory    = 512
+      name      = "go-api"
+      image     = "${local.ecr_go_repository_url}:latest"
+      cpu       = 512
+      memory    = 1024
       essential = true
-      command = [
-        "-listen",
-        ":8080",
-        "-text",
-        "ok"
-      ]
       portMappings = [
         {
+          name          = "http"
           containerPort = 8080
-          hostPort      = 8080
+          protocol      = "tcp"
+          appProtocol   = "http"
+        },
+        {
+          name          = "grpc"
+          containerPort = 50051
+          protocol      = "tcp"
+          appProtocol   = "grpc"
         }
       ]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = "/ecs/${local.service_name}-${local.env}/go"
+          "awslogs-region"        = "ap-northeast-1"
+          "awslogs-stream-prefix" = "ecs"
+        }
+      }
+    }
+  ])
+
+  # Python Container Definition
+  python_container_definition = jsonencode([
+    {
+      name      = "python-ml"
+      image     = "${local.ecr_python_repository_url}:latest"
+      cpu       = 512
+      memory    = 1024
+      essential = true
+      portMappings = [
+        {
+          name          = "grpc"
+          containerPort = 50051
+          protocol      = "tcp"
+          appProtocol   = "grpc"
+        }
+      ]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = "/ecs/${local.service_name}-${local.env}/python"
+          "awslogs-region"        = "ap-northeast-1"
+          "awslogs-stream-prefix" = "ecs"
+        }
+      }
     }
   ])
 }
@@ -68,16 +151,29 @@ module "alb_security_group" {
   security_group_egress_cidrs            = ["0.0.0.0/0"]
 }
 
-# Security Group for ECS
-module "ecs_security_group" {
+# Security Group for Go ECS
+module "ecs_go_security_group" {
   source         = "../../modules/security_group"
   service_name   = local.service_name
-  service_suffix = "ecs"
+  service_suffix = "ecs-go"
   env            = local.env
   vpc_id         = local.vpc_id
 
   security_group_ingress_ports = [8080]
   security_group_ingress_sgs   = [module.alb_security_group.security_group_id]
+  security_group_egress_cidrs  = ["0.0.0.0/0"]
+}
+
+# Security Group for Python ECS
+module "ecs_python_security_group" {
+  source         = "../../modules/security_group"
+  service_name   = local.service_name
+  service_suffix = "ecs-python"
+  env            = local.env
+  vpc_id         = local.vpc_id
+
+  security_group_ingress_ports = [50051]
+  security_group_ingress_sgs   = [module.ecs_go_security_group.security_group_id]
   security_group_egress_cidrs  = ["0.0.0.0/0"]
 }
 
@@ -97,6 +193,7 @@ module "alb" {
   alb_origin_verify_header_value     = random_password.api_origin_verify_header_value.result
   alb_target_group_port              = 8080
   alb_target_group_health_check_port = 8080
+  alb_target_group_health_check_path = "/health"
   alb_vpc_id                         = local.vpc_id
 }
 
@@ -121,20 +218,60 @@ module "frontdoor" {
   waf_enable_bot_control         = var.waf_enable_bot_control
 }
 
-# ECS Service
-module "ecs_service" {
-  source       = "../../modules/ecs/service"
-  service_name = local.service_name
-  env          = local.env
+# Go ECS Service (ALB + Service Connect)
+module "ecs_service_go" {
+  source         = "../../modules/ecs/service"
+  service_name   = local.service_name
+  service_suffix = "go"
+  env            = local.env
 
   ecs_service_cluster_arn                     = data.aws_ecs_cluster.cluster.arn
   ecs_service_subnets                         = local.private_subnet_ids
-  ecs_service_security_groups                 = [module.ecs_security_group.security_group_id]
-  ecs_service_task_definition_arn             = data.aws_ecs_task_definition.task_definition.arn_without_revision
+  ecs_service_security_groups                 = [module.ecs_go_security_group.security_group_id]
+  ecs_service_task_definition_arn             = data.aws_ecs_task_definition.task_definition_go.arn_without_revision
   ecs_service_alb_target_group_arn            = module.alb.alb_target_group_arn
-  ecs_service_alb_target_group_container_name = "http-echo"
+  ecs_service_alb_target_group_container_name = "go-api"
   ecs_service_alb_target_group_container_port = 8080
-  ecs_service_additional_tags                 = {}
+  ecs_service_task_desired_count              = 1
+
+  # Service Connect設定
+  ecs_service_connect_enabled   = true
+  ecs_service_connect_namespace = module.service_connect_namespace.namespace_arn
+  ecs_service_connect_services  = []
+
+  ecs_service_additional_tags = {}
+
+  depends_on = [module.ecs_task_go, aws_cloudwatch_log_group.go]
+}
+
+# Python ECS Service (Service Connect only)
+module "ecs_service_python" {
+  source         = "../../modules/ecs/service"
+  service_name   = local.service_name
+  service_suffix = "python"
+  env            = local.env
+
+  ecs_service_cluster_arn         = data.aws_ecs_cluster.cluster.arn
+  ecs_service_subnets             = local.private_subnet_ids
+  ecs_service_security_groups     = [module.ecs_python_security_group.security_group_id]
+  ecs_service_task_definition_arn = data.aws_ecs_task_definition.task_definition_python.arn_without_revision
+  ecs_service_task_desired_count  = 1
+
+  # Service Connect設定（PythonはService Connectで公開）
+  ecs_service_connect_enabled   = true
+  ecs_service_connect_namespace = module.service_connect_namespace.namespace_arn
+  ecs_service_connect_services = [
+    {
+      port_name         = "grpc"
+      discovery_name    = "python"
+      client_alias_port = 50051
+      client_alias_dns  = "python"
+    }
+  ]
+
+  ecs_service_additional_tags = {}
+
+  depends_on = [module.ecs_task_python, aws_cloudwatch_log_group.python]
 }
 
 # Aurora Serverless v2

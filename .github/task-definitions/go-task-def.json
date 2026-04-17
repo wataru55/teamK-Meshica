@@ -1,0 +1,40 @@
+{
+  "family": "meshica-go-dev-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/meshica-dev-task-role",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/meshica-dev-task-exec-role",
+  "containerDefinitions": [
+    {
+      "name": "go-api",
+      "image": "IMAGE_TAG",
+      "cpu": 512,
+      "memory": 1024,
+      "essential": true,
+      "portMappings": [
+        {
+          "name": "http",
+          "containerPort": 8080,
+          "protocol": "tcp",
+          "appProtocol": "http"
+        },
+        {
+          "name": "grpc",
+          "containerPort": 50051,
+          "protocol": "tcp",
+          "appProtocol": "grpc"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/meshica-dev/go",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
