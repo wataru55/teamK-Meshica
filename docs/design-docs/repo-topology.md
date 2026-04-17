@@ -52,7 +52,6 @@ ml/
 
 - ランダムマッチを含む将来のマッチングロジック
 - feature 定義
-- dataset 契約
 - offline 評価
 - online 推論の前提
 - 評価や入出力に関するローカル docs

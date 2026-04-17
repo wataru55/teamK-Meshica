@@ -16,6 +16,9 @@ venv/
 .env
 .env.local
 
+# wiki
+wiki/
+
 # rulesync
 # /.claude/　PRreviewのため除外を外す
 # /.codex/ codex cloudを使用するため除外を外す

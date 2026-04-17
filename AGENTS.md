@@ -3,7 +3,6 @@
 このファイルは、RuleSync 管理上の正本です。
 標準のルート AI 入口文書は `AGENTS.md` です。
 Claude は `CLAUDE.md`、Gemini は `GEMINI.md` をルート入口として使います。
-
 このファイルは、AI が最初に読む短い目次です。
 
 - `mobile/`

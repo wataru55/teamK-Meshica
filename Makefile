@@ -36,6 +36,10 @@ gen-ml-internal: clean-ml-internal
 		--grpc_python_out=src/generated \
 		--pyi_out=src/generated \
 		../../proto/internal/matchmaking/v1/matching.proto
+	touch ml/match-maker/src/generated/__init__.py
+	touch ml/match-maker/src/generated/internal/__init__.py
+	touch ml/match-maker/src/generated/internal/matchmaking/__init__.py
+	touch ml/match-maker/src/generated/internal/matchmaking/v1/__init__.py
 
 clean:
 	rm -rf $(BACKEND_GEN_DIR)

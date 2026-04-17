@@ -19,8 +19,13 @@ fmt: ## Run ruff formatter
 test: ## Run pytest
 	uv run pytest
 
+GRPC_PORT    ?= 50051
+MAX_WORKERS  ?= 10
+
 serve: ## Start gRPC server
-	PYTHONPATH=src uv run python -m server
+	uv run python src/server.py \
+		--port $(GRPC_PORT) \
+		--max-workers $(MAX_WORKERS)
 
 clean: ## Remove generated files and caches
 	rm -rf src/generated .ruff_cache .pytest_cache .coverage htmlcov
