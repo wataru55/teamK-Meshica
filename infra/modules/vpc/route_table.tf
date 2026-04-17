@@ -45,7 +45,7 @@ resource "aws_route" "private_default_route" {
 
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id = aws_nat_gateway.nat_gateways[
-  each.value.availability_zone].id
+  var.nat_gateway_mode == "single" ? local.primary_nat_gateway_az : each.value.availability_zone].id
 }
 
 # プライベートサブネットとプライベートサブネット用のルートテーブルのひも付け

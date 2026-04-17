@@ -52,3 +52,21 @@ variable "igw_additional_tags" {
     error_message = "Key names, Name and Env, VpcId are reserved. Not allowed to use them."
   }
 }
+
+variable "nat_gateway_mode" {
+  description = "NAT Gateway の配置モード。per_az は AZ ごと、single は 1 台のみ作成"
+  type        = string
+  default     = "per_az"
+
+  validation {
+    condition     = contains(["per_az", "single"], var.nat_gateway_mode)
+    error_message = "nat_gateway_mode must be either per_az or single."
+  }
+}
+
+variable "primary_nat_gateway_az" {
+  description = "single モードで利用する NAT Gateway の AZ。null の場合は最初の public subnet の AZ を利用"
+  type        = string
+  default     = null
+  nullable    = true
+}
