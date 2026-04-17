@@ -20,6 +20,10 @@
 ```text
 .
 ├── assets/
+├── dart_defines/
+│   ├── dev.json
+│   ├── production.json
+│   └── staging.json
 ├── lib/
 │   ├── di/
 │   │   ├── provider_overrides.dart
@@ -32,12 +36,13 @@
 │   │   ├── routing/
 │   │   └── theme/
 │   ├── data/
-│   │   ├── dto/
-│   │   │   ├── request/
-│   │   │   └── response/
 │   │   ├── repository_impl/
 │   │   │   └── fake/
 │   │   └── service/
+│   │       ├── connect/
+│   │       │   ├── connect_providers.dart
+│   │       │   ├── generated/
+│   │       │   └── transport.dart
 │   │       └── providers.dart
 │   ├── domain/
 │   │   ├── model/
@@ -69,6 +74,12 @@
 
 - 画像、フォント、アイコン、静的 JSON などを配置する
 - Flutter の `pubspec.yaml` で管理する
+
+### `dart_defines/`
+
+- `--dart-define-from-file` で読み込む環境別 JSON を配置する
+- `dev.json` `staging.json` `production.json` を Git 管理する
+- 秘密情報は置かず、アプリ起動に必要な非秘密設定だけを置く
 
 ### `test/`
 
@@ -115,20 +126,20 @@
 ### `data/`
 
 - 外部 I/O とその実装詳細を扱う層
-- DTO、API 通信、Repository 実装を置く
+- API 通信、生成された API 契約モデル、Repository 実装を置く
 
 主な配置先:
 
-- `service/`: API クライアント、外部 SDK 接続
+- `service/`: API クライアント、外部 SDK 接続、生成コードの配置
 - `service/providers.dart`: ApiService などの Provider 定義
-- `dto/request/`: リクエスト DTO
-- `dto/response/`: レスポンス DTO
+- `service/connect/generated/`: Connect / Protobuf の生成コード
 - `repository_impl/`: Domain の repository interface 実装
 
 補足:
 
-- DTO は `data` 層に閉じ込める
-- DTO と DomainModel の変換は `repository_impl` で行う
+- API 契約モデルは `data` 層に閉じ込める
+- 原則として API 契約モデル用の共通ディレクトリは作らない
+- API 契約モデルと DomainModel の変換は `repository_impl` で行う
 
 ### `domain/`
 
@@ -223,7 +234,7 @@ presentation/
 
 - `domain/model/` はアプリ内部の正規モデル
 - `presentation/pages/<page>/state/` の `*_page_state.dart` は画面描画用の state
-- API 由来の DTO を Presentation へ直接持ち込まない
+- API 由来の生成型を Presentation へ直接持ち込まない
 
 ### DI の配置
 

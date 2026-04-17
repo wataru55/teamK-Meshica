@@ -12,10 +12,10 @@
 本アプリは `Presentation` `Domain` `Data` の 3 層で構成します。
 
 - 処理の主な流れは `View -> Controller -> UseCase -> Repository -> ApiService` とする
-- データの主な流れは `Request DTO -> ApiService -> Response DTO -> DomainModel -> State -> View` とする
+- データの主な流れは `Request Contract Model -> ApiService -> Response Contract Model -> DomainModel -> State -> View` とする
 - Repository interface は `Domain` 層に置き、実装は `Data` 層に置く
 - DomainModel は Repository および UI から参照可能なアプリ内の共通モデルとする
-- DTO は `Data` 層に閉じ込め、Presentation には持ち込まない
+- API 契約モデルは `Data` 層に閉じ込め、Presentation には持ち込まない
 
 ## 依存ルール
 
@@ -31,8 +31,8 @@
 
 - View から UseCase や Repository を直接呼ばない
 - Controller から Repository を直接呼ばない。必ず UseCase を経由する
-- ApiService は DomainModel を返さない。DTO または外部 I/O に近いデータを扱う
-- Repository が DTO と DomainModel の変換責務を持つ
+- ApiService は DomainModel を返さない。Connect / Protobuf の生成型または外部 I/O に近いデータを扱う
+- Repository が API 契約モデルと DomainModel の変換責務を持つ
 
 ## 各層の責務
 
@@ -40,7 +40,7 @@
 | --- | --- | --- |
 | Presentation | ユーザー入力の受付、画面状態の保持、描画 | View, Controller, State |
 | Domain | アプリ固有の業務ルール、ユースケース、抽象化 | UseCase, Repository interface, DomainModel |
-| Data | 外部 API や永続化との接続、DTO の管理、Repository 実装 | ApiService, DTO, Repository impl |
+| Data | 外部 API や永続化との接続、API 契約モデルの管理、Repository 実装 | ApiService, Connect / Protobuf generated models, Repository impl |
 
 ### Presentation 層
 
@@ -49,7 +49,7 @@
 - Flutter Widget で画面を構成する
 - `State` を監視して描画する
 - ユーザー操作を `Controller` に伝える
-- 業務ロジック、DTO 変換、Repository 呼び出しは持たない
+- 業務ロジック、API 契約モデルの変換、Repository 呼び出しは持たない
 
 #### Controller
 
@@ -93,18 +93,18 @@
 - リクエスト送信、レスポンス受信、ステータスコードやエラーの一次処理を行う
 - Domain の概念は持ち込まない
 
-#### DTO
+#### API 契約モデル
 
-- API 契約を表すモデルとして `Data` 層に配置する
-- `Request DTO` と `Response DTO` を分ける
+- `Connect / Protobuf` の生成型を API 契約モデルとして扱う
+- 原則として API 契約モデル用の共通ディレクトリは作らない
 - API 変更の影響を `Data` 層に閉じ込める
 
 #### Repository impl
 
 - Domain 層の Repository interface を実装する
-- ApiService と DTO を利用して外部データを取得・送信する
-- DTO から DomainModel へのマッピングを行う
-- 必要であれば DomainModel から Request DTO への変換もここで行う
+- ApiService と API 契約モデルを利用して外部データを取得・送信する
+- API 契約モデルから DomainModel へのマッピングを行う
+- 必要であれば DomainModel からリクエスト用の生成型への変換もここで行う
 
 ## ディレクトリ構成
 
@@ -137,8 +137,9 @@ lib/
     theme/
   data/
     service/
+      connect/
+        generated/
       providers.dart
-    dto/
     repository_impl/
   domain/
     repository_interface/
@@ -188,9 +189,9 @@ lib/
 
 ### モデルの使い分け
 
-- API 入出力は DTO で表現する
+- API 入出力は Connect / Protobuf の生成型で表現する
 - アプリ内部の標準表現は DomainModel とする
-- View は原則 DTO を知らない
+- View は原則 API 契約モデルを知らない
 - 表示用の整形値が必要な場合は `State` で吸収する
 
 ### UseCase の設計
@@ -202,7 +203,7 @@ lib/
 ### Repository の設計
 
 - Repository interface は Domain に、実装は Data に置く
-- Repository impl が DTO と DomainModel の変換責務を持つ
+- Repository impl が API 契約モデルと DomainModel の変換責務を持つ
 - ApiService には業務判断を持たせない
 
 ### モックビルドとテスト

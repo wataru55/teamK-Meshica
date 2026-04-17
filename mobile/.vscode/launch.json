@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Meshica (dev)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "toolArgs": [
+        "--dart-define-from-file=${workspaceFolder}/dart_defines/dev.json"
+      ]
+    },
+    {
+      "name": "Meshica (staging)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "toolArgs": [
+        "--dart-define-from-file=${workspaceFolder}/dart_defines/staging.json"
+      ]
+    },
+    {
+      "name": "Meshica (production)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "toolArgs": [
+        "--dart-define-from-file=${workspaceFolder}/dart_defines/production.json"
+      ]
+    }
+  ]
+}

@@ -7,6 +7,9 @@ concurrency:
   group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+env:
+  FLUTTER_DART_DEFINE_FILE: ${{ github.event.pull_request.head.ref == 'release' && 'dart_defines/production.json' || 'dart_defines/staging.json' }}
+
 jobs:
   setup:
     name: setup
@@ -49,7 +52,7 @@ jobs:
  
       - name: Build app bundle
         working-directory: mobile
-        run: mise exec -- flutter build appbundle --debug
+        run: mise exec -- flutter build appbundle --debug --dart-define-from-file="$FLUTTER_DART_DEFINE_FILE"
 
   build-ios:
     needs: setup
@@ -64,4 +67,4 @@ jobs:
 
       - name: Build iOS
         working-directory: mobile
-        run: mise exec -- flutter build ios --release --no-codesign
+        run: mise exec -- flutter build ios --release --no-codesign --dart-define-from-file="$FLUTTER_DART_DEFINE_FILE"
