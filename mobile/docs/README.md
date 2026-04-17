@@ -1,31 +1,57 @@
 # mobile docs
 
 このディレクトリには、mobile 領域の永続的な知識を置きます。
+AI エージェントおよび実装者の入口として、まずこのファイルから各規約へ遷移してください。
 
-## 置くべき内容
+## ドキュメント一覧
 
-- ユーザージャーニー
-- 画面一覧
-- ナビゲーションルール
-- backend API の利用前提
-- analytics と観測要件
-- デザイン方針とトークン定義（`DESIGN.md`）
-- `matchmaking-mvp.md` のような機能別テンプレート
+| ファイル | 概要 |
+| --- | --- |
+| `architecture.md` | レイヤ責務と依存方向、Presentation/Domain/Data の設計ルール |
+| `directory_structure.md` | `lib/` 配下および `test/` の具体的なディレクトリ配置ルール |
+| `dart_coding_rule.md` | Dart / Widget / Riverpod / l10n / BuildContext の書き方規約 |
+| `error_handling.md` | レイヤ別のエラー処理方針と例外型（骨格） |
+| `flutter_review_rule.md` | AI レビュー時の重点観点とチェック項目 |
+| `test_conventions.md` | テストの配置・命名・モック・非同期検証の規約 |
+| `package_overview.md` | `pubspec.yaml` に含まれる主要パッケージの用途一覧 |
+| `matchmaking-mvp.md` | マッチメイキング MVP の mobile 観点仕様 |
+| `feature_template.md` | 機能ドキュメントの共通テンプレート |
+| `DESIGN.md` | デザイン方針とトークン定義 |
 
-## MVP 機能に対する mobile の責務
 
-### ログイン
+## 置くべき内容（ステータス）
 
-- メールアドレスとパスワード入力画面を提供する
-- 成功時の遷移先と失敗時の表示方針を定義する
-- エラー文言は過剰な情報を漏らさない
+| 項目 | ステータス | 配置先 |
+| --- | --- | --- |
+| ユーザージャーニー | TODO | `docs/` 直下に追加予定 |
+| 画面一覧 | TODO | `docs/` 直下に追加予定 |
+| ナビゲーションルール | WIP | `directory_structure.md` の `core/routing/` 節 |
+| backend API の利用前提 | TODO | `docs/` 直下に追加予定 |
+| analytics と観測要件 | TODO（骨格あり） | 下記「analytics と観測」節 |
+| 機能別仕様 | 随時 | `matchmaking-mvp.md` 等、feature ごと |
 
-### マッチメイキング
+## analytics と観測
 
-- 参加導線、参加状態、マッチ結果表示を設計する
-- マッチ未成立や待機中の状態も定義する
+> ステータス: 骨格のみ。詳細は導入時に別ドキュメント化する。TODO。
 
-### チャット機能
+- event 命名規約は TBD（snake_case 推奨）
+- MVP で最低限計測したい event:
+  - アプリ起動
+  - ログイン成功 / 失敗
+  - マッチ参加
+  - マッチ結果表示（成立 / 未成立）
+  - チャット開始
+- 実装 package / SDK は未定。決定時にこのセクションを差し替える。
 
-- マッチ成立後にチャットへ自然に遷移できる導線を用意する
-- 初回メッセージ前後の UI 状態を定義する
+## Makefile の主要コマンド
+
+`mobile/Makefile` を正とします。主要な target のみ抜粋:
+
+| target | 用途 |
+| --- | --- |
+| `make setup` | `mise trust` と Flutter 依存の再導入 |
+| `make clean` | toolchain と `flutter pub get` の再実行 |
+| `make run ENV=<dev\|staging\|production>` | `dart-define-from-file` 付きでアプリを起動 |
+| `make format-check` | `dart format` の差分チェック（生成物は除外） |
+
+build_runner / テスト実行の target は未整備（TODO）。現状は `flutter pub run build_runner build --delete-conflicting-outputs` や `flutter test` を直接実行する。

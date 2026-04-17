@@ -1,10 +1,12 @@
-# マッチメイキングMVPテンプレート
+# マッチメイキング MVP（mobile 観点）
 
-この文書は、mobile 観点でマッチメイキング MVP を定義するためのテンプレートです。
+mobile 観点でマッチメイキング MVP を定義するドキュメントです。
+共通テンプレートは `feature_template.md` を参照してください。
 
 ## 1. このタスクの目的
 
-- 例: ユーザーが迷わずマッチ参加できる導線を作る
+- ユーザーが迷わずマッチ参加できる導線を作る
+- マッチ成立 / 未成立 / 待機中の状態を明示する
 
 ## 2. 今回の担当領域
 
@@ -13,6 +15,7 @@
 ## 3. 今回編集してよい範囲
 
 - `mobile/` 配下のみ
+- backend / ml への要求は `mobile/docs/` に記録する
 
 ## 4. 参照する共通 docs
 
@@ -25,41 +28,39 @@
 
 - 参加導線
 - 待機状態
-- マッチ結果表示
+- マッチ結果表示（成立 / 未成立）
 
 ## 6. 画面・状態
 
-- 対象画面:
-- loading 状態:
-- empty 状態:
-- failure 状態:
-- success 状態:
+- 対象画面: TODO（マッチ参加画面、マッチ結果画面）
+- loading 状態: TODO
+- empty 状態: TODO
+- failure 状態: TODO
+- success 状態: TODO
 
 ## 7. backend への依存
 
-- 必要な API:
-- 必要な response:
-- 未確定事項:
+- 必要な API: TODO
+- 必要な response: TODO
+- 未確定事項: TODO
 
 ## 8. 今回やらないこと
 
-- 例: 推薦理由の表示
-- 例: 詳細な最適化UI
+- 推薦理由の表示
+- 詳細な最適化 UI
+- マッチング精度の調整（ml 担当）
 
-## 9. Codex に渡すプロンプト草案
+## 9. エージェントに渡す指示の骨子
 
 ```text
-今回は mobile タスクです。
-編集可能なのは mobile/ 配下のみです。
-
 前提:
 - マッチメイキングの MVP は完全ランダムです
-- 仕様は mobile/docs/matchmaking-mvp.md と docs/MVP_SCOPE.md を正としてください
-- backend と ml は別担当です
+- 仕様は mobile/docs/matchmaking-mvp.md と docs/MVP_SCOPE.md を正とする
+- backend と ml は別担当
 
 やってほしいこと:
 1. mobile/docs/matchmaking-mvp.md を必要に応じて更新する
-2. mobile/src/ に必要な画面設計または実装骨格を追加する
+2. mobile/lib/ に必要な画面設計または実装骨格を追加する
 3. backend への依存があれば mobile/docs/ に記録する
 4. backend/ と ml/ は編集しない
 ```

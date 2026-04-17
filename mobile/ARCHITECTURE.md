@@ -27,10 +27,22 @@
 
 ## 想定構成
 
+Flutter プロジェクトの慣習に従い、実装コードは `lib/` 配下に置きます。
+詳細なディレクトリ配置ルールは `docs/directory_structure.md` を参照してください。
+レイヤ責務と依存方向は `docs/architecture.md` を正とします。
+
 ```text
 mobile/
   AGENTS.md
   ARCHITECTURE.md
   docs/
-  src/
+  assets/
+  dart_defines/
+  lib/
+    di/
+    core/
+    data/
+    domain/
+    presentation/
+  test/
 ```

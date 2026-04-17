@@ -1,3 +1,8 @@
+Please also reference the following rules as needed. The list below is provided in TOON format, and `@` stands for the project root directory.
+
+rules[1]{path}:
+  @.opencode/memories/code_review_rule.md
+
 # overview.md
 
 このファイルは、RuleSync 管理上の正本です。

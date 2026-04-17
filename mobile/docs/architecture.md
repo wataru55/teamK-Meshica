@@ -5,11 +5,23 @@
 このドキュメントは、Flutter モバイルアプリの標準アーキテクチャと実装ルールを定義するためのものです。
 機能追加や改修時は、本ドキュメントのレイヤ責務と依存方向を原則として扱います。
 
+具体的なディレクトリ配置は `docs/directory_structure.md` を、Dart / Widget の書き方規約は `docs/dart_coding_rule.md` を参照してください。
+
+## 用語
+
+| 用語 | 意味 |
+| --- | --- |
+| API 契約モデル | `Connect / Protobuf` の生成型。`Data` 層でのみ扱う外部契約の表現 |
+| DomainModel | アプリ内部の正規モデル。`Domain` 層で定義し、`Data` / `Presentation` から参照してよい |
+| State（PageState） | View が描画に必要な値を保持する不変オブジェクト。基本は画面単位で定義する |
+| Controller | Riverpod の `Notifier` / `AsyncNotifier`。UseCase を呼び、State を更新する |
+
 ## 全体構成
 
 ![Architecture](./architecture_fig.jpg)
 
 本アプリは `Presentation` `Domain` `Data` の 3 層で構成します。
+図は補助情報であり、本文と齟齬がある場合は本文を正とします。
 
 - 処理の主な流れは `View -> Controller -> UseCase -> Repository -> ApiService` とする
 - データの主な流れは `Request Contract Model -> ApiService -> Response Contract Model -> DomainModel -> State -> View` とする
@@ -50,6 +62,7 @@
 - `State` を監視して描画する
 - ユーザー操作を `Controller` に伝える
 - 業務ロジック、API 契約モデルの変換、Repository 呼び出しは持たない
+- Widget の選択（`StatelessWidget` / `ConsumerWidget` / `HookConsumerWidget` / `HookWidget`）は `docs/dart_coding_rule.md` を参照する
 
 #### Controller
 
@@ -112,60 +125,13 @@
 詳細な配置ルールは `docs/directory_structure.md` を参照してください。
 
 ```text
-.
-├── assets/
-├── lib/
-│   ├── di/
-│   ├── core/
-│   ├── data/
-│   ├── domain/
-│   └── presentation/
-└── test/
-```
-
-```text
 lib/
-  di/
-    provider_overrides.dart
-    prod_overrides.dart
-    mock_overrides.dart
-  core/
-    config/
-    constant/
-    routing/
-    exception/
-    theme/
-  data/
-    service/
-      connect/
-        generated/
-      providers.dart
-    repository_impl/
-  domain/
-    repository_interface/
-      providers.dart
-    model/
-    usecase/
-      providers.dart
-  presentation/
-    components/
-    shared/
-    pages/
+  di/            # Provider override を集約する composition root
+  core/          # アプリ横断の共通機能（業務知識を持たない）
+  data/          # 外部 I/O、API 契約モデル、Repository 実装
+  domain/        # 業務ルール、UseCase、Repository interface、DomainModel
+  presentation/  # UI、画面状態、共有 UI
 ```
-
-方針:
-
-- `di` はレイヤではなく、Provider override を使った実装結線を集約する composition root とする
-- `core` にはアプリ横断の共通機能を置く
-- `core/config` には環境設定や flavor などのアプリ基盤設定を置く
-- `core/constant` にはアプリ全体で共有する定数のみを置く
-- `data` `domain` `presentation` はレイヤに対応させる
-- Provider 定義は層ルートではなく、`service` `repository_interface` `usecase` など責務に近い配下へ置く
-- 実装との結線やビルド種別ごとの差し替えは `di/` に集約し、`main.dart` に override を並べすぎない
-- `presentation/pages` 配下に画面単位の実装をまとめる
-- 複数画面で共有する presentation 用 state は `presentation/shared` に置く
-- `assets/` と `test/` は Flutter の標準構成に合わせて `lib/` の外に置く
-- `enum` と `extension` は共通ディレクトリへ集約せず、関心ごとの近い場所へ置く
 
 ## 実装ルール
 
@@ -212,7 +178,4 @@ lib/
 - モックビルドで使う fake Repository は `ApiService` を呼ばなくてよい
 - `test/` でのテストには `mockito` を用いる
 - Widget / Controller / UseCase のテストでは Repository を mock 化し、Repository impl のテストでは ApiService を mock 化する
-
-
-mock に差し替える場合は、Riverpod の Provider override により `UserRepository` interface の実装を fake / mock に置き換える。
-    
+- mock / fake への差し替えは、Riverpod の Provider override により Repository interface の実装を置き換える形で行う

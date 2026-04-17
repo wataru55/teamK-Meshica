@@ -80,6 +80,8 @@
 - `--dart-define-from-file` で読み込む環境別 JSON を配置する
 - `dev.json` `staging.json` `production.json` を Git 管理する
 - 秘密情報は置かず、アプリ起動に必要な非秘密設定だけを置く
+- Dart 側からは `core/config/` が `String.fromEnvironment` などでラップして読み出す。
+  `dart_defines/` は値の入れ物、`core/config/` は Dart 向けの型付きアクセス層という責務分担とする
 
 ### `test/`
 
@@ -112,11 +114,17 @@
 
 主な配置先:
 
-- `config/`: 環境設定、flavor、アプリ基盤の設定値
+- `config/`: 環境設定、flavor、アプリ基盤の設定値。`dart_defines/` の JSON 値を Dart から型付きで読むラッパを置く
 - `constant/`: アプリ全体で共有する定数
 - `routing/`: 画面遷移、ルート定義
-- `exception/`: 共通例外、失敗表現
+- `exception/`: 共通例外、失敗表現（詳細は `error_handling.md`）
 - `theme/`: ThemeData、カラー、タイポグラフィ
+
+`routing/` の運用ルール:
+
+- `go_router` を使う。ルートは `go_router_builder` の `TypedGoRoute` で定義する。
+- 画面 Widget から URL 文字列を直接組み立てない。型付きルートクラス経由で遷移する。
+- ルート定義は `core/routing/` に集約し、各 `presentation/pages/<page>/` からは参照のみ行う。
 
 補足:
 
