@@ -1,0 +1,40 @@
+part of 'app_router.dart';
+
+// メインタブ配下で表示する実ルート群。
+// シェル/ブランチ定義とは分離して、画面ルートだけをここに集約する。
+class HistoryTabRoute extends GoRouteData with $HistoryTabRoute {
+  const HistoryTabRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const HistoryPage();
+  }
+}
+
+class HomeTabRoute extends GoRouteData with $HomeTabRoute {
+  const HomeTabRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const HomePage();
+  }
+}
+
+class ProfileTabRoute extends GoRouteData with $ProfileTabRoute {
+  const ProfileTabRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const ProfilePage();
+  }
+}
+
+// ホーム配下の詳細導線。
+class MatchmakingRoute extends GoRouteData with $MatchmakingRoute {
+  const MatchmakingRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const MatchmakingPage();
+  }
+}
