@@ -106,7 +106,7 @@
 
 マッチメイキングのような機能を始めるときは、いきなり実装依頼を投げず、担当領域のテンプレートを先に埋めます。
 
-- `mobile` を担当するなら `mobile/docs/matchmaking-mvp.md`
+- `mobile` を担当するなら `mobile/docs/design-doc/matchmaking-mvp.md`
 - `backend` を担当するなら `backend/docs/matchmaking-mvp.md`
 - `ml` を担当するなら `ml/docs/matchmaking-mvp.md`
 

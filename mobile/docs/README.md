@@ -3,6 +3,8 @@
 このディレクトリには、mobile 領域の永続的な知識を置きます。
 AI エージェントおよび実装者の入口として、まずこのファイルから各規約へ遷移してください。
 
+機能ごとのデザインドックは `design-doc/` 配下に置きます。
+
 ## ドキュメント一覧
 
 | ファイル | 概要 |
@@ -14,7 +16,8 @@ AI エージェントおよび実装者の入口として、まずこのファ�
 | `flutter_review_rule.md` | AI レビュー時の重点観点とチェック項目 |
 | `test_conventions.md` | テストの配置・命名・モック・非同期検証の規約 |
 | `package_overview.md` | `pubspec.yaml` に含まれる主要パッケージの用途一覧 |
-| `matchmaking-mvp.md` | マッチメイキング MVP の mobile 観点仕様 |
+| `design-doc/matchmaking-mvp.md` | マッチメイキング MVP の mobile 観点仕様 |
+| `design-doc/profile.md` | プロフィール画面の mobile 観点仕様 |
 | `feature_template.md` | 機能ドキュメントの共通テンプレート |
 | `DESIGN.md` | デザイン方針とトークン定義 |
 
@@ -28,7 +31,7 @@ AI エージェントおよび実装者の入口として、まずこのファ�
 | ナビゲーションルール | WIP | `directory_structure.md` の `core/routing/` 節 |
 | backend API の利用前提 | TODO | `docs/` 直下に追加予定 |
 | analytics と観測要件 | TODO（骨格あり） | 下記「analytics と観測」節 |
-| 機能別仕様 | 随時 | `matchmaking-mvp.md` 等、feature ごと |
+| 機能別仕様 | 随時 | `design-doc/` 配下 |
 
 ## analytics と観測
 

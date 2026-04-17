@@ -1,7 +1,7 @@
 # 機能ドキュメントテンプレート
 
 mobile 観点で機能仕様を記述する際の共通テンプレートです。
-機能ごとに `mobile/docs/<feature>.md` としてコピーして使います。
+機能ごとに `mobile/docs/design-doc/<feature>.md` としてコピーして使います。
 
 ## 1. このタスクの目的
 
@@ -19,10 +19,10 @@ mobile 観点で機能仕様を記述する際の共通テンプレートです�
 
 ## 4. 参照する共通 docs
 
-- `../AGENTS.md`
-- `../ARCHITECTURE.md`
-- `../../docs/MVP_SCOPE.md`
-- `../../docs/product-specs/<該当仕様>.md`
+- `../../AGENTS.md`
+- `../../ARCHITECTURE.md`
+- `../../../docs/MVP_SCOPE.md`
+- `../../../docs/product-specs/<該当仕様>.md`
 
 ## 5. 今回扱う機能範囲
 
@@ -52,12 +52,12 @@ mobile 観点で機能仕様を記述する際の共通テンプレートです�
 
 ```text
 前提:
-- 本機能の仕様は mobile/docs/<feature>.md と docs/MVP_SCOPE.md を正とする
+- 本機能の仕様は mobile/docs/design-doc/<feature>.md と docs/MVP_SCOPE.md を正とする
 - 編集可能なのは mobile/ 配下のみ
 - backend / ml は別担当
 
 やってほしいこと:
-1. mobile/docs/<feature>.md を必要に応じて更新する
+1. mobile/docs/design-doc/<feature>.md を必要に応じて更新する
 2. mobile/lib/ に必要な画面設計または実装骨格を追加する
 3. 他領域への依存があれば mobile/docs/ に記録する
 4. backend/ と ml/ は編集しない

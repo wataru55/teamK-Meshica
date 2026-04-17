@@ -1,7 +1,7 @@
 # マッチメイキング MVP（mobile 観点）
 
 mobile 観点でマッチメイキング MVP を定義するドキュメントです。
-共通テンプレートは `feature_template.md` を参照してください。
+共通テンプレートは `../feature_template.md` を参照してください。
 
 ## 1. このタスクの目的
 
@@ -19,10 +19,10 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 
 ## 4. 参照する共通 docs
 
-- `../AGENTS.md`
-- `../ARCHITECTURE.md`
-- `../../docs/MVP_SCOPE.md`
-- `../../docs/product-specs/mvp-core-flows.md`
+- `../../AGENTS.md`
+- `../../ARCHITECTURE.md`
+- `../../../docs/MVP_SCOPE.md`
+- `../../../docs/product-specs/mvp-core-flows.md`
 
 ## 5. 今回扱う機能範囲
 
@@ -55,11 +55,11 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 ```text
 前提:
 - マッチメイキングの MVP は完全ランダムです
-- 仕様は mobile/docs/matchmaking-mvp.md と docs/MVP_SCOPE.md を正とする
+- 仕様は mobile/docs/design-doc/matchmaking-mvp.md と docs/MVP_SCOPE.md を正とする
 - backend と ml は別担当
 
 やってほしいこと:
-1. mobile/docs/matchmaking-mvp.md を必要に応じて更新する
+1. mobile/docs/design-doc/matchmaking-mvp.md を必要に応じて更新する
 2. mobile/lib/ に必要な画面設計または実装骨格を追加する
 3. backend への依存があれば mobile/docs/ に記録する
 4. backend/ と ml/ は編集しない
