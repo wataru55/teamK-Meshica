@@ -1,0 +1,143 @@
+name: Build And Push Container Images
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Specify the ECR environment suffix.
+        required: true
+        default: dev
+        type: string
+      build_target:
+        description: Branch or tag name to build, for example main, develop, v1.0.0.
+        required: true
+        default: main
+        type: string
+      push_python:
+        description: Build and push the Python image.
+        required: true
+        default: true
+        type: boolean
+      push_go:
+        description: Build and push the Go image.
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Inputs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure at least one image is selected
+        run: |
+          if [ "${{ inputs.push_python }}" != "true" ] && [ "${{ inputs.push_go }}" != "true" ]; then
+            echo "Select at least one image target."
+            exit 1
+          fi
+
+  python-image:
+    name: Build And Push Python Image
+    needs: validate
+    if: ${{ inputs.push_python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.build_target }}
+
+      - name: Get image tag
+        id: get-image-tag
+        run: |
+          short_commit_id="$(git rev-parse --short HEAD)"
+          ref="$(echo "${{ inputs.build_target }}" | sed -e 's/\//-/g')"
+          echo "image-tag=${ref}-${short_commit_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Assume role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_ARN_TO_PUSH_IMAGE }}
+          aws-region: ap-northeast-1
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./deploy/python/Dockerfile
+          push: false
+          load: true
+          tags: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}
+
+      - name: Run Dockle security scan
+        uses: erzz/dockle-action@v1
+        with:
+          image: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}
+          failure-threshold: high
+          exit-code: 1
+          accept-keys: KEY_SHA512
+          accept-filenames: usr/share/zoneinfo/zone.tab,usr/share/zoneinfo/zone1970.tab,usr/share/zoneinfo/iso3166.tab,usr/share/zoneinfo/leapseconds
+
+      - name: Push image to Amazon ECR
+        run: |
+          docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}"
+
+  go-image:
+    name: Build And Push Go Image
+    needs: validate
+    if: ${{ inputs.push_go }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.build_target }}
+
+      - name: Get image tag
+        id: get-image-tag
+        run: |
+          short_commit_id="$(git rev-parse --short HEAD)"
+          ref="$(echo "${{ inputs.build_target }}" | sed -e 's/\//-/g')"
+          echo "image-tag=${ref}-${short_commit_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Assume role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_ARN_TO_PUSH_IMAGE }}
+          aws-region: ap-northeast-1
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./deploy/go/Dockerfile
+          push: false
+          load: true
+          tags: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-image-tag.outputs.image-tag }}
+
+      - name: Run Dockle security scan
+        uses: erzz/dockle-action@v1
+        with:
+          image: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-image-tag.outputs.image-tag }}
+          failure-threshold: high
+          exit-code: 1
+          accept-keys: KEY_SHA512
+          accept-filenames: usr/share/zoneinfo/zone.tab,usr/share/zoneinfo/zone1970.tab,usr/share/zoneinfo/iso3166.tab,usr/share/zoneinfo/leapseconds
+
+      - name: Push image to Amazon ECR
+        run: |
+          docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-image-tag.outputs.image-tag }}"
