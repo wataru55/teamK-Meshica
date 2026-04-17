@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+
+@immutable
+class AppColorTokens extends ThemeExtension<AppColorTokens> {
+  const AppColorTokens({
+    required this.brandPrimary,
+    required this.onBrandPrimary,
+    required this.backgroundBase,
+    required this.backgroundTop,
+    required this.backgroundBottom,
+    required this.surfaceMuted,
+    required this.surfaceBorder,
+    required this.heading,
+    required this.fieldHint,
+    required this.fieldIcon,
+    required this.accent,
+    required this.heroGlow,
+    required this.heroHaloInner,
+    required this.heroHaloMiddle,
+  });
+
+  static const light = AppColorTokens(
+    brandPrimary: Color(0xFF2D8C3C),
+    onBrandPrimary: Color(0xFFF7F3E8),
+    backgroundBase: Color(0xFFFBF6EE),
+    backgroundTop: Color(0xFFFDF9F2),
+    backgroundBottom: Color(0xFFF6EEDF),
+    surfaceMuted: Color(0xFFF1E7D8),
+    surfaceBorder: Color(0xFFE8D9C3),
+    heading: Color(0xFF3F3426),
+    fieldHint: Color(0x8C7A6954),
+    fieldIcon: Color(0xFF8D745B),
+    accent: Color(0xFFC96F4A),
+    heroGlow: Color(0xFFE3A06E),
+    heroHaloInner: Color(0xFFF7E8CC),
+    heroHaloMiddle: Color(0xFFFCF2DF),
+  );
+
+  final Color brandPrimary;
+  final Color onBrandPrimary;
+  final Color backgroundBase;
+  final Color backgroundTop;
+  final Color backgroundBottom;
+  final Color surfaceMuted;
+  final Color surfaceBorder;
+  final Color heading;
+  final Color fieldHint;
+  final Color fieldIcon;
+  final Color accent;
+  final Color heroGlow;
+  final Color heroHaloInner;
+  final Color heroHaloMiddle;
+
+  @override
+  AppColorTokens copyWith({
+    Color? brandPrimary,
+    Color? onBrandPrimary,
+    Color? backgroundBase,
+    Color? backgroundTop,
+    Color? backgroundBottom,
+    Color? surfaceMuted,
+    Color? surfaceBorder,
+    Color? heading,
+    Color? fieldHint,
+    Color? fieldIcon,
+    Color? accent,
+    Color? heroGlow,
+    Color? heroHaloInner,
+    Color? heroHaloMiddle,
+  }) {
+    return AppColorTokens(
+      brandPrimary: brandPrimary ?? this.brandPrimary,
+      onBrandPrimary: onBrandPrimary ?? this.onBrandPrimary,
+      backgroundBase: backgroundBase ?? this.backgroundBase,
+      backgroundTop: backgroundTop ?? this.backgroundTop,
+      backgroundBottom: backgroundBottom ?? this.backgroundBottom,
+      surfaceMuted: surfaceMuted ?? this.surfaceMuted,
+      surfaceBorder: surfaceBorder ?? this.surfaceBorder,
+      heading: heading ?? this.heading,
+      fieldHint: fieldHint ?? this.fieldHint,
+      fieldIcon: fieldIcon ?? this.fieldIcon,
+      accent: accent ?? this.accent,
+      heroGlow: heroGlow ?? this.heroGlow,
+      heroHaloInner: heroHaloInner ?? this.heroHaloInner,
+      heroHaloMiddle: heroHaloMiddle ?? this.heroHaloMiddle,
+    );
+  }
+
+  @override
+  AppColorTokens lerp(
+    covariant ThemeExtension<AppColorTokens>? other,
+    double t,
+  ) {
+    if (other is! AppColorTokens) {
+      return this;
+    }
+
+    return AppColorTokens(
+      brandPrimary: Color.lerp(brandPrimary, other.brandPrimary, t)!,
+      onBrandPrimary: Color.lerp(onBrandPrimary, other.onBrandPrimary, t)!,
+      backgroundBase: Color.lerp(backgroundBase, other.backgroundBase, t)!,
+      backgroundTop: Color.lerp(backgroundTop, other.backgroundTop, t)!,
+      backgroundBottom: Color.lerp(
+        backgroundBottom,
+        other.backgroundBottom,
+        t,
+      )!,
+      surfaceMuted: Color.lerp(surfaceMuted, other.surfaceMuted, t)!,
+      surfaceBorder: Color.lerp(surfaceBorder, other.surfaceBorder, t)!,
+      heading: Color.lerp(heading, other.heading, t)!,
+      fieldHint: Color.lerp(fieldHint, other.fieldHint, t)!,
+      fieldIcon: Color.lerp(fieldIcon, other.fieldIcon, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      heroGlow: Color.lerp(heroGlow, other.heroGlow, t)!,
+      heroHaloInner: Color.lerp(heroHaloInner, other.heroHaloInner, t)!,
+      heroHaloMiddle: Color.lerp(heroHaloMiddle, other.heroHaloMiddle, t)!,
+    );
+  }
+}
+
+extension AppThemeContext on BuildContext {
+  AppColorTokens get appColors {
+    final extension = Theme.of(this).extension<AppColorTokens>();
+    assert(
+      extension != null,
+      'AppColorTokens is not available in the current theme.',
+    );
+    return extension!;
+  }
+}

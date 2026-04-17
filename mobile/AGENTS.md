@@ -36,6 +36,7 @@
 - 重要な selector、analytics event、observable state を明示する
 - 他領域への API 要求は prompt ではなく docs に残す
 - 単一領域タスクでは `mobile/` 配下だけを編集する
+- UI の実装を行うときは、必ず `mobile/docs/DESIGN.md` を参照する
 
 ## まず読むもの
 

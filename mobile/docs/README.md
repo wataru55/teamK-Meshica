@@ -9,6 +9,7 @@
 - ナビゲーションルール
 - backend API の利用前提
 - analytics と観測要件
+- デザイン方針とトークン定義（`DESIGN.md`）
 - `matchmaking-mvp.md` のような機能別テンプレート
 
 ## MVP 機能に対する mobile の責務
