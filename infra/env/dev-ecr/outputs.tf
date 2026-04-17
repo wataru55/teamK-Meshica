@@ -8,6 +8,26 @@ output "ecr_repository_url" {
   value       = module.ecr_web.repository_url
 }
 
+output "ecr_python_repository_arn" {
+  description = "Python ECR Repository ARN"
+  value       = module.ecr_python.repository_arn
+}
+
+output "ecr_python_repository_url" {
+  description = "Python ECR Repository URL"
+  value       = module.ecr_python.repository_url
+}
+
+output "ecr_go_repository_arn" {
+  description = "Go ECR Repository ARN"
+  value       = module.ecr_go.repository_arn
+}
+
+output "ecr_go_repository_url" {
+  description = "Go ECR Repository URL"
+  value       = module.ecr_go.repository_url
+}
+
 output "github_actions_role_arn" {
   description = "GitHub Actions から Assume する IAM ロールの ARN"
   value       = module.github_actions_role.iam_role_arn

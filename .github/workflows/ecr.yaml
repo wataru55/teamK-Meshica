@@ -11,7 +11,7 @@ on:
       build_target:
         description: Branch or tag name to build, for example main, develop, v1.0.0.
         required: true
-        default: main
+        default: develop
         type: string
       push_python:
         description: Build and push the Python image.
