@@ -1,0 +1,170 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
+import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+
+/// Figma の画像アイコンをもとにした共通のプロフィール画像コンポーネント。
+///
+/// 円形の画像に淡いフレームと影をつけ、一覧やプロフィール導線で
+/// 再利用しやすいよう `size` と `imageUrl` のみを公開する。
+class ProfileImageIcon extends StatelessWidget {
+  const ProfileImageIcon({
+    required this.size,
+    required this.imageUrl,
+    super.key,
+  });
+
+  static const _figmaReferenceSize = 120.0;
+
+  final double size;
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final frameWidth = _scaleFromFigma(4);
+    final imageInset = _scaleFromFigma(4);
+    final loadingIndicatorSize = math.max(18.0, size * 0.28);
+
+    return SizedBox.square(
+      dimension: size,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: colors.backgroundTop, width: frameWidth),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: _scaleFromFigma(25),
+              offset: Offset(0, _scaleFromFigma(20)),
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: _scaleFromFigma(10),
+              offset: Offset(0, _scaleFromFigma(8)),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(imageInset),
+          child: ClipOval(
+            child: Image.network(
+              imageUrl,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) {
+                  return child;
+                }
+
+                return ColoredBox(
+                  color: colors.surfaceMuted,
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: loadingIndicatorSize,
+                      child: CircularProgressIndicator(
+                        strokeWidth: math.max(2.0, size * 0.03),
+                        valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
+                      ),
+                    ),
+                  ),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) {
+                return ColoredBox(
+                  color: colors.surfaceMuted,
+                  child: Icon(
+                    Icons.person_rounded,
+                    size: size * 0.44,
+                    color: colors.fieldIcon,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  double _scaleFromFigma(double value) {
+    return math.max(1.0, size * (value / _figmaReferenceSize));
+  }
+}
+
+// Previews
+
+class _ProfileImageIconPreviewFrame extends StatelessWidget {
+  const _ProfileImageIconPreviewFrame({
+    required this.child,
+    required this.description,
+  });
+
+  final Widget child;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Scaffold(
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [colors.backgroundTop, colors.backgroundBottom],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    child,
+                    const SizedBox(height: 24),
+                    Text(
+                      description,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _previewImageUrl =
+    'http://localhost:3845/assets/e109cc558de24b372a74046922a1c3d58cca34a9.png';
+
+@Preview(name: 'Profile Image Icon')
+Widget profileImageIconPreview() {
+  return MaterialApp(
+    theme: AppTheme.light(),
+    home: const _ProfileImageIconPreviewFrame(
+      description: 'Figma で選択した画像アイコンを共通コンポーネント化した状態です。',
+      child: ProfileImageIcon(size: 120, imageUrl: _previewImageUrl),
+    ),
+  );
+}
+
+@Preview(name: 'Profile Image Icon Small')
+Widget profileImageIconSmallPreview() {
+  return MaterialApp(
+    theme: AppTheme.light(),
+    home: const _ProfileImageIconPreviewFrame(
+      description: '一覧やカード内でも使いやすいように小さいサイズでも確認できます。',
+      child: ProfileImageIcon(size: 64, imageUrl: _previewImageUrl),
+    ),
+  );
+}

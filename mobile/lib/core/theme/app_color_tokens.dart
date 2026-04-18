@@ -17,6 +17,8 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.heroGlow,
     required this.heroHaloInner,
     required this.heroHaloMiddle,
+    required this.statusDangerSurface,
+    required this.statusDangerForeground,
   });
 
   static const light = AppColorTokens(
@@ -34,6 +36,8 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     heroGlow: Color(0xFFE3A06E),
     heroHaloInner: Color(0xFFF7E8CC),
     heroHaloMiddle: Color(0xFFFCF2DF),
+    statusDangerSurface: Color(0xFFFFDAD6),
+    statusDangerForeground: Color(0xFFBA1A1A),
   );
 
   final Color brandPrimary;
@@ -50,6 +54,8 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color heroGlow;
   final Color heroHaloInner;
   final Color heroHaloMiddle;
+  final Color statusDangerSurface;
+  final Color statusDangerForeground;
 
   @override
   AppColorTokens copyWith({
@@ -67,6 +73,8 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? heroGlow,
     Color? heroHaloInner,
     Color? heroHaloMiddle,
+    Color? statusDangerSurface,
+    Color? statusDangerForeground,
   }) {
     return AppColorTokens(
       brandPrimary: brandPrimary ?? this.brandPrimary,
@@ -83,6 +91,9 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       heroGlow: heroGlow ?? this.heroGlow,
       heroHaloInner: heroHaloInner ?? this.heroHaloInner,
       heroHaloMiddle: heroHaloMiddle ?? this.heroHaloMiddle,
+      statusDangerSurface: statusDangerSurface ?? this.statusDangerSurface,
+      statusDangerForeground:
+          statusDangerForeground ?? this.statusDangerForeground,
     );
   }
 
@@ -114,6 +125,16 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       heroGlow: Color.lerp(heroGlow, other.heroGlow, t)!,
       heroHaloInner: Color.lerp(heroHaloInner, other.heroHaloInner, t)!,
       heroHaloMiddle: Color.lerp(heroHaloMiddle, other.heroHaloMiddle, t)!,
+      statusDangerSurface: Color.lerp(
+        statusDangerSurface,
+        other.statusDangerSurface,
+        t,
+      )!,
+      statusDangerForeground: Color.lerp(
+        statusDangerForeground,
+        other.statusDangerForeground,
+        t,
+      )!,
     );
   }
 }

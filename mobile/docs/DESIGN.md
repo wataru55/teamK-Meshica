@@ -37,6 +37,8 @@
 | `heroGlow` | `#E3A06E` | 背景グロー表現 |
 | `heroHaloInner` | `#F7E8CC` | ヒーロー画像内側ハロー |
 | `heroHaloMiddle` | `#FCF2DF` | ヒーロー画像中間ハロー |
+| `statusDangerSurface` | `#FFDAD6` | 警告ダイアログや危険状態アイコンの背景 |
+| `statusDangerForeground` | `#BA1A1A` | 警告アイコンや危険状態の強調色 |
 
 ## 印象設計
 
@@ -158,6 +160,7 @@
 - 画面固有の色を直接書かず、まず `AppColorTokens` へ寄せる
 - 共通の見た目変更は `AppTheme` で吸収し、個別 Widget での上書きを増やしすぎない
 - 新しい画面を作るときも、CTA・入力欄・見出しは既存テーマを優先利用する
+- AppColorTokensに色を追加する場合、DESIGN.mdのカラートークン表にも合わせて追加する
 - 本文コンテンツの horizontal padding は、特別な理由がない限り `24` から外さない
 - 単一行入力は `InputDecorationTheme` で吸収し、画面ごとの独自装飾を増やしすぎない
 - 複数行入力やプロフィール編集系の入力は、必要なら共通 Widget 化を前提に見た目を揃える
