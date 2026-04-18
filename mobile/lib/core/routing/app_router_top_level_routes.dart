@@ -1,6 +1,17 @@
 part of 'app_router.dart';
 
-// メインシェル外で使う詳細導線（チャット・プロフィール）をまとめる。
+// メインシェルの外側にあるトップレベル導線。
+// タブ起点を問わず到達できる独立ページをここに集約する。
+@TypedGoRoute<LoginRoute>(path: AppRoutePaths.login)
+class LoginRoute extends GoRouteData with $LoginRoute {
+  const LoginRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const LoginPage();
+  }
+}
+
 @TypedGoRoute<GroupChatRoute>(path: '${AppRoutePaths.chat}/:groupId')
 class GroupChatRoute extends GoRouteData with $GroupChatRoute {
   const GroupChatRoute({required this.groupId});
@@ -13,12 +24,7 @@ class GroupChatRoute extends GoRouteData with $GroupChatRoute {
   }
 }
 
-@TypedGoRoute<UserProfileRoute>(
-  path: '${AppRoutePaths.profile}/:userId',
-  routes: <TypedRoute<RouteData>>[
-    TypedGoRoute<ProfileEditRoute>(path: AppRoutePaths.profileEditSegment),
-  ],
-)
+@TypedGoRoute<UserProfileRoute>(path: '${AppRoutePaths.profile}/:userId')
 class UserProfileRoute extends GoRouteData with $UserProfileRoute {
   const UserProfileRoute({required this.userId});
 
@@ -27,16 +33,5 @@ class UserProfileRoute extends GoRouteData with $UserProfileRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ProfilePage(userId: userId, canEdit: false);
-  }
-}
-
-class ProfileEditRoute extends GoRouteData with $ProfileEditRoute {
-  const ProfileEditRoute({required this.userId});
-
-  final String userId;
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const ProfileEditPage();
   }
 }

@@ -23,7 +23,14 @@ part of 'app_router.dart';
     ),
     TypedStatefulShellBranch<ProfileTabBranchData>(
       routes: <TypedRoute<RouteData>>[
-        TypedGoRoute<ProfileTabRoute>(path: AppRoutePaths.profile),
+        TypedGoRoute<ProfileTabRoute>(
+          path: AppRoutePaths.profile,
+          routes: <TypedRoute<RouteData>>[
+            TypedGoRoute<ProfileEditRoute>(
+              path: AppRoutePaths.profileEditSegment,
+            ),
+          ],
+        ),
       ],
     ),
   ],

@@ -66,6 +66,12 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
         GoRouteData.$route(
           path: '/profile',
           factory: $ProfileTabRoute._fromState,
+          routes: [
+            GoRouteData.$route(
+              path: 'edit',
+              factory: $ProfileEditRoute._fromState,
+            ),
+          ],
         ),
       ],
     ),
@@ -160,6 +166,27 @@ mixin $ProfileTabRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $ProfileEditRoute on GoRouteData {
+  static ProfileEditRoute _fromState(GoRouterState state) =>
+      const ProfileEditRoute();
+
+  @override
+  String get location => GoRouteData.$location('/profile/edit');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 RouteBase get $groupChatRoute => GoRouteData.$route(
   path: '/chat/:groupId',
   factory: $GroupChatRoute._fromState,
@@ -192,9 +219,6 @@ mixin $GroupChatRoute on GoRouteData {
 RouteBase get $userProfileRoute => GoRouteData.$route(
   path: '/profile/:userId',
   factory: $UserProfileRoute._fromState,
-  routes: [
-    GoRouteData.$route(path: 'edit', factory: $ProfileEditRoute._fromState),
-  ],
 );
 
 mixin $UserProfileRoute on GoRouteData {
@@ -206,31 +230,6 @@ mixin $UserProfileRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/profile/${Uri.encodeComponent(_self.userId)}');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
-mixin $ProfileEditRoute on GoRouteData {
-  static ProfileEditRoute _fromState(GoRouterState state) =>
-      ProfileEditRoute(userId: state.pathParameters['userId']!);
-
-  ProfileEditRoute get _self => this as ProfileEditRoute;
-
-  @override
-  String get location => GoRouteData.$location(
-    '/profile/${Uri.encodeComponent(_self.userId)}/edit',
-  );
 
   @override
   void go(BuildContext context) => context.go(location);

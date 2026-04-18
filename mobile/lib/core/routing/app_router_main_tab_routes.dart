@@ -29,6 +29,15 @@ class ProfileTabRoute extends GoRouteData with $ProfileTabRoute {
   }
 }
 
+class ProfileEditRoute extends GoRouteData with $ProfileEditRoute {
+  const ProfileEditRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const ProfileEditPage();
+  }
+}
+
 // ホーム配下の詳細導線。
 class MatchmakingRoute extends GoRouteData with $MatchmakingRoute {
   const MatchmakingRoute();
