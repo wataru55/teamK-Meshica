@@ -7,6 +7,6 @@ backend 実装コードはこの配下に置きます。
 ```text
 backend/src/
   domains/
-  providers/
+  infrastructure/
   tests/
 ```

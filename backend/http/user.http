@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+// signed with:
+// BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
+// BEARER_TOKEN_ISSUER=meshica-backend
+// BEARER_TOKEN_AUDIENCE=meshica-mobile
+@user1BearerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEiLCJpc3MiOiJtZXNoaWNhLWJhY2tlbmQiLCJhdWQiOiJtZXNoaWNhLW1vYmlsZSJ9.19hGVuyUyiriR5N3tpKdHHe9ehLJZKNvlbBXxTH1MGE
+@user2BearerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTIiLCJpc3MiOiJtZXNoaWNhLWJhY2tlbmQiLCJhdWQiOiJtZXNoaWNhLW1vYmlsZSJ9.AHphPwT3y6GCOqPs2cJhCmRwR8jP_vI6qvwJADX_X9A
+
+### GetUserProfile Local user-1 as login user
+POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "user_id": "user-2"
+}
+
+### GetUserProfile Local user-2 viewed by user-1
+POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "user_id": "user-2"
+}
+
+### GetUserProfile Local without Authorization
+POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/json
+
+{
+  "user_id": "user-1"
+}
+
+### GetUserProfile Local not found
+POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/json
+Authorization: Bearer {{user2BearerToken}}
+
+{
+  "user_id": "user-999"
+}
+
+### GetUserProfile Dev user-1 as login user
+POST {{devBaseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "user_id": "user-1"
+}

@@ -4,6 +4,7 @@ go 1.26.2
 
 require (
 	connectrpc.com/connect v1.19.1
+	github.com/golang-jwt/jwt/v5 v5.2.2
 	github.com/labstack/echo/v4 v4.15.1
 	github.com/rubenv/sql-migrate v1.8.1
 	google.golang.org/grpc v1.80.0

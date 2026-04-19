@@ -70,16 +70,16 @@ backend/
         service/
         runtime/
         ui/
-    providers/
+    infrastructure/
       logging/
       database/
       cache/
       llm/
 ```
 
-## Provider 境界
+## Infrastructure 境界
 
-横断的なインフラ関心事は、provider モジュールを経由して入れる想定です。
+横断的なインフラ関心事は、infrastructure モジュールを経由して入れる想定です。
 
 例:
 
@@ -95,9 +95,9 @@ backend/
 
 ルール:
 
-- 横断ライブラリの直接 import は provider 側に寄せる
-- ドメインコードは vendor SDK ではなく provider-owned な interface や adapter を参照する
-- 同じ外部ライブラリが複数の非 provider ファイルで直接使われる場合は、原則アーキテクチャ違反として扱う
+- 横断ライブラリの直接 import は infrastructure 側に寄せる
+- ドメインコードは vendor SDK ではなく infrastructure-owned な interface や adapter を参照する
+- 同じ外部ライブラリが複数の非 infrastructure ファイルで直接使われる場合は、原則アーキテクチャ違反として扱う
 
 ## 機械的検証
 

@@ -15,9 +15,9 @@
 
 逆方向 import は禁止です。
 
-## Provider 境界
+## Infrastructure 境界
 
-横断的な関心事は `backend/src/providers/` から入れます。
+横断的な関心事は `backend/src/infrastructure/` から入れます。
 
 例:
 
@@ -47,5 +47,5 @@ backend/
   docs/
   src/
     domains/
-    providers/
+    infrastructure/
 ```
