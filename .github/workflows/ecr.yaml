@@ -195,11 +195,19 @@ jobs:
           account_id=$(aws sts get-caller-identity --query Account --output text)
           echo "account-id=${account_id}" >> "$GITHUB_OUTPUT"
 
+      - name: Resolve Aurora secret ARN
+        id: resolve-aurora-secret
+        run: |
+          secret_name="meshica-${{ inputs.environment }}-aurora-master-password"
+          secret_arn=$(aws secretsmanager describe-secret --secret-id "${secret_name}" --query ARN --output text)
+          echo "secret-arn=${secret_arn}" >> "$GITHUB_OUTPUT"
+
       - name: Prepare task definition
         id: prepare-task-def
         run: |
           sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:latest|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
+              -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
               .github/task-definitions/go-task-def.json > go-task-def-final.json
           cat go-task-def-final.json
 

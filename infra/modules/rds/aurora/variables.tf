@@ -54,12 +54,12 @@ variable "master_username" {
 # Serverless v2 Scaling
 variable "serverless_min_capacity" {
   type        = number
-  description = "Serverless v2 最小ACU (0.5-128)"
+  description = "Serverless v2 最小ACU (0-128)"
   default     = 0.5
 
   validation {
-    condition     = var.serverless_min_capacity >= 0.5 && var.serverless_min_capacity <= 128
-    error_message = "Min capacity must be between 0.5 and 128."
+    condition     = var.serverless_min_capacity >= 0 && var.serverless_min_capacity <= 128
+    error_message = "Min capacity must be between 0 and 128."
   }
 }
 

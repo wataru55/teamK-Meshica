@@ -105,6 +105,34 @@ locals {
           appProtocol   = "grpc"
         }
       ]
+      environment = [
+        {
+          name  = "DB_SSLMODE"
+          value = "require"
+        }
+      ]
+      secrets = [
+        {
+          name      = "DB_HOST"
+          valueFrom = "${module.aurora.master_password_secret_arn}:host::"
+        },
+        {
+          name      = "DB_PORT"
+          valueFrom = "${module.aurora.master_password_secret_arn}:port::"
+        },
+        {
+          name      = "DB_NAME"
+          valueFrom = "${module.aurora.master_password_secret_arn}:dbname::"
+        },
+        {
+          name      = "DB_USER"
+          valueFrom = "${module.aurora.master_password_secret_arn}:username::"
+        },
+        {
+          name      = "DB_PASSWORD"
+          valueFrom = "${module.aurora.master_password_secret_arn}:password::"
+        }
+      ]
       logConfiguration = {
         logDriver = "awslogs"
         options = {
@@ -302,9 +330,9 @@ module "aurora" {
   engine_version = "16.4"
 
   database_name   = "app"
-  master_username = "admin"
+  master_username = "meshica_admin"
 
-  serverless_min_capacity = 0.5
+  serverless_min_capacity = 0
   serverless_max_capacity = 1
   instance_count          = 1
 

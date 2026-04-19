@@ -27,6 +27,34 @@
           "appProtocol": "grpc"
         }
       ],
+      "environment": [
+        {
+          "name": "DB_SSLMODE",
+          "value": "require"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_HOST",
+          "valueFrom": "SECRET_ARN:host::"
+        },
+        {
+          "name": "DB_PORT",
+          "valueFrom": "SECRET_ARN:port::"
+        },
+        {
+          "name": "DB_NAME",
+          "valueFrom": "SECRET_ARN:dbname::"
+        },
+        {
+          "name": "DB_USER",
+          "valueFrom": "SECRET_ARN:username::"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "SECRET_ARN:password::"
+        }
+      ],
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {

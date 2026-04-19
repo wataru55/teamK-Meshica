@@ -115,7 +115,7 @@ Aurora Serverless v2 に適用するときは PostgreSQL + TLS 前提で次を�
 
 ```bash
 cd backend
-DB_HOST=<aurora-endpoint> DB_PORT=5432 DB_USER=admin DB_PASSWORD=<secret> DB_NAME=app DB_SSLMODE=require make migrate/up ENV=development
+DB_HOST=<aurora-endpoint> DB_PORT=5432 DB_USER=meshica_admin DB_PASSWORD=<secret> DB_NAME=app DB_SSLMODE=require make migrate/up ENV=development
 ```
 
 GitHub Actions 経由では `backend-db-migrate` workflow が ECS/Fargate one-shot task を起動して同じコマンドを実行します。DB 認証情報は Actions で展開せず、ECS task に Secrets Manager から直接注入します。

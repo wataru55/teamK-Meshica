@@ -52,7 +52,9 @@ resource "aws_security_group" "aurora" {
 
 # Ingress rules from security groups
 resource "aws_security_group_rule" "ingress_from_sg" {
-  for_each = toset(var.allowed_security_group_ids)
+  for_each = {
+    for idx, sg_id in var.allowed_security_group_ids : idx => sg_id
+  }
 
   type                     = "ingress"
   from_port                = local.db_port

@@ -71,7 +71,7 @@ Aurora Serverless v2 に対しては `ENV=development` と `DB_SSLMODE=require` 
 cd backend
 DB_HOST=<aurora-endpoint> \
 DB_PORT=5432 \
-DB_USER=admin \
+DB_USER=meshica_admin \
 DB_PASSWORD=<secret> \
 DB_NAME=app \
 DB_SSLMODE=require \
