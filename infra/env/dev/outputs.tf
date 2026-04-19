@@ -52,3 +52,18 @@ output "image_bucket_name" {
   description = "画像格納用 S3 バケット名"
   value       = module.frontdoor.bucket_name
 }
+
+output "aurora_cluster_endpoint" {
+  description = "Aurora PostgreSQL writer endpoint"
+  value       = module.aurora.cluster_endpoint
+}
+
+output "aurora_cluster_port" {
+  description = "Aurora PostgreSQL port"
+  value       = module.aurora.port
+}
+
+output "aurora_master_password_secret_name" {
+  description = "Aurora PostgreSQL master credentials secret name"
+  value       = module.aurora.master_password_secret_name
+}

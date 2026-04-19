@@ -42,6 +42,26 @@ variable "task_exec_role_additional_tags" {
   }
 }
 
+variable "task_exec_role_maneged_policy_arns" {
+  description = "タスク実行ロールに付与する管理ポリシーARNのリストをしていします"
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(var.task_exec_role_maneged_policy_arns) < 10
+    error_message = "Number of managed policies attached must be at most 10."
+  }
+}
+
+variable "task_exec_role_inline_policies" {
+  description = <<DESC
+タスク実行ロールに付与するインラインポリシーです。
+キーにインラインポリシー名、値にインラインポリシーのボディ(JSON)を記述します。
+DESC
+  type        = map(string)
+  default     = {}
+}
+
 variable "task_role_maneged_policy_arns" {
   description = "タスクロールに付与する管理ポリシーARNのリストをしていします"
   type        = list(string)

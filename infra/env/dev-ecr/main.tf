@@ -29,19 +29,30 @@ data "aws_iam_policy_document" "ecs_deploy_policy" {
     sid = "RegisterTaskDefinition"
     actions = [
       "ecs:RegisterTaskDefinition",
-      "ecs:DescribeTaskDefinition"
+      "ecs:DescribeTaskDefinition",
+      "ecs:DeregisterTaskDefinition"
     ]
     resources = ["*"]
   }
 
   statement {
-    sid = "UpdateService"
+    sid = "EcsServiceOperations"
     actions = [
+      "ecs:RunTask",
+      "ecs:DescribeTasks",
       "ecs:UpdateService",
       "ecs:DescribeServices"
     ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid = "DescribeAuroraSecret"
+    actions = [
+      "secretsmanager:DescribeSecret"
+    ]
     resources = [
-      "arn:aws:ecs:ap-northeast-1:*:service/${local.service_name}-${local.env}-cluster/*"
+      "arn:aws:secretsmanager:ap-northeast-1:*:secret:${local.service_name}-${local.env}-aurora-master-password-*"
     ]
   }
 

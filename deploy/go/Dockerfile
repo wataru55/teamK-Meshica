@@ -7,6 +7,7 @@ COPY backend/ ./
 
 RUN go mod download
 RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/api ./src/cmd
+RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/sql-migrate ./tools/sql-migrate
 
 FROM alpine:3.22 AS final
 
@@ -14,7 +15,11 @@ RUN apk add --no-cache ca-certificates && \
     addgroup -S appgroup && \
     adduser -S -G appgroup -u 10001 appuser
 
+WORKDIR /app
+
 COPY --from=builder /bin/api /bin/
+COPY --from=builder /bin/sql-migrate /bin/
+COPY --chown=appuser:appgroup backend/migrations /app/migrations
 
 EXPOSE 50051
 EXPOSE 8080

@@ -65,6 +65,21 @@ make migrate/status
 
 `docker compose up postgres` でローカル PostgreSQL を起動している場合は、上記の値でそのまま接続できます。
 
+Aurora Serverless v2 に対しては `ENV=development` と `DB_SSLMODE=require` を使います。
+
+```bash
+cd backend
+DB_HOST=<aurora-endpoint> \
+DB_PORT=5432 \
+DB_USER=admin \
+DB_PASSWORD=<secret> \
+DB_NAME=app \
+DB_SSLMODE=require \
+make migrate/up ENV=development
+```
+
+GitHub Actions から実行する場合は `.github/workflows/backend-db-migrate.yaml` を `workflow_dispatch` で起動します。Aurora は private subnet にいるため、Actions runner から直接接続せず、VPC 内の ECS/Fargate one-shot task で migration を実行します。DB 認証情報は GitHub Actions が読まず、ECS task が Secrets Manager から直接注入を受けます。
+
 ## 今後この README に追記するもの
 
 - 実際のディレクトリ構成

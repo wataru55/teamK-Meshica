@@ -1,0 +1,156 @@
+name: Backend DB Migrate
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Aurora / ECS environment suffix.
+        required: true
+        default: dev
+        type: string
+      image_tag:
+        description: Go image tag that includes the migrations to apply.
+        required: true
+        default: latest
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  migrate:
+    name: Run Aurora Migration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_REGION: ap-northeast-1
+      SERVICE_NAME: meshica
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Assume role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_ARN_TO_PUSH_IMAGE }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Get AWS account ID
+        id: aws-account
+        run: |
+          account_id=$(aws sts get-caller-identity --query Account --output text)
+          echo "account_id=${account_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve runtime configuration
+        id: runtime
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          SERVICE_NAME: ${{ env.SERVICE_NAME }}
+        run: |
+          service_root="${SERVICE_NAME}"
+          cluster_name="${service_root}-${ENVIRONMENT}-cluster"
+          ecs_service_name="${service_root}-go-${ENVIRONMENT}-service"
+          ecr_registry="${{ steps.aws-account.outputs.account_id }}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+          image_uri="${ecr_registry}/${service_root}-${ENVIRONMENT}-go:${{ inputs.image_tag }}"
+          secret_name="${service_root}-${ENVIRONMENT}-aurora-master-password"
+          secret_arn=$(aws secretsmanager describe-secret --secret-id "${secret_name}" --query ARN --output text)
+
+          network_json=$(aws ecs describe-services \
+            --cluster "${cluster_name}" \
+            --services "${ecs_service_name}" \
+            --query 'services[0].networkConfiguration.awsvpcConfiguration' \
+            --output json)
+
+          subnets=$(echo "${network_json}" | jq -r '.subnets | join(",")')
+          security_groups=$(echo "${network_json}" | jq -r '.securityGroups | join(",")')
+          assign_public_ip=$(echo "${network_json}" | jq -r '.assignPublicIp')
+
+          {
+            echo "cluster_name=${cluster_name}"
+            echo "service_name=${ecs_service_name}"
+            echo "image_uri=${image_uri}"
+            echo "secret_name=${secret_name}"
+            echo "secret_arn=${secret_arn}"
+            echo "subnets=${subnets}"
+            echo "security_groups=${security_groups}"
+            echo "assign_public_ip=${assign_public_ip}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Register migration task definition
+        id: taskdef
+        env:
+          ACCOUNT_ID: ${{ steps.aws-account.outputs.account_id }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          IMAGE_URI: ${{ steps.runtime.outputs.image_uri }}
+          SECRET_ARN: ${{ steps.runtime.outputs.secret_arn }}
+        run: |
+          sed \
+            -e "s|ACCOUNT_ID|${ACCOUNT_ID}|g" \
+            -e "s|IMAGE_URI|${IMAGE_URI}|g" \
+            -e "s|SECRET_ARN|${SECRET_ARN}|g" \
+            -e "s|meshica-go-migrate-dev-task|${SERVICE_NAME}-go-migrate-${ENVIRONMENT}-task|g" \
+            -e "s|meshica-dev-task-role|${SERVICE_NAME}-${ENVIRONMENT}-task-role|g" \
+            -e "s|meshica-dev-task-exec-role|${SERVICE_NAME}-${ENVIRONMENT}-task-exec-role|g" \
+            -e "s|/ecs/meshica-dev/go|/ecs/${SERVICE_NAME}-${ENVIRONMENT}/go|g" \
+            -e "s|ap-northeast-1|${AWS_REGION}|g" \
+            .github/task-definitions/go-migration-task-def.json > go-migration-task-def-final.json
+
+          task_def_arn=$(aws ecs register-task-definition \
+            --cli-input-json file://go-migration-task-def-final.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+
+          echo "task_def_arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
+
+      - name: Run migration task
+        id: run-task
+        env:
+          CLUSTER_NAME: ${{ steps.runtime.outputs.cluster_name }}
+          TASK_DEF_ARN: ${{ steps.taskdef.outputs.task_def_arn }}
+          SUBNETS: ${{ steps.runtime.outputs.subnets }}
+          SECURITY_GROUPS: ${{ steps.runtime.outputs.security_groups }}
+          ASSIGN_PUBLIC_IP: ${{ steps.runtime.outputs.assign_public_ip }}
+        run: |
+          task_arn=$(aws ecs run-task \
+            --cluster "${CLUSTER_NAME}" \
+            --launch-type FARGATE \
+            --task-definition "${TASK_DEF_ARN}" \
+            --network-configuration "awsvpcConfiguration={subnets=[${SUBNETS}],securityGroups=[${SECURITY_GROUPS}],assignPublicIp=${ASSIGN_PUBLIC_IP}}" \
+            --overrides '{"containerOverrides":[{"name":"go-migrate","environment":[{"name":"DB_SSLMODE","value":"require"}]}]}' \
+            --query 'tasks[0].taskArn' \
+            --output text)
+
+          echo "task_arn=${task_arn}" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for migration task
+        env:
+          CLUSTER_NAME: ${{ steps.runtime.outputs.cluster_name }}
+          TASK_ARN: ${{ steps.run-task.outputs.task_arn }}
+        run: |
+          aws ecs wait tasks-stopped --cluster "${CLUSTER_NAME}" --tasks "${TASK_ARN}"
+
+      - name: Verify migration result
+        env:
+          CLUSTER_NAME: ${{ steps.runtime.outputs.cluster_name }}
+          TASK_ARN: ${{ steps.run-task.outputs.task_arn }}
+        run: |
+          task_json=$(aws ecs describe-tasks --cluster "${CLUSTER_NAME}" --tasks "${TASK_ARN}" --query 'tasks[0]' --output json)
+          last_status=$(echo "${task_json}" | jq -r '.lastStatus')
+          stopped_reason=$(echo "${task_json}" | jq -r '.stoppedReason // ""')
+          exit_code=$(echo "${task_json}" | jq -r '.containers[0].exitCode // 1')
+          reason=$(echo "${task_json}" | jq -r '.containers[0].reason // ""')
+
+          echo "lastStatus=${last_status}"
+          echo "stoppedReason=${stopped_reason}"
+          echo "containerReason=${reason}"
+          echo "exitCode=${exit_code}"
+
+          test "${exit_code}" = "0"
+
+      - name: Deregister temporary task definition
+        if: always()
+        env:
+          TASK_DEF_ARN: ${{ steps.taskdef.outputs.task_def_arn }}
+        run: |
+          aws ecs deregister-task-definition --task-definition "${TASK_DEF_ARN}"

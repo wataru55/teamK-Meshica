@@ -1,0 +1,50 @@
+{
+  "family": "meshica-go-migrate-dev-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/meshica-dev-task-role",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/meshica-dev-task-exec-role",
+  "containerDefinitions": [
+    {
+      "name": "go-migrate",
+      "image": "IMAGE_URI",
+      "cpu": 512,
+      "memory": 1024,
+      "essential": true,
+      "entryPoint": ["/bin/sql-migrate"],
+      "command": ["up", "-env", "development", "-config", "/app/migrations/config/dbconfig.yaml"],
+      "secrets": [
+        {
+          "name": "DB_HOST",
+          "valueFrom": "SECRET_ARN:host::"
+        },
+        {
+          "name": "DB_PORT",
+          "valueFrom": "SECRET_ARN:port::"
+        },
+        {
+          "name": "DB_NAME",
+          "valueFrom": "SECRET_ARN:dbname::"
+        },
+        {
+          "name": "DB_USER",
+          "valueFrom": "SECRET_ARN:username::"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "SECRET_ARN:password::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/meshica-dev/go",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "migration"
+        }
+      }
+    }
+  ]
+}

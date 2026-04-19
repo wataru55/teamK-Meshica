@@ -1,8 +1,23 @@
 # IAM Roles for ECS
+data "aws_iam_policy_document" "task_exec_role_secret_access" {
+  statement {
+    sid = "ReadAuroraMasterSecret"
+    actions = [
+      "secretsmanager:GetSecretValue"
+    ]
+    resources = [
+      module.aurora.master_password_secret_arn
+    ]
+  }
+}
+
 module "roles" {
   source       = "../../modules/ecs/iam/roles"
   service_name = local.service_name
   env          = local.env
+  task_exec_role_inline_policies = {
+    ReadAuroraMasterSecret = data.aws_iam_policy_document.task_exec_role_secret_access.json
+  }
 }
 
 # ECS Cluster
@@ -274,40 +289,31 @@ module "ecs_service_python" {
   depends_on = [module.ecs_task_python, aws_cloudwatch_log_group.python]
 }
 
-# Aurora Serverless v2
-# module "aurora" {
-#   source = "../../modules/rds/aurora"
+module "aurora" {
+  source = "../../modules/rds/aurora"
 
-#   service_name = local.service_name
-#   env          = local.env
+  service_name = local.service_name
+  env          = local.env
 
-#   # Network
-#   vpc_id     = local.vpc_id
-#   subnet_ids = local.private_db_subnet_ids
+  vpc_id     = local.vpc_id
+  subnet_ids = local.private_db_subnet_ids
 
-#   # Engine (Aurora MySQL)
-#   engine         = "aurora-mysql"
-#   engine_version = "8.0.mysql_aurora.3.05.2"
+  engine         = "aurora-postgresql"
+  engine_version = "16.4"
 
-#   # Database
-#   database_name   = "app"
-#   master_username = "admin"
+  database_name   = "app"
+  master_username = "admin"
 
-#   # Serverless v2 (dev: minimal cost)
-#   serverless_min_capacity = 0.5
-#   serverless_max_capacity = 1
-#   instance_count          = 1
+  serverless_min_capacity = 0.5
+  serverless_max_capacity = 1
+  instance_count          = 1
 
-#   # Security - Allow access from ECS
-#   allowed_security_group_ids = [module.ecs_security_group.security_group_id]
+  allowed_security_group_ids = [module.ecs_go_security_group.security_group_id]
 
-#   # Backup (dev: minimal)
-#   backup_retention_period = 1
+  backup_retention_period = 1
 
-#   # Deletion settings (dev: allow easy cleanup)
-#   skip_final_snapshot = true
-#   deletion_protection = false
+  skip_final_snapshot = true
+  deletion_protection = false
 
-#   # Performance Insights (dev: disabled for cost)
-#   performance_insights_enabled = false
-# }
+  performance_insights_enabled = false
+}

@@ -35,3 +35,16 @@ resource "aws_iam_role_policy" "task_exec_role_policy" {
   role   = aws_iam_role.task_exec_role.id
   policy = data.aws_iam_policy_document.task_exec_role_policy_document.json
 }
+
+resource "aws_iam_role_policy_attachment" "task_exec_role_policy_attachment" {
+  for_each   = toset(var.task_exec_role_maneged_policy_arns)
+  role       = aws_iam_role.task_exec_role.arn
+  policy_arn = each.key
+}
+
+resource "aws_iam_role_policy" "task_exec_role_inline_policies" {
+  for_each = var.task_exec_role_inline_policies
+  name     = each.key
+  role     = aws_iam_role.task_exec_role.arn
+  policy   = each.value
+}
