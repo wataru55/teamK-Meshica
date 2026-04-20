@@ -1,7 +1,5 @@
 package model
 
-import "errors"
-
 type User struct {
 	id             UserID
 	organizationID OrganizationID
@@ -60,13 +58,20 @@ func (u *User) Bio() *UserBio {
 	return u.bio
 }
 
-func (u *User) UpdateProfile(bio *UserBio, avatarPath *AvatarPath) error {
+func (u *User) UpdateProfile(name *UserName, bio *UserBio, avatarPath *AvatarPath) error {
 	if !u.isActive.Value() {
-		return errors.New("非アクティブなユーザーはプロフィールを更新できません")
+		return ErrInactiveUserProfileUpdate
 	}
 
-	u.bio = bio
-	u.avatarPath = avatarPath
+	if name != nil {
+		u.name = *name
+	}
+	if bio != nil {
+		u.bio = bio
+	}
+	if avatarPath != nil {
+		u.avatarPath = avatarPath
+	}
 
 	return nil
 }

@@ -2,4 +2,8 @@ package model
 
 import "errors"
 
-var ErrUserProfileNotFound = errors.New("user profile not found")
+var (
+	ErrUserProfileNotFound       = errors.New("user profile not found")
+	ErrUserNotFound              = errors.New("user not found")
+	ErrInactiveUserProfileUpdate = errors.New("inactive user cannot update profile")
+)

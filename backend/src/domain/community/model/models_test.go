@@ -1,6 +1,9 @@
 package model
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestNewOrganization(t *testing.T) {
 	t.Parallel()
@@ -70,10 +73,18 @@ func TestUserUpdateProfile(t *testing.T) {
 		t.Parallel()
 
 		user := newTestUser(t, true)
-		if err := user.UpdateProfile(&newBio, &newAvatarPath); err != nil {
+		newName, err := NewUserName("Meshica Jiro")
+		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 
+		if err := user.UpdateProfile(&newName, &newBio, &newAvatarPath); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		if got := user.Name().Value(); got != newName.Value() {
+			t.Fatalf("expected name %q, got %q", newName.Value(), got)
+		}
 		if user.Bio() == nil {
 			t.Fatal("expected bio to be present")
 		}
@@ -95,8 +106,8 @@ func TestUserUpdateProfile(t *testing.T) {
 		beforeBio := user.Bio().Value()
 		beforeAvatarPath := user.AvatarPath().Value()
 
-		err := user.UpdateProfile(&newBio, &newAvatarPath)
-		if err == nil || err.Error() != "非アクティブなユーザーはプロフィールを更新できません" {
+		err := user.UpdateProfile(nil, &newBio, &newAvatarPath)
+		if !errors.Is(err, ErrInactiveUserProfileUpdate) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 
