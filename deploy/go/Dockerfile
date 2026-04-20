@@ -7,7 +7,7 @@ COPY backend/ ./
 
 RUN go mod download
 RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/api ./src/cmd
-RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/sql-migrate ./tools/sql-migrate
+RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/sql-migrate github.com/rubenv/sql-migrate/sql-migrate
 
 FROM alpine:3.22 AS final
 
