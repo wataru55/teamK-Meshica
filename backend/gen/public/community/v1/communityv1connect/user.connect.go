@@ -9,7 +9,6 @@ import (
 	context "context"
 	errors "errors"
 	v1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1"
-	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	http "net/http"
 	strings "strings"
 )
@@ -44,7 +43,7 @@ const (
 
 // UserServiceClient is a client for the public.community.v1.UserService service.
 type UserServiceClient interface {
-	UpdateMyProfile(context.Context, *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[emptypb.Empty], error)
+	UpdateMyProfile(context.Context, *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[v1.UpdateMyProfileResponse], error)
 	GetUserProfile(context.Context, *connect.Request[v1.GetUserProfileRequest]) (*connect.Response[v1.GetUserProfileResponse], error)
 }
 
@@ -59,7 +58,7 @@ func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 	baseURL = strings.TrimRight(baseURL, "/")
 	userServiceMethods := v1.File_public_community_v1_user_proto.Services().ByName("UserService").Methods()
 	return &userServiceClient{
-		updateMyProfile: connect.NewClient[v1.UpdateMyProfileRequest, emptypb.Empty](
+		updateMyProfile: connect.NewClient[v1.UpdateMyProfileRequest, v1.UpdateMyProfileResponse](
 			httpClient,
 			baseURL+UserServiceUpdateMyProfileProcedure,
 			connect.WithSchema(userServiceMethods.ByName("UpdateMyProfile")),
@@ -76,12 +75,12 @@ func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 
 // userServiceClient implements UserServiceClient.
 type userServiceClient struct {
-	updateMyProfile *connect.Client[v1.UpdateMyProfileRequest, emptypb.Empty]
+	updateMyProfile *connect.Client[v1.UpdateMyProfileRequest, v1.UpdateMyProfileResponse]
 	getUserProfile  *connect.Client[v1.GetUserProfileRequest, v1.GetUserProfileResponse]
 }
 
 // UpdateMyProfile calls public.community.v1.UserService.UpdateMyProfile.
-func (c *userServiceClient) UpdateMyProfile(ctx context.Context, req *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[emptypb.Empty], error) {
+func (c *userServiceClient) UpdateMyProfile(ctx context.Context, req *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[v1.UpdateMyProfileResponse], error) {
 	return c.updateMyProfile.CallUnary(ctx, req)
 }
 
@@ -92,7 +91,7 @@ func (c *userServiceClient) GetUserProfile(ctx context.Context, req *connect.Req
 
 // UserServiceHandler is an implementation of the public.community.v1.UserService service.
 type UserServiceHandler interface {
-	UpdateMyProfile(context.Context, *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[emptypb.Empty], error)
+	UpdateMyProfile(context.Context, *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[v1.UpdateMyProfileResponse], error)
 	GetUserProfile(context.Context, *connect.Request[v1.GetUserProfileRequest]) (*connect.Response[v1.GetUserProfileResponse], error)
 }
 
@@ -130,7 +129,7 @@ func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption
 // UnimplementedUserServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedUserServiceHandler struct{}
 
-func (UnimplementedUserServiceHandler) UpdateMyProfile(context.Context, *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedUserServiceHandler) UpdateMyProfile(context.Context, *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[v1.UpdateMyProfileResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.community.v1.UserService.UpdateMyProfile is not implemented"))
 }
 

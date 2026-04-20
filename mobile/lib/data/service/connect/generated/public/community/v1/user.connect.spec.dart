@@ -5,7 +5,6 @@
 
 import "package:connectrpc/connect.dart" as connect;
 import "user.pb.dart" as publiccommunityv1user;
-import "../../../google/protobuf/empty.pb.dart" as googleprotobufempty;
 
 abstract final class UserService {
   /// Fully-qualified name of the UserService service.
@@ -15,7 +14,7 @@ abstract final class UserService {
     '/$name/UpdateMyProfile',
     connect.StreamType.unary,
     publiccommunityv1user.UpdateMyProfileRequest.new,
-    googleprotobufempty.Empty.new,
+    publiccommunityv1user.UpdateMyProfileResponse.new,
   );
 
   static const getUserProfile = connect.Spec(

@@ -4,12 +4,11 @@
 //
 
 import "package:connectrpc/connect.dart" as connect;
-import "../../../google/protobuf/empty.pb.dart" as googleprotobufempty;
 import "user.pb.dart" as publiccommunityv1user;
 import "user.connect.spec.dart" as specs;
 
 extension type UserServiceClient (connect.Transport _transport) {
-  Future<googleprotobufempty.Empty> updateMyProfile(
+  Future<publiccommunityv1user.UpdateMyProfileResponse> updateMyProfile(
     publiccommunityv1user.UpdateMyProfileRequest input, {
     connect.Headers? headers,
     connect.AbortSignal? signal,

@@ -14,7 +14,6 @@ import 'dart:async' as $async;
 import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
-import 'package:protobuf/well_known_types/google/protobuf/empty.pb.dart' as $1;
 
 import 'organization.pb.dart' as $0;
 
@@ -23,12 +22,12 @@ export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 /// nullの時は、更新しない。
 class UpdateMyProfileRequest extends $pb.GeneratedMessage {
   factory UpdateMyProfileRequest({
+    $core.String? name,
     $core.String? bio,
-    $core.String? avatarPath,
   }) {
     final result = create();
+    if (name != null) result.name = name;
     if (bio != null) result.bio = bio;
-    if (avatarPath != null) result.avatarPath = avatarPath;
     return result;
   }
 
@@ -46,8 +45,8 @@ class UpdateMyProfileRequest extends $pb.GeneratedMessage {
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
       createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'bio')
-    ..aOS(2, _omitFieldNames ? '' : 'avatarPath')
+    ..aOS(1, _omitFieldNames ? '' : 'name')
+    ..aOS(2, _omitFieldNames ? '' : 'bio')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -71,22 +70,80 @@ class UpdateMyProfileRequest extends $pb.GeneratedMessage {
   static UpdateMyProfileRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.String get bio => $_getSZ(0);
+  $core.String get name => $_getSZ(0);
   @$pb.TagNumber(1)
-  set bio($core.String value) => $_setString(0, value);
+  set name($core.String value) => $_setString(0, value);
   @$pb.TagNumber(1)
-  $core.bool hasBio() => $_has(0);
+  $core.bool hasName() => $_has(0);
   @$pb.TagNumber(1)
-  void clearBio() => $_clearField(1);
+  void clearName() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $core.String get avatarPath => $_getSZ(1);
+  $core.String get bio => $_getSZ(1);
   @$pb.TagNumber(2)
-  set avatarPath($core.String value) => $_setString(1, value);
+  set bio($core.String value) => $_setString(1, value);
   @$pb.TagNumber(2)
-  $core.bool hasAvatarPath() => $_has(1);
+  $core.bool hasBio() => $_has(1);
   @$pb.TagNumber(2)
-  void clearAvatarPath() => $_clearField(2);
+  void clearBio() => $_clearField(2);
+}
+
+class UpdateMyProfileResponse extends $pb.GeneratedMessage {
+  factory UpdateMyProfileResponse({
+    User? user,
+  }) {
+    final result = create();
+    if (user != null) result.user = user;
+    return result;
+  }
+
+  UpdateMyProfileResponse._();
+
+  factory UpdateMyProfileResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory UpdateMyProfileResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UpdateMyProfileResponse',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
+      createEmptyInstance: create)
+    ..aOM<User>(1, _omitFieldNames ? '' : 'user', subBuilder: User.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UpdateMyProfileResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UpdateMyProfileResponse copyWith(
+          void Function(UpdateMyProfileResponse) updates) =>
+      super.copyWith((message) => updates(message as UpdateMyProfileResponse))
+          as UpdateMyProfileResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static UpdateMyProfileResponse create() => UpdateMyProfileResponse._();
+  @$core.override
+  UpdateMyProfileResponse createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static UpdateMyProfileResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<UpdateMyProfileResponse>(create);
+  static UpdateMyProfileResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  User get user => $_getN(0);
+  @$pb.TagNumber(1)
+  set user(User value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUser() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUser() => $_clearField(1);
+  @$pb.TagNumber(1)
+  User ensureUser() => $_ensure(0);
 }
 
 class GetUserProfileRequest extends $pb.GeneratedMessage {
@@ -325,10 +382,10 @@ class UserServiceApi {
 
   UserServiceApi(this._client);
 
-  $async.Future<$1.Empty> updateMyProfile(
+  $async.Future<UpdateMyProfileResponse> updateMyProfile(
           $pb.ClientContext? ctx, UpdateMyProfileRequest request) =>
-      _client.invoke<$1.Empty>(
-          ctx, 'UserService', 'UpdateMyProfile', request, $1.Empty());
+      _client.invoke<UpdateMyProfileResponse>(ctx, 'UserService',
+          'UpdateMyProfile', request, UpdateMyProfileResponse());
   $async.Future<GetUserProfileResponse> getUserProfile(
           $pb.ClientContext? ctx, GetUserProfileRequest request) =>
       _client.invoke<GetUserProfileResponse>(ctx, 'UserService',

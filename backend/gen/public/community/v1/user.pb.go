@@ -9,7 +9,6 @@ package communityv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -25,8 +24,8 @@ const (
 // nullの時は、更新しない。
 type UpdateMyProfileRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Bio           *string                `protobuf:"bytes,1,opt,name=bio,proto3,oneof" json:"bio,omitempty"`
-	AvatarPath    *string                `protobuf:"bytes,2,opt,name=avatar_path,json=avatarPath,proto3,oneof" json:"avatar_path,omitempty"`
+	Name          *string                `protobuf:"bytes,1,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	Bio           *string                `protobuf:"bytes,2,opt,name=bio,proto3,oneof" json:"bio,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -61,6 +60,13 @@ func (*UpdateMyProfileRequest) Descriptor() ([]byte, []int) {
 	return file_public_community_v1_user_proto_rawDescGZIP(), []int{0}
 }
 
+func (x *UpdateMyProfileRequest) GetName() string {
+	if x != nil && x.Name != nil {
+		return *x.Name
+	}
+	return ""
+}
+
 func (x *UpdateMyProfileRequest) GetBio() string {
 	if x != nil && x.Bio != nil {
 		return *x.Bio
@@ -68,11 +74,48 @@ func (x *UpdateMyProfileRequest) GetBio() string {
 	return ""
 }
 
-func (x *UpdateMyProfileRequest) GetAvatarPath() string {
-	if x != nil && x.AvatarPath != nil {
-		return *x.AvatarPath
+type UpdateMyProfileResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateMyProfileResponse) Reset() {
+	*x = UpdateMyProfileResponse{}
+	mi := &file_public_community_v1_user_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateMyProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateMyProfileResponse) ProtoMessage() {}
+
+func (x *UpdateMyProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_public_community_v1_user_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
 	}
-	return ""
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateMyProfileResponse.ProtoReflect.Descriptor instead.
+func (*UpdateMyProfileResponse) Descriptor() ([]byte, []int) {
+	return file_public_community_v1_user_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *UpdateMyProfileResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
 }
 
 type GetUserProfileRequest struct {
@@ -84,7 +127,7 @@ type GetUserProfileRequest struct {
 
 func (x *GetUserProfileRequest) Reset() {
 	*x = GetUserProfileRequest{}
-	mi := &file_public_community_v1_user_proto_msgTypes[1]
+	mi := &file_public_community_v1_user_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -96,7 +139,7 @@ func (x *GetUserProfileRequest) String() string {
 func (*GetUserProfileRequest) ProtoMessage() {}
 
 func (x *GetUserProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_public_community_v1_user_proto_msgTypes[1]
+	mi := &file_public_community_v1_user_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -109,7 +152,7 @@ func (x *GetUserProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserProfileRequest.ProtoReflect.Descriptor instead.
 func (*GetUserProfileRequest) Descriptor() ([]byte, []int) {
-	return file_public_community_v1_user_proto_rawDescGZIP(), []int{1}
+	return file_public_community_v1_user_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetUserProfileRequest) GetUserId() string {
@@ -129,7 +172,7 @@ type GetUserProfileResponse struct {
 
 func (x *GetUserProfileResponse) Reset() {
 	*x = GetUserProfileResponse{}
-	mi := &file_public_community_v1_user_proto_msgTypes[2]
+	mi := &file_public_community_v1_user_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -141,7 +184,7 @@ func (x *GetUserProfileResponse) String() string {
 func (*GetUserProfileResponse) ProtoMessage() {}
 
 func (x *GetUserProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_public_community_v1_user_proto_msgTypes[2]
+	mi := &file_public_community_v1_user_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -154,7 +197,7 @@ func (x *GetUserProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserProfileResponse.ProtoReflect.Descriptor instead.
 func (*GetUserProfileResponse) Descriptor() ([]byte, []int) {
-	return file_public_community_v1_user_proto_rawDescGZIP(), []int{2}
+	return file_public_community_v1_user_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetUserProfileResponse) GetUser() *User {
@@ -175,7 +218,7 @@ type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Bio           string                 `protobuf:"bytes,3,opt,name=bio,proto3" json:"bio,omitempty"`
+	Bio           *string                `protobuf:"bytes,3,opt,name=bio,proto3,oneof" json:"bio,omitempty"`
 	AvatarPath    *string                `protobuf:"bytes,4,opt,name=avatar_path,json=avatarPath,proto3,oneof" json:"avatar_path,omitempty"`
 	Organization  *Organization          `protobuf:"bytes,5,opt,name=organization,proto3" json:"organization,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -184,7 +227,7 @@ type User struct {
 
 func (x *User) Reset() {
 	*x = User{}
-	mi := &file_public_community_v1_user_proto_msgTypes[3]
+	mi := &file_public_community_v1_user_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -196,7 +239,7 @@ func (x *User) String() string {
 func (*User) ProtoMessage() {}
 
 func (x *User) ProtoReflect() protoreflect.Message {
-	mi := &file_public_community_v1_user_proto_msgTypes[3]
+	mi := &file_public_community_v1_user_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -209,7 +252,7 @@ func (x *User) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
-	return file_public_community_v1_user_proto_rawDescGZIP(), []int{3}
+	return file_public_community_v1_user_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *User) GetUserId() string {
@@ -227,8 +270,8 @@ func (x *User) GetName() string {
 }
 
 func (x *User) GetBio() string {
-	if x != nil {
-		return x.Bio
+	if x != nil && x.Bio != nil {
+		return *x.Bio
 	}
 	return ""
 }
@@ -251,28 +294,30 @@ var File_public_community_v1_user_proto protoreflect.FileDescriptor
 
 const file_public_community_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x1epublic/community/v1/user.proto\x12\x13public.community.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a&public/community/v1/organization.proto\"m\n" +
-	"\x16UpdateMyProfileRequest\x12\x15\n" +
-	"\x03bio\x18\x01 \x01(\tH\x00R\x03bio\x88\x01\x01\x12$\n" +
-	"\vavatar_path\x18\x02 \x01(\tH\x01R\n" +
-	"avatarPath\x88\x01\x01B\x06\n" +
-	"\x04_bioB\x0e\n" +
-	"\f_avatar_path\"0\n" +
+	"\x1epublic/community/v1/user.proto\x12\x13public.community.v1\x1a&public/community/v1/organization.proto\"Y\n" +
+	"\x16UpdateMyProfileRequest\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12\x15\n" +
+	"\x03bio\x18\x02 \x01(\tH\x01R\x03bio\x88\x01\x01B\a\n" +
+	"\x05_nameB\x06\n" +
+	"\x04_bio\"H\n" +
+	"\x17UpdateMyProfileResponse\x12-\n" +
+	"\x04user\x18\x01 \x01(\v2\x19.public.community.v1.UserR\x04user\"0\n" +
 	"\x15GetUserProfileRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"k\n" +
 	"\x16GetUserProfileResponse\x12-\n" +
 	"\x04user\x18\x01 \x01(\v2\x19.public.community.v1.UserR\x04user\x12\"\n" +
-	"\ris_login_user\x18\x02 \x01(\bR\visLoginUser\"\xc2\x01\n" +
+	"\ris_login_user\x18\x02 \x01(\bR\visLoginUser\"\xcf\x01\n" +
 	"\x04User\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x10\n" +
-	"\x03bio\x18\x03 \x01(\tR\x03bio\x12$\n" +
-	"\vavatar_path\x18\x04 \x01(\tH\x00R\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x15\n" +
+	"\x03bio\x18\x03 \x01(\tH\x00R\x03bio\x88\x01\x01\x12$\n" +
+	"\vavatar_path\x18\x04 \x01(\tH\x01R\n" +
 	"avatarPath\x88\x01\x01\x12E\n" +
-	"\forganization\x18\x05 \x01(\v2!.public.community.v1.OrganizationR\forganizationB\x0e\n" +
-	"\f_avatar_path2\xd0\x01\n" +
-	"\vUserService\x12V\n" +
-	"\x0fUpdateMyProfile\x12+.public.community.v1.UpdateMyProfileRequest\x1a\x16.google.protobuf.Empty\x12i\n" +
+	"\forganization\x18\x05 \x01(\v2!.public.community.v1.OrganizationR\forganizationB\x06\n" +
+	"\x04_bioB\x0e\n" +
+	"\f_avatar_path2\xe6\x01\n" +
+	"\vUserService\x12l\n" +
+	"\x0fUpdateMyProfile\x12+.public.community.v1.UpdateMyProfileRequest\x1a,.public.community.v1.UpdateMyProfileResponse\x12i\n" +
 	"\x0eGetUserProfile\x12*.public.community.v1.GetUserProfileRequest\x1a+.public.community.v1.GetUserProfileResponseB\xf1\x01\n" +
 	"\x17com.public.community.v1B\tUserProtoP\x01Z[github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1;communityv1\xa2\x02\x03PCX\xaa\x02\x13Public.Community.V1\xca\x02\x14Public_\\Community\\V1\xe2\x02 Public_\\Community\\V1\\GPBMetadata\xea\x02\x15Public::Community::V1b\x06proto3"
 
@@ -288,27 +333,28 @@ func file_public_community_v1_user_proto_rawDescGZIP() []byte {
 	return file_public_community_v1_user_proto_rawDescData
 }
 
-var file_public_community_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_public_community_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_public_community_v1_user_proto_goTypes = []any{
-	(*UpdateMyProfileRequest)(nil), // 0: public.community.v1.UpdateMyProfileRequest
-	(*GetUserProfileRequest)(nil),  // 1: public.community.v1.GetUserProfileRequest
-	(*GetUserProfileResponse)(nil), // 2: public.community.v1.GetUserProfileResponse
-	(*User)(nil),                   // 3: public.community.v1.User
-	(*Organization)(nil),           // 4: public.community.v1.Organization
-	(*emptypb.Empty)(nil),          // 5: google.protobuf.Empty
+	(*UpdateMyProfileRequest)(nil),  // 0: public.community.v1.UpdateMyProfileRequest
+	(*UpdateMyProfileResponse)(nil), // 1: public.community.v1.UpdateMyProfileResponse
+	(*GetUserProfileRequest)(nil),   // 2: public.community.v1.GetUserProfileRequest
+	(*GetUserProfileResponse)(nil),  // 3: public.community.v1.GetUserProfileResponse
+	(*User)(nil),                    // 4: public.community.v1.User
+	(*Organization)(nil),            // 5: public.community.v1.Organization
 }
 var file_public_community_v1_user_proto_depIdxs = []int32{
-	3, // 0: public.community.v1.GetUserProfileResponse.user:type_name -> public.community.v1.User
-	4, // 1: public.community.v1.User.organization:type_name -> public.community.v1.Organization
-	0, // 2: public.community.v1.UserService.UpdateMyProfile:input_type -> public.community.v1.UpdateMyProfileRequest
-	1, // 3: public.community.v1.UserService.GetUserProfile:input_type -> public.community.v1.GetUserProfileRequest
-	5, // 4: public.community.v1.UserService.UpdateMyProfile:output_type -> google.protobuf.Empty
-	2, // 5: public.community.v1.UserService.GetUserProfile:output_type -> public.community.v1.GetUserProfileResponse
-	4, // [4:6] is the sub-list for method output_type
-	2, // [2:4] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	4, // 0: public.community.v1.UpdateMyProfileResponse.user:type_name -> public.community.v1.User
+	4, // 1: public.community.v1.GetUserProfileResponse.user:type_name -> public.community.v1.User
+	5, // 2: public.community.v1.User.organization:type_name -> public.community.v1.Organization
+	0, // 3: public.community.v1.UserService.UpdateMyProfile:input_type -> public.community.v1.UpdateMyProfileRequest
+	2, // 4: public.community.v1.UserService.GetUserProfile:input_type -> public.community.v1.GetUserProfileRequest
+	1, // 5: public.community.v1.UserService.UpdateMyProfile:output_type -> public.community.v1.UpdateMyProfileResponse
+	3, // 6: public.community.v1.UserService.GetUserProfile:output_type -> public.community.v1.GetUserProfileResponse
+	5, // [5:7] is the sub-list for method output_type
+	3, // [3:5] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_public_community_v1_user_proto_init() }
@@ -318,14 +364,14 @@ func file_public_community_v1_user_proto_init() {
 	}
 	file_public_community_v1_organization_proto_init()
 	file_public_community_v1_user_proto_msgTypes[0].OneofWrappers = []any{}
-	file_public_community_v1_user_proto_msgTypes[3].OneofWrappers = []any{}
+	file_public_community_v1_user_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_public_community_v1_user_proto_rawDesc), len(file_public_community_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

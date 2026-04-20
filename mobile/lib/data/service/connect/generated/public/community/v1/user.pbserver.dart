@@ -14,25 +14,24 @@ import 'dart:async' as $async;
 import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
-import 'package:protobuf/well_known_types/google/protobuf/empty.pb.dart' as $1;
 
-import 'user.pb.dart' as $2;
+import 'user.pb.dart' as $1;
 import 'user.pbjson.dart';
 
 export 'user.pb.dart';
 
 abstract class UserServiceBase extends $pb.GeneratedService {
-  $async.Future<$1.Empty> updateMyProfile(
-      $pb.ServerContext ctx, $2.UpdateMyProfileRequest request);
-  $async.Future<$2.GetUserProfileResponse> getUserProfile(
-      $pb.ServerContext ctx, $2.GetUserProfileRequest request);
+  $async.Future<$1.UpdateMyProfileResponse> updateMyProfile(
+      $pb.ServerContext ctx, $1.UpdateMyProfileRequest request);
+  $async.Future<$1.GetUserProfileResponse> getUserProfile(
+      $pb.ServerContext ctx, $1.GetUserProfileRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
       case 'UpdateMyProfile':
-        return $2.UpdateMyProfileRequest();
+        return $1.UpdateMyProfileRequest();
       case 'GetUserProfile':
-        return $2.GetUserProfileRequest();
+        return $1.GetUserProfileRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -42,9 +41,9 @@ abstract class UserServiceBase extends $pb.GeneratedService {
       $core.String methodName, $pb.GeneratedMessage request) {
     switch (methodName) {
       case 'UpdateMyProfile':
-        return updateMyProfile(ctx, request as $2.UpdateMyProfileRequest);
+        return updateMyProfile(ctx, request as $1.UpdateMyProfileRequest);
       case 'GetUserProfile':
-        return getUserProfile(ctx, request as $2.GetUserProfileRequest);
+        return getUserProfile(ctx, request as $1.GetUserProfileRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
