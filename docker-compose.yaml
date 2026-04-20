@@ -28,7 +28,7 @@ services:
       dockerfile: backend/Dockerfile
     container_name: meshica-backend
     env_file:
-      - ./backend/.env
+      - ./backend/.env.local
     environment:
       # Go cache inside container for faster rebuilds
       GOCACHE: /tmp/go-build

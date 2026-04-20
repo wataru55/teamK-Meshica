@@ -109,7 +109,7 @@ make migrate/new NAME=create_users_table
 make migrate/status ENV=local
 ```
 
-`.env.<ENV>` がある場合はそれを読み込みます。ない場合は現在の shell 環境変数をそのまま使います。
+`ENV=local` のときは `.env.local` を読み込みます。ない場合は現在の shell 環境変数をそのまま使います。
 
 Aurora Serverless v2 に適用するときは PostgreSQL + TLS 前提で次を使います。
 
