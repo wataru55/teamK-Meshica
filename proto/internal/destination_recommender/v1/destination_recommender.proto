@@ -1,0 +1,25 @@
+syntax = "proto3";
+package internal.destination_recommender.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service DestinationRecommenderService {
+  rpc GetDestinationRecommendation(GetDestinationRecommendationRequest) returns (GetDestinationRecommendationResponse);
+}
+
+message GetDestinationRecommendationRequest {
+  string party_id = 1;
+}
+
+message GetDestinationRecommendationResponse {
+  repeated Destination destinations = 1;
+  google.protobuf.Timestamp timestamp = 2;
+}
+
+message Destination {
+  int32 rank = 1;
+  string name = 2;
+  float latitude = 3;
+  float longitude = 4;
+  string url = 5;
+}

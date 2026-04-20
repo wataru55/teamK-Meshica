@@ -36,6 +36,14 @@ gen-ml-internal: clean-ml-internal
 		--grpc_python_out=src/generated \
 		--pyi_out=src/generated \
 		../../proto/internal/matchmaking/v1/matching.proto
+	cd ./ml/destination-recommender && \
+		mkdir -p ./src/destination_recommender/infra/proto && \
+		.venv/bin/python -m grpc_tools.protoc \
+		--proto_path=../../proto \
+		--python_out=src/destination_recommender/infra/proto \
+		--grpc_python_out=src/destination_recommender/infra/proto \
+		--pyi_out=src/destination_recommender/infra/proto \
+		../../proto/internal/destination_recommender/v1/destination_recommender.proto
 	touch ml/match-maker/src/generated/__init__.py
 	touch ml/match-maker/src/generated/internal/__init__.py
 	touch ml/match-maker/src/generated/internal/matchmaking/__init__.py
