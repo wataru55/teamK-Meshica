@@ -1,0 +1,87 @@
+/// アプリ内で共通利用する基底例外です。
+///
+/// Repository 実装は外部 SDK や通信層の例外を [AppException] に変換し、
+/// Domain / Presentation が vendor 固有の例外型へ依存しないようにします。
+abstract class AppException implements Exception {
+  const AppException({required this.message, this.cause, this.stackTrace});
+
+  /// ログ出力や UI 側の分岐で利用するメッセージです。
+  final String message;
+
+  /// デバッグや構造化ログで参照するための元例外です。
+  final Object? cause;
+
+  /// Repository 境界で捕捉したスタックトレースです。
+  final StackTrace? stackTrace;
+
+  @override
+  String toString() => '$runtimeType: $message';
+}
+
+/// 通信失敗やタイムアウト時の例外です。
+final class NetworkException extends AppException {
+  const NetworkException({
+    required super.message,
+    super.cause,
+    super.stackTrace,
+  });
+}
+
+/// 認証情報が不足している、または無効になった場合の例外です。
+final class AuthException extends AppException {
+  const AuthException({required super.message, super.cause, super.stackTrace});
+}
+
+/// 認可不足で処理を実行できない場合の例外です。
+final class PermissionException extends AppException {
+  const PermissionException({
+    required super.message,
+    super.cause,
+    super.stackTrace,
+  });
+}
+
+/// 要求したリソースが存在しない場合の例外です。
+final class NotFoundException extends AppException {
+  const NotFoundException({
+    required super.message,
+    super.cause,
+    super.stackTrace,
+  });
+}
+
+/// リクエスト内容やパラメータが不正な場合の例外です。
+final class ValidationException extends AppException {
+  const ValidationException({
+    required super.message,
+    super.cause,
+    super.stackTrace,
+  });
+}
+
+/// 業務ルールにより処理を継続できない場合の例外です。
+final class DomainException extends AppException {
+  const DomainException({
+    required super.message,
+    super.cause,
+    super.stackTrace,
+  });
+}
+
+/// リクエストが完了前にキャンセルされた場合の例外です。
+final class RequestCanceledException extends AppException {
+  const RequestCanceledException({
+    required super.message,
+    super.cause,
+    super.stackTrace,
+  });
+}
+
+/// 既知の分類に当てはまらない失敗を表す例外です。
+final class UnknownDomainException extends AppException {
+  const UnknownDomainException({
+    required super.message,
+    super.cause,
+    super.stackTrace,
+  });
+}
