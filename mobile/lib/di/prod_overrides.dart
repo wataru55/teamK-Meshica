@@ -1,10 +1,19 @@
 import 'package:hooks_riverpod/misc.dart';
-import 'package:meshica_mobile_app/data/service/local_storage/shared_preferences_storage.dart';
+import 'package:meshica_mobile_app/data/repository_impl/profile_repository_impl.dart';
+import 'package:meshica_mobile_app/data/service/providers.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 本番起動時の依存実装を Provider override として組み立てます。
 Future<List<Override>> createProdOverrides() async {
   final sharedPreferences = await SharedPreferences.getInstance();
 
-  return [sharedPreferencesProvider.overrideWithValue(sharedPreferences)];
+  return [
+    sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+    profileRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(profileApiServiceProvider);
+
+      return ProfileRepositoryImpl(apiService);
+    }),
+  ];
 }
