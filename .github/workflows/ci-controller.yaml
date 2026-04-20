@@ -28,6 +28,10 @@ jobs:
           filters: |
             mobile:
               - 'mobile/**'
+              - 'proto/public/**'
+              - 'proto/buf.yaml'
+              - 'buf.gen.mobile.yaml'
+              - 'Makefile'
               - '.github/actions/flutter-setup/**'
               - '.github/workflows/mobile-ci.yaml'
               - '.github/workflows/flutter_check.yaml'

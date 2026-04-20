@@ -6,3 +6,23 @@ cd "$repo_root"
 
 echo "Running repository architecture linter..."
 python3 scripts/lint_repo_rules.py
+
+should_run_mobile_checks=false
+
+while IFS= read -r path; do
+  if [[ "$path" =~ ^mobile/(lib|test)/ ]] ||
+    [[ "$path" == "mobile/pubspec.yaml" ]] ||
+    [[ "$path" == "mobile/analysis_options.yaml" ]] ||
+    [[ "$path" == "mobile/Makefile" ]]; then
+    should_run_mobile_checks=true
+    break
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR)
+
+if [ "$should_run_mobile_checks" = true ]; then
+  echo "Running mobile format check..."
+  make -C mobile format-check
+
+  echo "Running mobile analyze..."
+  make -C mobile analyze
+fi

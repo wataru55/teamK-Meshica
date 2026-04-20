@@ -70,7 +70,7 @@ class ProfilePage extends StatelessWidget {
                           ? _GlassCircleButton(
                               icon: Icons.edit_outlined,
                               onPressed: () {
-                                const ProfileEditRoute().push(context);
+                                const ProfileEditRoute().push<void>(context);
                               },
                             )
                           : const SizedBox(width: 48, height: 48),

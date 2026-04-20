@@ -55,6 +55,10 @@ AI エージェントおよび実装者の入口として、まずこのファ�
 | `make setup` | `mise trust` と Flutter 依存の再導入 |
 | `make clean` | toolchain と `flutter pub get` の再実行 |
 | `make run ENV=<dev\|staging\|production>` | `dart-define-from-file` 付きでアプリを起動 |
+| `make analyze` | `flutter analyze` を実行 |
+| `make test ENV=<dev\|staging\|production>` | `dart-define-from-file` 付きで `flutter test` を実行 |
+| `make verify ENV=<dev\|staging\|production>` | format check, analyze, test をまとめて実行 |
 | `make format-check` | `dart format` の差分チェック（生成物は除外） |
+| `make build-runner` | `build_runner` によるコード生成を実行 |
 
-build_runner / テスト実行の target は未整備（TODO）。現状は `flutter pub run build_runner build --delete-conflicting-outputs` や `flutter test` を直接実行する。
+Git hook は repo root の `.githooks/pre-commit` を使います。未設定なら root で `bash scripts/install_git_hooks.sh` を一度実行してください。

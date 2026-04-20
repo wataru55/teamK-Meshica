@@ -15,6 +15,7 @@
 | DomainModel | アプリ内部の正規モデル。`Domain` 層で定義し、`Data` / `Presentation` から参照してよい |
 | State（PageState） | View が描画に必要な値を保持する不変オブジェクト。基本は画面単位で定義する |
 | Controller | Riverpod の `Notifier` / `AsyncNotifier`。UseCase を呼び、State を更新する |
+| LocalStorage | 端末内に保持する key-value 永続化。機密性に応じて non-sensitive と sensitive を分ける |
 
 ## 全体構成
 
@@ -106,6 +107,14 @@
 - リクエスト送信、レスポンス受信、ステータスコードやエラーの一次処理を行う
 - Domain の概念は持ち込まない
 
+#### LocalStorage
+
+- 端末ローカルの永続化は `Data` 層で扱う
+- storage SDK の直接利用は `data/service/local_storage/` に閉じ込める
+- non-sensitive な値は `SharedPreferences`、sensitive な値は secure storage を使い分ける
+- feature や Controller から raw な SDK や string key を直接触らない
+- 関心ごとの key ownership は store / repository に寄せる
+
 #### API 契約モデル
 
 - `Connect / Protobuf` の生成型を API 契約モデルとして扱う
@@ -142,6 +151,7 @@ lib/
 - Repository interface と実装の結線は Riverpod Provider で行う
 - Provider override の定義は `lib/di/` に集約する
 - `ApiService` と `UseCase` の Provider は、それぞれ `service` `usecase` 配下の `providers.dart` に置く
+- `SharedPreferences` の初期化と override は `lib/di/` で行い、`main.dart` は bootstrap に留める
 - Repository の Provider は `repository_interface/providers.dart` にのみ置き、実装との結線は Provider override で行う
 - mock 差し替えは Provider override を使って行える構成にする
 
@@ -171,6 +181,16 @@ lib/
 - Repository interface は Domain に、実装は Data に置く
 - Repository impl が API 契約モデルと DomainModel の変換責務を持つ
 - ApiService には業務判断を持たせない
+
+### LocalStorage の設計
+
+- local storage の抽象は `core/local_storage/` に置いてよい
+- SDK 依存の実装は `data/service/local_storage/` に置く
+- `PreferencesStorage` は設定値やフラグなどの non-sensitive な key-value を扱う
+- `SharedPreferences` adapter は薄い read / write に留め、stream と snapshot の責務はその上位の data source に置く
+- `SecureStorage` は token や session credential などの sensitive な key-value を扱う
+- feature が必要とする永続化は、将来的に concern ごとの store / repository を介して扱う
+- `SharedPreferences` や secure storage package を画面や UseCase から直接 import しない
 
 ### モックビルドとテスト
 

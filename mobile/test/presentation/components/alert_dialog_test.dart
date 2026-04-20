@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
-import 'package:meshica_mobile_app/presentation/components/app_alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
+import 'package:meshica_mobile_app/presentation/components/app_alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/confirm_alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/primary_button.dart';
 

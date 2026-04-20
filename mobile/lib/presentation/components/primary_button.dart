@@ -41,8 +41,8 @@ class PrimaryButton extends StatelessWidget {
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 180),
           child: isLoading
-              ? _PrimaryButtonLoadingIndicator(
-                  key: const ValueKey('primary_button_loading'),
+              ? const _PrimaryButtonLoadingIndicator(
+                  key: ValueKey('primary_button_loading'),
                 )
               : _PrimaryButtonLabel(
                   key: const ValueKey('primary_button_label'),
@@ -122,14 +122,14 @@ class _PrimaryButtonPreviewFrame extends StatelessWidget {
 
 @Preview(name: 'Primary Button')
 Widget primaryButtonPreview() {
-  return _PrimaryButtonPreviewFrame(
+  return const _PrimaryButtonPreviewFrame(
     child: PrimaryButton(label: '次へ', onPressed: _previewNoop),
   );
 }
 
 @Preview(name: 'Primary Button Loading')
 Widget primaryButtonLoadingPreview() {
-  return _PrimaryButtonPreviewFrame(
+  return const _PrimaryButtonPreviewFrame(
     child: PrimaryButton(
       label: '続ける',
       onPressed: _previewNoop,

@@ -1,23 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/config/app_config.dart';
-import 'package:meshica_mobile_app/core/routing/app_router.dart';
-import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/initialize.dart';
+import 'package:meshica_mobile_app/main_app.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   AppConfig.validate();
-  runApp(const ProviderScope(child: MainApp()));
-}
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+  final overrides = await initializeApp();
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      routerConfig: appRouter,
-    );
-  }
+  runApp(ProviderScope(overrides: overrides, child: const MainApp()));
 }

@@ -113,8 +113,8 @@ class _CircularIconButtonPreviewFrame extends StatelessWidget {
 Widget circularIconButtonPreview() {
   return MaterialApp(
     theme: AppTheme.light(),
-    home: _CircularIconButtonPreviewFrame(
-      child: const CircularIconButton(
+    home: const _CircularIconButtonPreviewFrame(
+      child: CircularIconButton(
         icon: Icons.arrow_forward_rounded,
         onPressed: _previewNoop,
       ),
@@ -126,8 +126,8 @@ Widget circularIconButtonPreview() {
 Widget circularIconButtonCustomPreview() {
   return MaterialApp(
     theme: AppTheme.light(),
-    home: _CircularIconButtonPreviewFrame(
-      child: const CircularIconButton(
+    home: const _CircularIconButtonPreviewFrame(
+      child: CircularIconButton(
         icon: Icons.favorite_rounded,
         onPressed: _previewNoop,
         size: 56,

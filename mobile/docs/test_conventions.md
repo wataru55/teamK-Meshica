@@ -51,12 +51,13 @@ test/
 void main() { ... }
 ```
 
-- モック生成は `flutter pub run build_runner build --delete-conflicting-outputs` で実行する（`make` target は未整備）。
+- モック生成は `make build-runner` または `flutter pub run build_runner build --delete-conflicting-outputs` で実行する。
 
 ## ProviderContainer による DI オーバーライド
 
 - Riverpod のテストでは `ProviderContainer` を用い、`overrides` でモックを差し込む。
 - `setUp` 内で `ProviderContainer` を生成し、`reset(mock)` を呼ぶ。`tearDown` で `container.dispose()` する。
+- local storage を使うテストも、SDK を直接初期化するより Provider override を優先する。
 
 ```dart
 late ProviderContainer ref;
@@ -92,3 +93,5 @@ tearDown(() => ref.dispose());
 
 - `TestWidgetsFlutterBinding.ensureInitialized()` が必要なテストでは `setUp` の先頭で呼び出す。
 - `SharedPreferences` を使うテストは `SharedPreferences.setMockInitialValues({})` で初期化する。
+- secure storage を使うテストでは platform 実装を直接叩かず、`secureStorageProvider` または `flutterSecureStorageProvider` を fake / mock で override する。
+- local storage の unit test は `test/data/service/local_storage/` 配下に置く。

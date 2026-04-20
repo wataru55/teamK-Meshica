@@ -14,7 +14,11 @@ help:
 		'  setup            Trust mise and reset Flutter dependencies' \
 		'  clean            Reinstall toolchain and Flutter dependencies' \
 		'  run              Run the app with dart-define file' \
-		'  format-check     Check Dart formatting'
+		'  analyze          Run flutter analyze' \
+		'  test             Run flutter test with dart-define file' \
+		'  verify           Run format, analyze, and test' \
+		'  format-check     Check Dart formatting' \
+		'  build-runner     Run build_runner code generation'
 
 .PHONY: setup
 setup:
@@ -36,6 +40,25 @@ run: guard-dart-define
 	$(FLUTTER) run $(DART_DEFINE_ARG)
 
 
+.PHONY: analyze
+analyze:
+	$(FLUTTER) analyze
+
+
+.PHONY: test
+test: guard-dart-define
+	$(FLUTTER) test $(DART_DEFINE_ARG)
+
+
+.PHONY: verify
+verify: format-check analyze test
+
+
 .PHONY: format-check
 format-check:
 	mise exec -- dart format -o none --set-exit-if-changed $(shell find lib test -name '*.dart' -not -path 'lib/data/service/connect/generated/*')
+
+# 自動生成
+.PHONY: build-runner
+build-runner:
+	mise exec -- flutter pub run build_runner build --delete-conflicting-outputs

@@ -33,6 +33,7 @@
 │   │   ├── config/
 │   │   ├── constant/
 │   │   ├── exception/
+│   │   ├── local_storage/
 │   │   ├── routing/
 │   │   └── theme/
 │   ├── data/
@@ -43,6 +44,7 @@
 │   │       │   ├── connect_providers.dart
 │   │       │   ├── generated/
 │   │       │   └── transport.dart
+│   │       ├── local_storage/
 │   │       └── providers.dart
 │   ├── domain/
 │   │   ├── model/
@@ -118,6 +120,7 @@
 - `constant/`: アプリ全体で共有する定数
 - `routing/`: 画面遷移、ルート定義
 - `exception/`: 共通例外、失敗表現（詳細は `error_handling.md`）
+- `local_storage/`: local storage の抽象契約。non-sensitive / sensitive の分類を含む
 - `theme/`: ThemeData、カラー、タイポグラフィ
 
 `routing/` の運用ルール:
@@ -141,6 +144,7 @@
 - `service/`: API クライアント、外部 SDK 接続、生成コードの配置
 - `service/providers.dart`: ApiService などの Provider 定義
 - `service/connect/generated/`: Connect / Protobuf の生成コード
+- `service/local_storage/`: `SharedPreferences` や secure storage など端末永続化の SDK 実装
 - `repository_impl/`: Domain の repository interface 実装
 
 補足:
@@ -148,6 +152,7 @@
 - API 契約モデルは `data` 層に閉じ込める
 - 原則として API 契約モデル用の共通ディレクトリは作らない
 - API 契約モデルと DomainModel の変換は `repository_impl` で行う
+- local storage の SDK 依存も `data` 層に閉じ込める
 
 ### `domain/`
 
@@ -247,6 +252,7 @@ presentation/
 ### DI の配置
 
 - `data/service/providers.dart` には ApiService などの Provider を置く
+- `data/service/local_storage/` には storage SDK とその adapter / Provider を置く
 - `domain/repository_interface/providers.dart` には Repository 抽象の Provider を置く
 - `domain/usecase/providers.dart` には UseCase の Provider を置く
 - Provider override の一覧と実装結線は `di/` に集約する
@@ -254,6 +260,15 @@ presentation/
 - 共有 presentation state の Provider も `presentation/shared/<concern>/<concern>_controller.dart` に置いてよい
 - Repository 実装との結線は `di/` から `ProviderScope` の override で行い、`repository_impl` 側には原則 `providers.dart` を作らない
 - 実装の差し替えや mock 化は Riverpod の Provider override で行う
+
+### local storage の配置
+
+- non-sensitive な key-value は `PreferencesStorage` として扱い、`SharedPreferences` 実装へつなぐ
+- sensitive な key-value は `SecureStorage` として扱い、secure storage 実装へつなぐ
+- storage の抽象は `core/local_storage/`、SDK 実装は `data/service/local_storage/` に置く
+- `SharedPreferences` の stream 化は adapter に混ぜず、同ディレクトリ配下の data source で snapshot と変更通知を扱う
+- `SharedPreferences.getInstance()` のような起動時初期化は `di/prod_overrides.dart` で行う
+- feature ごとの key 定義は raw provider に散らさず、将来的な concern ごとの store / repository が所有する
 
 ### enum と extension の配置
 

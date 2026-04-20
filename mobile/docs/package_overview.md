@@ -18,6 +18,7 @@
 | `json_annotation` | JSON シリアライズ対象のモデルをアノテーションで定義するためのパッケージ。 |
 | `riverpod_annotation` | Riverpod の Provider をアノテーションから生成し、定義を簡潔にするためのパッケージ。 |
 | `shared_preferences` | 端末内に軽量な設定値やフラグを保存するためのパッケージ。 |
+| `flutter_secure_storage` | token や session credential などの機密値を OS の安全な保存領域に保持するためのパッケージ。 |
 
 ## dev_dependencies
 

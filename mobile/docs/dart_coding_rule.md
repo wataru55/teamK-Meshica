@@ -2,7 +2,7 @@
 
 ## 基本ガイドライン
 
-- **コメント（dartdoc）:** public な Widget / Notifier / UseCase / Repository interface / DomainModel には `///` で dartdoc を書く。引数や戻り値の意図が自明でない場合のみ引数説明を添える。private な helper は任意。
+- **コメント（dartdoc）:** public な Widget / Notifier / UseCase / Repository interface / DomainModel には `///` で dartdoc を**日本語で**書く。引数や戻り値の意図が自明でない場合のみ引数説明を添える。private な helper は任意。
 - **ウィジェット構造:** ウィジェットはウィジェットを返す関数ではなく、クラスとして定義すること。
 - **ウィジェットの使い分け:** `StatefulWidget` は原則使用しない。以下の方針でクラスを選択する:
   - 状態なし・Riverpod 不使用: `StatelessWidget`

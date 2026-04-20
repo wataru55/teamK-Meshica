@@ -64,7 +64,7 @@ class _LoadingOverlayLayer extends StatelessWidget {
           child: Semantics(
             container: true,
             liveRegion: true,
-            child: _LoadingOverlayIndicator(),
+            child: const _LoadingOverlayIndicator(),
           ),
         ),
       ],
@@ -166,7 +166,10 @@ class _LoadingOverlayPreviewBody extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  PrimaryButton(label: 'マッチングを開始', onPressed: _previewNoop),
+                  const PrimaryButton(
+                    label: 'マッチングを開始',
+                    onPressed: _previewNoop,
+                  ),
                 ],
               ),
             ),
