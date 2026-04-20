@@ -4,7 +4,7 @@ FROM golang:1.26-alpine
 
 WORKDIR /app
 
-RUN apk add --no-cache bash git build-base
+RUN apk add --no-cache bash git build-base postgresql-client
 RUN go install github.com/air-verse/air@latest
 
 COPY backend/go.mod ./
