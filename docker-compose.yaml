@@ -27,17 +27,9 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     container_name: meshica-backend
+    env_file:
+      - ./backend/.env
     environment:
-      # Database configuration
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_USER: meshica
-      DB_PASSWORD: meshica_dev_password
-      DB_NAME: meshica
-      # gRPC configuration
-      GRPC_PORT: 50051
-      # ML service endpoint
-      ML_MATCHMAKER_ENDPOINT: matchmaker:50052
       # Go cache inside container for faster rebuilds
       GOCACHE: /tmp/go-build
     ports:
