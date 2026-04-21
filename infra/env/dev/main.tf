@@ -392,7 +392,7 @@ module "ecs_service_python" {
   ecs_service_subnets             = local.private_subnet_ids
   ecs_service_security_groups     = [module.ecs_python_security_group.security_group_id]
   ecs_service_task_definition_arn = data.aws_ecs_task_definition.task_definition_python.arn_without_revision
-  ecs_service_task_desired_count  = 0
+  ecs_service_task_desired_count  = 1
 
   # Service Connect設定（PythonはService Connectで公開）
   ecs_service_connect_enabled   = true
