@@ -4,11 +4,11 @@ import 'package:meshica_mobile_app/core/routing/app_route_paths.dart';
 import 'package:meshica_mobile_app/pages/chat_page.dart';
 import 'package:meshica_mobile_app/pages/history_page.dart';
 import 'package:meshica_mobile_app/pages/home_page.dart';
-import 'package:meshica_mobile_app/pages/login_page.dart';
 import 'package:meshica_mobile_app/pages/matchmaking_page.dart';
 import 'package:meshica_mobile_app/pages/profile_edit_page.dart';
 import 'package:meshica_mobile_app/pages/profile_page.dart';
 import 'package:meshica_mobile_app/presentation/components/main_tab_scaffold.dart';
+import 'package:meshica_mobile_app/presentation/pages/login/ui/login_page.dart';
 
 part 'app_router_main_shell.dart';
 part 'app_router_main_tab_routes.dart';

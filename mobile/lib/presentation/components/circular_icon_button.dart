@@ -1,9 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/presentation/components/_circular_icon_shared.dart';
 
 /// Figma で選択した丸型のアイコンボタンを共通化したコンポーネント。
 ///
@@ -12,17 +11,17 @@ import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 class CircularIconButton extends StatelessWidget {
   const CircularIconButton({
     required this.icon,
-    required this.onPressed,
+    this.enabled = true,
+    this.onPressed,
     this.color,
     this.iconColor,
-    this.size = _figmaReferenceSize,
+    this.size = kCircularIconReferenceSize,
     super.key,
   }) : assert(size > 0, 'size must be greater than 0');
 
-  static const _figmaReferenceSize = 48.0;
-
   final IconData icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool enabled;
   final Color? color;
   final Color? iconColor;
   final double size;
@@ -30,47 +29,32 @@ class CircularIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final resolvedColor = color ?? colors.brandPrimary;
-    final resolvedIconColor = iconColor ?? colors.onBrandPrimary;
+    final isInteractive = enabled && onPressed != null;
+    final resolvedColor = _resolveBackgroundColor(colors);
+    final resolvedIconColor = _resolveIconColor(colors);
+    final shadowColor = colors.heading.withValues(
+      alpha: isInteractive ? 0.10 : 0.04,
+    );
 
     return Semantics(
       button: true,
-      child: SizedBox.square(
-        dimension: size,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.10),
-                blurRadius: _scaleFromFigma(15),
-                spreadRadius: _scaleFromFigma(-3),
-                offset: Offset(0, _scaleFromFigma(10)),
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.10),
-                blurRadius: _scaleFromFigma(6),
-                spreadRadius: _scaleFromFigma(-4),
-                offset: Offset(0, _scaleFromFigma(4)),
-              ),
-            ],
-          ),
-          child: Material(
-            color: resolvedColor,
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onPressed,
-              customBorder: const CircleBorder(),
-              splashColor: resolvedIconColor.withValues(alpha: 0.10),
-              highlightColor: resolvedIconColor.withValues(alpha: 0.06),
-              child: Center(
-                child: Icon(
-                  icon,
-                  size: math.max(16.0, _scaleFromFigma(19)),
-                  color: resolvedIconColor,
-                ),
-              ),
+      enabled: isInteractive,
+      child: CircularIconFrame(
+        size: size,
+        shadowColor: shadowColor,
+        child: Material(
+          color: resolvedColor,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: isInteractive ? onPressed : null,
+            customBorder: const CircleBorder(),
+            splashColor: resolvedIconColor.withValues(alpha: 0.10),
+            highlightColor: resolvedIconColor.withValues(alpha: 0.06),
+            child: CircularIconGlyph(
+              icon: icon,
+              size: size,
+              color: resolvedIconColor,
             ),
           ),
         ),
@@ -78,42 +62,33 @@ class CircularIconButton extends StatelessWidget {
     );
   }
 
-  double _scaleFromFigma(double value) {
-    return size * (value / _figmaReferenceSize);
+  Color _resolveBackgroundColor(AppColorTokens colors) {
+    final baseColor = color ?? colors.brandPrimary;
+    if (enabled && onPressed != null) {
+      return baseColor;
+    }
+
+    return Color.lerp(baseColor, colors.surfaceMuted, 0.72) ??
+        colors.surfaceMuted;
+  }
+
+  Color _resolveIconColor(AppColorTokens colors) {
+    final baseColor = iconColor ?? colors.onBrandPrimary;
+    if (enabled && onPressed != null) {
+      return baseColor;
+    }
+
+    return Color.lerp(baseColor, colors.fieldHint, 0.60) ?? colors.fieldHint;
   }
 }
 
 // Previews
 
-class _CircularIconButtonPreviewFrame extends StatelessWidget {
-  const _CircularIconButtonPreviewFrame({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [colors.backgroundTop, colors.backgroundBottom],
-          ),
-        ),
-        child: Center(child: child),
-      ),
-    );
-  }
-}
-
 @Preview(name: 'Circular Icon Button')
 Widget circularIconButtonPreview() {
   return MaterialApp(
     theme: AppTheme.light(),
-    home: const _CircularIconButtonPreviewFrame(
+    home: const CircularIconPreviewFrame(
       child: CircularIconButton(
         icon: Icons.arrow_forward_rounded,
         onPressed: _previewNoop,
@@ -126,12 +101,14 @@ Widget circularIconButtonPreview() {
 Widget circularIconButtonCustomPreview() {
   return MaterialApp(
     theme: AppTheme.light(),
-    home: const _CircularIconButtonPreviewFrame(
-      child: CircularIconButton(
-        icon: Icons.favorite_rounded,
-        onPressed: _previewNoop,
-        size: 56,
-        color: Color(0xFFC96F4A),
+    home: CircularIconPreviewFrame(
+      child: Builder(
+        builder: (context) => CircularIconButton(
+          icon: Icons.favorite_rounded,
+          onPressed: _previewNoop,
+          size: 56,
+          color: context.appColors.accent,
+        ),
       ),
     ),
   );
