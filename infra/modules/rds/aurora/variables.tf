@@ -144,6 +144,12 @@ variable "performance_insights_enabled" {
   default     = false
 }
 
+variable "enable_http_endpoint" {
+  type        = bool
+  description = "Aurora Data API (HTTP endpoint) を有効にするか"
+  default     = false
+}
+
 # Encryption
 variable "storage_encrypted" {
   type        = bool

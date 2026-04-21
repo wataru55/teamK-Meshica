@@ -45,6 +45,28 @@ services:
     volumes:
       - ./backend:/app
 
+  # Go Match Worker Service
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: meshica-worker
+    command: ["air", "-c", ".air.worker.toml"]
+    env_file:
+      - ./backend/.env.local
+    environment:
+      GOCACHE: /tmp/go-build
+      MATCHMAKING_ML_ENDPOINT: matchmaker:50052
+    depends_on:
+      postgres:
+        condition: service_healthy
+      matchmaker:
+        condition: service_started
+    networks:
+      - meshica-network
+    volumes:
+      - ./backend:/app
+
   # Python Match Maker Service
   matchmaker:
     build:

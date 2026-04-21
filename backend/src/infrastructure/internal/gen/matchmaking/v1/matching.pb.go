@@ -174,8 +174,7 @@ const file_internal_matchmaking_v1_matching_proto_rawDesc = "" +
 	"\x05Party\x12\x19\n" +
 	"\buser_ids\x18\x01 \x03(\tR\auserIds2\x84\x01\n" +
 	"\x12MatchmakingService\x12n\n" +
-	"\rCreateMatches\x12-.internal.matchmaking.v1.CreateMatchesRequest\x1a..internal.matchmaking.v1.CreateMatchesResponseB\x8d\x02\n" +
-	"\x1bcom.internal.matchmaking.v1B\rMatchingProtoP\x01Zagithub.com/CARookiesTraining2026/fresh26-team-k/backend/gen/internal/matchmaking/v1;matchmakingv1\xa2\x02\x03IMX\xaa\x02\x17Internal.Matchmaking.V1\xca\x02\x17Internal\\Matchmaking\\V1\xe2\x02#Internal\\Matchmaking\\V1\\GPBMetadata\xea\x02\x19Internal::Matchmaking::V1b\x06proto3"
+	"\rCreateMatches\x12-.internal.matchmaking.v1.CreateMatchesRequest\x1a..internal.matchmaking.v1.CreateMatchesResponseBvZtgithub.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/matchmaking/v1;matchmakingv1b\x06proto3"
 
 var (
 	file_internal_matchmaking_v1_matching_proto_rawDescOnce sync.Once

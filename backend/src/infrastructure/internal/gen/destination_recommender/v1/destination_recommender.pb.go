@@ -211,8 +211,7 @@ const file_internal_destination_recommender_v1_destination_recommender_proto_raw
 	"\tlongitude\x18\x04 \x01(\x02R\tlongitude\x12\x10\n" +
 	"\x03url\x18\x05 \x01(\tR\x03url2\xd5\x01\n" +
 	"\x1dDestinationRecommenderService\x12\xb3\x01\n" +
-	"\x1cGetDestinationRecommendation\x12H.internal.destination_recommender.v1.GetDestinationRecommendationRequest\x1aI.internal.destination_recommender.v1.GetDestinationRecommendationResponseB\xeb\x02\n" +
-	"'com.internal.destination_recommender.v1B\x1bDestinationRecommenderProtoP\x01Zygithub.com/CARookiesTraining2026/fresh26-team-k/backend/gen/internal/destination_recommender/v1;destination_recommenderv1\xa2\x02\x03IDX\xaa\x02\"Internal.DestinationRecommender.V1\xca\x02\"Internal\\DestinationRecommender\\V1\xe2\x02.Internal\\DestinationRecommender\\V1\\GPBMetadata\xea\x02$Internal::DestinationRecommender::V1b\x06proto3"
+	"\x1cGetDestinationRecommendation\x12H.internal.destination_recommender.v1.GetDestinationRecommendationRequest\x1aI.internal.destination_recommender.v1.GetDestinationRecommendationResponseB\x8f\x01Z\x8c\x01github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/destination_recommender/v1;destination_recommenderv1b\x06proto3"
 
 var (
 	file_internal_destination_recommender_v1_destination_recommender_proto_rawDescOnce sync.Once

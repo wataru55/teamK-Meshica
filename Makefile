@@ -1,6 +1,6 @@
 BACKEND_GEN_DIR := backend/gen
 BACKEND_PUBLIC_GEN_DIR := $(BACKEND_GEN_DIR)/public
-BACKEND_INTERNAL_GEN_DIR := $(BACKEND_GEN_DIR)/internal
+BACKEND_INTERNAL_GEN_DIR := backend/src/infrastructure/internal/gen
 MOBILE_PUBLIC_GEN_DIR := mobile/lib/data/service/connect/generated/public
 ML_INTERNAL_GEN_DIR := ml/match-maker/src/generated
 

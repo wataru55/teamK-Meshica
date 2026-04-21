@@ -6,8 +6,9 @@ WORKDIR /app
 COPY backend/ ./
 
 RUN go mod download
-RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/api ./src/cmd
-RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/sql-migrate github.com/rubenv/sql-migrate/sql-migrate
+RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/api ./src/cmd/api
+RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/match-worker ./src/cmd/match-worker
+RUN CGO_ENABLED=0 GOOS=linux GOBIN=/bin go install github.com/rubenv/sql-migrate/sql-migrate@v1.8.1
 
 FROM alpine:3.22 AS final
 
@@ -18,6 +19,7 @@ RUN apk add --no-cache ca-certificates && \
 WORKDIR /app
 
 COPY --from=builder /bin/api /bin/
+COPY --from=builder /bin/match-worker /bin/
 COPY --from=builder /bin/sql-migrate /bin/
 COPY --chown=appuser:appgroup backend/migrations /app/migrations
 

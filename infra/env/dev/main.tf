@@ -58,6 +58,17 @@ resource "aws_cloudwatch_log_group" "python" {
   }
 }
 
+resource "aws_cloudwatch_log_group" "match_worker" {
+  name              = "/ecs/${local.service_name}-${local.env}/match-worker"
+  retention_in_days = 7
+
+  tags = {
+    Name        = "${local.service_name}-${local.env}-match-worker-logs"
+    ServiceName = local.service_name
+    Environment = local.env
+  }
+}
+
 # Go Task Definition
 module "ecs_task_go" {
   source               = "../../modules/ecs/task"
@@ -76,6 +87,78 @@ module "ecs_task_python" {
   env                  = local.env
   task_role_arn        = module.roles.task_role_arn
   task_exec_role_arn   = module.roles.task_exec_role_arn
+}
+
+module "ecs_task_match_worker" {
+  source             = "../../modules/ecs/task"
+  service_name       = "${local.service_name}-match-worker"
+  env                = local.env
+  task_role_arn      = module.roles.task_role_arn
+  task_exec_role_arn = module.roles.task_exec_role_arn
+  task_cpu_allocation = 512
+  task_memory_allocation = 1024
+  container_definition = jsonencode([
+    {
+      name      = "match-worker"
+      image     = "${local.ecr_go_repository_url}:latest"
+      cpu       = 256
+      memory    = 512
+      essential = true
+      command   = ["/bin/match-worker"]
+      environment = [
+        {
+          name  = "DB_SSLMODE"
+          value = "require"
+        },
+        {
+          name  = "MATCH_WORKER_INTERVAL"
+          value = "10s"
+        },
+        {
+          name  = "MATCH_MIN_PARTY_SIZE"
+          value = "3"
+        },
+        {
+          name  = "MATCHMAKING_ML_ENDPOINT"
+          value = "python:50051"
+        },
+        {
+          name  = "MATCHMAKING_BATCH_LOCK_ID"
+          value = "260421"
+        }
+      ]
+      secrets = [
+        {
+          name      = "DB_HOST"
+          valueFrom = "${module.aurora.master_password_secret_arn}:host::"
+        },
+        {
+          name      = "DB_PORT"
+          valueFrom = "${module.aurora.master_password_secret_arn}:port::"
+        },
+        {
+          name      = "DB_NAME"
+          valueFrom = "${module.aurora.master_password_secret_arn}:dbname::"
+        },
+        {
+          name      = "DB_USER"
+          valueFrom = "${module.aurora.master_password_secret_arn}:username::"
+        },
+        {
+          name      = "DB_PASSWORD"
+          valueFrom = "${module.aurora.master_password_secret_arn}:password::"
+        }
+      ]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = "/ecs/${local.service_name}-${local.env}/match-worker"
+          "awslogs-region"        = "ap-northeast-1"
+          "awslogs-stream-prefix" = "ecs"
+        }
+      }
+    }
+  ])
 }
 
 locals {
@@ -216,7 +299,18 @@ module "ecs_python_security_group" {
   vpc_id         = local.vpc_id
 
   security_group_ingress_ports = [50051]
-  security_group_ingress_sgs   = [module.ecs_go_security_group.security_group_id]
+  security_group_ingress_sgs   = [module.ecs_go_security_group.security_group_id, module.ecs_match_worker_security_group.security_group_id]
+  security_group_egress_cidrs  = ["0.0.0.0/0"]
+}
+
+module "ecs_match_worker_security_group" {
+  source         = "../../modules/security_group"
+  service_name   = local.service_name
+  service_suffix = "ecs-match-worker"
+  env            = local.env
+  vpc_id         = local.vpc_id
+
+  security_group_ingress_ports = []
   security_group_egress_cidrs  = ["0.0.0.0/0"]
 }
 
@@ -298,7 +392,7 @@ module "ecs_service_python" {
   ecs_service_subnets             = local.private_subnet_ids
   ecs_service_security_groups     = [module.ecs_python_security_group.security_group_id]
   ecs_service_task_definition_arn = data.aws_ecs_task_definition.task_definition_python.arn_without_revision
-  ecs_service_task_desired_count  = 1
+  ecs_service_task_desired_count  = 0
 
   # Service Connect設定（PythonはService Connectで公開）
   ecs_service_connect_enabled   = true
@@ -315,6 +409,27 @@ module "ecs_service_python" {
   ecs_service_additional_tags = {}
 
   depends_on = [module.ecs_task_python, aws_cloudwatch_log_group.python]
+}
+
+module "ecs_service_match_worker" {
+  source         = "../../modules/ecs/service"
+  service_name   = local.service_name
+  service_suffix = "match-worker"
+  env            = local.env
+
+  ecs_service_cluster_arn         = data.aws_ecs_cluster.cluster.arn
+  ecs_service_subnets             = local.private_subnet_ids
+  ecs_service_security_groups     = [module.ecs_match_worker_security_group.security_group_id]
+  ecs_service_task_definition_arn = data.aws_ecs_task_definition.task_definition_match_worker.arn_without_revision
+  ecs_service_task_desired_count  = 1
+
+  ecs_service_connect_enabled   = true
+  ecs_service_connect_namespace = module.service_connect_namespace.namespace_arn
+  ecs_service_connect_services  = []
+
+  ecs_service_additional_tags = {}
+
+  depends_on = [module.ecs_task_match_worker, aws_cloudwatch_log_group.match_worker]
 }
 
 module "aurora" {
@@ -335,8 +450,9 @@ module "aurora" {
   serverless_min_capacity = 0
   serverless_max_capacity = 1
   instance_count          = 1
+  enable_http_endpoint    = true
 
-  allowed_security_group_ids = [module.ecs_go_security_group.security_group_id]
+  allowed_security_group_ids = [module.ecs_go_security_group.security_group_id, module.ecs_match_worker_security_group.security_group_id]
 
   backup_retention_period = 1
 
