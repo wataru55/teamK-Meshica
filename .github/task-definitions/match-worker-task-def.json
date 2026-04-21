@@ -13,7 +13,7 @@
       "cpu": 512,
       "memory": 1024,
       "essential": true,
-      "command": ["/bin/match-worker"],
+      "entryPoint": ["/bin/match-worker"],
       "environment": [
         {
           "name": "DB_SSLMODE",
