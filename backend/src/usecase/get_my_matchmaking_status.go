@@ -21,23 +21,15 @@ func NewGetMyMatchmakingStatusUseCase(repository matchmakingrepository.Matchmaki
 }
 
 func (u *getMyMatchmakingStatusUseCase) Execute(ctx context.Context, userID matchmakingmodel.UserID) (publicmatchmakingv1.MatchmakingStatus, error) {
-	partyID, err := u.repository.FindActivePartyByUserID(ctx, userID)
-	if err != nil {
-		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_UNSPECIFIED, err
-	}
-	if partyID != nil {
-		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_NONE, nil
-	}
-
 	status, err := u.repository.GetMatchMakingStatusByUserID(ctx, userID)
 	if err != nil {
 		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_UNSPECIFIED, err
 	}
 
 	switch status.Value() {
-	case matchmakingmodel.MatchMakingStatusNone:
+	case matchmakingmodel.MatchMakingStatusNone, matchmakingmodel.MatchMakingStatusMatched:
 		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_NONE, nil
-	case matchmakingmodel.MatchMakingStatusWaiting, matchmakingmodel.MatchMakingStatusMatched:
+	case matchmakingmodel.MatchMakingStatusWaiting:
 		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_WAITING, nil
 	default:
 		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_UNSPECIFIED, nil
