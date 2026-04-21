@@ -37,8 +37,14 @@
 | `heroGlow` | `#E3A06E` | 背景グロー表現 |
 | `heroHaloInner` | `#F7E8CC` | ヒーロー画像内側ハロー |
 | `heroHaloMiddle` | `#FCF2DF` | ヒーロー画像中間ハロー |
+| `matchCtaDeep` | `#004221` | ホーム画面のマッチ開始CTAグラデーション始点 |
+| `matchCtaPrimary` | `#008F45` | ホーム画面のマッチ開始CTAグラデーション中央 |
+| `matchCtaAccent` | `#A3E635` | ホーム画面のマッチ開始CTA縁取りとハイライト |
+| `matchRipple` | `#34D399` | ホーム画面のマッチ開始CTA周辺の波紋とグロー |
 | `statusDangerSurface` | `#FFDAD6` | 警告ダイアログや危険状態アイコンの背景 |
 | `statusDangerForeground` | `#BA1A1A` | 警告アイコンや危険状態の強調色 |
+
+ホーム画面の円形CTAでは、文字色・アイコン・白系の艶感も新しい直書き色を増やさず、`onBrandPrimary` や既存トークンの alpha 調整で表現する。
 
 ## 印象設計
 
@@ -154,6 +160,7 @@
 - 背景以外の画面に配置するコンポーネントにカラーグラデーションを適用する場合は一つまで
 - `login_page.dart` のメール入力は、初回導線の軽さを優先するため、外付けラベルを省略してプレースホルダー中心の構成を許容する
 - ただし見た目は単一行入力の共通ルールに寄せ、入力欄そのものの形状、色、余白は崩さない
+- `home_page.dart` の円形CTAで使う透明端や白系ハイライトも、`Colors.transparent` や `Colors.white` の直書きではなく、既存トークンから alpha を調整して作る
 
 ## 実装ルール
 

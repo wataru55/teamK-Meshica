@@ -17,6 +17,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.heroGlow,
     required this.heroHaloInner,
     required this.heroHaloMiddle,
+    required this.matchCtaDeep,
+    required this.matchCtaPrimary,
+    required this.matchCtaAccent,
+    required this.matchRipple,
     required this.statusDangerSurface,
     required this.statusDangerForeground,
   });
@@ -36,6 +40,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     heroGlow: Color(0xFFE3A06E),
     heroHaloInner: Color(0xFFF7E8CC),
     heroHaloMiddle: Color(0xFFFCF2DF),
+    matchCtaDeep: Color(0xFF004221),
+    matchCtaPrimary: Color(0xFF008F45),
+    matchCtaAccent: Color(0xFFA3E635),
+    matchRipple: Color(0xFF34D399),
     statusDangerSurface: Color(0xFFFFDAD6),
     statusDangerForeground: Color(0xFFBA1A1A),
   );
@@ -54,6 +62,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color heroGlow;
   final Color heroHaloInner;
   final Color heroHaloMiddle;
+  final Color matchCtaDeep;
+  final Color matchCtaPrimary;
+  final Color matchCtaAccent;
+  final Color matchRipple;
   final Color statusDangerSurface;
   final Color statusDangerForeground;
 
@@ -73,6 +85,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? heroGlow,
     Color? heroHaloInner,
     Color? heroHaloMiddle,
+    Color? matchCtaDeep,
+    Color? matchCtaPrimary,
+    Color? matchCtaAccent,
+    Color? matchRipple,
     Color? statusDangerSurface,
     Color? statusDangerForeground,
   }) {
@@ -91,6 +107,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       heroGlow: heroGlow ?? this.heroGlow,
       heroHaloInner: heroHaloInner ?? this.heroHaloInner,
       heroHaloMiddle: heroHaloMiddle ?? this.heroHaloMiddle,
+      matchCtaDeep: matchCtaDeep ?? this.matchCtaDeep,
+      matchCtaPrimary: matchCtaPrimary ?? this.matchCtaPrimary,
+      matchCtaAccent: matchCtaAccent ?? this.matchCtaAccent,
+      matchRipple: matchRipple ?? this.matchRipple,
       statusDangerSurface: statusDangerSurface ?? this.statusDangerSurface,
       statusDangerForeground:
           statusDangerForeground ?? this.statusDangerForeground,
@@ -125,6 +145,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       heroGlow: Color.lerp(heroGlow, other.heroGlow, t)!,
       heroHaloInner: Color.lerp(heroHaloInner, other.heroHaloInner, t)!,
       heroHaloMiddle: Color.lerp(heroHaloMiddle, other.heroHaloMiddle, t)!,
+      matchCtaDeep: Color.lerp(matchCtaDeep, other.matchCtaDeep, t)!,
+      matchCtaPrimary: Color.lerp(matchCtaPrimary, other.matchCtaPrimary, t)!,
+      matchCtaAccent: Color.lerp(matchCtaAccent, other.matchCtaAccent, t)!,
+      matchRipple: Color.lerp(matchRipple, other.matchRipple, t)!,
       statusDangerSurface: Color.lerp(
         statusDangerSurface,
         other.statusDangerSurface,

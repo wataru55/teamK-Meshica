@@ -1,4 +1,4 @@
-import 'dart:ui' show SemanticsFlag;
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,10 +94,8 @@ void main() {
 
     expect(tapCount, 0);
     expect(
-      tester
-          .getSemantics(find.byType(CircularIconButton))
-          .hasFlag(SemanticsFlag.isEnabled),
-      isFalse,
+      tester.getSemantics(find.byType(CircularIconButton)).flagsCollection.isEnabled,
+      Tristate.isFalse,
     );
 
     semantics.dispose();
@@ -128,10 +126,8 @@ void main() {
     final icon = tester.widget<Icon>(find.byIcon(Icons.arrow_forward_rounded));
 
     expect(
-      tester
-          .getSemantics(find.byType(CircularIconButton))
-          .hasFlag(SemanticsFlag.isEnabled),
-      isFalse,
+      tester.getSemantics(find.byType(CircularIconButton)).flagsCollection.isEnabled,
+      Tristate.isFalse,
     );
     expect(
       material.color,

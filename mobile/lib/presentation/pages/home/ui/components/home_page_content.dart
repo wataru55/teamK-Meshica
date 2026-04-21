@@ -1,0 +1,128 @@
+part of '../home_page.dart';
+
+/// 画面上部のコピーと待機人数バッジを表示する紹介セクションです。
+class _HeroCopy extends StatelessWidget {
+  const _HeroCopy({required this.metrics});
+
+  final _HomePageLayoutMetrics metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+
+    return Column(
+      children: [
+        Text(
+          '素敵なランチの出会いを',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineLarge?.copyWith(
+            fontSize: metrics.titleFontSize,
+            height: 1.2,
+            letterSpacing: -0.9,
+            color: colors.heading.withValues(alpha: 0.96),
+          ),
+        ),
+        SizedBox(height: 18 * metrics.scale),
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: metrics.badgeHorizontalPadding,
+            vertical: metrics.badgeVerticalPadding,
+          ),
+          decoration: BoxDecoration(
+            color: colors.brandPrimary.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: colors.brandPrimary.withValues(alpha: 0.12),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: metrics.badgeDotSize,
+                height: metrics.badgeDotSize,
+                decoration: BoxDecoration(
+                  color: colors.brandPrimary,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              SizedBox(width: metrics.badgeSpacing),
+              Text(
+                '現在 248 名が待機中',
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontSize: metrics.badgeFontSize,
+                  letterSpacing: 0.4,
+                  color: colors.brandPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// バディ機能の概要と導線をまとめた補助カードです。
+class _BuddyCard extends StatelessWidget {
+  const _BuddyCard({required this.metrics});
+
+  final _HomePageLayoutMetrics metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        metrics.buddyCardHorizontalPadding,
+        metrics.buddyCardTopPadding,
+        metrics.buddyCardHorizontalPadding,
+        metrics.buddyCardBottomPadding,
+      ),
+      decoration: BoxDecoration(
+        color: colors.backgroundTop.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: colors.brandPrimary.withValues(alpha: 0.06)),
+        boxShadow: [
+          BoxShadow(
+            color: colors.heading.withValues(alpha: 0.04),
+            blurRadius: 24,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Text(
+            'バディ機能',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: colors.heading,
+              fontSize: metrics.buddyTitleFontSize,
+            ),
+          ),
+          SizedBox(height: metrics.buddyTextSpacing),
+          Text(
+            '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: metrics.buddyBodyFontSize,
+              height: 1.55,
+              color: colors.heading.withValues(alpha: 0.82),
+            ),
+          ),
+          SizedBox(height: metrics.buddyButtonSpacing),
+          PrimaryButton.icon(
+            label: 'バディを組む',
+            icon: Icons.people_alt_outlined,
+            height: metrics.buddyButtonHeight,
+            onPressed: () {},
+          ),
+        ],
+      ),
+    );
+  }
+}
