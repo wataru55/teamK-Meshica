@@ -1,0 +1,187 @@
+# 履歴画面（mobile 観点）
+
+mobile 観点で履歴画面を定義するドキュメントです。
+画面の細かな見た目は Figma と `DESIGN.md` を正とし、本書では画面状態、導線、実装境界、backend 依存を定義します。
+共通テンプレートは `../feature_template.md` を参照してください。
+
+## 1. このタスクの目的
+
+- ユーザーが過去に参加したグループチャットへ迷わず再訪できる履歴導線を定義する
+- `InteractionService.ListParties` を前提に、`HistoryPage` の表示状態と描画に必要な契約を明文化する
+
+## 2. 今回の担当領域
+
+- `mobile`
+
+## 3. 今回編集してよい範囲
+
+- `mobile/` 配下のみ
+- 他領域への依存は `mobile/docs/` または `docs/exec-plans/active/` に記録し、`backend/` `ml/` は直接編集しない
+
+## 4. 参照する共通 docs
+
+- `../../AGENTS.md`
+- `../../ARCHITECTURE.md`
+- `../../../docs/MVP_SCOPE.md`
+- `../../../docs/FRONTEND.md`
+- `../../../docs/RELIABILITY.md`
+- `../DESIGN.md`
+- `../../../proto/public/interaction/v1/interaction.proto`
+- `../../lib/pages/history_page.dart`
+- `../../lib/presentation/components/loading_overlay.dart`
+- `../../lib/data/service/connect/generated/public/interaction/v1/interaction.pb.dart`
+- `../../lib/data/service/connect/generated/public/interaction/v1/interaction.connect.client.dart`
+- `../../lib/data/service/connect/generated/public/interaction/v1/interaction.connect.spec.dart`
+
+## 5. 今回扱う機能範囲
+
+- `HistoryPage` 表示時の `ListParties` 実行
+- 履歴一覧の loading / success / empty / error 状態
+- 履歴セルでの作成日時、最新メッセージ、最新メッセージ送信日時の描画
+- 履歴セル押下によるチャット画面への遷移
+
+## 6. 画面一覧
+
+- `HistoryPage`
+  - 画面 Appear 時に `listParties` を発火する
+  - `ListPartiesResponse.parties` を一覧表示する
+  - セル押下で `party.id` を使ってチャット画面へ遷移する
+
+## 7. ユーザージャーニー
+
+1. ユーザーが履歴画面を開く
+2. `HistoryPage` の Appear を契機に `InteractionServiceClient.listParties(ListPartiesRequest())` を 1 回実行する
+3. レスポンス待機中は履歴一覧の loading 状態を表示する
+4. 取得成功時は各 `PartySummary` を履歴セルとして表示する
+5. ユーザーが任意のセルを押す
+6. `party.id` を使って対象チャット画面へ遷移する
+7. データが 0 件なら empty、取得失敗なら error を表示し、再試行できるようにする
+
+## 8. 画面・状態
+
+### `HistoryPage`
+
+- `loading`
+  - 画面表示直後に `ListParties` 実行中であることが分かる状態を表示する
+  - ローディング表示には共通コンポーネント `LoadingOverlay`（`mobile/lib/presentation/components/loading_overlay.dart`）を用いる
+  - `HistoryPage` の主要コンテンツを `LoadingOverlay` で包み、読み込み中は入力をブロックする
+  - 履歴セルはまだ描画しない
+- `success`
+  - `ListPartiesResponse.parties` をそのまま一覧として描画する
+  - `ListPartiesResponse.parties` は、各 `party_id` に紐づく最後のメッセージが新しい順で backend から返る前提とする
+  - 各セルには次の情報を表示する
+    - カレンダーアイコン用の日付: `PartySummary.party.created_at_unix_ms`
+    - チャット遷移用 ID: `PartySummary.party.id`
+    - ラストメッセージ本文: `PartySummary.last_message.content`
+    - ラストメッセージ送信日時: `PartySummary.last_message.updated_at_unix_ms`
+  - `last_message` が存在しない party では、ラストメッセージ本文の代わりに `チャットを開始しましょう！` を表示する
+  - `last_message` が存在しない party では、最新メッセージ送信日時は表示しない
+  - 日付バッジの月 / 日表示、および最新メッセージ日時の表示文言への整形は mobile 側で行う
+  - 最新メッセージ日時は、当日なら `今日`、前日なら `昨日`、それ以外は日付で表示する
+- `empty`
+  - `parties` が 0 件のときは、履歴がまだないことが分かる empty 表示を出す
+  - empty 時は、履歴が空であることが分かる簡単な UI を表示する
+  - empty 専用 CTA は置かない
+  - エラー表示とは分ける
+- `error`
+  - 通信失敗や想定外レスポンス時はエラーダイアログを表示する
+  - ダイアログには `ListParties` を再実行する再試行ボタンを表示する
+  - エラー発生時も履歴画面のレイアウト自体は維持する
+
+## 9. UI 仕様
+
+- 見た目のトーン、余白、タイポグラフィは `DESIGN.md` に揃える
+- 履歴セルは現行 `history_cell.dart` の構造を踏襲し、次の要素を最低限表示する
+  - 月 / 日のカレンダーバッジ
+  - 最新メッセージ本文
+  - 最新メッセージ送信日時
+  - 右端の遷移シェブロン
+- セル全体をタップ領域とし、`GroupChatRoute(partyId: party.id)` でチャット画面へ遷移する
+- ラストメッセージ本文は 1 行で省略表示する
+- `last_message` が存在しない場合、本文欄には `チャットを開始しましょう！` を表示する
+- `created_at_unix_ms` と `updated_at_unix_ms` は Unix milliseconds として受け取り、端末ローカル時刻で表示用文字列へ整形する
+- 最新メッセージ送信日時の表示は `今日` / `昨日` / 日付 の 3 パターンに限定する
+- empty 時は、履歴が空であることが分かる簡単な文言のみを表示する
+- empty 専用 CTA は表示しない
+- error 時は、エラーダイアログと再試行ボタンを表示する
+
+## 10. backend への依存
+
+- 必要な API
+  - `InteractionService.ListParties(ListPartiesRequest)`
+- 生成 client 上の呼び出し
+  - `InteractionServiceClient.listParties(ListPartiesRequest input)`
+- 必要な request / response
+  - `ListPartiesRequest`
+  - `ListPartiesResponse.parties`
+  - `ListPartiesResponse.PartySummary.party.id`
+  - `ListPartiesResponse.PartySummary.party.created_at_unix_ms`
+  - `ListPartiesResponse.PartySummary.last_message.content`
+  - `ListPartiesResponse.PartySummary.last_message.updated_at_unix_ms`
+- mobile 側の扱い
+  - 初期表示時の request は追加パラメータなしの `ListPartiesRequest()` とする
+  - MVP では `ListPartiesRequest` に `limit` 指定がない前提で、履歴一覧は全件取得する
+  - `ListPartiesResponse.parties` は、各 `party_id` に紐づく最後のメッセージが新しい順で backend から返る前提とする
+  - 一覧の並び順は backend の返却順をそのまま採用する
+  - 表示に必要な文字列整形は mobile 側で担当する
+  - `last_message` が未設定の party も表示対象に含め、本文欄には `チャットを開始しましょう！` を表示する
+  - `last_message.updated_at_unix_ms` は `今日` / `昨日` / 日付 のいずれかへ整形して表示する
+
+## 11. 実装方針
+
+- 現在の static な `_historyItems` は API レスポンス由来の表示用モデルへ置き換える
+- `HistoryPage` は Appear 時に 1 度だけ `listParties` を呼ぶライフサイクルを持つ
+- proto 契約から UI 用モデルへ変換する責務は、Page 直下に閉じ込めず Repository / Mapper 層へ寄せられる形を優先する
+- TODO: 履歴一覧の取得は、`limit` を追加するだけでは解決しない。最後のメッセージが新しい順でソートされた後に新規メッセージが来ると順序がずれるため、ページング方式と並び順整合の扱いを backend / mobile で再設計する
+- TODO: 上記を整理するまでは、MVP として履歴一覧は全件 fetch を採用する
+- 表示用モデルは少なくとも次の情報を持つ
+  - `partyId`
+  - `monthLabel`
+  - `dayLabel`
+  - `lastMessageContent`
+  - `lastMessageTimestampLabel`
+- チャット遷移は UI で文字列を組み立て直さず、`party.id` をそのまま route 引数に渡す
+
+## 12. テスト観点
+
+- `HistoryPage` 表示時に `listParties` が 1 回だけ呼ばれる
+- `loading` 中は履歴セルではなくローディング表示が出る
+- `success` 時に `created_at_unix_ms` 由来の日付バッジが描画される
+- `success` 時に `last_message.content` と `last_message.updated_at_unix_ms` 由来の表示が描画される
+- `ListPartiesResponse.parties` が最後のメッセージが新しい順で描画される
+- `last_message.updated_at_unix_ms` が `今日` / `昨日` / 日付 のルールで表示される
+- `last_message` が存在しない party では `チャットを開始しましょう！` が表示され、最新メッセージ送信日時は表示されない
+- セル押下で `party.id` を用いたチャット遷移が発火する
+- `parties` が空なら empty 表示になる
+- empty 時に履歴が空であることが分かる簡単な UI が表示される
+- API 失敗時にエラーダイアログと再試行ボタンが表示される
+- 再試行ボタン押下で `ListParties` が再実行される
+
+## 13. 今回やらないこと
+
+- 履歴一覧のページネーション
+- `success` / `empty` 状態での pull-to-refresh
+- 未読件数表示
+- 参加者一覧や参加者アバターの表示
+- `SubscribePartyMessages` を使った履歴一覧のリアルタイム更新
+- フィルターチップの backend 連携
+
+## 14. 未確定事項
+
+- 現時点ではなし
+
+## 15. エージェントに渡す指示の骨子
+
+```text
+前提:
+- 履歴画面の mobile 仕様は mobile/docs/design-doc/history.md を正とする
+- 見た目の詳細は Figma と mobile/docs/DESIGN.md を参照する
+- 編集可能なのは mobile/ 配下のみ
+- backend / ml は別担当
+
+やってほしいこと:
+1. HistoryPage の仕様を本ドキュメントに合わせる
+2. ListParties を使って履歴一覧を取得し、loading / success / empty / error を実装する
+3. party.id を使ったチャット遷移を配線する
+4. backend 依存や未確定事項を prompt ではなく docs に残す
+```
