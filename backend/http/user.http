@@ -1,20 +1,27 @@
 @baseUrl = http://localhost:8080
 @devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
 
-// GetUserProfile の seed は下記 UUID を前提にする。
-// 現状の local / dev は BEARER_TOKEN_* 未設定だと StubLoginUserIDResolver("user-1") に落ちる。
-// そのため users.id を UUID で seed している限り、is_login_user は false になる。
-// is_login_user=true も確認したい場合は:
-// 1. BEARER_TOKEN_HS256_SECRET / ISSUER / AUDIENCE を設定する
-// 2. sub が @user1Id の JWT を使う
-@user1BearerToken = REPLACE_WITH_JWT_SUB_550e8400-e29b-41d4-a716-446655440000
+@orgId = 11111111-1111-1111-1111-111111111111
+@user1Id = 33333333-3333-3333-3333-333333333331
+@user2Id = 33333333-3333-3333-3333-333333333332
+@user3Id = 33333333-3333-3333-3333-333333333333
+@party1Id = 22222222-2222-2222-2222-222222222221
+
+// signed with:
+// BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
+// BEARER_TOKEN_ISSUER=meshica-backend
+// BEARER_TOKEN_AUDIENCE=meshica-mobile
+// sub={{user1Id}}
+@user1BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333331
+// sub={{user2Id}}
+@user2BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333332
 
 ### GetUserProfile Local seeded user-1
 POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
 
 {
-  "user_id": "550e8400-e29b-41d4-a716-446655440000"
+  "user_id": "{{user1Id}}"
 }
 
 ### GetUserProfile Local seeded user-2
@@ -22,16 +29,33 @@ POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
 
 {
-  "user_id": "550e8400-e29b-41d4-a716-446655440001"
+  "user_id": "{{user2Id}}"
 }
 
-### GetUserProfile Local seeded user-1 with JWT
+### GetUserProfile Local seeded user-1 as login user
 POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
 Authorization: Bearer {{user1BearerToken}}
 
 {
-  "user_id": "550e8400-e29b-41d4-a716-446655440000"
+  "user_id": "{{user1Id}}"
+}
+
+### GetUserProfile Local seeded user-2 viewed by user-1
+POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "user_id": "{{user2Id}}"
+}
+
+### GetUserProfile Local seeded user-3 without bio
+POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/json
+
+{
+  "user_id": "{{user3Id}}"
 }
 
 ### GetUserProfile Local not found
@@ -39,7 +63,7 @@ POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
 
 {
-  "user_id": "550e8400-e29b-41d4-a716-446655449999"
+  "user_id": "99999999-9999-9999-9999-999999999999"
 }
 
 ### GetUserProfile Dev seeded user-1
@@ -47,5 +71,5 @@ POST {{devBaseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
 
 {
-  "user_id": "550e8400-e29b-41d4-a716-446655440000"
+  "user_id": "{{user1Id}}"
 }
