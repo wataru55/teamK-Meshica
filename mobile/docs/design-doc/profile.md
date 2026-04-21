@@ -63,6 +63,9 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 
 ### `ProfilePage`
 
+- `identity unavailable`
+  - 自分プロフィール導線で login identity が未解決なら、profile API は呼ばず案内表示へフォールバックする
+  - auth / session 未接続の期間でも画面全体を error 状態にはしない
 - `loading`
   - 画面全体でプロフィール読込中の状態を表示する
   - 既存データの描画や編集 CTA は表示しない
@@ -152,6 +155,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 ## 12. テスト観点
 
 - `ProfilePage`
+  - login identity 未解決時に案内表示へフォールバックする
   - `loading` でローディング表示が出る
   - `success` でプロフィール情報が表示される
   - 自分画面でのみ編集 CTA が表示される

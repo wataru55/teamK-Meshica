@@ -94,7 +94,10 @@ void main() {
 
     expect(tapCount, 0);
     expect(
-      tester.getSemantics(find.byType(CircularIconButton)).flagsCollection.isEnabled,
+      tester
+          .getSemantics(find.byType(CircularIconButton))
+          .flagsCollection
+          .isEnabled,
       Tristate.isFalse,
     );
 
@@ -126,7 +129,10 @@ void main() {
     final icon = tester.widget<Icon>(find.byIcon(Icons.arrow_forward_rounded));
 
     expect(
-      tester.getSemantics(find.byType(CircularIconButton)).flagsCollection.isEnabled,
+      tester
+          .getSemantics(find.byType(CircularIconButton))
+          .flagsCollection
+          .isEnabled,
       Tristate.isFalse,
     );
     expect(

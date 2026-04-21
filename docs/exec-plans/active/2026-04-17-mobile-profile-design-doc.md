@@ -31,3 +31,18 @@
 - 閲覧画面の状態が `loading / success / error` に揃っていること
 - avatar 編集が stub action であり、見た目変化なしの成功扱いと明記されていること
 - 後続 issue が参照すべき API 契約とスコープ外事項が明示されていること
+
+## 親 issue `#103` 進捗メモ
+
+- `#129`: 本 exec と `mobile/docs/design-doc/profile.md` を追加し、profile の mobile 仕様を固定した
+- `#131` `#101` `#133`: `Profile` DomainModel、Repository、API service を追加し、data / domain 層を実データ接続できる状態にした
+- `#135`: `ProfilePage` / `ProfileEditPage` の UI モックを実装した
+- `#137`: Riverpod state と UseCase を追加し、`ProfilePage` / `ProfileEditPage` を実データ接続した
+
+## `#137` 完了時点メモ
+
+- `ProfilePage` は `loading / success / error` を持ち、自分 / 他人プロフィールを `is_login_user` で表示分岐できる状態になった
+- `ProfileEditPage` は初期値ロード、dirty field だけの保存、保存失敗時の入力保持に対応した
+- avatar と organization は design doc 通り read-only に揃えた
+- 自分プロフィールの `userId` は暫定の `currentUserIdProvider` で受ける形にし、auth / session 実装から差し替え可能にした
+- backend の認証済み token 供給と login identity 保持は未接続のため、profile API の本番疎通は後続 auth タスクに依存する

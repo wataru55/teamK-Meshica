@@ -32,6 +32,6 @@ class UserProfileRoute extends GoRouteData with $UserProfileRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return ProfilePage(userId: userId, canEdit: false);
+    return ProfilePage(userId: userId);
   }
 }

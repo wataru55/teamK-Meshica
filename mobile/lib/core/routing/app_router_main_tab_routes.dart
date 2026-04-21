@@ -30,11 +30,13 @@ class ProfileTabRoute extends GoRouteData with $ProfileTabRoute {
 }
 
 class ProfileEditRoute extends GoRouteData with $ProfileEditRoute {
-  const ProfileEditRoute();
+  const ProfileEditRoute({required this.$extra});
+
+  final Profile $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const ProfileEditPage();
+    return ProfileEditPage(initialProfile: $extra);
   }
 }
 

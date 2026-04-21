@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:meshica_mobile_app/core/routing/app_route_paths.dart';
+import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/pages/chat_page.dart';
 import 'package:meshica_mobile_app/pages/history_page.dart';
-import 'package:meshica_mobile_app/pages/profile_edit_page.dart';
-import 'package:meshica_mobile_app/pages/profile_page.dart';
 import 'package:meshica_mobile_app/presentation/components/main_tab_scaffold.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/ui/home_page.dart';
 import 'package:meshica_mobile_app/presentation/pages/login/ui/login_page.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/ui/matchmaking_page.dart';
+import 'package:meshica_mobile_app/presentation/pages/profile/ui/page/profile_page.dart';
+import 'package:meshica_mobile_app/presentation/pages/profile_edit/ui/page/profile_edit_page.dart';
 
 part 'app_router.g.dart';
 part 'app_router_main_shell.dart';

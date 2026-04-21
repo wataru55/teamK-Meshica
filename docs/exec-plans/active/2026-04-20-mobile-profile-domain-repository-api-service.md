@@ -59,4 +59,5 @@
 - `#191` (`#133`) では Repository interface / impl / test を追加し、この exec plan を最終状態へ更新する
 - stacked PR は squash merge 前提のため、`#189` と `#191` は merge 前に `develop` を取り込んで依存差分を解消した
 - この段階で、`ProfilePage` / `EditProfilePage` を実データへ接続するための domain / data 層が揃う
-- 後続タスクは `#137` の state / UI 繋ぎ込み
+- `#137` では Riverpod controller、UseCase、current user provider を追加し、UI の state / 実データ繋ぎ込みを完了した
+- profile API の本番疎通には auth token と login identity の mobile 側保持実装が引き続き必要
