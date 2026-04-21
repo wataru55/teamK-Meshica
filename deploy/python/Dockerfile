@@ -47,7 +47,7 @@ COPY --from=builder /build/src /app/src
 
 # Set environment variables
 ENV PATH="/app/.venv/bin:$PATH" \
-    PYTHONPATH="/app/src" \
+    PYTHONPATH="/app/src:/app/src/generated" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 

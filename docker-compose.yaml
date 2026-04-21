@@ -33,7 +33,6 @@ services:
       # Go cache inside container for faster rebuilds
       GOCACHE: /tmp/go-build
     ports:
-      - "50051:50051"  # gRPC port
       - "8080:8080"    # HTTP port (if any)
     depends_on:
       postgres:
@@ -56,7 +55,7 @@ services:
       - ./backend/.env.local
     environment:
       GOCACHE: /tmp/go-build
-      MATCHMAKING_ML_ENDPOINT: matchmaker:50052
+      MATCHMAKING_ML_ENDPOINT: matchmaker:50051
     depends_on:
       postgres:
         condition: service_healthy
@@ -75,12 +74,10 @@ services:
     container_name: meshica-matchmaker
     environment:
       # gRPC configuration
-      GRPC_PORT: 50052
+      GRPC_PORT: 50051
       # Backend endpoint (if needed for bidirectional communication)
       BACKEND_ENDPOINT: backend:50051
       PYTHONUNBUFFERED: 1
-    ports:
-      - "50052:50052"  # gRPC port
     networks:
       - meshica-network
     # For local development, uncomment to mount source code

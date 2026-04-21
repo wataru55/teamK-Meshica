@@ -2,6 +2,7 @@ package ml
 
 import (
 	"context"
+	"strings"
 
 	matchmakingrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/repository"
 	matchmakingv1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/matchmaking/v1"
@@ -15,7 +16,7 @@ type Client struct {
 }
 
 func NewGRPCMatchmakingAlgorithmRepository(endpoint string) (*Client, error) {
-	conn, err := grpc.NewClient(endpoint, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err := grpc.NewClient(normalizeEndpoint(endpoint), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		return nil, err
 	}
@@ -44,4 +45,12 @@ func (c *Client) CreateMatches(ctx context.Context, userIDs []string) ([]matchma
 	}
 
 	return parties, append([]string(nil), resp.GetUnmatchedUserIds()...), nil
+}
+
+func normalizeEndpoint(endpoint string) string {
+	if strings.Contains(endpoint, ":///") {
+		return endpoint
+	}
+
+	return "dns:///" + endpoint
 }
