@@ -7,6 +7,7 @@ ENV_FILE ?= .env.$(ENV)
 BIN_DIR := $(shell pwd)/bin
 SQL_MIGRATE := $(abspath $(BIN_DIR)/sql-migrate)
 MIGRATE_OPT ?= -config ./migrations/config/dbconfig.yaml
+SEED_OPT ?= -config ./seeder/config/dbconfig.yaml
 
 $(BIN_DIR):
 	mkdir -p ./bin
@@ -39,6 +40,19 @@ migrate/new: $(SQL_MIGRATE)
 migrate/status: $(SQL_MIGRATE)
 	$(call load-env) && $(SQL_MIGRATE) status -env $(ENV) $(MIGRATE_OPT)
 
+## seeder
+.PHONY: seed/up
+seed/up: $(SQL_MIGRATE)
+	$(call load-env) && $(SQL_MIGRATE) up -env $(ENV) $(SEED_OPT)
+
+.PHONY: seed/down
+seed/down: $(SQL_MIGRATE)
+	$(call load-env) && $(SQL_MIGRATE) down -env $(ENV) $(SEED_OPT)
+
+.PHONY: seed/status
+seed/status: $(SQL_MIGRATE)
+	$(call load-env) && $(SQL_MIGRATE) status -env $(ENV) $(SEED_OPT)
+
 ## help
 .PHONY: help
 help:
@@ -47,3 +61,6 @@ help:
 	@echo "  make migrate/down - Run migrations down"
 	@echo "  make migrate/new NAME=xxx - Create a new migration file"
 	@echo "  make migrate/status - Show migration status"
+	@echo "  make seed/up      - Run seeders up"
+	@echo "  make seed/down    - Run seeders down"
+	@echo "  make seed/status  - Show seeder status"
