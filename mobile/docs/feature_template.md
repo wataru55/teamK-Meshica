@@ -21,6 +21,7 @@ mobile 観点で機能仕様を記述する際の共通テンプレートです�
 
 - `../../AGENTS.md`
 - `../../ARCHITECTURE.md`
+- `../task_decomposition.md`
 - `../../../docs/MVP_SCOPE.md`
 - `../../../docs/product-specs/<該当仕様>.md`
 

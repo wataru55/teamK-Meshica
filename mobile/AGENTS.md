@@ -37,6 +37,7 @@
 - 他領域への API 要求は prompt ではなく docs に残す
 - 単一領域タスクでは `mobile/` 配下だけを編集する
 - UI の実装を行うときは、必ず `mobile/docs/DESIGN.md` を参照する
+- 親 issue や design doc を mobile 実装へ分解するときは、`mobile/docs/task_decomposition.md` を参照する
 
 ## まず読むもの
 
@@ -46,7 +47,8 @@
 4. `../docs/MVP_SCOPE.md`
 5. `../docs/FRONTEND.md`
 6. `../docs/RELIABILITY.md`
-7. 関連する execution plan
+7. `docs/task_decomposition.md`
+8. 関連する execution plan
 
 ## 想定ディレクトリ
 

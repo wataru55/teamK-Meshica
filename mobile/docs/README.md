@@ -16,6 +16,7 @@ AI エージェントおよび実装者の入口として、まずこのファ�
 | `flutter_review_rule.md` | AI レビュー時の重点観点とチェック項目 |
 | `test_conventions.md` | テストの配置・命名・モック・非同期検証の規約 |
 | `package_overview.md` | `pubspec.yaml` に含まれる主要パッケージの用途一覧 |
+| `task_decomposition.md` | mobile 領域で design doc を実装 task に分解する基本粒度 |
 | `design-doc/matchmaking-mvp.md` | マッチメイキング MVP の mobile 観点仕様 |
 | `design-doc/profile.md` | プロフィール画面の mobile 観点仕様 |
 | `feature_template.md` | 機能ドキュメントの共通テンプレート |
