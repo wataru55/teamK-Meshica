@@ -210,15 +210,26 @@ const ListPartyMessagesRequest$json = {
   '2': [
     {'1': 'party_id', '3': 1, '4': 1, '5': 9, '10': 'partyId'},
     {'1': 'limit', '3': 2, '4': 1, '5': 5, '10': 'limit'},
-    {'1': 'before_message_id', '3': 3, '4': 1, '5': 9, '10': 'beforeMessageId'},
+    {
+      '1': 'before_message_id',
+      '3': 3,
+      '4': 1,
+      '5': 9,
+      '9': 0,
+      '10': 'beforeMessageId',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_before_message_id'},
   ],
 };
 
 /// Descriptor for `ListPartyMessagesRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List listPartyMessagesRequestDescriptor = $convert.base64Decode(
     'ChhMaXN0UGFydHlNZXNzYWdlc1JlcXVlc3QSGQoIcGFydHlfaWQYASABKAlSB3BhcnR5SWQSFA'
-    'oFbGltaXQYAiABKAVSBWxpbWl0EioKEWJlZm9yZV9tZXNzYWdlX2lkGAMgASgJUg9iZWZvcmVN'
-    'ZXNzYWdlSWQ=');
+    'oFbGltaXQYAiABKAVSBWxpbWl0Ei8KEWJlZm9yZV9tZXNzYWdlX2lkGAMgASgJSABSD2JlZm9y'
+    'ZU1lc3NhZ2VJZIgBAUIUChJfYmVmb3JlX21lc3NhZ2VfaWQ=');
 
 @$core.Deprecated('Use listPartyMessagesResponseDescriptor instead')
 const ListPartyMessagesResponse$json = {

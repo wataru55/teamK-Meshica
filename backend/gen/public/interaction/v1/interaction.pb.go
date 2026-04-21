@@ -501,7 +501,7 @@ type ListPartyMessagesRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	PartyId         string                 `protobuf:"bytes,1,opt,name=party_id,json=partyId,proto3" json:"party_id,omitempty"`
 	Limit           int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
-	BeforeMessageId string                 `protobuf:"bytes,3,opt,name=before_message_id,json=beforeMessageId,proto3" json:"before_message_id,omitempty"`
+	BeforeMessageId *string                `protobuf:"bytes,3,opt,name=before_message_id,json=beforeMessageId,proto3,oneof" json:"before_message_id,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -551,8 +551,8 @@ func (x *ListPartyMessagesRequest) GetLimit() int32 {
 }
 
 func (x *ListPartyMessagesRequest) GetBeforeMessageId() string {
-	if x != nil {
-		return x.BeforeMessageId
+	if x != nil && x.BeforeMessageId != nil {
+		return *x.BeforeMessageId
 	}
 	return ""
 }
@@ -766,11 +766,12 @@ const file_public_interaction_v1_interaction_proto_rawDesc = "" +
 	"\flast_message\x18\x02 \x01(\v2\x1e.public.interaction.v1.MessageR\vlastMessage\"\x14\n" +
 	"\x12ListPartiesRequest\"T\n" +
 	"\x13ListPartiesResponse\x12=\n" +
-	"\aparties\x18\x01 \x03(\v2#.public.interaction.v1.PartySummaryR\aparties\"w\n" +
+	"\aparties\x18\x01 \x03(\v2#.public.interaction.v1.PartySummaryR\aparties\"\x92\x01\n" +
 	"\x18ListPartyMessagesRequest\x12\x19\n" +
 	"\bparty_id\x18\x01 \x01(\tR\apartyId\x12\x14\n" +
-	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12*\n" +
-	"\x11before_message_id\x18\x03 \x01(\tR\x0fbeforeMessageId\"W\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12/\n" +
+	"\x11before_message_id\x18\x03 \x01(\tH\x00R\x0fbeforeMessageId\x88\x01\x01B\x14\n" +
+	"\x12_before_message_id\"W\n" +
 	"\x19ListPartyMessagesResponse\x12:\n" +
 	"\bmessages\x18\x01 \x03(\v2\x1e.public.interaction.v1.MessageR\bmessages\"9\n" +
 	"\x1cListPartyParticipantsRequest\x12\x19\n" +
@@ -846,6 +847,7 @@ func file_public_interaction_v1_interaction_proto_init() {
 	if File_public_interaction_v1_interaction_proto != nil {
 		return
 	}
+	file_public_interaction_v1_interaction_proto_msgTypes[9].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
