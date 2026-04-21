@@ -10,10 +10,11 @@ import (
 	authinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/auth"
 	communityinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/community"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"github.com/jmoiron/sqlx"
 	"github.com/labstack/echo/v4"
 )
 
-func RegisterRoutes(e *echo.Echo) {
+func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 
 	// Greet Service
 	greetUseCase := usecase.NewGreetUseCase()
@@ -22,7 +23,7 @@ func RegisterRoutes(e *echo.Echo) {
 	e.Any(greetPath+"*", echo.WrapHandler(greetConnectHandler))
 
 	// User Service
-	userProfileQueryRepository := communityinfra.NewInMemoryUserProfileQueryRepository()
+	userProfileQueryRepository := communityinfra.NewPostgresUserProfileQueryRepository(db)
 	getUserProfileUseCase := usecase.NewGetUserProfileUseCase(userProfileQueryRepository)
 	var userRepository communityrepository.UserRepository
 	var organizationRepository communityrepository.OrganizationRepository

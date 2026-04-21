@@ -1,8 +1,10 @@
 package main
 
 import (
+	"context"
 	"log"
 
+	dbinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/database"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/route"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
@@ -22,8 +24,14 @@ func main() {
 		return c.NoContent(200)
 	})
 
+	db, err := dbinfra.NewPostgresDBFromEnv(context.Background())
+	if err != nil {
+		log.Fatalf("failed to connect postgres: %v", err)
+	}
+	defer db.Close()
+
 	// ルート登録
-	route.RegisterRoutes(e)
+	route.RegisterRoutes(e, db)
 
 	// サーバー起動
 	log.Println("Starting server on :8080")

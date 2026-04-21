@@ -1,53 +1,51 @@
 @baseUrl = http://localhost:8080
 @devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
 
-// signed with:
-// BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
-// BEARER_TOKEN_ISSUER=meshica-backend
-// BEARER_TOKEN_AUDIENCE=meshica-mobile
-@user1BearerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEiLCJpc3MiOiJtZXNoaWNhLWJhY2tlbmQiLCJhdWQiOiJtZXNoaWNhLW1vYmlsZSJ9.19hGVuyUyiriR5N3tpKdHHe9ehLJZKNvlbBXxTH1MGE
-@user2BearerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTIiLCJpc3MiOiJtZXNoaWNhLWJhY2tlbmQiLCJhdWQiOiJtZXNoaWNhLW1vYmlsZSJ9.AHphPwT3y6GCOqPs2cJhCmRwR8jP_vI6qvwJADX_X9A
+// GetUserProfile の seed は下記 UUID を前提にする。
+// 現状の local / dev は BEARER_TOKEN_* 未設定だと StubLoginUserIDResolver("user-1") に落ちる。
+// そのため users.id を UUID で seed している限り、is_login_user は false になる。
+// is_login_user=true も確認したい場合は:
+// 1. BEARER_TOKEN_HS256_SECRET / ISSUER / AUDIENCE を設定する
+// 2. sub が @user1Id の JWT を使う
+@user1BearerToken = REPLACE_WITH_JWT_SUB_550e8400-e29b-41d4-a716-446655440000
 
-### GetUserProfile Local user-1 as login user
+### GetUserProfile Local seeded user-1
+POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/json
+
+{
+  "user_id": "550e8400-e29b-41d4-a716-446655440000"
+}
+
+### GetUserProfile Local seeded user-2
+POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/json
+
+{
+  "user_id": "550e8400-e29b-41d4-a716-446655440001"
+}
+
+### GetUserProfile Local seeded user-1 with JWT
 POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
 Authorization: Bearer {{user1BearerToken}}
 
 {
-  "user_id": "user-2"
-}
-
-### GetUserProfile Local user-2 viewed by user-1
-POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
-Content-Type: application/json
-Authorization: Bearer {{user1BearerToken}}
-
-{
-  "user_id": "user-2"
-}
-
-### GetUserProfile Local without Authorization
-POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
-Content-Type: application/json
-
-{
-  "user_id": "user-1"
+  "user_id": "550e8400-e29b-41d4-a716-446655440000"
 }
 
 ### GetUserProfile Local not found
 POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
-Authorization: Bearer {{user2BearerToken}}
 
 {
-  "user_id": "user-999"
+  "user_id": "550e8400-e29b-41d4-a716-446655449999"
 }
 
-### GetUserProfile Dev user-1 as login user
+### GetUserProfile Dev seeded user-1
 POST {{devBaseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
-Authorization: Bearer {{user1BearerToken}}
 
 {
-  "user_id": "user-1"
+  "user_id": "550e8400-e29b-41d4-a716-446655440000"
 }
