@@ -32,8 +32,15 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 
 ## 6. 画面・状態
 
-- 対象画面: TODO（マッチ参加画面、マッチ結果画面）
-- loading 状態: TODO
+- 対象画面:
+  - `lib/pages/home_page.dart`: マッチ参加の入口
+  - `lib/pages/matchmaking_page.dart`: マッチ待機中の表示
+  - マッチ結果画面: TODO
+- loading 状態:
+  - `matchmaking_page.dart` を waiting state の正とする
+  - 画面上部に検索中ヒーロー、その下に「Searching...」と待機メッセージを表示する
+  - 中央には自分のプロフィール画像を置き、周囲 5 スロットは参加メンバー待機中のプレースホルダーとして表示する
+  - 画面下部の `キャンセル` から待機状態を離脱できるようにする
 - empty 状態: TODO
 - failure 状態: TODO
 - success 状態: TODO
