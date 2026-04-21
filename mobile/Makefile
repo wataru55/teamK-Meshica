@@ -8,7 +8,7 @@ DART_DEFINE_ARG := --dart-define-from-file=$(DART_DEFINE_FILE)
 .PHONY: help
 help:
 	@printf '%s\n' \
-		'Usage: make <target> ENV=<dev|staging|production>' \
+		'Usage: make <target> ENV=<dev|staging|production|mock>' \
 		'' \
 		'Targets:' \
 		'  setup            Trust mise and reset Flutter dependencies' \
@@ -33,7 +33,7 @@ clean:
 
 .PHONY: guard-dart-define
 guard-dart-define:
-	@test -f "$(DART_DEFINE_FILE)" || (printf 'Missing dart define file: %s\nSet ENV=dev|staging|production.\n' "$(DART_DEFINE_FILE)" && exit 1)
+	@test -f "$(DART_DEFINE_FILE)" || (printf 'Missing dart define file: %s\nSet ENV=dev|staging|production|mock.\n' "$(DART_DEFINE_FILE)" && exit 1)
 
 .PHONY: run
 run: guard-dart-define

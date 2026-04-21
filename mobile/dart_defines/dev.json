@@ -1,3 +1,4 @@
 {
+  "APP_MODE": "dev",
   "API_BASE_URL": "https://..."
 }
