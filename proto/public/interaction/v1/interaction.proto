@@ -7,7 +7,7 @@ service InteractionService {
   rpc SendPartyMessage(SendPartyMessageRequest) returns (SendPartyMessageResponse);
   rpc ListPartyMessages(ListPartyMessagesRequest) returns (ListPartyMessagesResponse);
   rpc ListPartyParticipants(ListPartyParticipantsRequest) returns (ListPartyParticipantsResponse);
-  rpc SubscribePartyMessages(SubscribePartyMessagesRequest) returns (stream PartyMessageEvent);
+  rpc SubscribePartyMessages(stream SubscribePartyMessagesRequest) returns (stream PartyMessageEvent);
 }
 
 message Party {
