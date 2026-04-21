@@ -10,6 +10,7 @@
 - failure mode
 - `mobile` / `ml` との契約
 - `matchmaking-mvp.md` のような機能別テンプレート
+- `start-matchmaking-realistic-plan.md` のような実装計画
 
 ## MVP 機能に対する backend の責務
 
