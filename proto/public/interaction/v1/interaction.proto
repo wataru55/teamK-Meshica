@@ -7,7 +7,7 @@ service InteractionService {
   rpc SendPartyMessage(SendPartyMessageRequest) returns (SendPartyMessageResponse);
   rpc ListPartyMessages(ListPartyMessagesRequest) returns (ListPartyMessagesResponse);
   rpc ListPartyParticipants(ListPartyParticipantsRequest) returns (ListPartyParticipantsResponse);
-  rpc SubscribePartyMessages(stream SubscribePartyMessagesRequest) returns (stream PartyMessageEvent);
+  rpc SubscribeMyMessageEvents(SubscribeMyMessageEventsRequest) returns (stream PartyMessageEvent);
 }
 
 message Party {
@@ -73,8 +73,5 @@ message ListPartyParticipantsResponse {
   repeated User users = 1;
 }
 
-message SubscribePartyMessagesRequest {
-  string party_id = 1;
-}
-
+message SubscribeMyMessageEventsRequest {}
 

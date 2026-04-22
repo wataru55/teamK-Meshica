@@ -875,62 +875,47 @@ class ListPartyParticipantsResponse extends $pb.GeneratedMessage {
   $pb.PbList<User> get users => $_getList(0);
 }
 
-class SubscribePartyMessagesRequest extends $pb.GeneratedMessage {
-  factory SubscribePartyMessagesRequest({
-    $core.String? partyId,
-  }) {
-    final result = create();
-    if (partyId != null) result.partyId = partyId;
-    return result;
-  }
+class SubscribeMyMessageEventsRequest extends $pb.GeneratedMessage {
+  factory SubscribeMyMessageEventsRequest() => create();
 
-  SubscribePartyMessagesRequest._();
+  SubscribeMyMessageEventsRequest._();
 
-  factory SubscribePartyMessagesRequest.fromBuffer($core.List<$core.int> data,
+  factory SubscribeMyMessageEventsRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory SubscribePartyMessagesRequest.fromJson($core.String json,
+  factory SubscribeMyMessageEventsRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'SubscribePartyMessagesRequest',
+      _omitMessageNames ? '' : 'SubscribeMyMessageEventsRequest',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.interaction.v1'),
       createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'partyId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SubscribePartyMessagesRequest clone() => deepCopy();
+  SubscribeMyMessageEventsRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SubscribePartyMessagesRequest copyWith(
-          void Function(SubscribePartyMessagesRequest) updates) =>
+  SubscribeMyMessageEventsRequest copyWith(
+          void Function(SubscribeMyMessageEventsRequest) updates) =>
       super.copyWith(
-              (message) => updates(message as SubscribePartyMessagesRequest))
-          as SubscribePartyMessagesRequest;
+              (message) => updates(message as SubscribeMyMessageEventsRequest))
+          as SubscribeMyMessageEventsRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static SubscribePartyMessagesRequest create() =>
-      SubscribePartyMessagesRequest._();
+  static SubscribeMyMessageEventsRequest create() =>
+      SubscribeMyMessageEventsRequest._();
   @$core.override
-  SubscribePartyMessagesRequest createEmptyInstance() => create();
+  SubscribeMyMessageEventsRequest createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static SubscribePartyMessagesRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<SubscribePartyMessagesRequest>(create);
-  static SubscribePartyMessagesRequest? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get partyId => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set partyId($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasPartyId() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearPartyId() => $_clearField(1);
+  static SubscribeMyMessageEventsRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SubscribeMyMessageEventsRequest>(
+          create);
+  static SubscribeMyMessageEventsRequest? _defaultInstance;
 }
 
 class InteractionServiceApi {
@@ -954,10 +939,10 @@ class InteractionServiceApi {
           $pb.ClientContext? ctx, ListPartyParticipantsRequest request) =>
       _client.invoke<ListPartyParticipantsResponse>(ctx, 'InteractionService',
           'ListPartyParticipants', request, ListPartyParticipantsResponse());
-  $async.Future<PartyMessageEvent> subscribePartyMessages(
-          $pb.ClientContext? ctx, SubscribePartyMessagesRequest request) =>
+  $async.Future<PartyMessageEvent> subscribeMyMessageEvents(
+          $pb.ClientContext? ctx, SubscribeMyMessageEventsRequest request) =>
       _client.invoke<PartyMessageEvent>(ctx, 'InteractionService',
-          'SubscribePartyMessages', request, PartyMessageEvent());
+          'SubscribeMyMessageEvents', request, PartyMessageEvent());
 }
 
 const $core.bool _omitFieldNames =

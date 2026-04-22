@@ -689,27 +689,26 @@ func (x *ListPartyParticipantsResponse) GetUsers() []*User {
 	return nil
 }
 
-type SubscribePartyMessagesRequest struct {
+type SubscribeMyMessageEventsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	PartyId       string                 `protobuf:"bytes,1,opt,name=party_id,json=partyId,proto3" json:"party_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SubscribePartyMessagesRequest) Reset() {
-	*x = SubscribePartyMessagesRequest{}
+func (x *SubscribeMyMessageEventsRequest) Reset() {
+	*x = SubscribeMyMessageEventsRequest{}
 	mi := &file_public_interaction_v1_interaction_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SubscribePartyMessagesRequest) String() string {
+func (x *SubscribeMyMessageEventsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SubscribePartyMessagesRequest) ProtoMessage() {}
+func (*SubscribeMyMessageEventsRequest) ProtoMessage() {}
 
-func (x *SubscribePartyMessagesRequest) ProtoReflect() protoreflect.Message {
+func (x *SubscribeMyMessageEventsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_public_interaction_v1_interaction_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -721,16 +720,9 @@ func (x *SubscribePartyMessagesRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SubscribePartyMessagesRequest.ProtoReflect.Descriptor instead.
-func (*SubscribePartyMessagesRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use SubscribeMyMessageEventsRequest.ProtoReflect.Descriptor instead.
+func (*SubscribeMyMessageEventsRequest) Descriptor() ([]byte, []int) {
 	return file_public_interaction_v1_interaction_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *SubscribePartyMessagesRequest) GetPartyId() string {
-	if x != nil {
-		return x.PartyId
-	}
-	return ""
 }
 
 var File_public_interaction_v1_interaction_proto protoreflect.FileDescriptor
@@ -777,15 +769,14 @@ const file_public_interaction_v1_interaction_proto_rawDesc = "" +
 	"\x1cListPartyParticipantsRequest\x12\x19\n" +
 	"\bparty_id\x18\x01 \x01(\tR\apartyId\"R\n" +
 	"\x1dListPartyParticipantsResponse\x121\n" +
-	"\x05users\x18\x01 \x03(\v2\x1b.public.interaction.v1.UserR\x05users\":\n" +
-	"\x1dSubscribePartyMessagesRequest\x12\x19\n" +
-	"\bparty_id\x18\x01 \x01(\tR\apartyId2\xea\x04\n" +
+	"\x05users\x18\x01 \x03(\v2\x1b.public.interaction.v1.UserR\x05users\"!\n" +
+	"\x1fSubscribeMyMessageEventsRequest2\xec\x04\n" +
 	"\x12InteractionService\x12d\n" +
 	"\vListParties\x12).public.interaction.v1.ListPartiesRequest\x1a*.public.interaction.v1.ListPartiesResponse\x12s\n" +
 	"\x10SendPartyMessage\x12..public.interaction.v1.SendPartyMessageRequest\x1a/.public.interaction.v1.SendPartyMessageResponse\x12v\n" +
 	"\x11ListPartyMessages\x12/.public.interaction.v1.ListPartyMessagesRequest\x1a0.public.interaction.v1.ListPartyMessagesResponse\x12\x82\x01\n" +
-	"\x15ListPartyParticipants\x123.public.interaction.v1.ListPartyParticipantsRequest\x1a4.public.interaction.v1.ListPartyParticipantsResponse\x12|\n" +
-	"\x16SubscribePartyMessages\x124.public.interaction.v1.SubscribePartyMessagesRequest\x1a(.public.interaction.v1.PartyMessageEvent(\x010\x01B\x86\x02\n" +
+	"\x15ListPartyParticipants\x123.public.interaction.v1.ListPartyParticipantsRequest\x1a4.public.interaction.v1.ListPartyParticipantsResponse\x12~\n" +
+	"\x18SubscribeMyMessageEvents\x126.public.interaction.v1.SubscribeMyMessageEventsRequest\x1a(.public.interaction.v1.PartyMessageEvent0\x01B\x86\x02\n" +
 	"\x19com.public.interaction.v1B\x10InteractionProtoP\x01Z_github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1;interactionv1\xa2\x02\x03PIX\xaa\x02\x15Public.Interaction.V1\xca\x02\x16Public_\\Interaction\\V1\xe2\x02\"Public_\\Interaction\\V1\\GPBMetadata\xea\x02\x17Public::Interaction::V1b\x06proto3"
 
 var (
@@ -802,20 +793,20 @@ func file_public_interaction_v1_interaction_proto_rawDescGZIP() []byte {
 
 var file_public_interaction_v1_interaction_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_public_interaction_v1_interaction_proto_goTypes = []any{
-	(*Party)(nil),                         // 0: public.interaction.v1.Party
-	(*User)(nil),                          // 1: public.interaction.v1.User
-	(*Message)(nil),                       // 2: public.interaction.v1.Message
-	(*PartyMessageEvent)(nil),             // 3: public.interaction.v1.PartyMessageEvent
-	(*SendPartyMessageRequest)(nil),       // 4: public.interaction.v1.SendPartyMessageRequest
-	(*SendPartyMessageResponse)(nil),      // 5: public.interaction.v1.SendPartyMessageResponse
-	(*PartySummary)(nil),                  // 6: public.interaction.v1.PartySummary
-	(*ListPartiesRequest)(nil),            // 7: public.interaction.v1.ListPartiesRequest
-	(*ListPartiesResponse)(nil),           // 8: public.interaction.v1.ListPartiesResponse
-	(*ListPartyMessagesRequest)(nil),      // 9: public.interaction.v1.ListPartyMessagesRequest
-	(*ListPartyMessagesResponse)(nil),     // 10: public.interaction.v1.ListPartyMessagesResponse
-	(*ListPartyParticipantsRequest)(nil),  // 11: public.interaction.v1.ListPartyParticipantsRequest
-	(*ListPartyParticipantsResponse)(nil), // 12: public.interaction.v1.ListPartyParticipantsResponse
-	(*SubscribePartyMessagesRequest)(nil), // 13: public.interaction.v1.SubscribePartyMessagesRequest
+	(*Party)(nil),                           // 0: public.interaction.v1.Party
+	(*User)(nil),                            // 1: public.interaction.v1.User
+	(*Message)(nil),                         // 2: public.interaction.v1.Message
+	(*PartyMessageEvent)(nil),               // 3: public.interaction.v1.PartyMessageEvent
+	(*SendPartyMessageRequest)(nil),         // 4: public.interaction.v1.SendPartyMessageRequest
+	(*SendPartyMessageResponse)(nil),        // 5: public.interaction.v1.SendPartyMessageResponse
+	(*PartySummary)(nil),                    // 6: public.interaction.v1.PartySummary
+	(*ListPartiesRequest)(nil),              // 7: public.interaction.v1.ListPartiesRequest
+	(*ListPartiesResponse)(nil),             // 8: public.interaction.v1.ListPartiesResponse
+	(*ListPartyMessagesRequest)(nil),        // 9: public.interaction.v1.ListPartyMessagesRequest
+	(*ListPartyMessagesResponse)(nil),       // 10: public.interaction.v1.ListPartyMessagesResponse
+	(*ListPartyParticipantsRequest)(nil),    // 11: public.interaction.v1.ListPartyParticipantsRequest
+	(*ListPartyParticipantsResponse)(nil),   // 12: public.interaction.v1.ListPartyParticipantsResponse
+	(*SubscribeMyMessageEventsRequest)(nil), // 13: public.interaction.v1.SubscribeMyMessageEventsRequest
 }
 var file_public_interaction_v1_interaction_proto_depIdxs = []int32{
 	2,  // 0: public.interaction.v1.PartyMessageEvent.message:type_name -> public.interaction.v1.Message
@@ -829,12 +820,12 @@ var file_public_interaction_v1_interaction_proto_depIdxs = []int32{
 	4,  // 8: public.interaction.v1.InteractionService.SendPartyMessage:input_type -> public.interaction.v1.SendPartyMessageRequest
 	9,  // 9: public.interaction.v1.InteractionService.ListPartyMessages:input_type -> public.interaction.v1.ListPartyMessagesRequest
 	11, // 10: public.interaction.v1.InteractionService.ListPartyParticipants:input_type -> public.interaction.v1.ListPartyParticipantsRequest
-	13, // 11: public.interaction.v1.InteractionService.SubscribePartyMessages:input_type -> public.interaction.v1.SubscribePartyMessagesRequest
+	13, // 11: public.interaction.v1.InteractionService.SubscribeMyMessageEvents:input_type -> public.interaction.v1.SubscribeMyMessageEventsRequest
 	8,  // 12: public.interaction.v1.InteractionService.ListParties:output_type -> public.interaction.v1.ListPartiesResponse
 	5,  // 13: public.interaction.v1.InteractionService.SendPartyMessage:output_type -> public.interaction.v1.SendPartyMessageResponse
 	10, // 14: public.interaction.v1.InteractionService.ListPartyMessages:output_type -> public.interaction.v1.ListPartyMessagesResponse
 	12, // 15: public.interaction.v1.InteractionService.ListPartyParticipants:output_type -> public.interaction.v1.ListPartyParticipantsResponse
-	3,  // 16: public.interaction.v1.InteractionService.SubscribePartyMessages:output_type -> public.interaction.v1.PartyMessageEvent
+	3,  // 16: public.interaction.v1.InteractionService.SubscribeMyMessageEvents:output_type -> public.interaction.v1.PartyMessageEvent
 	12, // [12:17] is the sub-list for method output_type
 	7,  // [7:12] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name

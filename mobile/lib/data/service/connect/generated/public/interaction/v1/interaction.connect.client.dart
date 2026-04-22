@@ -76,15 +76,15 @@ extension type InteractionServiceClient (connect.Transport _transport) {
     );
   }
 
-  Stream<publicinteractionv1interaction.PartyMessageEvent> subscribePartyMessages(
-    Stream<publicinteractionv1interaction.SubscribePartyMessagesRequest> input, {
+  Stream<publicinteractionv1interaction.PartyMessageEvent> subscribeMyMessageEvents(
+    publicinteractionv1interaction.SubscribeMyMessageEventsRequest input, {
     connect.Headers? headers,
     connect.AbortSignal? signal,
     Function(connect.Headers)? onHeader,
     Function(connect.Headers)? onTrailer,
   }) {
-    return connect.Client(_transport).bidi(
-      specs.InteractionService.subscribePartyMessages,
+    return connect.Client(_transport).server(
+      specs.InteractionService.subscribeMyMessageEvents,
       input,
       signal: signal,
       headers: headers,

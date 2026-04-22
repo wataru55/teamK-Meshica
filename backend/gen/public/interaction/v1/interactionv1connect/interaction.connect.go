@@ -45,9 +45,9 @@ const (
 	// InteractionServiceListPartyParticipantsProcedure is the fully-qualified name of the
 	// InteractionService's ListPartyParticipants RPC.
 	InteractionServiceListPartyParticipantsProcedure = "/public.interaction.v1.InteractionService/ListPartyParticipants"
-	// InteractionServiceSubscribePartyMessagesProcedure is the fully-qualified name of the
-	// InteractionService's SubscribePartyMessages RPC.
-	InteractionServiceSubscribePartyMessagesProcedure = "/public.interaction.v1.InteractionService/SubscribePartyMessages"
+	// InteractionServiceSubscribeMyMessageEventsProcedure is the fully-qualified name of the
+	// InteractionService's SubscribeMyMessageEvents RPC.
+	InteractionServiceSubscribeMyMessageEventsProcedure = "/public.interaction.v1.InteractionService/SubscribeMyMessageEvents"
 )
 
 // InteractionServiceClient is a client for the public.interaction.v1.InteractionService service.
@@ -56,7 +56,7 @@ type InteractionServiceClient interface {
 	SendPartyMessage(context.Context, *connect.Request[v1.SendPartyMessageRequest]) (*connect.Response[v1.SendPartyMessageResponse], error)
 	ListPartyMessages(context.Context, *connect.Request[v1.ListPartyMessagesRequest]) (*connect.Response[v1.ListPartyMessagesResponse], error)
 	ListPartyParticipants(context.Context, *connect.Request[v1.ListPartyParticipantsRequest]) (*connect.Response[v1.ListPartyParticipantsResponse], error)
-	SubscribePartyMessages(context.Context) *connect.BidiStreamForClient[v1.SubscribePartyMessagesRequest, v1.PartyMessageEvent]
+	SubscribeMyMessageEvents(context.Context, *connect.Request[v1.SubscribeMyMessageEventsRequest]) (*connect.ServerStreamForClient[v1.PartyMessageEvent], error)
 }
 
 // NewInteractionServiceClient constructs a client for the public.interaction.v1.InteractionService
@@ -94,10 +94,10 @@ func NewInteractionServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(interactionServiceMethods.ByName("ListPartyParticipants")),
 			connect.WithClientOptions(opts...),
 		),
-		subscribePartyMessages: connect.NewClient[v1.SubscribePartyMessagesRequest, v1.PartyMessageEvent](
+		subscribeMyMessageEvents: connect.NewClient[v1.SubscribeMyMessageEventsRequest, v1.PartyMessageEvent](
 			httpClient,
-			baseURL+InteractionServiceSubscribePartyMessagesProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("SubscribePartyMessages")),
+			baseURL+InteractionServiceSubscribeMyMessageEventsProcedure,
+			connect.WithSchema(interactionServiceMethods.ByName("SubscribeMyMessageEvents")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -105,11 +105,11 @@ func NewInteractionServiceClient(httpClient connect.HTTPClient, baseURL string, 
 
 // interactionServiceClient implements InteractionServiceClient.
 type interactionServiceClient struct {
-	listParties            *connect.Client[v1.ListPartiesRequest, v1.ListPartiesResponse]
-	sendPartyMessage       *connect.Client[v1.SendPartyMessageRequest, v1.SendPartyMessageResponse]
-	listPartyMessages      *connect.Client[v1.ListPartyMessagesRequest, v1.ListPartyMessagesResponse]
-	listPartyParticipants  *connect.Client[v1.ListPartyParticipantsRequest, v1.ListPartyParticipantsResponse]
-	subscribePartyMessages *connect.Client[v1.SubscribePartyMessagesRequest, v1.PartyMessageEvent]
+	listParties              *connect.Client[v1.ListPartiesRequest, v1.ListPartiesResponse]
+	sendPartyMessage         *connect.Client[v1.SendPartyMessageRequest, v1.SendPartyMessageResponse]
+	listPartyMessages        *connect.Client[v1.ListPartyMessagesRequest, v1.ListPartyMessagesResponse]
+	listPartyParticipants    *connect.Client[v1.ListPartyParticipantsRequest, v1.ListPartyParticipantsResponse]
+	subscribeMyMessageEvents *connect.Client[v1.SubscribeMyMessageEventsRequest, v1.PartyMessageEvent]
 }
 
 // ListParties calls public.interaction.v1.InteractionService.ListParties.
@@ -132,9 +132,9 @@ func (c *interactionServiceClient) ListPartyParticipants(ctx context.Context, re
 	return c.listPartyParticipants.CallUnary(ctx, req)
 }
 
-// SubscribePartyMessages calls public.interaction.v1.InteractionService.SubscribePartyMessages.
-func (c *interactionServiceClient) SubscribePartyMessages(ctx context.Context) *connect.BidiStreamForClient[v1.SubscribePartyMessagesRequest, v1.PartyMessageEvent] {
-	return c.subscribePartyMessages.CallBidiStream(ctx)
+// SubscribeMyMessageEvents calls public.interaction.v1.InteractionService.SubscribeMyMessageEvents.
+func (c *interactionServiceClient) SubscribeMyMessageEvents(ctx context.Context, req *connect.Request[v1.SubscribeMyMessageEventsRequest]) (*connect.ServerStreamForClient[v1.PartyMessageEvent], error) {
+	return c.subscribeMyMessageEvents.CallServerStream(ctx, req)
 }
 
 // InteractionServiceHandler is an implementation of the public.interaction.v1.InteractionService
@@ -144,7 +144,7 @@ type InteractionServiceHandler interface {
 	SendPartyMessage(context.Context, *connect.Request[v1.SendPartyMessageRequest]) (*connect.Response[v1.SendPartyMessageResponse], error)
 	ListPartyMessages(context.Context, *connect.Request[v1.ListPartyMessagesRequest]) (*connect.Response[v1.ListPartyMessagesResponse], error)
 	ListPartyParticipants(context.Context, *connect.Request[v1.ListPartyParticipantsRequest]) (*connect.Response[v1.ListPartyParticipantsResponse], error)
-	SubscribePartyMessages(context.Context, *connect.BidiStream[v1.SubscribePartyMessagesRequest, v1.PartyMessageEvent]) error
+	SubscribeMyMessageEvents(context.Context, *connect.Request[v1.SubscribeMyMessageEventsRequest], *connect.ServerStream[v1.PartyMessageEvent]) error
 }
 
 // NewInteractionServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -178,10 +178,10 @@ func NewInteractionServiceHandler(svc InteractionServiceHandler, opts ...connect
 		connect.WithSchema(interactionServiceMethods.ByName("ListPartyParticipants")),
 		connect.WithHandlerOptions(opts...),
 	)
-	interactionServiceSubscribePartyMessagesHandler := connect.NewBidiStreamHandler(
-		InteractionServiceSubscribePartyMessagesProcedure,
-		svc.SubscribePartyMessages,
-		connect.WithSchema(interactionServiceMethods.ByName("SubscribePartyMessages")),
+	interactionServiceSubscribeMyMessageEventsHandler := connect.NewServerStreamHandler(
+		InteractionServiceSubscribeMyMessageEventsProcedure,
+		svc.SubscribeMyMessageEvents,
+		connect.WithSchema(interactionServiceMethods.ByName("SubscribeMyMessageEvents")),
 		connect.WithHandlerOptions(opts...),
 	)
 	return "/public.interaction.v1.InteractionService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -194,8 +194,8 @@ func NewInteractionServiceHandler(svc InteractionServiceHandler, opts ...connect
 			interactionServiceListPartyMessagesHandler.ServeHTTP(w, r)
 		case InteractionServiceListPartyParticipantsProcedure:
 			interactionServiceListPartyParticipantsHandler.ServeHTTP(w, r)
-		case InteractionServiceSubscribePartyMessagesProcedure:
-			interactionServiceSubscribePartyMessagesHandler.ServeHTTP(w, r)
+		case InteractionServiceSubscribeMyMessageEventsProcedure:
+			interactionServiceSubscribeMyMessageEventsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -221,6 +221,6 @@ func (UnimplementedInteractionServiceHandler) ListPartyParticipants(context.Cont
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.interaction.v1.InteractionService.ListPartyParticipants is not implemented"))
 }
 
-func (UnimplementedInteractionServiceHandler) SubscribePartyMessages(context.Context, *connect.BidiStream[v1.SubscribePartyMessagesRequest, v1.PartyMessageEvent]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("public.interaction.v1.InteractionService.SubscribePartyMessages is not implemented"))
+func (UnimplementedInteractionServiceHandler) SubscribeMyMessageEvents(context.Context, *connect.Request[v1.SubscribeMyMessageEventsRequest], *connect.ServerStream[v1.PartyMessageEvent]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("public.interaction.v1.InteractionService.SubscribeMyMessageEvents is not implemented"))
 }

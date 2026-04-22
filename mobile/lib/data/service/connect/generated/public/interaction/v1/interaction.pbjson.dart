@@ -287,19 +287,14 @@ final $typed_data.Uint8List listPartyParticipantsResponseDescriptor =
         'Ch1MaXN0UGFydHlQYXJ0aWNpcGFudHNSZXNwb25zZRIxCgV1c2VycxgBIAMoCzIbLnB1YmxpYy'
         '5pbnRlcmFjdGlvbi52MS5Vc2VyUgV1c2Vycw==');
 
-@$core.Deprecated('Use subscribePartyMessagesRequestDescriptor instead')
-const SubscribePartyMessagesRequest$json = {
-  '1': 'SubscribePartyMessagesRequest',
-  '2': [
-    {'1': 'party_id', '3': 1, '4': 1, '5': 9, '10': 'partyId'},
-  ],
+@$core.Deprecated('Use subscribeMyMessageEventsRequestDescriptor instead')
+const SubscribeMyMessageEventsRequest$json = {
+  '1': 'SubscribeMyMessageEventsRequest',
 };
 
-/// Descriptor for `SubscribePartyMessagesRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List subscribePartyMessagesRequestDescriptor =
-    $convert.base64Decode(
-        'Ch1TdWJzY3JpYmVQYXJ0eU1lc3NhZ2VzUmVxdWVzdBIZCghwYXJ0eV9pZBgBIAEoCVIHcGFydH'
-        'lJZA==');
+/// Descriptor for `SubscribeMyMessageEventsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List subscribeMyMessageEventsRequestDescriptor =
+    $convert.base64Decode('Ch9TdWJzY3JpYmVNeU1lc3NhZ2VFdmVudHNSZXF1ZXN0');
 
 const $core.Map<$core.String, $core.dynamic> InteractionServiceBase$json = {
   '1': 'InteractionService',
@@ -325,10 +320,9 @@ const $core.Map<$core.String, $core.dynamic> InteractionServiceBase$json = {
       '3': '.public.interaction.v1.ListPartyParticipantsResponse'
     },
     {
-      '1': 'SubscribePartyMessages',
-      '2': '.public.interaction.v1.SubscribePartyMessagesRequest',
+      '1': 'SubscribeMyMessageEvents',
+      '2': '.public.interaction.v1.SubscribeMyMessageEventsRequest',
       '3': '.public.interaction.v1.PartyMessageEvent',
-      '5': true,
       '6': true
     },
   ],
@@ -355,8 +349,8 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
   '.public.interaction.v1.ListPartyParticipantsResponse':
       ListPartyParticipantsResponse$json,
   '.public.interaction.v1.User': User$json,
-  '.public.interaction.v1.SubscribePartyMessagesRequest':
-      SubscribePartyMessagesRequest$json,
+  '.public.interaction.v1.SubscribeMyMessageEventsRequest':
+      SubscribeMyMessageEventsRequest$json,
   '.public.interaction.v1.PartyMessageEvent': PartyMessageEvent$json,
 };
 
@@ -370,7 +364,7 @@ final $typed_data.Uint8List interactionServiceDescriptor = $convert.base64Decode
     'Rpb24udjEuTGlzdFBhcnR5TWVzc2FnZXNSZXF1ZXN0GjAucHVibGljLmludGVyYWN0aW9uLnYx'
     'Lkxpc3RQYXJ0eU1lc3NhZ2VzUmVzcG9uc2USggEKFUxpc3RQYXJ0eVBhcnRpY2lwYW50cxIzLn'
     'B1YmxpYy5pbnRlcmFjdGlvbi52MS5MaXN0UGFydHlQYXJ0aWNpcGFudHNSZXF1ZXN0GjQucHVi'
-    'bGljLmludGVyYWN0aW9uLnYxLkxpc3RQYXJ0eVBhcnRpY2lwYW50c1Jlc3BvbnNlEnwKFlN1Yn'
-    'NjcmliZVBhcnR5TWVzc2FnZXMSNC5wdWJsaWMuaW50ZXJhY3Rpb24udjEuU3Vic2NyaWJlUGFy'
-    'dHlNZXNzYWdlc1JlcXVlc3QaKC5wdWJsaWMuaW50ZXJhY3Rpb24udjEuUGFydHlNZXNzYWdlRX'
-    'ZlbnQoATAB');
+    'bGljLmludGVyYWN0aW9uLnYxLkxpc3RQYXJ0eVBhcnRpY2lwYW50c1Jlc3BvbnNlEn4KGFN1Yn'
+    'NjcmliZU15TWVzc2FnZUV2ZW50cxI2LnB1YmxpYy5pbnRlcmFjdGlvbi52MS5TdWJzY3JpYmVN'
+    'eU1lc3NhZ2VFdmVudHNSZXF1ZXN0GigucHVibGljLmludGVyYWN0aW9uLnYxLlBhcnR5TWVzc2'
+    'FnZUV2ZW50MAE=');

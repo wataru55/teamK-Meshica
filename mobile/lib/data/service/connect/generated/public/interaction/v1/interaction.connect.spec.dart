@@ -38,10 +38,10 @@ abstract final class InteractionService {
     publicinteractionv1interaction.ListPartyParticipantsResponse.new,
   );
 
-  static const subscribePartyMessages = connect.Spec(
-    '/$name/SubscribePartyMessages',
-    connect.StreamType.bidi,
-    publicinteractionv1interaction.SubscribePartyMessagesRequest.new,
+  static const subscribeMyMessageEvents = connect.Spec(
+    '/$name/SubscribeMyMessageEvents',
+    connect.StreamType.server,
+    publicinteractionv1interaction.SubscribeMyMessageEventsRequest.new,
     publicinteractionv1interaction.PartyMessageEvent.new,
   );
 }

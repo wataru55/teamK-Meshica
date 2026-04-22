@@ -29,8 +29,8 @@ abstract class InteractionServiceBase extends $pb.GeneratedService {
       $pb.ServerContext ctx, $0.ListPartyMessagesRequest request);
   $async.Future<$0.ListPartyParticipantsResponse> listPartyParticipants(
       $pb.ServerContext ctx, $0.ListPartyParticipantsRequest request);
-  $async.Future<$0.PartyMessageEvent> subscribePartyMessages(
-      $pb.ServerContext ctx, $0.SubscribePartyMessagesRequest request);
+  $async.Future<$0.PartyMessageEvent> subscribeMyMessageEvents(
+      $pb.ServerContext ctx, $0.SubscribeMyMessageEventsRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
@@ -42,8 +42,8 @@ abstract class InteractionServiceBase extends $pb.GeneratedService {
         return $0.ListPartyMessagesRequest();
       case 'ListPartyParticipants':
         return $0.ListPartyParticipantsRequest();
-      case 'SubscribePartyMessages':
-        return $0.SubscribePartyMessagesRequest();
+      case 'SubscribeMyMessageEvents':
+        return $0.SubscribeMyMessageEventsRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -61,9 +61,9 @@ abstract class InteractionServiceBase extends $pb.GeneratedService {
       case 'ListPartyParticipants':
         return listPartyParticipants(
             ctx, request as $0.ListPartyParticipantsRequest);
-      case 'SubscribePartyMessages':
-        return subscribePartyMessages(
-            ctx, request as $0.SubscribePartyMessagesRequest);
+      case 'SubscribeMyMessageEvents':
+        return subscribeMyMessageEvents(
+            ctx, request as $0.SubscribeMyMessageEventsRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
