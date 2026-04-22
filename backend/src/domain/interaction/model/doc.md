@@ -89,7 +89,7 @@
 注意:
 
 - `senderID` が `party` の参加者かどうかは `Message` 単体や `Party` では判定しない
-- 投稿時の sender membership 確認は `interaction/service/party_user_membership_service.go` で `PartyRepository.HasUser` を経由して行う
+- 投稿時の sender membership 確認と `Message` インスタンス生成は `interaction/service/send_message_service.go` で行う
 
 ## Value Object / ID
 
@@ -142,12 +142,6 @@
 - `Message` が `nil` content を保持できること
 - `MessageContent` の制約
 - `User` の保持値
-
-`service/party_user_membership_service_test.go` で以下を確認している。
-
-- sender が party participant のときだけ membership check が通ること
-- party lookup が失敗した場合の失敗
-- sender が party participant でない場合の失敗
 
 ## 現状の限界 / 未実装
 
