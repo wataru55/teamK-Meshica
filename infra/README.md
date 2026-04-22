@@ -4,3 +4,4 @@ https://github.com/CARookiesTraining2026/fresh26-team-k/wiki/%E3%82%A4%E3%83%B3%
 ## 運用メモ
 
 - [NAT Gateway Operations](./NAT_GATEWAY_OPERATIONS.md)
+- [Aurora Bastion Access](./AURORA_BASTION_ACCESS.md)

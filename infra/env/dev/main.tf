@@ -314,6 +314,33 @@ module "ecs_match_worker_security_group" {
   security_group_egress_cidrs  = ["0.0.0.0/0"]
 }
 
+module "aurora_bastion_security_group" {
+  count = var.enable_aurora_bastion ? 1 : 0
+
+  source         = "../../modules/security_group"
+  service_name   = local.service_name
+  service_suffix = "aurora-bastion"
+  env            = local.env
+  vpc_id         = local.vpc_id
+
+  security_group_ingress_ports = [22]
+  security_group_ingress_cidrs = var.bastion_allowed_ssh_cidrs
+  security_group_egress_cidrs  = ["0.0.0.0/0"]
+}
+
+module "aurora_bastion" {
+  count = var.enable_aurora_bastion ? 1 : 0
+
+  source = "../../modules/bastion"
+
+  service_name       = local.service_name
+  env                = local.env
+  subnet_id          = local.public_subnet_ids[0]
+  security_group_ids = [module.aurora_bastion_security_group[0].security_group_id]
+  instance_type      = var.bastion_instance_type
+  key_name           = var.bastion_key_name
+}
+
 # ALB
 module "alb" {
   source       = "../../modules/ecs/service/alb"
@@ -452,7 +479,13 @@ module "aurora" {
   instance_count          = 1
   enable_http_endpoint    = true
 
-  allowed_security_group_ids = [module.ecs_go_security_group.security_group_id, module.ecs_match_worker_security_group.security_group_id]
+  allowed_security_group_ids = concat(
+    [
+      module.ecs_go_security_group.security_group_id,
+      module.ecs_match_worker_security_group.security_group_id
+    ],
+    var.enable_aurora_bastion ? [module.aurora_bastion_security_group[0].security_group_id] : []
+  )
 
   backup_retention_period = 1
 
