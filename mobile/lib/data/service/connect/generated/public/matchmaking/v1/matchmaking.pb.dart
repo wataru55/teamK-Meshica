@@ -8,7 +8,7 @@
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
+// ignore_for_file: non_constant_identifier_names
 
 import 'dart:async' as $async;
 import 'dart:core' as $core;
@@ -41,7 +41,8 @@ class GetMyMatchmakingStatusRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetMyMatchmakingStatusRequest clone() => deepCopy();
+  GetMyMatchmakingStatusRequest clone() =>
+      GetMyMatchmakingStatusRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   GetMyMatchmakingStatusRequest copyWith(
           void Function(GetMyMatchmakingStatusRequest) updates) =>
@@ -57,6 +58,8 @@ class GetMyMatchmakingStatusRequest extends $pb.GeneratedMessage {
       GetMyMatchmakingStatusRequest._();
   @$core.override
   GetMyMatchmakingStatusRequest createEmptyInstance() => create();
+  static $pb.PbList<GetMyMatchmakingStatusRequest> createRepeated() =>
+      $pb.PbList<GetMyMatchmakingStatusRequest>();
   @$core.pragma('dart2js:noInline')
   static GetMyMatchmakingStatusRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<GetMyMatchmakingStatusRequest>(create);
@@ -86,12 +89,16 @@ class GetMyMatchmakingStatusResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.matchmaking.v1'),
       createEmptyInstance: create)
-    ..aE<MatchmakingStatus>(1, _omitFieldNames ? '' : 'status',
+    ..e<MatchmakingStatus>(
+        1, _omitFieldNames ? '' : 'status', $pb.PbFieldType.OE,
+        defaultOrMaker: MatchmakingStatus.MATCHMAKING_STATUS_UNSPECIFIED,
+        valueOf: MatchmakingStatus.valueOf,
         enumValues: MatchmakingStatus.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetMyMatchmakingStatusResponse clone() => deepCopy();
+  GetMyMatchmakingStatusResponse clone() =>
+      GetMyMatchmakingStatusResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   GetMyMatchmakingStatusResponse copyWith(
           void Function(GetMyMatchmakingStatusResponse) updates) =>
@@ -107,6 +114,8 @@ class GetMyMatchmakingStatusResponse extends $pb.GeneratedMessage {
       GetMyMatchmakingStatusResponse._();
   @$core.override
   GetMyMatchmakingStatusResponse createEmptyInstance() => create();
+  static $pb.PbList<GetMyMatchmakingStatusResponse> createRepeated() =>
+      $pb.PbList<GetMyMatchmakingStatusResponse>();
   @$core.pragma('dart2js:noInline')
   static GetMyMatchmakingStatusResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<GetMyMatchmakingStatusResponse>(create);
@@ -142,7 +151,8 @@ class StartMatchmakingRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  StartMatchmakingRequest clone() => deepCopy();
+  StartMatchmakingRequest clone() =>
+      StartMatchmakingRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   StartMatchmakingRequest copyWith(
           void Function(StartMatchmakingRequest) updates) =>
@@ -156,6 +166,8 @@ class StartMatchmakingRequest extends $pb.GeneratedMessage {
   static StartMatchmakingRequest create() => StartMatchmakingRequest._();
   @$core.override
   StartMatchmakingRequest createEmptyInstance() => create();
+  static $pb.PbList<StartMatchmakingRequest> createRepeated() =>
+      $pb.PbList<StartMatchmakingRequest>();
   @$core.pragma('dart2js:noInline')
   static StartMatchmakingRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<StartMatchmakingRequest>(create);
@@ -189,7 +201,8 @@ class StartMatchmakingResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  StartMatchmakingResponse clone() => deepCopy();
+  StartMatchmakingResponse clone() =>
+      StartMatchmakingResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   StartMatchmakingResponse copyWith(
           void Function(StartMatchmakingResponse) updates) =>
@@ -203,6 +216,8 @@ class StartMatchmakingResponse extends $pb.GeneratedMessage {
   static StartMatchmakingResponse create() => StartMatchmakingResponse._();
   @$core.override
   StartMatchmakingResponse createEmptyInstance() => create();
+  static $pb.PbList<StartMatchmakingResponse> createRepeated() =>
+      $pb.PbList<StartMatchmakingResponse>();
   @$core.pragma('dart2js:noInline')
   static StartMatchmakingResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<StartMatchmakingResponse>(create);
@@ -238,7 +253,8 @@ class CancelMatchmakingRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CancelMatchmakingRequest clone() => deepCopy();
+  CancelMatchmakingRequest clone() =>
+      CancelMatchmakingRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   CancelMatchmakingRequest copyWith(
           void Function(CancelMatchmakingRequest) updates) =>
@@ -252,6 +268,8 @@ class CancelMatchmakingRequest extends $pb.GeneratedMessage {
   static CancelMatchmakingRequest create() => CancelMatchmakingRequest._();
   @$core.override
   CancelMatchmakingRequest createEmptyInstance() => create();
+  static $pb.PbList<CancelMatchmakingRequest> createRepeated() =>
+      $pb.PbList<CancelMatchmakingRequest>();
   @$core.pragma('dart2js:noInline')
   static CancelMatchmakingRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<CancelMatchmakingRequest>(create);
@@ -278,7 +296,8 @@ class CancelMatchmakingResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CancelMatchmakingResponse clone() => deepCopy();
+  CancelMatchmakingResponse clone() =>
+      CancelMatchmakingResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   CancelMatchmakingResponse copyWith(
           void Function(CancelMatchmakingResponse) updates) =>
@@ -292,6 +311,8 @@ class CancelMatchmakingResponse extends $pb.GeneratedMessage {
   static CancelMatchmakingResponse create() => CancelMatchmakingResponse._();
   @$core.override
   CancelMatchmakingResponse createEmptyInstance() => create();
+  static $pb.PbList<CancelMatchmakingResponse> createRepeated() =>
+      $pb.PbList<CancelMatchmakingResponse>();
   @$core.pragma('dart2js:noInline')
   static CancelMatchmakingResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<CancelMatchmakingResponse>(create);
@@ -319,7 +340,8 @@ class SubscribeWaitingUserCountRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SubscribeWaitingUserCountRequest clone() => deepCopy();
+  SubscribeWaitingUserCountRequest clone() =>
+      SubscribeWaitingUserCountRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SubscribeWaitingUserCountRequest copyWith(
           void Function(SubscribeWaitingUserCountRequest) updates) =>
@@ -335,6 +357,8 @@ class SubscribeWaitingUserCountRequest extends $pb.GeneratedMessage {
       SubscribeWaitingUserCountRequest._();
   @$core.override
   SubscribeWaitingUserCountRequest createEmptyInstance() => create();
+  static $pb.PbList<SubscribeWaitingUserCountRequest> createRepeated() =>
+      $pb.PbList<SubscribeWaitingUserCountRequest>();
   @$core.pragma('dart2js:noInline')
   static SubscribeWaitingUserCountRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<SubscribeWaitingUserCountRequest>(
@@ -366,12 +390,13 @@ class SubscribeWaitingUserCountResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.matchmaking.v1'),
       createEmptyInstance: create)
-    ..aI(1, _omitFieldNames ? '' : 'waitingUserCount',
-        fieldType: $pb.PbFieldType.OU3)
+    ..a<$core.int>(
+        1, _omitFieldNames ? '' : 'waitingUserCount', $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SubscribeWaitingUserCountResponse clone() => deepCopy();
+  SubscribeWaitingUserCountResponse clone() =>
+      SubscribeWaitingUserCountResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SubscribeWaitingUserCountResponse copyWith(
           void Function(SubscribeWaitingUserCountResponse) updates) =>
@@ -387,6 +412,8 @@ class SubscribeWaitingUserCountResponse extends $pb.GeneratedMessage {
       SubscribeWaitingUserCountResponse._();
   @$core.override
   SubscribeWaitingUserCountResponse createEmptyInstance() => create();
+  static $pb.PbList<SubscribeWaitingUserCountResponse> createRepeated() =>
+      $pb.PbList<SubscribeWaitingUserCountResponse>();
   @$core.pragma('dart2js:noInline')
   static SubscribeWaitingUserCountResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<SubscribeWaitingUserCountResponse>(

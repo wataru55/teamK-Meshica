@@ -8,7 +8,7 @@
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
+// ignore_for_file: non_constant_identifier_names
 
 import 'dart:async' as $async;
 import 'dart:core' as $core;
@@ -50,7 +50,8 @@ class UpdateMyProfileRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  UpdateMyProfileRequest clone() => deepCopy();
+  UpdateMyProfileRequest clone() =>
+      UpdateMyProfileRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   UpdateMyProfileRequest copyWith(
           void Function(UpdateMyProfileRequest) updates) =>
@@ -64,6 +65,8 @@ class UpdateMyProfileRequest extends $pb.GeneratedMessage {
   static UpdateMyProfileRequest create() => UpdateMyProfileRequest._();
   @$core.override
   UpdateMyProfileRequest createEmptyInstance() => create();
+  static $pb.PbList<UpdateMyProfileRequest> createRepeated() =>
+      $pb.PbList<UpdateMyProfileRequest>();
   @$core.pragma('dart2js:noInline')
   static UpdateMyProfileRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<UpdateMyProfileRequest>(create);
@@ -115,7 +118,8 @@ class UpdateMyProfileResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  UpdateMyProfileResponse clone() => deepCopy();
+  UpdateMyProfileResponse clone() =>
+      UpdateMyProfileResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   UpdateMyProfileResponse copyWith(
           void Function(UpdateMyProfileResponse) updates) =>
@@ -129,6 +133,8 @@ class UpdateMyProfileResponse extends $pb.GeneratedMessage {
   static UpdateMyProfileResponse create() => UpdateMyProfileResponse._();
   @$core.override
   UpdateMyProfileResponse createEmptyInstance() => create();
+  static $pb.PbList<UpdateMyProfileResponse> createRepeated() =>
+      $pb.PbList<UpdateMyProfileResponse>();
   @$core.pragma('dart2js:noInline')
   static UpdateMyProfileResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<UpdateMyProfileResponse>(create);
@@ -173,7 +179,8 @@ class GetUserProfileRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetUserProfileRequest clone() => deepCopy();
+  GetUserProfileRequest clone() =>
+      GetUserProfileRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   GetUserProfileRequest copyWith(
           void Function(GetUserProfileRequest) updates) =>
@@ -187,6 +194,8 @@ class GetUserProfileRequest extends $pb.GeneratedMessage {
   static GetUserProfileRequest create() => GetUserProfileRequest._();
   @$core.override
   GetUserProfileRequest createEmptyInstance() => create();
+  static $pb.PbList<GetUserProfileRequest> createRepeated() =>
+      $pb.PbList<GetUserProfileRequest>();
   @$core.pragma('dart2js:noInline')
   static GetUserProfileRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<GetUserProfileRequest>(create);
@@ -232,7 +241,8 @@ class GetUserProfileResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetUserProfileResponse clone() => deepCopy();
+  GetUserProfileResponse clone() =>
+      GetUserProfileResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   GetUserProfileResponse copyWith(
           void Function(GetUserProfileResponse) updates) =>
@@ -246,6 +256,8 @@ class GetUserProfileResponse extends $pb.GeneratedMessage {
   static GetUserProfileResponse create() => GetUserProfileResponse._();
   @$core.override
   GetUserProfileResponse createEmptyInstance() => create();
+  static $pb.PbList<GetUserProfileResponse> createRepeated() =>
+      $pb.PbList<GetUserProfileResponse>();
   @$core.pragma('dart2js:noInline')
   static GetUserProfileResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<GetUserProfileResponse>(create);
@@ -312,7 +324,7 @@ class User extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  User clone() => deepCopy();
+  User clone() => User()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   User copyWith(void Function(User) updates) =>
       super.copyWith((message) => updates(message as User)) as User;
@@ -324,6 +336,7 @@ class User extends $pb.GeneratedMessage {
   static User create() => User._();
   @$core.override
   User createEmptyInstance() => create();
+  static $pb.PbList<User> createRepeated() => $pb.PbList<User>();
   @$core.pragma('dart2js:noInline')
   static User getDefault() =>
       _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<User>(create);

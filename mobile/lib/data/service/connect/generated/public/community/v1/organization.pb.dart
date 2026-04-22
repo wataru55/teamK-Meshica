@@ -8,7 +8,7 @@
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
+// ignore_for_file: non_constant_identifier_names
 
 import 'dart:core' as $core;
 
@@ -46,7 +46,7 @@ class Organization extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Organization clone() => deepCopy();
+  Organization clone() => Organization()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   Organization copyWith(void Function(Organization) updates) =>
       super.copyWith((message) => updates(message as Organization))
@@ -59,6 +59,8 @@ class Organization extends $pb.GeneratedMessage {
   static Organization create() => Organization._();
   @$core.override
   Organization createEmptyInstance() => create();
+  static $pb.PbList<Organization> createRepeated() =>
+      $pb.PbList<Organization>();
   @$core.pragma('dart2js:noInline')
   static Organization getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<Organization>(create);

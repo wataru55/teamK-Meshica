@@ -8,7 +8,7 @@
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
+// ignore_for_file: non_constant_identifier_names
 
 import 'dart:async' as $async;
 import 'dart:core' as $core;
@@ -48,7 +48,7 @@ class Identity extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Identity clone() => deepCopy();
+  Identity clone() => Identity()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   Identity copyWith(void Function(Identity) updates) =>
       super.copyWith((message) => updates(message as Identity)) as Identity;
@@ -60,6 +60,7 @@ class Identity extends $pb.GeneratedMessage {
   static Identity create() => Identity._();
   @$core.override
   Identity createEmptyInstance() => create();
+  static $pb.PbList<Identity> createRepeated() => $pb.PbList<Identity>();
   @$core.pragma('dart2js:noInline')
   static Identity getDefault() =>
       _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Identity>(create);
@@ -104,13 +105,16 @@ class StartLoginRequest extends $pb.GeneratedMessage {
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'email')
     ..aOS(2, _omitFieldNames ? '' : 'pkceCodeChallenge')
-    ..aE<PkceCodeChallengeMethod>(
-        3, _omitFieldNames ? '' : 'pkceCodeChallengeMethod',
+    ..e<PkceCodeChallengeMethod>(
+        3, _omitFieldNames ? '' : 'pkceCodeChallengeMethod', $pb.PbFieldType.OE,
+        defaultOrMaker:
+            PkceCodeChallengeMethod.PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED,
+        valueOf: PkceCodeChallengeMethod.valueOf,
         enumValues: PkceCodeChallengeMethod.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  StartLoginRequest clone() => deepCopy();
+  StartLoginRequest clone() => StartLoginRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   StartLoginRequest copyWith(void Function(StartLoginRequest) updates) =>
       super.copyWith((message) => updates(message as StartLoginRequest))
@@ -123,6 +127,8 @@ class StartLoginRequest extends $pb.GeneratedMessage {
   static StartLoginRequest create() => StartLoginRequest._();
   @$core.override
   StartLoginRequest createEmptyInstance() => create();
+  static $pb.PbList<StartLoginRequest> createRepeated() =>
+      $pb.PbList<StartLoginRequest>();
   @$core.pragma('dart2js:noInline')
   static StartLoginRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<StartLoginRequest>(create);
@@ -186,7 +192,7 @@ class StartLoginResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  StartLoginResponse clone() => deepCopy();
+  StartLoginResponse clone() => StartLoginResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   StartLoginResponse copyWith(void Function(StartLoginResponse) updates) =>
       super.copyWith((message) => updates(message as StartLoginResponse))
@@ -199,6 +205,8 @@ class StartLoginResponse extends $pb.GeneratedMessage {
   static StartLoginResponse create() => StartLoginResponse._();
   @$core.override
   StartLoginResponse createEmptyInstance() => create();
+  static $pb.PbList<StartLoginResponse> createRepeated() =>
+      $pb.PbList<StartLoginResponse>();
   @$core.pragma('dart2js:noInline')
   static StartLoginResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<StartLoginResponse>(create);
@@ -255,7 +263,8 @@ class CompleteLoginRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CompleteLoginRequest clone() => deepCopy();
+  CompleteLoginRequest clone() =>
+      CompleteLoginRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   CompleteLoginRequest copyWith(void Function(CompleteLoginRequest) updates) =>
       super.copyWith((message) => updates(message as CompleteLoginRequest))
@@ -268,6 +277,8 @@ class CompleteLoginRequest extends $pb.GeneratedMessage {
   static CompleteLoginRequest create() => CompleteLoginRequest._();
   @$core.override
   CompleteLoginRequest createEmptyInstance() => create();
+  static $pb.PbList<CompleteLoginRequest> createRepeated() =>
+      $pb.PbList<CompleteLoginRequest>();
   @$core.pragma('dart2js:noInline')
   static CompleteLoginRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<CompleteLoginRequest>(create);
@@ -335,7 +346,8 @@ class CompleteLoginResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CompleteLoginResponse clone() => deepCopy();
+  CompleteLoginResponse clone() =>
+      CompleteLoginResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   CompleteLoginResponse copyWith(
           void Function(CompleteLoginResponse) updates) =>
@@ -349,6 +361,8 @@ class CompleteLoginResponse extends $pb.GeneratedMessage {
   static CompleteLoginResponse create() => CompleteLoginResponse._();
   @$core.override
   CompleteLoginResponse createEmptyInstance() => create();
+  static $pb.PbList<CompleteLoginResponse> createRepeated() =>
+      $pb.PbList<CompleteLoginResponse>();
   @$core.pragma('dart2js:noInline')
   static CompleteLoginResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<CompleteLoginResponse>(create);
