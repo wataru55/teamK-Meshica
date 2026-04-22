@@ -101,6 +101,35 @@ const CancelMatchmakingResponse$json = {
 final $typed_data.Uint8List cancelMatchmakingResponseDescriptor =
     $convert.base64Decode('ChlDYW5jZWxNYXRjaG1ha2luZ1Jlc3BvbnNl');
 
+@$core.Deprecated('Use subscribeWaitingUserCountRequestDescriptor instead')
+const SubscribeWaitingUserCountRequest$json = {
+  '1': 'SubscribeWaitingUserCountRequest',
+};
+
+/// Descriptor for `SubscribeWaitingUserCountRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List subscribeWaitingUserCountRequestDescriptor =
+    $convert.base64Decode('CiBTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50UmVxdWVzdA==');
+
+@$core.Deprecated('Use subscribeWaitingUserCountResponseDescriptor instead')
+const SubscribeWaitingUserCountResponse$json = {
+  '1': 'SubscribeWaitingUserCountResponse',
+  '2': [
+    {
+      '1': 'waiting_user_count',
+      '3': 1,
+      '4': 1,
+      '5': 13,
+      '10': 'waitingUserCount'
+    },
+  ],
+};
+
+/// Descriptor for `SubscribeWaitingUserCountResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List subscribeWaitingUserCountResponseDescriptor =
+    $convert.base64Decode(
+        'CiFTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50UmVzcG9uc2USLAoSd2FpdGluZ191c2VyX2NvdW'
+        '50GAEgASgNUhB3YWl0aW5nVXNlckNvdW50');
+
 const $core.Map<$core.String, $core.dynamic> MatchmakingServiceBase$json = {
   '1': 'MatchmakingService',
   '2': [
@@ -120,6 +149,12 @@ const $core.Map<$core.String, $core.dynamic> MatchmakingServiceBase$json = {
       '2': '.public.matchmaking.v1.CancelMatchmakingRequest',
       '3': '.public.matchmaking.v1.CancelMatchmakingResponse'
     },
+    {
+      '1': 'SubscribeWaitingUserCount',
+      '2': '.public.matchmaking.v1.SubscribeWaitingUserCountRequest',
+      '3': '.public.matchmaking.v1.SubscribeWaitingUserCountResponse',
+      '6': true
+    },
   ],
 };
 
@@ -138,6 +173,10 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
       CancelMatchmakingRequest$json,
   '.public.matchmaking.v1.CancelMatchmakingResponse':
       CancelMatchmakingResponse$json,
+  '.public.matchmaking.v1.SubscribeWaitingUserCountRequest':
+      SubscribeWaitingUserCountRequest$json,
+  '.public.matchmaking.v1.SubscribeWaitingUserCountResponse':
+      SubscribeWaitingUserCountResponse$json,
 };
 
 /// Descriptor for `MatchmakingService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
@@ -149,4 +188,6 @@ final $typed_data.Uint8List matchmakingServiceDescriptor = $convert.base64Decode
     'c3QaLy5wdWJsaWMubWF0Y2htYWtpbmcudjEuU3RhcnRNYXRjaG1ha2luZ1Jlc3BvbnNlMAESdg'
     'oRQ2FuY2VsTWF0Y2htYWtpbmcSLy5wdWJsaWMubWF0Y2htYWtpbmcudjEuQ2FuY2VsTWF0Y2ht'
     'YWtpbmdSZXF1ZXN0GjAucHVibGljLm1hdGNobWFraW5nLnYxLkNhbmNlbE1hdGNobWFraW5nUm'
-    'VzcG9uc2U=');
+    'VzcG9uc2USkAEKGVN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnQSNy5wdWJsaWMubWF0Y2htYWtp'
+    'bmcudjEuU3Vic2NyaWJlV2FpdGluZ1VzZXJDb3VudFJlcXVlc3QaOC5wdWJsaWMubWF0Y2htYW'
+    'tpbmcudjEuU3Vic2NyaWJlV2FpdGluZ1VzZXJDb3VudFJlc3BvbnNlMAE=');

@@ -14,27 +14,30 @@ import (
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 )
 
-const matchmakingPollInterval = time.Second
+const matchmakingPollInterval = 5 * time.Second
 
 type MatchmakingHandler struct {
 	matchmakingv1connect.UnimplementedMatchmakingServiceHandler
-	getStatusUseCase         usecase.GetMyMatchmakingStatusUseCase
-	startMatchmakingUseCase  usecase.StartMatchmakingUseCase
-	cancelMatchmakingUseCase usecase.CancelMatchmakingUseCase
-	loginUserIDResolver      LoginUserIDResolver
+	getStatusUseCase           usecase.GetMyMatchmakingStatusUseCase
+	getWaitingUserCountUseCase usecase.GetWaitingUserCountUseCase
+	startMatchmakingUseCase    usecase.StartMatchmakingUseCase
+	cancelMatchmakingUseCase   usecase.CancelMatchmakingUseCase
+	loginUserIDResolver        LoginUserIDResolver
 }
 
 func NewMatchmakingHandler(
 	getStatusUseCase usecase.GetMyMatchmakingStatusUseCase,
+	getWaitingUserCountUseCase usecase.GetWaitingUserCountUseCase,
 	startMatchmakingUseCase usecase.StartMatchmakingUseCase,
 	cancelMatchmakingUseCase usecase.CancelMatchmakingUseCase,
 	loginUserIDResolver LoginUserIDResolver,
 ) *MatchmakingHandler {
 	return &MatchmakingHandler{
-		getStatusUseCase:         getStatusUseCase,
-		startMatchmakingUseCase:  startMatchmakingUseCase,
-		cancelMatchmakingUseCase: cancelMatchmakingUseCase,
-		loginUserIDResolver:      loginUserIDResolver,
+		getStatusUseCase:           getStatusUseCase,
+		getWaitingUserCountUseCase: getWaitingUserCountUseCase,
+		startMatchmakingUseCase:    startMatchmakingUseCase,
+		cancelMatchmakingUseCase:   cancelMatchmakingUseCase,
+		loginUserIDResolver:        loginUserIDResolver,
 	}
 }
 
@@ -109,6 +112,47 @@ func (h *MatchmakingHandler) CancelMatchmaking(
 	}
 
 	return connect.NewResponse(&matchmakingv1.CancelMatchmakingResponse{}), nil
+}
+
+func (h *MatchmakingHandler) SubscribeWaitingUserCount(
+	ctx context.Context,
+	_ *connect.Request[matchmakingv1.SubscribeWaitingUserCountRequest],
+	stream *connect.ServerStream[matchmakingv1.SubscribeWaitingUserCountResponse],
+) error {
+	waitingUserCount, err := h.getWaitingUserCountUseCase.Execute(ctx)
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	if err := stream.Send(&matchmakingv1.SubscribeWaitingUserCountResponse{
+		WaitingUserCount: waitingUserCount,
+	}); err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+
+	ticker := time.NewTicker(matchmakingPollInterval)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-ticker.C:
+			currentWaitingUserCount, err := h.getWaitingUserCountUseCase.Execute(ctx)
+			if err != nil {
+				return connect.NewError(connect.CodeInternal, err)
+			}
+			if currentWaitingUserCount == waitingUserCount {
+				continue
+			}
+
+			waitingUserCount = currentWaitingUserCount
+			if err := stream.Send(&matchmakingv1.SubscribeWaitingUserCountResponse{
+				WaitingUserCount: waitingUserCount,
+			}); err != nil {
+				return connect.NewError(connect.CodeInternal, err)
+			}
+		}
+	}
 }
 
 func (h *MatchmakingHandler) resolveLoginUserID(header http.Header) (matchmakingmodel.UserID, error) {

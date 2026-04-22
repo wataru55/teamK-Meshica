@@ -58,4 +58,21 @@ extension type MatchmakingServiceClient (connect.Transport _transport) {
       onTrailer: onTrailer,
     );
   }
+
+  Stream<publicmatchmakingv1matchmaking.SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
+    publicmatchmakingv1matchmaking.SubscribeWaitingUserCountRequest input, {
+    connect.Headers? headers,
+    connect.AbortSignal? signal,
+    Function(connect.Headers)? onHeader,
+    Function(connect.Headers)? onTrailer,
+  }) {
+    return connect.Client(_transport).server(
+      specs.MatchmakingService.subscribeWaitingUserCount,
+      input,
+      signal: signal,
+      headers: headers,
+      onHeader: onHeader,
+      onTrailer: onTrailer,
+    );
+  }
 }

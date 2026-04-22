@@ -6,6 +6,7 @@ service MatchmakingService {
   rpc GetMyMatchmakingStatus(GetMyMatchmakingStatusRequest) returns (GetMyMatchmakingStatusResponse);
   rpc StartMatchmaking(StartMatchmakingRequest) returns (stream StartMatchmakingResponse);
   rpc CancelMatchmaking(CancelMatchmakingRequest) returns (CancelMatchmakingResponse);
+  rpc SubscribeWaitingUserCount(SubscribeWaitingUserCountRequest) returns (stream SubscribeWaitingUserCountResponse);
 }
 
 enum MatchmakingStatus {
@@ -33,3 +34,9 @@ message StartMatchmakingResponse {
 message CancelMatchmakingRequest {}
 
 message CancelMatchmakingResponse {}
+
+message SubscribeWaitingUserCountRequest {}
+
+message SubscribeWaitingUserCountResponse {
+  uint32 waiting_user_count = 1;
+}

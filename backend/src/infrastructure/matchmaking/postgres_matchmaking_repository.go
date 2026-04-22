@@ -64,6 +64,20 @@ func (r *PostgresMatchmakingRepository) FindActivePartyByUserID(ctx context.Cont
 	return &id, nil
 }
 
+func (r *PostgresMatchmakingRepository) CountWaitingUsers(ctx context.Context) (uint32, error) {
+	var count uint32
+	if err := r.db.GetContext(ctx, &count, `
+		SELECT COUNT(*)
+		FROM users
+		WHERE is_active = TRUE
+		  AND match_making_status = 'waiting'
+	`); err != nil {
+		return 0, err
+	}
+
+	return count, nil
+}
+
 func (r *PostgresMatchWorkerRepository) FindWaitingUserIDs(ctx context.Context) ([]string, error) {
 	var userIDs []string
 	if err := r.db.SelectContext(ctx, &userIDs, `

@@ -298,6 +298,111 @@ class CancelMatchmakingResponse extends $pb.GeneratedMessage {
   static CancelMatchmakingResponse? _defaultInstance;
 }
 
+class SubscribeWaitingUserCountRequest extends $pb.GeneratedMessage {
+  factory SubscribeWaitingUserCountRequest() => create();
+
+  SubscribeWaitingUserCountRequest._();
+
+  factory SubscribeWaitingUserCountRequest.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SubscribeWaitingUserCountRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SubscribeWaitingUserCountRequest',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubscribeWaitingUserCountRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubscribeWaitingUserCountRequest copyWith(
+          void Function(SubscribeWaitingUserCountRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as SubscribeWaitingUserCountRequest))
+          as SubscribeWaitingUserCountRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SubscribeWaitingUserCountRequest create() =>
+      SubscribeWaitingUserCountRequest._();
+  @$core.override
+  SubscribeWaitingUserCountRequest createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static SubscribeWaitingUserCountRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SubscribeWaitingUserCountRequest>(
+          create);
+  static SubscribeWaitingUserCountRequest? _defaultInstance;
+}
+
+class SubscribeWaitingUserCountResponse extends $pb.GeneratedMessage {
+  factory SubscribeWaitingUserCountResponse({
+    $core.int? waitingUserCount,
+  }) {
+    final result = create();
+    if (waitingUserCount != null) result.waitingUserCount = waitingUserCount;
+    return result;
+  }
+
+  SubscribeWaitingUserCountResponse._();
+
+  factory SubscribeWaitingUserCountResponse.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SubscribeWaitingUserCountResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SubscribeWaitingUserCountResponse',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'waitingUserCount',
+        fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubscribeWaitingUserCountResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubscribeWaitingUserCountResponse copyWith(
+          void Function(SubscribeWaitingUserCountResponse) updates) =>
+      super.copyWith((message) =>
+              updates(message as SubscribeWaitingUserCountResponse))
+          as SubscribeWaitingUserCountResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SubscribeWaitingUserCountResponse create() =>
+      SubscribeWaitingUserCountResponse._();
+  @$core.override
+  SubscribeWaitingUserCountResponse createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static SubscribeWaitingUserCountResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SubscribeWaitingUserCountResponse>(
+          create);
+  static SubscribeWaitingUserCountResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get waitingUserCount => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set waitingUserCount($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasWaitingUserCount() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearWaitingUserCount() => $_clearField(1);
+}
+
 class MatchmakingServiceApi {
   final $pb.RpcClient _client;
 
@@ -315,6 +420,14 @@ class MatchmakingServiceApi {
           $pb.ClientContext? ctx, CancelMatchmakingRequest request) =>
       _client.invoke<CancelMatchmakingResponse>(ctx, 'MatchmakingService',
           'CancelMatchmaking', request, CancelMatchmakingResponse());
+  $async.Future<SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
+          $pb.ClientContext? ctx, SubscribeWaitingUserCountRequest request) =>
+      _client.invoke<SubscribeWaitingUserCountResponse>(
+          ctx,
+          'MatchmakingService',
+          'SubscribeWaitingUserCount',
+          request,
+          SubscribeWaitingUserCountResponse());
 }
 
 const $core.bool _omitFieldNames =

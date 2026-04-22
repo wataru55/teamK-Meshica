@@ -42,6 +42,9 @@ const (
 	// MatchmakingServiceCancelMatchmakingProcedure is the fully-qualified name of the
 	// MatchmakingService's CancelMatchmaking RPC.
 	MatchmakingServiceCancelMatchmakingProcedure = "/public.matchmaking.v1.MatchmakingService/CancelMatchmaking"
+	// MatchmakingServiceSubscribeWaitingUserCountProcedure is the fully-qualified name of the
+	// MatchmakingService's SubscribeWaitingUserCount RPC.
+	MatchmakingServiceSubscribeWaitingUserCountProcedure = "/public.matchmaking.v1.MatchmakingService/SubscribeWaitingUserCount"
 )
 
 // MatchmakingServiceClient is a client for the public.matchmaking.v1.MatchmakingService service.
@@ -49,6 +52,7 @@ type MatchmakingServiceClient interface {
 	GetMyMatchmakingStatus(context.Context, *connect.Request[v1.GetMyMatchmakingStatusRequest]) (*connect.Response[v1.GetMyMatchmakingStatusResponse], error)
 	StartMatchmaking(context.Context, *connect.Request[v1.StartMatchmakingRequest]) (*connect.ServerStreamForClient[v1.StartMatchmakingResponse], error)
 	CancelMatchmaking(context.Context, *connect.Request[v1.CancelMatchmakingRequest]) (*connect.Response[v1.CancelMatchmakingResponse], error)
+	SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest]) (*connect.ServerStreamForClient[v1.SubscribeWaitingUserCountResponse], error)
 }
 
 // NewMatchmakingServiceClient constructs a client for the public.matchmaking.v1.MatchmakingService
@@ -80,14 +84,21 @@ func NewMatchmakingServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(matchmakingServiceMethods.ByName("CancelMatchmaking")),
 			connect.WithClientOptions(opts...),
 		),
+		subscribeWaitingUserCount: connect.NewClient[v1.SubscribeWaitingUserCountRequest, v1.SubscribeWaitingUserCountResponse](
+			httpClient,
+			baseURL+MatchmakingServiceSubscribeWaitingUserCountProcedure,
+			connect.WithSchema(matchmakingServiceMethods.ByName("SubscribeWaitingUserCount")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // matchmakingServiceClient implements MatchmakingServiceClient.
 type matchmakingServiceClient struct {
-	getMyMatchmakingStatus *connect.Client[v1.GetMyMatchmakingStatusRequest, v1.GetMyMatchmakingStatusResponse]
-	startMatchmaking       *connect.Client[v1.StartMatchmakingRequest, v1.StartMatchmakingResponse]
-	cancelMatchmaking      *connect.Client[v1.CancelMatchmakingRequest, v1.CancelMatchmakingResponse]
+	getMyMatchmakingStatus    *connect.Client[v1.GetMyMatchmakingStatusRequest, v1.GetMyMatchmakingStatusResponse]
+	startMatchmaking          *connect.Client[v1.StartMatchmakingRequest, v1.StartMatchmakingResponse]
+	cancelMatchmaking         *connect.Client[v1.CancelMatchmakingRequest, v1.CancelMatchmakingResponse]
+	subscribeWaitingUserCount *connect.Client[v1.SubscribeWaitingUserCountRequest, v1.SubscribeWaitingUserCountResponse]
 }
 
 // GetMyMatchmakingStatus calls public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus.
@@ -105,12 +116,19 @@ func (c *matchmakingServiceClient) CancelMatchmaking(ctx context.Context, req *c
 	return c.cancelMatchmaking.CallUnary(ctx, req)
 }
 
+// SubscribeWaitingUserCount calls
+// public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount.
+func (c *matchmakingServiceClient) SubscribeWaitingUserCount(ctx context.Context, req *connect.Request[v1.SubscribeWaitingUserCountRequest]) (*connect.ServerStreamForClient[v1.SubscribeWaitingUserCountResponse], error) {
+	return c.subscribeWaitingUserCount.CallServerStream(ctx, req)
+}
+
 // MatchmakingServiceHandler is an implementation of the public.matchmaking.v1.MatchmakingService
 // service.
 type MatchmakingServiceHandler interface {
 	GetMyMatchmakingStatus(context.Context, *connect.Request[v1.GetMyMatchmakingStatusRequest]) (*connect.Response[v1.GetMyMatchmakingStatusResponse], error)
 	StartMatchmaking(context.Context, *connect.Request[v1.StartMatchmakingRequest], *connect.ServerStream[v1.StartMatchmakingResponse]) error
 	CancelMatchmaking(context.Context, *connect.Request[v1.CancelMatchmakingRequest]) (*connect.Response[v1.CancelMatchmakingResponse], error)
+	SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest], *connect.ServerStream[v1.SubscribeWaitingUserCountResponse]) error
 }
 
 // NewMatchmakingServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -138,6 +156,12 @@ func NewMatchmakingServiceHandler(svc MatchmakingServiceHandler, opts ...connect
 		connect.WithSchema(matchmakingServiceMethods.ByName("CancelMatchmaking")),
 		connect.WithHandlerOptions(opts...),
 	)
+	matchmakingServiceSubscribeWaitingUserCountHandler := connect.NewServerStreamHandler(
+		MatchmakingServiceSubscribeWaitingUserCountProcedure,
+		svc.SubscribeWaitingUserCount,
+		connect.WithSchema(matchmakingServiceMethods.ByName("SubscribeWaitingUserCount")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/public.matchmaking.v1.MatchmakingService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case MatchmakingServiceGetMyMatchmakingStatusProcedure:
@@ -146,6 +170,8 @@ func NewMatchmakingServiceHandler(svc MatchmakingServiceHandler, opts ...connect
 			matchmakingServiceStartMatchmakingHandler.ServeHTTP(w, r)
 		case MatchmakingServiceCancelMatchmakingProcedure:
 			matchmakingServiceCancelMatchmakingHandler.ServeHTTP(w, r)
+		case MatchmakingServiceSubscribeWaitingUserCountProcedure:
+			matchmakingServiceSubscribeWaitingUserCountHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -165,4 +191,8 @@ func (UnimplementedMatchmakingServiceHandler) StartMatchmaking(context.Context, 
 
 func (UnimplementedMatchmakingServiceHandler) CancelMatchmaking(context.Context, *connect.Request[v1.CancelMatchmakingRequest]) (*connect.Response[v1.CancelMatchmakingResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.CancelMatchmaking is not implemented"))
+}
+
+func (UnimplementedMatchmakingServiceHandler) SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest], *connect.ServerStream[v1.SubscribeWaitingUserCountResponse]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount is not implemented"))
 }

@@ -30,4 +30,11 @@ abstract final class MatchmakingService {
     publicmatchmakingv1matchmaking.CancelMatchmakingRequest.new,
     publicmatchmakingv1matchmaking.CancelMatchmakingResponse.new,
   );
+
+  static const subscribeWaitingUserCount = connect.Spec(
+    '/$name/SubscribeWaitingUserCount',
+    connect.StreamType.server,
+    publicmatchmakingv1matchmaking.SubscribeWaitingUserCountRequest.new,
+    publicmatchmakingv1matchmaking.SubscribeWaitingUserCountResponse.new,
+  );
 }

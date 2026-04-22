@@ -32,6 +32,14 @@ Content-Type: application/json
 
 {}
 
+### SubscribeWaitingUserCount Local
+# Connect の server stream。Flutter からは generated client の Stream を購読する。
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/SubscribeWaitingUserCount
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+
+{}
+
 ### GetMyMatchmakingStatus Dev
 POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/GetMyMatchmakingStatus
 Content-Type: application/connect+json
@@ -48,6 +56,13 @@ Connect-Protocol-Version: 1
 
 ### CancelMatchmaking Dev
 POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/CancelMatchmaking
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+
+{}
+
+### SubscribeWaitingUserCount Dev
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/SubscribeWaitingUserCount
 Content-Type: application/connect+json
 Connect-Protocol-Version: 1
 

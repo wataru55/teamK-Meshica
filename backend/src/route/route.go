@@ -48,10 +48,12 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	// Matchmaking Service
 	matchmakingRepository := matchmakinginfra.NewPostgresMatchmakingRepository(db)
 	getMyMatchmakingStatusUseCase := usecase.NewGetMyMatchmakingStatusUseCase(matchmakingRepository)
+	getWaitingUserCountUseCase := usecase.NewGetWaitingUserCountUseCase(matchmakingRepository)
 	startMatchmakingUseCase := usecase.NewStartMatchmakingUseCase(matchmakingRepository)
 	cancelMatchmakingUseCase := usecase.NewCancelMatchmakingUseCase(matchmakingRepository)
 	matchmakingHandler := handler.NewMatchmakingHandler(
 		getMyMatchmakingStatusUseCase,
+		getWaitingUserCountUseCase,
 		startMatchmakingUseCase,
 		cancelMatchmakingUseCase,
 		loginUserIDResolver,

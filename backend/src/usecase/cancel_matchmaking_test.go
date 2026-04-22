@@ -102,6 +102,7 @@ type cancelMatchmakingStubRepository struct {
 	getMatchMakingStatusByUserID    func(ctx context.Context, userID matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error)
 	updateMatchMakingStatusByUserID func(ctx context.Context, userID matchmakingmodel.UserID, status matchmakingmodel.MatchMakingStatus) error
 	findActivePartyByUserID         func(ctx context.Context, userID matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error)
+	countWaitingUsers               func(ctx context.Context) (uint32, error)
 }
 
 func (s cancelMatchmakingStubRepository) GetMatchMakingStatusByUserID(ctx context.Context, userID matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error) {
@@ -123,4 +124,11 @@ func (s cancelMatchmakingStubRepository) FindActivePartyByUserID(ctx context.Con
 		return nil, nil
 	}
 	return s.findActivePartyByUserID(ctx, userID)
+}
+
+func (s cancelMatchmakingStubRepository) CountWaitingUsers(ctx context.Context) (uint32, error) {
+	if s.countWaitingUsers == nil {
+		return 0, nil
+	}
+	return s.countWaitingUsers(ctx)
 }

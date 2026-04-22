@@ -27,6 +27,8 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
       $pb.ServerContext ctx, $0.StartMatchmakingRequest request);
   $async.Future<$0.CancelMatchmakingResponse> cancelMatchmaking(
       $pb.ServerContext ctx, $0.CancelMatchmakingRequest request);
+  $async.Future<$0.SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
+      $pb.ServerContext ctx, $0.SubscribeWaitingUserCountRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
@@ -36,6 +38,8 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
         return $0.StartMatchmakingRequest();
       case 'CancelMatchmaking':
         return $0.CancelMatchmakingRequest();
+      case 'SubscribeWaitingUserCount':
+        return $0.SubscribeWaitingUserCountRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -51,6 +55,9 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
         return startMatchmaking(ctx, request as $0.StartMatchmakingRequest);
       case 'CancelMatchmaking':
         return cancelMatchmaking(ctx, request as $0.CancelMatchmakingRequest);
+      case 'SubscribeWaitingUserCount':
+        return subscribeWaitingUserCount(
+            ctx, request as $0.SubscribeWaitingUserCountRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }

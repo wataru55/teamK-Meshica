@@ -14,11 +14,13 @@ import (
 	matchmakingv1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1/matchmakingv1connect"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 )
 
 func main() {
 	baseURL := flag.String("base-url", "http://localhost:8080", "Connect API base URL")
 	timeout := flag.Duration("timeout", 90*time.Second, "overall request timeout")
+	rpc := flag.String("rpc", "subscribe-waiting-user-count", "RPC to call: get-status | start | cancel | subscribe-waiting-user-count")
 	flag.Parse()
 
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
@@ -26,36 +28,67 @@ func main() {
 
 	client := matchmakingv1connect.NewMatchmakingServiceClient(http.DefaultClient, *baseURL)
 
-	stream, err := client.StartMatchmaking(
-		ctx,
-		connect.NewRequest(&matchmakingv1.StartMatchmakingRequest{}),
-	)
-	if err != nil {
-		printConnectError("start matchmaking", err)
-		os.Exit(1)
-	}
-
-	log.Printf("waiting for StartMatchmaking stream response from %s", *baseURL)
-
-	for stream.Receive() {
-		res := stream.Msg()
-		body, err := protojson.MarshalOptions{
-			Multiline: true,
-			Indent:    "  ",
-		}.Marshal(res)
+	switch *rpc {
+	case "get-status":
+		res, err := client.GetMyMatchmakingStatus(
+			ctx,
+			connect.NewRequest(&matchmakingv1.GetMyMatchmakingStatusRequest{}),
+		)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "marshal response: %v\n", err)
+			printConnectError("get matchmaking status", err)
 			os.Exit(1)
 		}
-		fmt.Printf("response.body=\n%s\n", body)
+		printProtoMessage("response.body", res.Msg)
+	case "start":
+		stream, err := client.StartMatchmaking(
+			ctx,
+			connect.NewRequest(&matchmakingv1.StartMatchmakingRequest{}),
+		)
+		if err != nil {
+			printConnectError("start matchmaking", err)
+			os.Exit(1)
+		}
+		log.Printf("waiting for StartMatchmaking stream response from %s", *baseURL)
+		for stream.Receive() {
+			printProtoMessage("response.body", stream.Msg())
+		}
+		if err := stream.Err(); err != nil {
+			printConnectError("stream error", err)
+			os.Exit(1)
+		}
+		log.Println("stream closed")
+	case "cancel":
+		res, err := client.CancelMatchmaking(
+			ctx,
+			connect.NewRequest(&matchmakingv1.CancelMatchmakingRequest{}),
+		)
+		if err != nil {
+			printConnectError("cancel matchmaking", err)
+			os.Exit(1)
+		}
+		printProtoMessage("response.body", res.Msg)
+	case "subscribe-waiting-user-count":
+		stream, err := client.SubscribeWaitingUserCount(
+			ctx,
+			connect.NewRequest(&matchmakingv1.SubscribeWaitingUserCountRequest{}),
+		)
+		if err != nil {
+			printConnectError("subscribe waiting user count", err)
+			os.Exit(1)
+		}
+		log.Printf("waiting for SubscribeWaitingUserCount stream response from %s", *baseURL)
+		for stream.Receive() {
+			printProtoMessage("response.body", stream.Msg())
+		}
+		if err := stream.Err(); err != nil {
+			printConnectError("stream error", err)
+			os.Exit(1)
+		}
+		log.Println("stream closed")
+	default:
+		fmt.Fprintf(os.Stderr, "unsupported rpc: %s\n", *rpc)
+		os.Exit(2)
 	}
-
-	if err := stream.Err(); err != nil {
-		printConnectError("stream error", err)
-		os.Exit(1)
-	}
-
-	log.Println("stream closed")
 }
 
 func printConnectError(prefix string, err error) {
@@ -102,4 +135,16 @@ func printConnectError(prefix string, err error) {
 
 		fmt.Fprintf(os.Stderr, "  type=%s\n%s\n", detail.Type(), body)
 	}
+}
+
+func printProtoMessage(prefix string, msg proto.Message) {
+	body, err := protojson.MarshalOptions{
+		Multiline: true,
+		Indent:    "  ",
+	}.Marshal(msg)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "marshal response: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Printf("%s=\n%s\n", prefix, body)
 }
