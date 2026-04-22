@@ -15,6 +15,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.backgroundBottom,
     required this.surfaceMuted,
     required this.surfaceBorder,
+    required this.errorPlateSurface,
     required this.shadowSoft,
     required this.heading,
     required this.fieldHint,
@@ -40,6 +41,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     backgroundBottom: Color(0xFFF6EEDF),
     surfaceMuted: Color(0xFFF1E7D8),
     surfaceBorder: Color(0xFFE8D9C3),
+    errorPlateSurface: Color(0xFFFFFFFF),
     shadowSoft: Color(0x0D000000),
     heading: Color(0xFF3F3426),
     fieldHint: Color(0x8C7A6954),
@@ -64,6 +66,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color backgroundBottom;
   final Color surfaceMuted;
   final Color surfaceBorder;
+  final Color errorPlateSurface;
   final Color shadowSoft;
   final Color heading;
   final Color fieldHint;
@@ -89,6 +92,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? backgroundBottom,
     Color? surfaceMuted,
     Color? surfaceBorder,
+    Color? errorPlateSurface,
     Color? shadowSoft,
     Color? heading,
     Color? fieldHint,
@@ -113,6 +117,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       backgroundBottom: backgroundBottom ?? this.backgroundBottom,
       surfaceMuted: surfaceMuted ?? this.surfaceMuted,
       surfaceBorder: surfaceBorder ?? this.surfaceBorder,
+      errorPlateSurface: errorPlateSurface ?? this.errorPlateSurface,
       shadowSoft: shadowSoft ?? this.shadowSoft,
       heading: heading ?? this.heading,
       fieldHint: fieldHint ?? this.fieldHint,
@@ -153,6 +158,11 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       )!,
       surfaceMuted: Color.lerp(surfaceMuted, other.surfaceMuted, t)!,
       surfaceBorder: Color.lerp(surfaceBorder, other.surfaceBorder, t)!,
+      errorPlateSurface: Color.lerp(
+        errorPlateSurface,
+        other.errorPlateSurface,
+        t,
+      )!,
       shadowSoft: Color.lerp(shadowSoft, other.shadowSoft, t)!,
       heading: Color.lerp(heading, other.heading, t)!,
       fieldHint: Color.lerp(fieldHint, other.fieldHint, t)!,
