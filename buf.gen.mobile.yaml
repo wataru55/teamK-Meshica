@@ -2,9 +2,11 @@ version: v2
 clean: true
 
 plugins:
-  - remote: buf.build/connectrpc/dart
+  # connectrpc package (pubspec) requires protobuf <5.0.0,
+  # so pin generation to protoc_plugin 22.5.0 compatibility.
+  - remote: buf.build/connectrpc/dart:v1.0.0
     out: ../mobile/lib/data/service/connect/generated
-  - remote: buf.build/protocolbuffers/dart
+  - remote: buf.build/protocolbuffers/dart:v22.5.0
     out: ../mobile/lib/data/service/connect/generated
     include_imports: true
     include_wkt: true
