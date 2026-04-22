@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/generated"]
+packages = ["src/generated", "src/matching"]
 
 [project]
 name = "match-maker"
@@ -18,13 +18,14 @@ dependencies = [
 [dependency-groups]
 dev = [
     "grpcio-tools==1.80.0",
+    "hypothesis==6.151.12",
     "pytest==9.0.3",
     "pytest-cov==7.1.0",
     "ruff==0.15.10",
 ]
 
 [tool.uv]
-exclude-newer = "1 week"
+exclude-newer = "2026-04-10T00:00:00Z"
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "src/generated"]
@@ -33,6 +34,7 @@ addopts = "--cov --cov-branch -v -s"
 markers = [
     "slow: marks tests that are slow to run",
     "smoke: marks tests for essential functionality",
+    "e2e: end-to-end gRPC test (starts a real server on an ephemeral port)",
 ]
 
 [tool.ruff]
@@ -45,6 +47,7 @@ exclude = [
     ".import_linter_cache",
     ".venv",
     "third_party",
+    "src/generated",
 ]
 line-length = 120
 
