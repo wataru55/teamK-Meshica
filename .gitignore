@@ -19,6 +19,9 @@ venv/
 # wiki
 wiki/
 
+# ML match-maker personal exec plans (MM- prefix)
+docs/exec-plans/active/*MM-*.md
+
 .cache
 
 # rulesync

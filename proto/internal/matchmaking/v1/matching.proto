@@ -7,15 +7,44 @@ service MatchmakingService {
   rpc CreateMatches(CreateMatchesRequest) returns (CreateMatchesResponse);
 }
 
+// マッチング対象の参加者一覧。
+// 単独参加ユーザーは user_ids に、buddy 参加は buddy_groups に入れる。
+//
+// request 例:
+// user_ids = ["uid_1", "uid_2"]
+// buddy_groups = [
+//   { buddy_id: "bid_1", user_ids: ["uid_3", "uid_4"] },
+//   { buddy_id: "bid_2", user_ids: ["uid_5", "uid_6"] }
+// ]
 message CreateMatchesRequest {
   repeated string user_ids = 1;
+  repeated BuddyGroup buddy_groups = 2;
 }
 
+// buddy 応募の1グループを表す。
+// buddy_id は buddy グループ自体の識別子、user_ids はその構成メンバー。
+message BuddyGroup {
+  string buddy_id = 1;
+  repeated string user_ids = 2;
+}
+
+// マッチング結果。
+// parties にマッチ成立分、unmatched_* にマッチできなかった参加者を返す。
+//
+// response 例（unmatched あり）:
+// parties = [
+//   { user_ids: ["uid_1", "uid_3", "uid_4"] }
+// ]
+// unmatched_user_ids = ["uid_2"]
+// unmatched_buddy_ids = ["bid_2"]
 message CreateMatchesResponse {
   repeated Party parties = 1;
   repeated string unmatched_user_ids = 2;
+  repeated string unmatched_buddy_ids = 3;
 }
 
+// 1つのマッチ結果パーティを表す。
+// response では最終的に同じパーティになったユーザーID一覧のみを返す。
 message Party {
   repeated string user_ids = 1;
 }
