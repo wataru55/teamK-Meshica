@@ -30,7 +30,7 @@ PR 作成後は、`fix-pr-review` を続けて実行するかどうかをユー�
 
 ## 開始前確認
 
-最初に、`question` tool を使って必ず次を確認する。
+最初に、対話で必ず次を確認する。
 
 `この親 issue について「decompose-parent-issue」は実行済みですか？`
 
@@ -67,7 +67,7 @@ PR 作成後は、`fix-pr-review` を続けて実行するかどうかをユー�
 - 依存先
 - 今すぐ着手可能かどうか
 
-その上で、`question` tool を使って実行範囲を確認する。
+その上で、対話で実行範囲を確認する。
 
 推奨する選択肢:
 
@@ -106,7 +106,7 @@ PR 作成後は、`fix-pr-review` を続けて実行するかどうかをユー�
 
 手順:
 
-1. `git worktree list` を見て、既存 worktree があれば再利用する
+1. `git worktree list` を見て、同じ child issue / branch 用の既存 worktree があれば再利用する
 2. worktree がなければ、既存の repo 運用に合わせた配置先を決める
 3. worktree 配置先が判断できない場合は、ユーザーへ確認する
 4. branch 名は issue 番号先頭の `123-short-description` 形式にする
@@ -118,7 +118,10 @@ base branch の決め方:
 
 ## 実装の進め方
 
-独立して走らせられる子 task については、`Task.general` を使って並列に実装する。
+独立して走らせられる子 task については、利用可能な subagent dispatch 機能を使って並列に実装する。
+
+subagent dispatch が使えない環境では、同じ分割方針のまま親 agent が task ごとに専用 worktree で順番に進める。
+この場合でも、未確認の task を勝手に追加しない。
 
 subagent には最低限以下を渡す。
 
@@ -139,6 +142,7 @@ subagent への指示では、次を明示する。
 - 変更ファイル、実行した検証、残課題を最後に返す
 
 依存のある task は、前段 task の実装結果が揃ってから次を起動する。
+親 agent が順番に進める場合も同じ依存順を守る。
 
 ## 親 agent による最終確認
 

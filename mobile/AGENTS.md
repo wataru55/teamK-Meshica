@@ -15,7 +15,7 @@
 ## 対象範囲
 
 - オンボーディングと参加導線
-- PERMAN 認証によるログイン画面
+- メールアドレス / パスワードによるログイン画面
 - ランチマッチ参加導線
 - マッチ結果画面
 - チャット導線、またはチャット画面への遷移
@@ -43,12 +43,19 @@
 
 1. ルートの `AGENTS.md`（`../AGENTS.md`）
 2. `ARCHITECTURE.md`
-3. `../docs/PRODUCT_SENSE.md`
-4. `../docs/MVP_SCOPE.md`
-5. `../docs/FRONTEND.md`
-6. `../docs/RELIABILITY.md`
-7. `docs/task_decomposition.md`
-8. 関連する execution plan
+3. `docs/README.md`
+4. `../docs/PRODUCT_SENSE.md`
+5. `../docs/MVP_SCOPE.md`
+6. `../docs/FRONTEND.md`
+7. `../docs/RELIABILITY.md`
+8. 関連する `../docs/exec-plans/active/` 配下の execution plan
+
+## タスク別の追加参照
+
+- UI 実装: `docs/DESIGN.md`
+- 実装配置と責務: `docs/architecture.md`、`docs/directory_structure.md`
+- 失敗設計: `docs/error_handling.md`
+- 親 issue / design doc の分解: `docs/task_decomposition.md`
 
 ## 想定ディレクトリ
 
@@ -57,5 +64,6 @@ mobile/
   AGENTS.md
   ARCHITECTURE.md
   docs/
-  src/
+  lib/
+  test/
 ```

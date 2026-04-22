@@ -35,10 +35,9 @@
 │   ├── docs/
 │   └── src/
 ├── ml/
-│   ├── AGENTS.md
-│   ├── ARCHITECTURE.md
 │   ├── docs/
-│   └── src/
+│   ├── match-maker/
+│   └── destination-recommender/
 ├── proto/
 │   ├── public/
 │   ├── internal/
@@ -54,7 +53,7 @@
 - `ml/`: マッチングロジック、評価指標、将来の推薦ロジック、モデル入出力契約を扱う
 
 
-各領域はそれぞれ `AGENTS.md`、`ARCHITECTURE.md`、`docs/`、`src/` を持ちます。AI は最初に利用中のルート AI 入口文書を読み、その後で対象領域のローカル文書を読んで作業を開始します。標準の入口は `AGENTS.md` で、Claude は `CLAUDE.md`、Gemini は `GEMINI.md` を使います。これらの内容の管理上の正本は `.rulesync/rules/overview.md` です。
+各領域はローカル docs を持ちます。`mobile/` と `backend/` は領域直下に `AGENTS.md` と `ARCHITECTURE.md` を置き、`ml/` は `match-maker/` のようなサブプロジェクトごとに入口文書を持つことがあります。AI は最初に利用中のルート AI 入口文書を読み、その後で対象領域または対象サブプロジェクトのローカル文書を読んで作業を開始します。標準の入口は `AGENTS.md` で、Claude は `CLAUDE.md`、Gemini は `GEMINI.md` を使います。これらの内容の管理上の正本は `.rulesync/rules/overview.md` です。
 
 ## MVP 機能
 
@@ -69,22 +68,22 @@
 
 1. 利用中のルート AI 入口文書（標準: `AGENTS.md` / Claude: `CLAUDE.md` / Gemini: `GEMINI.md`）
 2. `ARCHITECTURE.md`
-3. `docs/design-docs/index.md`
-4. `docs/PRODUCT_SENSE.md`
-5. `docs/MVP_SCOPE.md`
-6. `docs/WORKFLOW.md`
-7. `docs/STATUS.md`
-8. `docs/product-specs/index.md`
-9. `docs/PLANS.md`
-10. `docs/QUALITY_SCORE.md`
-11. `docs/RELIABILITY.md`
-12. `docs/SECURITY.md`
+3. `README.md`
+4. `docs/design-docs/index.md`
+5. `docs/WORKFLOW.md`
+6. `docs/STATUS.md`
+7. タスクがプロダクト仕様や MVP 判断に触れるなら `docs/PRODUCT_SENSE.md` と `docs/MVP_SCOPE.md`
+8. 対象領域または対象サブプロジェクトの `AGENTS.md` / `ARCHITECTURE.md` / `docs/README.md`
+9. 関連する `docs/product-specs/index.md` と `docs/exec-plans/active/`
+10. タスクの性質に応じて `docs/QUALITY_SCORE.md`、`docs/RELIABILITY.md`、`docs/SECURITY.md`
 
 ## 運用ルール
 
 - 大きめの変更を始める前に、`docs/exec-plans/active/` に計画を書くか更新する
 - 永続的な知識は markdown でリポジトリに残す
 - リポジトリ構造とドキュメントの説明がずれたら、必ずその場で修正する
+- 期待した入口文書や参照先が見つからなければ、黙って補完せず不整合として報告する
+- `.rulesync/rules/overview.md` を更新したら `rulesync generate --config rulesync.jsonc` で root 入口文書を再生成する
 - スタックや契約を暗黙に決めない。決定したら docs に残す
 
 ## この環境の使い方
@@ -152,8 +151,8 @@ backend や mobile の変更が必要なら、ml/docs/ に依存関係として�
 
 プロダクトの全体像・仕様・方向性は [GitHub Wiki](https://github.com/CARookiesTraining2026/fresh26-team-k/wiki) で管理しています。
 
-- Wiki は `wiki/` サブモジュールとしてリポジトリに含まれています
-- プロダクト意図や仕様に迷ったら、まず `wiki/` を参照してください
+- Wiki は `wiki/` サブモジュールとして運用する想定です。ローカルに見当たらなければ不整合として報告してください
+- プロダクト意図や仕様に迷ったら、まず `wiki/` を参照し、利用できなければその旨を報告したうえでユーザーに確認してください
 - Wiki の最新内容を取得するには:
 
 ```bash

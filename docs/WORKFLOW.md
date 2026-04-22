@@ -9,6 +9,7 @@
 - 会話で決まったことは、必要なら docs に戻す
 - ルート AI 入口文書は百科事典ではなく目次として使う
 - ルート AI 入口文書の管理上の正本は `.rulesync/rules/overview.md` とする
+- shared な AI ルール変更は、生成先ではなく `.rulesync/rules/` とルート `docs/` で行い、変更後は `rulesync generate --config rulesync.jsonc` で入口文書を再生成する
 
 ## AI にタスクを渡す前に確認すること
 
@@ -23,10 +24,13 @@
 
 1. 現在の作業ディレクトリを確認する
 2. 利用中のルート AI 入口文書を読む（標準: `AGENTS.md` / Claude: `CLAUDE.md` / Gemini: `GEMINI.md`）
-3. `README.md` を読む
-4. 対象領域の `AGENTS.md` と `ARCHITECTURE.md` を読む
-5. `docs/product-specs/` と `docs/exec-plans/` を読む
-6. `docs/STATUS.md` と既知負債を確認する
+3. `ARCHITECTURE.md` と `README.md` を読む
+4. `docs/design-docs/index.md` と `docs/STATUS.md` を読む
+5. タスクが仕様や MVP 判断に触れるなら `docs/PRODUCT_SENSE.md` と `docs/MVP_SCOPE.md` を読む
+6. 対象領域または対象サブプロジェクトの `AGENTS.md` / `ARCHITECTURE.md` / `docs/README.md` を読む
+7. 関連する `docs/product-specs/`、`docs/exec-plans/`、既知負債を確認する
+
+領域直下に期待した入口文書が無ければ、配下の最も近い入口文書を読み、その不整合を報告する。
 
 ## 推奨する repository artifact
 

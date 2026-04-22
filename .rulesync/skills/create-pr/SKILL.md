@@ -8,7 +8,8 @@ targets: ["*"]
 
 このプロジェクトの `.github/PULL_REQUEST_TEMPLATE.md` に準拠した PR を作成する。
 
-現在のブランチが GitHub Issue から作成されていることを前提に、ブランチ名先頭の issue 番号から関連 Issue を特定し、PR 本文と PR ラベルへ反映する。
+基本フローでは、現在のブランチが GitHub Issue から作成されていることを前提に、ブランチ名先頭の issue 番号から関連 Issue を特定し、PR 本文と PR ラベルへ反映する。
+Issue 起点でない例外 branch では、関連 Issue の有無をユーザー確認してから進める。
 
 ## 事前確認
 
@@ -25,8 +26,15 @@ targets: ["*"]
 
 ## ベースブランチ
 
-ベースブランチは派生元ブランチを基本とする。
-判断できない場合はユーザーに確認する。
+ベースブランチは、現在のブランチが最初に分岐した親ブランチを基本とする。
+`git branch -vv` の tracking branch は push 先の手掛かりであり、PR の base branch と同一とは限らない。
+
+次の順で判断する。
+
+1. `main`、`develop`、stacked PR の親ブランチなど、現在のブランチが差分を積んでいる候補を洗い出す
+2. `git log <candidate>..HEAD --oneline` と `git diff <candidate>...HEAD` が自然な PR 範囲になる候補を採用する
+3. 候補が複数残る場合、または stacked branch かどうか判断できない場合は、PR 作成前にユーザーへ確認する
+4. `origin/<current-branch>` は tracking branch であり、base branch と誤認しない
 
 ベースブランチを確定したら、以下で PR 範囲を確認する。
 
@@ -35,14 +43,23 @@ targets: ["*"]
 
 ## Issue 特定とラベル引き継ぎ
 
-このリポジトリでは、Issue から作成されたブランチ名を `123-short-description` 形式で扱うことを前提とする。
+このリポジトリでは、通常は Issue から作成されたブランチ名を `123-short-description` 形式で扱う。
+
+通常フロー:
 
 1. `git branch --show-current` の結果から、先頭の数字を Issue 番号として取り出す
 2. `gh issue view <issue-number> --json title,labels,url` で Issue 情報を取得する
 3. Issue URL を PR 本文の `関連リンク` に記載する
 4. `Closes #<issue-number>` を PR 本文に含める
 5. Issue の `labels[].name` を PR にそのまま引き継ぐ
-6. ブランチ名から Issue 番号を解決できない場合、または Issue が取得できない場合は、ユーザーに確認する
+
+例外フロー:
+
+6. ブランチ名から Issue 番号を解決できない場合は、関連 Issue があるかをユーザーに確認する
+7. ユーザーが Issue 番号または Issue URL を指定した場合は、その Issue を `gh issue view` で取得し、通常フローの 3-5 に戻る
+8. ユーザーが「関連 Issue なし」を明示した場合は、`Closes #...` と Issue URL は入れず、Issue ラベルの自動引き継ぎもしない
+9. 関連 Issue なしで進める場合は、`関連リンク` に `- なし（ユーザー確認済み）` またはユーザーが指定した参考リンクだけを記載する
+10. 関連 Issue の有無や例外運用の可否が確定できない場合は、PR 作成前に停止してユーザー確認を待つ
 
 ## チェック実行
 
@@ -53,6 +70,12 @@ python3 scripts/lint_repo_rules.py
 ```
 
 対象領域に追加の検証コマンドが docs に明記されている場合は、それも合わせて実行する。
+追加チェックは、差分に含まれる top-level scope ごとに、その領域の `AGENTS.md`、`README.md`、`docs/`、関連する active exec plan を優先して確認する。
+
+`python3 scripts/lint_repo_rules.py` と追加チェックは、`gh pr create` の前に実際に成功している必要がある。
+必要なチェックコマンドや結果が判断できない場合は、成功を仮定して進めず、PR 作成前にユーザーへ確認する。
+
+PR title や PR body の草案は先に組み立ててよいが、base branch、Issue 情報、必須チェックが揃うまでは `gh pr create` を実行しない。
 
 問題がある場合は修正してから PR を作成する。
 
@@ -102,11 +125,16 @@ prefix には以下を使用する。
 
 ## PR作成コマンド
 
-`gh pr create` で PR を作成し、その後 `gh pr edit` で Issue ラベルを引き継ぐ。
+通常フローでは `gh pr create` で PR を作成し、その後 `gh pr edit` で Issue ラベルを引き継ぐ。
 
 ```bash
 branch="$(git branch --show-current)"
 issue_number="${branch%%-*}"
+
+# 例外: branch 名から解決できない場合
+# - ユーザーが関連 Issue を指定したら、その番号で issue_number を上書きして続行する
+# - ユーザーが「関連 Issue なし」を明示したら、issue_number を使う処理と label 引き継ぎを省く
+# issue_number="415"
 
 case "$issue_number" in
   ''|*[!0-9]*)
@@ -160,14 +188,17 @@ gh issue view "$issue_number" --json labels -q '.labels[].name' | while IFS= rea
 done
 ```
 
+Issue 起点でない例外フローでは、ユーザーが関連 Issue を指定した場合だけ `issue_number` / `gh issue view` / `gh pr edit --add-label` を使う。
+ユーザーが「関連 Issue なし」を明示した場合は、`関連リンク` を `- なし（ユーザー確認済み）` または参考リンクだけに置き換え、`Closes #...` とラベル自動引き継ぎは行わない。
+
 ## 手順まとめ
 
 1. `git status`、`git branch --show-current`、`git branch -vv`、`git log --oneline --decorate -20` で状態確認
 2. 未コミットの変更がある場合は、先にコミットを作成する
 3. ベースブランチを確定し、`git log <base-branch>..HEAD --oneline` と `git diff <base-branch>...HEAD` で PR 範囲を確認する
 4. `python3 scripts/lint_repo_rules.py` と、必要なら対象領域の追加チェックを実行する
-5. 現在のブランチ名から Issue 番号を特定する
-6. `gh issue view` で Issue URL とラベルを取得する
+5. 現在のブランチ名から Issue 番号を特定する。解決できない場合は、関連 Issue の有無をユーザーに確認する
+6. 関連 Issue がある場合は `gh issue view` で Issue URL とラベルを取得する。関連 Issue なしで進める場合は、その確認結果を `関連リンク` に反映する
 7. `gh pr create` で PR を作成する
-8. `gh pr edit --add-label` で Issue ラベルを PR に引き継ぐ
+8. 関連 Issue がある場合のみ `gh pr edit --add-label` で Issue ラベルを PR に引き継ぐ
 9. PR の URL を確認する

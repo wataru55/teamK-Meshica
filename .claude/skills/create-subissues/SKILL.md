@@ -24,6 +24,7 @@ description: 親 issue と分解結果をもとに不足している subissue �
 - 対象領域 (`mobile` / `backend` / `ml` / 複数領域)
 
 不足しているものがあれば、勝手に補わずユーザーへ確認する。
+`exec plan や docs の path` だけでは更新先の exec plan が特定できない場合も、`gh issue create` の前にユーザーへ確認する。
 
 ## 前提条件
 
@@ -32,7 +33,10 @@ description: 親 issue と分解結果をもとに不足している subissue �
 - `decompose-parent-issue` 実行済み、または同等の子 task 分解結果が docs に記録されている
 - 子 task ごとの目的、依存関係、完了条件が読める
 
+ここでいう `同等の子 task 分解結果` には、少なくとも child task 一覧、依存関係、完了条件が読める docs / exec plan を含む。
+親 issue 本文の断片的な記述だけでは足りない。
 これがない場合は、先に `decompose-parent-issue` を使うよう案内して終了する。
+この場合、親 issue の基本情報確認を超えて、重複候補調査や exec plan 更新判断には進まない。
 
 ## 事前確認
 
@@ -52,8 +56,13 @@ description: 親 issue と分解結果をもとに不足している subissue �
 - `不足しているので新規作成`
 - `情報不足で要確認`
 
-既存 subissue がある場合は、番号、URL、タイトル、依存先が分解内容と整合するかを確認する。
-大きくずれている場合は、勝手に上書きせずユーザーへ確認する。
+既存 subissue がある場合は、番号、URL、タイトル、親 issue との対応、対象範囲、完了条件、依存先が分解内容と整合するかを確認する。
+タイトルが近いだけでは再利用しない。
+少なくとも `親 issue との対応` `対象範囲` `完了条件` `依存先` が矛盾しないと読める場合だけ `既存 subissue を再利用` に分類する。
+`既存 subissue を再利用` に分類できるのは、対応する GitHub issue の番号と URL を特定できる場合だけとする。
+design doc やコードなどの成果物がすでに存在していても、それだけでは `既存 subissue` と見なさず、対応 issue が不明なら `情報不足で要確認` に分類する。
+成果物はあるが対応する GitHub issue が無い child task も、勝手に retroactive な tracking issue を作らず `情報不足で要確認` に分類してユーザーへ確認する。
+これが読み切れない既存 issue 候補は `情報不足で要確認` に分類し、勝手に再利用・新規作成・上書きしない。
 
 ## ユーザー確認
 
@@ -68,6 +77,7 @@ description: 親 issue と分解結果をもとに不足している subissue �
 その上で、`この内容で不足している subissue を作成してよいですか？` と確認する。
 
 承認前に `gh issue create` は実行しない。
+更新先の exec plan path が未確定なままでも `gh issue create` は実行しない。
 
 ## subissue の作成
 

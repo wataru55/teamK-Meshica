@@ -18,21 +18,46 @@ AI エージェントおよび実装者の入口として、まずこのファ�
 | `package_overview.md` | `pubspec.yaml` に含まれる主要パッケージの用途一覧 |
 | `task_decomposition.md` | mobile 領域で design doc を実装 task に分解する基本粒度 |
 | `design-doc/matchmaking-mvp.md` | マッチメイキング MVP の mobile 観点仕様 |
+| `design-doc/chat.md` | チャット画面の mobile 観点仕様 |
+| `design-doc/history.md` | 履歴画面の mobile 観点仕様 |
 | `design-doc/profile.md` | プロフィール画面の mobile 観点仕様 |
 | `feature_template.md` | 機能ドキュメントの共通テンプレート |
 | `DESIGN.md` | デザイン方針とトークン定義 |
+
+## まず見る場所
+
+- 領域ルールと編集境界: `../AGENTS.md`
+- レイヤ責務: `architecture.md`
+- 実装配置: `directory_structure.md`
+- UI デザイン: `DESIGN.md`
+- エラー処理: `error_handling.md`
+- テスト方針: `test_conventions.md`
+- 機能ごとの画面状態、ユーザージャーニー、backend 依存: `design-doc/` 配下
 
 
 ## 置くべき内容（ステータス）
 
 | 項目 | ステータス | 配置先 |
 | --- | --- | --- |
-| ユーザージャーニー | TODO | `docs/` 直下に追加予定 |
-| 画面一覧 | TODO | `docs/` 直下に追加予定 |
+| ユーザージャーニー | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`。`design-doc/matchmaking-mvp.md` は要補完 |
+| 画面一覧 | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`。`design-doc/matchmaking-mvp.md` は要補完 |
 | ナビゲーションルール | WIP | `directory_structure.md` の `core/routing/` 節 |
-| backend API の利用前提 | TODO | `docs/` 直下に追加予定 |
-| analytics と観測要件 | TODO（骨格あり） | 下記「analytics と観測」節 |
+| backend API の利用前提 | WIP | `design-doc/` 配下の `backend への依存` 節、および `architecture.md` の Data / Repository 境界 |
+| analytics と観測要件 | TODO（骨格あり） | 下記「analytics と観測」節。各 feature doc では必要 event / observable state を個別に明記する |
 | 機能別仕様 | 随時 | `design-doc/` 配下 |
+
+## feature doc の最低ライン
+
+`feature_template.md` を使う feature doc には、少なくとも次を含める。
+
+- `6. 画面一覧`
+- `7. ユーザージャーニー`
+- `8. 画面・状態`
+- `10. backend への依存`
+- `12. テスト観点`
+
+feature ごとの docs に分散記載している内容を、未整備のまま `docs/` 直下へ重複追加しない。
+横断的な共通知識としてまとまった時点でのみ、新規の shared doc を追加する。
 
 ## analytics と観測
 
@@ -45,6 +70,10 @@ AI エージェントおよび実装者の入口として、まずこのファ�
   - マッチ参加
   - マッチ結果表示（成立 / 未成立）
   - チャット開始
+- feature doc では、必要に応じて次も明記する:
+  - observable state
+  - selector
+  - state 遷移ごとの検証観点
 - 実装 package / SDK は未定。決定時にこのセクションを差し替える。
 
 ## Makefile の主要コマンド
