@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
+	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
 )
 
 func TestSendPartyMessageUseCaseExecute(t *testing.T) {
@@ -16,8 +17,9 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 
 		content := mustUsecaseMessageContent(t, "hello")
 		repo := &stubSendPartyMessageRepository{}
+		service := &stubUsecaseSendMessageService{}
 		useCase, err := NewSendPartyMessageUseCase(
-			stubSendPartyMessagePartyRepository{hasUser: true},
+			service,
 			repo,
 			stubMessageIDGenerator{id: interactionmodel.NewMessageID("message-1")},
 		)
@@ -45,14 +47,17 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 		if repo.created == nil {
 			t.Fatal("expected message to be saved")
 		}
+		if service.sent == nil {
+			t.Fatal("expected message to be created by send message service")
+		}
 	})
 
-	t.Run("returns error when membership service rejects sender", func(t *testing.T) {
+	t.Run("returns error when send message service rejects sender", func(t *testing.T) {
 		t.Parallel()
 
 		expectedErr := interactionmodel.ErrUserNotInParty
 		useCase, err := NewSendPartyMessageUseCase(
-			stubSendPartyMessagePartyRepository{hasUser: false},
+			&stubUsecaseSendMessageService{err: expectedErr},
 			&stubSendPartyMessageRepository{},
 			stubMessageIDGenerator{id: interactionmodel.NewMessageID("message-1")},
 		)
@@ -69,7 +74,7 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 		}
 	})
 
-	t.Run("returns setup error when repository is missing", func(t *testing.T) {
+	t.Run("returns setup error when send message service is missing", func(t *testing.T) {
 		t.Parallel()
 
 		_, err := NewSendPartyMessageUseCase(
@@ -77,8 +82,8 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 			nil,
 			stubMessageIDGenerator{id: interactionmodel.NewMessageID("message-1")},
 		)
-		if !errors.Is(err, ErrSendPartyMessagePartyRepositoryNotConfigured) {
-			t.Fatalf("expected error %v, got %v", ErrSendPartyMessagePartyRepositoryNotConfigured, err)
+		if !errors.Is(err, ErrSendPartyMessageServiceNotConfigured) {
+			t.Fatalf("expected error %v, got %v", ErrSendPartyMessageServiceNotConfigured, err)
 		}
 	})
 
@@ -86,7 +91,7 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 		t.Parallel()
 
 		_, err := NewSendPartyMessageUseCase(
-			stubSendPartyMessagePartyRepository{hasUser: true},
+			&stubUsecaseSendMessageService{},
 			nil,
 			stubMessageIDGenerator{id: interactionmodel.NewMessageID("message-1")},
 		)
@@ -96,33 +101,27 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 	})
 }
 
-type stubSendPartyMessagePartyRepository struct {
-	hasUser bool
-	err     error
+type stubUsecaseSendMessageService struct {
+	sent *interactionmodel.Message
+	err  error
 }
 
-func (r stubSendPartyMessagePartyRepository) FindByID(ctx context.Context, id interactionmodel.PartyID) (*interactionmodel.Party, error) {
-	return nil, nil
-}
-
-func (r stubSendPartyMessagePartyRepository) FindActiveByUserID(ctx context.Context, userID interactionmodel.UserID) (*interactionmodel.Party, error) {
-	return nil, nil
-}
-
-func (r stubSendPartyMessagePartyRepository) HasUser(
+func (s *stubUsecaseSendMessageService) CreateMessage(
 	ctx context.Context,
-	partyID interactionmodel.PartyID,
-	userID interactionmodel.UserID,
-) (bool, error) {
-	return r.hasUser, r.err
-}
-
-func (r stubSendPartyMessagePartyRepository) Create(ctx context.Context, party *interactionmodel.Party) error {
-	return nil
-}
-
-func (r stubSendPartyMessagePartyRepository) Update(ctx context.Context, party *interactionmodel.Party) error {
-	return nil
+	input interactionservice.CreateMessageInput,
+) (*interactionmodel.Message, error) {
+	if s.err != nil {
+		return nil, s.err
+	}
+	s.sent = interactionmodel.NewMessage(
+		input.MessageID,
+		input.PartyID,
+		input.SenderID,
+		input.Content,
+		input.CreatedAtUnixMs,
+		input.UpdatedAtUnixMs,
+	)
+	return s.sent, nil
 }
 
 type stubSendPartyMessageRepository struct {

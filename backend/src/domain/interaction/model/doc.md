@@ -89,7 +89,7 @@
 注意:
 
 - `senderID` が `party` の参加者かどうかは `Message` 単体や `Party` では判定しない
-- 投稿時の sender membership 確認は usecase から `PartyRepository.HasUser` を経由して行う
+- 投稿時の sender membership 確認と `Message` 生成は `domain/interaction/service/send_message_service.go` で行う
 
 ## Value Object / ID
 

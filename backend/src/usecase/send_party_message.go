@@ -7,12 +7,13 @@ import (
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	interactionrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/repository"
+	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
 )
 
 var (
-	ErrSendPartyMessagePartyRepositoryNotConfigured = errors.New("party repository is not configured")
-	ErrSendPartyMessageRepositoryNotConfigured      = errors.New("message repository is not configured")
-	ErrSendPartyMessageIDGeneratorNotConfigured     = errors.New("message id generator is not configured")
+	ErrSendPartyMessageServiceNotConfigured     = errors.New("send message service is not configured")
+	ErrSendPartyMessageRepositoryNotConfigured  = errors.New("message repository is not configured")
+	ErrSendPartyMessageIDGeneratorNotConfigured = errors.New("message id generator is not configured")
 )
 
 type SendPartyMessageInput struct {
@@ -30,18 +31,18 @@ type SendPartyMessageUseCase interface {
 }
 
 type sendPartyMessageUseCase struct {
-	partyRepository    interactionrepository.PartyRepository
+	sendMessageService interactionservice.SendMessageService
 	messageRepository  interactionrepository.MessageRepository
 	messageIDGenerator MessageIDGenerator
 }
 
 func NewSendPartyMessageUseCase(
-	partyRepository interactionrepository.PartyRepository,
+	sendMessageService interactionservice.SendMessageService,
 	messageRepository interactionrepository.MessageRepository,
 	messageIDGenerator MessageIDGenerator,
 ) (SendPartyMessageUseCase, error) {
-	if partyRepository == nil {
-		return nil, ErrSendPartyMessagePartyRepositoryNotConfigured
+	if sendMessageService == nil {
+		return nil, ErrSendPartyMessageServiceNotConfigured
 	}
 	if messageRepository == nil {
 		return nil, ErrSendPartyMessageRepositoryNotConfigured
@@ -51,36 +52,30 @@ func NewSendPartyMessageUseCase(
 	}
 
 	return &sendPartyMessageUseCase{
-		partyRepository:    partyRepository,
+		sendMessageService: sendMessageService,
 		messageRepository:  messageRepository,
 		messageIDGenerator: messageIDGenerator,
 	}, nil
 }
 
-// REVIEW: messageを送信する前にuserがpartyに属しているかを確認する処理はdomainに切り出すべき
 func (u *sendPartyMessageUseCase) Execute(ctx context.Context, input SendPartyMessageInput) (*interactionmodel.Message, error) {
-	hasUser, err := u.partyRepository.HasUser(ctx, input.PartyID, input.SenderID)
-	if err != nil {
-		return nil, err
-	}
-	if !hasUser {
-		return nil, interactionmodel.ErrUserNotInParty
-	}
-
 	messageID, err := u.messageIDGenerator.NewMessageID()
 	if err != nil {
 		return nil, err
 	}
 
 	nowUnixMilli := time.Now().UnixMilli()
-	message := interactionmodel.NewMessage(
-		messageID,
-		input.PartyID,
-		input.SenderID,
-		input.Content,
-		nowUnixMilli,
-		nowUnixMilli,
-	)
+	message, err := u.sendMessageService.CreateMessage(ctx, interactionservice.CreateMessageInput{
+		PartyID:         input.PartyID,
+		SenderID:        input.SenderID,
+		Content:         input.Content,
+		MessageID:       messageID,
+		CreatedAtUnixMs: nowUnixMilli,
+		UpdatedAtUnixMs: nowUnixMilli,
+	})
+	if err != nil {
+		return nil, err
+	}
 
 	if err := u.messageRepository.Create(ctx, message); err != nil {
 		return nil, err
