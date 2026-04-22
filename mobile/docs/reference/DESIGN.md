@@ -25,11 +25,13 @@
 | --- | --- | --- |
 | `brandPrimary` | `#2D8C3C` | 主要 CTA、ブランド表現、フォーカス時の主線 |
 | `onBrandPrimary` | `#F7F3E8` | 主要 CTA 上の文字色 |
+| `transparent` | `#00000000` | Material や overlay で使う完全透明面 |
 | `backgroundBase` | `#FBF6EE` | 画面の基準背景色 |
 | `backgroundTop` | `#FDF9F2` | 画面上部グラデーション |
 | `backgroundBottom` | `#F6EEDF` | 画面下部グラデーション |
 | `surfaceMuted` | `#F1E7D8` | 入力欄や淡い面の背景 |
 | `surfaceBorder` | `#E8D9C3` | 円形ヒーロー周辺の縁取り |
+| `shadowSoft` | `#000000` at 5% | チップや日付バッジのごく浅い共通シャドウ |
 | `heading` | `#3F3426` | 見出し・本文の基準文字色 |
 | `fieldHint` | `#7A6954` at 55% | プレースホルダー文字色 |
 | `fieldIcon` | `#8D745B` | 入力欄アイコン色 |
@@ -165,6 +167,7 @@
 ## 実装ルール
 
 - 画面固有の色を直接書かず、まず `AppColorTokens` へ寄せる
+- `Colors.transparent` や低不透明度の黒シャドウも、再利用するならトークン化して統一する
 - 共通の見た目変更は `AppTheme` で吸収し、個別 Widget での上書きを増やしすぎない
 - 新しい画面を作るときも、CTA・入力欄・見出しは既存テーマを優先利用する
 - AppColorTokensに色を追加する場合、DESIGN.mdのカラートークン表にも合わせて追加する
