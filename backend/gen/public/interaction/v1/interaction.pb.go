@@ -779,13 +779,13 @@ const file_public_interaction_v1_interaction_proto_rawDesc = "" +
 	"\x1dListPartyParticipantsResponse\x121\n" +
 	"\x05users\x18\x01 \x03(\v2\x1b.public.interaction.v1.UserR\x05users\":\n" +
 	"\x1dSubscribePartyMessagesRequest\x12\x19\n" +
-	"\bparty_id\x18\x01 \x01(\tR\apartyId2\xe8\x04\n" +
+	"\bparty_id\x18\x01 \x01(\tR\apartyId2\xea\x04\n" +
 	"\x12InteractionService\x12d\n" +
 	"\vListParties\x12).public.interaction.v1.ListPartiesRequest\x1a*.public.interaction.v1.ListPartiesResponse\x12s\n" +
 	"\x10SendPartyMessage\x12..public.interaction.v1.SendPartyMessageRequest\x1a/.public.interaction.v1.SendPartyMessageResponse\x12v\n" +
 	"\x11ListPartyMessages\x12/.public.interaction.v1.ListPartyMessagesRequest\x1a0.public.interaction.v1.ListPartyMessagesResponse\x12\x82\x01\n" +
-	"\x15ListPartyParticipants\x123.public.interaction.v1.ListPartyParticipantsRequest\x1a4.public.interaction.v1.ListPartyParticipantsResponse\x12z\n" +
-	"\x16SubscribePartyMessages\x124.public.interaction.v1.SubscribePartyMessagesRequest\x1a(.public.interaction.v1.PartyMessageEvent0\x01B\x86\x02\n" +
+	"\x15ListPartyParticipants\x123.public.interaction.v1.ListPartyParticipantsRequest\x1a4.public.interaction.v1.ListPartyParticipantsResponse\x12|\n" +
+	"\x16SubscribePartyMessages\x124.public.interaction.v1.SubscribePartyMessagesRequest\x1a(.public.interaction.v1.PartyMessageEvent(\x010\x01B\x86\x02\n" +
 	"\x19com.public.interaction.v1B\x10InteractionProtoP\x01Z_github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1;interactionv1\xa2\x02\x03PIX\xaa\x02\x15Public.Interaction.V1\xca\x02\x16Public_\\Interaction\\V1\xe2\x02\"Public_\\Interaction\\V1\\GPBMetadata\xea\x02\x17Public::Interaction::V1b\x06proto3"
 
 var (

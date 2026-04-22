@@ -40,7 +40,7 @@ abstract final class InteractionService {
 
   static const subscribePartyMessages = connect.Spec(
     '/$name/SubscribePartyMessages',
-    connect.StreamType.server,
+    connect.StreamType.bidi,
     publicinteractionv1interaction.SubscribePartyMessagesRequest.new,
     publicinteractionv1interaction.PartyMessageEvent.new,
   );

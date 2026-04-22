@@ -328,6 +328,7 @@ const $core.Map<$core.String, $core.dynamic> InteractionServiceBase$json = {
       '1': 'SubscribePartyMessages',
       '2': '.public.interaction.v1.SubscribePartyMessagesRequest',
       '3': '.public.interaction.v1.PartyMessageEvent',
+      '5': true,
       '6': true
     },
   ],
@@ -369,7 +370,7 @@ final $typed_data.Uint8List interactionServiceDescriptor = $convert.base64Decode
     'Rpb24udjEuTGlzdFBhcnR5TWVzc2FnZXNSZXF1ZXN0GjAucHVibGljLmludGVyYWN0aW9uLnYx'
     'Lkxpc3RQYXJ0eU1lc3NhZ2VzUmVzcG9uc2USggEKFUxpc3RQYXJ0eVBhcnRpY2lwYW50cxIzLn'
     'B1YmxpYy5pbnRlcmFjdGlvbi52MS5MaXN0UGFydHlQYXJ0aWNpcGFudHNSZXF1ZXN0GjQucHVi'
-    'bGljLmludGVyYWN0aW9uLnYxLkxpc3RQYXJ0eVBhcnRpY2lwYW50c1Jlc3BvbnNlEnoKFlN1Yn'
+    'bGljLmludGVyYWN0aW9uLnYxLkxpc3RQYXJ0eVBhcnRpY2lwYW50c1Jlc3BvbnNlEnwKFlN1Yn'
     'NjcmliZVBhcnR5TWVzc2FnZXMSNC5wdWJsaWMuaW50ZXJhY3Rpb24udjEuU3Vic2NyaWJlUGFy'
     'dHlNZXNzYWdlc1JlcXVlc3QaKC5wdWJsaWMuaW50ZXJhY3Rpb24udjEuUGFydHlNZXNzYWdlRX'
-    'ZlbnQwAQ==');
+    'ZlbnQoATAB');

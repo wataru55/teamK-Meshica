@@ -24,19 +24,22 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&internal/matchmaking/v1/matching.proto\x12\x17internal.matchmaking.v1\"(\n\x14\x43reateMatchesRequest\x12\x10\n\x08user_ids\x18\x01 \x03(\t\"d\n\x15\x43reateMatchesResponse\x12/\n\x07parties\x18\x01 \x03(\x0b\x32\x1e.internal.matchmaking.v1.Party\x12\x1a\n\x12unmatched_user_ids\x18\x02 \x03(\t\"\x19\n\x05Party\x12\x10\n\x08user_ids\x18\x01 \x03(\t2\x84\x01\n\x12MatchmakingService\x12n\n\rCreateMatches\x12-.internal.matchmaking.v1.CreateMatchesRequest\x1a..internal.matchmaking.v1.CreateMatchesResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&internal/matchmaking/v1/matching.proto\x12\x17internal.matchmaking.v1\"c\n\x14\x43reateMatchesRequest\x12\x10\n\x08user_ids\x18\x01 \x03(\t\x12\x39\n\x0c\x62uddy_groups\x18\x02 \x03(\x0b\x32#.internal.matchmaking.v1.BuddyGroup\"0\n\nBuddyGroup\x12\x10\n\x08\x62uddy_id\x18\x01 \x01(\t\x12\x10\n\x08user_ids\x18\x02 \x03(\t\"\x81\x01\n\x15\x43reateMatchesResponse\x12/\n\x07parties\x18\x01 \x03(\x0b\x32\x1e.internal.matchmaking.v1.Party\x12\x1a\n\x12unmatched_user_ids\x18\x02 \x03(\t\x12\x1b\n\x13unmatched_buddy_ids\x18\x03 \x03(\t\"\x19\n\x05Party\x12\x10\n\x08user_ids\x18\x01 \x03(\t2\x84\x01\n\x12MatchmakingService\x12n\n\rCreateMatches\x12-.internal.matchmaking.v1.CreateMatchesRequest\x1a..internal.matchmaking.v1.CreateMatchesResponseBvZtgithub.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/matchmaking/v1;matchmakingv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'internal.matchmaking.v1.matching_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
-  DESCRIPTOR._loaded_options = None
+  _globals['DESCRIPTOR']._loaded_options = None
+  _globals['DESCRIPTOR']._serialized_options = b'Ztgithub.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/matchmaking/v1;matchmakingv1'
   _globals['_CREATEMATCHESREQUEST']._serialized_start=67
-  _globals['_CREATEMATCHESREQUEST']._serialized_end=107
-  _globals['_CREATEMATCHESRESPONSE']._serialized_start=109
-  _globals['_CREATEMATCHESRESPONSE']._serialized_end=209
-  _globals['_PARTY']._serialized_start=211
-  _globals['_PARTY']._serialized_end=236
-  _globals['_MATCHMAKINGSERVICE']._serialized_start=239
-  _globals['_MATCHMAKINGSERVICE']._serialized_end=371
+  _globals['_CREATEMATCHESREQUEST']._serialized_end=166
+  _globals['_BUDDYGROUP']._serialized_start=168
+  _globals['_BUDDYGROUP']._serialized_end=216
+  _globals['_CREATEMATCHESRESPONSE']._serialized_start=219
+  _globals['_CREATEMATCHESRESPONSE']._serialized_end=348
+  _globals['_PARTY']._serialized_start=350
+  _globals['_PARTY']._serialized_end=375
+  _globals['_MATCHMAKINGSERVICE']._serialized_start=378
+  _globals['_MATCHMAKINGSERVICE']._serialized_end=510
 # @@protoc_insertion_point(module_scope)

@@ -3,7 +3,7 @@
 import grpc
 import warnings
 
-from destination_recommender.infra.proto.internal.destination_recommender.v1 import destination_recommender_pb2 as internal_dot_destination__recommender_dot_v1_dot_destination__recommender__pb2
+from internal.destination_recommender.v1 import destination_recommender_pb2 as internal_dot_destination__recommender_dot_v1_dot_destination__recommender__pb2
 
 GRPC_GENERATED_VERSION = '1.80.0'
 GRPC_VERSION = grpc.__version__

@@ -21,9 +21,21 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// マッチング対象の参加者一覧。
+// 単独参加ユーザーは user_ids に、buddy 参加は buddy_groups に入れる。
+//
+// request 例:
+// user_ids = ["uid_1", "uid_2"]
+// buddy_groups = [
+//
+//	{ buddy_id: "bid_1", user_ids: ["uid_3", "uid_4"] },
+//	{ buddy_id: "bid_2", user_ids: ["uid_5", "uid_6"] }
+//
+// ]
 type CreateMatchesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserIds       []string               `protobuf:"bytes,1,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	BuddyGroups   []*BuddyGroup          `protobuf:"bytes,2,rep,name=buddy_groups,json=buddyGroups,proto3" json:"buddy_groups,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -65,17 +77,90 @@ func (x *CreateMatchesRequest) GetUserIds() []string {
 	return nil
 }
 
+func (x *CreateMatchesRequest) GetBuddyGroups() []*BuddyGroup {
+	if x != nil {
+		return x.BuddyGroups
+	}
+	return nil
+}
+
+// buddy 応募の1グループを表す。
+// buddy_id は buddy グループ自体の識別子、user_ids はその構成メンバー。
+type BuddyGroup struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BuddyId       string                 `protobuf:"bytes,1,opt,name=buddy_id,json=buddyId,proto3" json:"buddy_id,omitempty"`
+	UserIds       []string               `protobuf:"bytes,2,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BuddyGroup) Reset() {
+	*x = BuddyGroup{}
+	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BuddyGroup) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BuddyGroup) ProtoMessage() {}
+
+func (x *BuddyGroup) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BuddyGroup.ProtoReflect.Descriptor instead.
+func (*BuddyGroup) Descriptor() ([]byte, []int) {
+	return file_internal_matchmaking_v1_matching_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *BuddyGroup) GetBuddyId() string {
+	if x != nil {
+		return x.BuddyId
+	}
+	return ""
+}
+
+func (x *BuddyGroup) GetUserIds() []string {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
+}
+
+// マッチング結果。
+// parties にマッチ成立分、unmatched_* にマッチできなかった参加者を返す。
+//
+// response 例（unmatched あり）:
+// parties = [
+//
+//	{ user_ids: ["uid_1", "uid_3", "uid_4"] }
+//
+// ]
+// unmatched_user_ids = ["uid_2"]
+// unmatched_buddy_ids = ["bid_2"]
 type CreateMatchesResponse struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	Parties          []*Party               `protobuf:"bytes,1,rep,name=parties,proto3" json:"parties,omitempty"`
-	UnmatchedUserIds []string               `protobuf:"bytes,2,rep,name=unmatched_user_ids,json=unmatchedUserIds,proto3" json:"unmatched_user_ids,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Parties           []*Party               `protobuf:"bytes,1,rep,name=parties,proto3" json:"parties,omitempty"`
+	UnmatchedUserIds  []string               `protobuf:"bytes,2,rep,name=unmatched_user_ids,json=unmatchedUserIds,proto3" json:"unmatched_user_ids,omitempty"`
+	UnmatchedBuddyIds []string               `protobuf:"bytes,3,rep,name=unmatched_buddy_ids,json=unmatchedBuddyIds,proto3" json:"unmatched_buddy_ids,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CreateMatchesResponse) Reset() {
 	*x = CreateMatchesResponse{}
-	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[1]
+	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -87,7 +172,7 @@ func (x *CreateMatchesResponse) String() string {
 func (*CreateMatchesResponse) ProtoMessage() {}
 
 func (x *CreateMatchesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[1]
+	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -100,7 +185,7 @@ func (x *CreateMatchesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMatchesResponse.ProtoReflect.Descriptor instead.
 func (*CreateMatchesResponse) Descriptor() ([]byte, []int) {
-	return file_internal_matchmaking_v1_matching_proto_rawDescGZIP(), []int{1}
+	return file_internal_matchmaking_v1_matching_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CreateMatchesResponse) GetParties() []*Party {
@@ -117,6 +202,15 @@ func (x *CreateMatchesResponse) GetUnmatchedUserIds() []string {
 	return nil
 }
 
+func (x *CreateMatchesResponse) GetUnmatchedBuddyIds() []string {
+	if x != nil {
+		return x.UnmatchedBuddyIds
+	}
+	return nil
+}
+
+// 1つのマッチ結果パーティを表す。
+// response では最終的に同じパーティになったユーザーID一覧のみを返す。
 type Party struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserIds       []string               `protobuf:"bytes,1,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
@@ -126,7 +220,7 @@ type Party struct {
 
 func (x *Party) Reset() {
 	*x = Party{}
-	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[2]
+	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -138,7 +232,7 @@ func (x *Party) String() string {
 func (*Party) ProtoMessage() {}
 
 func (x *Party) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[2]
+	mi := &file_internal_matchmaking_v1_matching_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -151,7 +245,7 @@ func (x *Party) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Party.ProtoReflect.Descriptor instead.
 func (*Party) Descriptor() ([]byte, []int) {
-	return file_internal_matchmaking_v1_matching_proto_rawDescGZIP(), []int{2}
+	return file_internal_matchmaking_v1_matching_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Party) GetUserIds() []string {
@@ -165,12 +259,18 @@ var File_internal_matchmaking_v1_matching_proto protoreflect.FileDescriptor
 
 const file_internal_matchmaking_v1_matching_proto_rawDesc = "" +
 	"\n" +
-	"&internal/matchmaking/v1/matching.proto\x12\x17internal.matchmaking.v1\"1\n" +
+	"&internal/matchmaking/v1/matching.proto\x12\x17internal.matchmaking.v1\"y\n" +
 	"\x14CreateMatchesRequest\x12\x19\n" +
-	"\buser_ids\x18\x01 \x03(\tR\auserIds\"\x7f\n" +
+	"\buser_ids\x18\x01 \x03(\tR\auserIds\x12F\n" +
+	"\fbuddy_groups\x18\x02 \x03(\v2#.internal.matchmaking.v1.BuddyGroupR\vbuddyGroups\"B\n" +
+	"\n" +
+	"BuddyGroup\x12\x19\n" +
+	"\bbuddy_id\x18\x01 \x01(\tR\abuddyId\x12\x19\n" +
+	"\buser_ids\x18\x02 \x03(\tR\auserIds\"\xaf\x01\n" +
 	"\x15CreateMatchesResponse\x128\n" +
 	"\aparties\x18\x01 \x03(\v2\x1e.internal.matchmaking.v1.PartyR\aparties\x12,\n" +
-	"\x12unmatched_user_ids\x18\x02 \x03(\tR\x10unmatchedUserIds\"\"\n" +
+	"\x12unmatched_user_ids\x18\x02 \x03(\tR\x10unmatchedUserIds\x12.\n" +
+	"\x13unmatched_buddy_ids\x18\x03 \x03(\tR\x11unmatchedBuddyIds\"\"\n" +
 	"\x05Party\x12\x19\n" +
 	"\buser_ids\x18\x01 \x03(\tR\auserIds2\x84\x01\n" +
 	"\x12MatchmakingService\x12n\n" +
@@ -188,21 +288,23 @@ func file_internal_matchmaking_v1_matching_proto_rawDescGZIP() []byte {
 	return file_internal_matchmaking_v1_matching_proto_rawDescData
 }
 
-var file_internal_matchmaking_v1_matching_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_internal_matchmaking_v1_matching_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_internal_matchmaking_v1_matching_proto_goTypes = []any{
 	(*CreateMatchesRequest)(nil),  // 0: internal.matchmaking.v1.CreateMatchesRequest
-	(*CreateMatchesResponse)(nil), // 1: internal.matchmaking.v1.CreateMatchesResponse
-	(*Party)(nil),                 // 2: internal.matchmaking.v1.Party
+	(*BuddyGroup)(nil),            // 1: internal.matchmaking.v1.BuddyGroup
+	(*CreateMatchesResponse)(nil), // 2: internal.matchmaking.v1.CreateMatchesResponse
+	(*Party)(nil),                 // 3: internal.matchmaking.v1.Party
 }
 var file_internal_matchmaking_v1_matching_proto_depIdxs = []int32{
-	2, // 0: internal.matchmaking.v1.CreateMatchesResponse.parties:type_name -> internal.matchmaking.v1.Party
-	0, // 1: internal.matchmaking.v1.MatchmakingService.CreateMatches:input_type -> internal.matchmaking.v1.CreateMatchesRequest
-	1, // 2: internal.matchmaking.v1.MatchmakingService.CreateMatches:output_type -> internal.matchmaking.v1.CreateMatchesResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	1, // 0: internal.matchmaking.v1.CreateMatchesRequest.buddy_groups:type_name -> internal.matchmaking.v1.BuddyGroup
+	3, // 1: internal.matchmaking.v1.CreateMatchesResponse.parties:type_name -> internal.matchmaking.v1.Party
+	0, // 2: internal.matchmaking.v1.MatchmakingService.CreateMatches:input_type -> internal.matchmaking.v1.CreateMatchesRequest
+	2, // 3: internal.matchmaking.v1.MatchmakingService.CreateMatches:output_type -> internal.matchmaking.v1.CreateMatchesResponse
+	3, // [3:4] is the sub-list for method output_type
+	2, // [2:3] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_internal_matchmaking_v1_matching_proto_init() }
@@ -216,7 +318,7 @@ func file_internal_matchmaking_v1_matching_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_matchmaking_v1_matching_proto_rawDesc), len(file_internal_matchmaking_v1_matching_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

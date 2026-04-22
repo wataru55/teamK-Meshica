@@ -77,13 +77,13 @@ extension type InteractionServiceClient (connect.Transport _transport) {
   }
 
   Stream<publicinteractionv1interaction.PartyMessageEvent> subscribePartyMessages(
-    publicinteractionv1interaction.SubscribePartyMessagesRequest input, {
+    Stream<publicinteractionv1interaction.SubscribePartyMessagesRequest> input, {
     connect.Headers? headers,
     connect.AbortSignal? signal,
     Function(connect.Headers)? onHeader,
     Function(connect.Headers)? onTrailer,
   }) {
-    return connect.Client(_transport).server(
+    return connect.Client(_transport).bidi(
       specs.InteractionService.subscribePartyMessages,
       input,
       signal: signal,
