@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/primary_button.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
 

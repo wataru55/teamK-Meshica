@@ -14,7 +14,7 @@ class _HeroCopy extends StatelessWidget {
     return Column(
       children: [
         Text(
-          '素敵なランチの出会いを',
+          context.t.home.heroTitle,
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineLarge?.copyWith(
             fontSize: metrics.titleFontSize,
@@ -49,7 +49,7 @@ class _HeroCopy extends StatelessWidget {
               ),
               SizedBox(width: metrics.badgeSpacing),
               Text(
-                '現在 248 名が待機中',
+                context.t.home.waitingCount(count: 248),
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontSize: metrics.badgeFontSize,
                   letterSpacing: 0.4,
@@ -97,7 +97,7 @@ class _BuddyCard extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'バディ機能',
+            context.t.home.buddy.title,
             textAlign: TextAlign.center,
             style: theme.textTheme.labelLarge?.copyWith(
               color: colors.heading,
@@ -106,7 +106,7 @@ class _BuddyCard extends StatelessWidget {
           ),
           SizedBox(height: metrics.buddyTextSpacing),
           Text(
-            '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。',
+            context.t.home.buddy.description,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge?.copyWith(
               fontSize: metrics.buddyBodyFontSize,
@@ -116,7 +116,7 @@ class _BuddyCard extends StatelessWidget {
           ),
           SizedBox(height: metrics.buddyButtonSpacing),
           PrimaryButton.icon(
-            label: 'バディを組む',
+            label: context.t.home.buddy.cta,
             icon: Icons.people_alt_outlined,
             height: metrics.buddyButtonHeight,
             onPressed: () {},

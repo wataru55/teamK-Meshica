@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/config/app_config.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/main_app.dart';
+
+import '../test_i18n.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -10,20 +12,24 @@ void main() {
   testWidgets('mock build ではログイン画面から shell route へ進める', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: MainApp()));
+    await tester.pumpWidget(
+      buildLocalizedTestApp(
+        child: const MainApp(),
+        addMaterialApp: false,
+      ),
+    );
     await tester.pumpAndSettle();
 
-    if (!AppConfig.isMock) {
-      expect(find.text('モックでログイン'), findsNothing);
-      return;
-    }
-
-    expect(find.text('モックでログイン'), findsOneWidget);
-
-    await tester.tap(find.text('モックでログイン'));
-    await tester.pumpAndSettle();
+    expect(AppConfig.isMock, isTrue);
+    await tester.enterText(
+      find.byType(TextField),
+      'test@cyberagent.email',
+    );
+    await tester.tap(find.text(t.common.next));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byType(BottomNavigationBar), findsOneWidget);
-    expect(find.text('マッチング画面へ'), findsOneWidget);
+    expect(find.text(t.home.heroTitle), findsOneWidget);
   });
 }

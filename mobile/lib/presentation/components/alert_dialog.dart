@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/app_alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/primary_button.dart';
 
@@ -64,9 +65,9 @@ class AlertDialogSheet extends StatelessWidget {
 Widget alertDialogPreview() {
   return AppAlertDialogPreviewFrame(
     child: AlertDialogSheet.error(
-      title: 'タイトル',
-      message: 'サブタイトル',
-      actionLabel: '確認',
+      title: t.preview.alertDialog.title,
+      message: t.preview.alertDialog.subtitle,
+      actionLabel: t.common.confirm,
       onActionPressed: _previewNoop,
     ),
   );

@@ -3,16 +3,13 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_state.dart';
 import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_error_message.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
-
-const _profileNameValidationMessage = '名前を入力してください。';
-const _profileEditAvatarHint = 'プロフィール画像は現在編集できません。';
-const _profileEditBioPlaceholder = '自己紹介はまだ設定されていません。';
 
 class ProfileEditPage extends HookConsumerWidget {
   const ProfileEditPage({super.key, required this.initialProfile});
@@ -122,9 +119,9 @@ class ProfileEditPage extends HookConsumerWidget {
                     Expanded(
                       child: Center(
                         child: AlertDialogSheet.error(
-                          title: 'エラー',
+                          title: context.t.common.errorTitle,
                           message: resolveErrorMessage(error),
-                          actionLabel: '再試行',
+                          actionLabel: context.t.common.retry,
                           onActionPressed: () {
                             ref.read(controllerProvider.notifier).refresh();
                           },
@@ -274,7 +271,7 @@ class _Header extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              '編集',
+              context.t.profileEdit.title,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: colors.heading,
@@ -305,7 +302,7 @@ class _Header extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      child: const Text('保存'),
+                      child: Text(context.t.common.save),
                     ),
             ),
           ),
@@ -372,33 +369,33 @@ class _EditProfileBody extends StatelessWidget {
                     _ProfileAvatarSection(avatarPath: profile.avatarPath),
                     const SizedBox(height: 40),
                     _FormSection(
-                      title: 'プロフィール',
+                      title: context.t.profileEdit.sections.profile,
                       children: [
                         _EditableField(
-                          label: 'NAME',
+                          label: context.t.profileEdit.fields.name,
                           controller: nameController,
                           onChanged: (_) => onChanged(),
                           errorText: isNameValid
                               ? null
-                              : _profileNameValidationMessage,
+                              : context.t.profileEdit.nameRequired,
                         ),
                         _EditableField(
-                          label: 'BIO',
+                          label: context.t.profileEdit.fields.bio,
                           controller: bioController,
                           onChanged: (_) => onChanged(),
                           isMultiline: true,
                           minLines: 4,
                           maxLines: 6,
-                          hintText: _profileEditBioPlaceholder,
+                          hintText: context.t.profileEdit.bioPlaceholder,
                         ),
                       ],
                     ),
                     const SizedBox(height: 32),
                     _FormSection(
-                      title: '勤務情報',
+                      title: context.t.profileEdit.sections.workInfo,
                       children: [
                         _ReadonlyField(
-                          label: '所属',
+                          label: context.t.profileEdit.fields.organization,
                           value: profile.organization.name,
                           icon: Icons.apartment_outlined,
                         ),
@@ -407,9 +404,9 @@ class _EditProfileBody extends StatelessWidget {
                     if (submissionErrorMessage != null) ...[
                       const SizedBox(height: 20),
                       AlertDialogSheet.error(
-                        title: 'エラー',
+                        title: context.t.common.errorTitle,
                         message: submissionErrorMessage,
-                        actionLabel: '確認',
+                        actionLabel: context.t.common.confirm,
                         onActionPressed: onSubmissionErrorDismissed,
                       ),
                     ],
@@ -439,7 +436,7 @@ class _ProfileAvatarSection extends StatelessWidget {
         _ProfileAvatar(avatarPath: avatarPath),
         const SizedBox(height: 16),
         Text(
-          _profileEditAvatarHint,
+          context.t.profileEdit.avatarHint,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colors.fieldHint,
             fontWeight: FontWeight.w600,

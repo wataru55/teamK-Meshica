@@ -1,0 +1,107 @@
+{
+  "common": {
+    "brandName": "Meshica",
+    "next": "次へ",
+    "close": "閉じる",
+    "confirm": "確認",
+    "retry": "再試行",
+    "save": "保存",
+    "edit": "編集",
+    "cancel": "キャンセル",
+    "ok": "OK",
+    "errorTitle": "エラー",
+    "profileUpdated": "プロフィールを更新しました"
+  },
+  "tabs": {
+    "history": "履歴",
+    "home": "ホーム",
+    "profile": "プロフィール"
+  },
+  "login": {
+    "heading": "もう、飯か",
+    "emailHint": "メールアドレスを入力",
+    "validationTitle": "入力内容を確認してください",
+    "validation": {
+      "emptyEmail": "メールアドレスを入力してください。",
+      "invalidFormat": "社員番号@cyberagent.email の形式で入力してください。"
+    }
+  },
+  "home": {
+    "heroTitle": "素敵なランチの出会いを",
+    "waitingCount": "現在 {{count}} 名が待機中",
+    "buddy": {
+      "title": "バディ機能",
+      "description": "親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。",
+      "cta": "バディを組む"
+    },
+    "matchStart": {
+      "label": "マッチングを開始"
+    }
+  },
+  "matchmaking": {
+    "openChat": "グループチャットへ",
+    "searching": {
+      "headline": "Searching",
+      "semantics": "Searching...",
+      "message": "ぴったりなメンバーを探しています\n少々お待ちください！"
+    },
+    "matched": {
+      "headline": "Matched!!",
+      "semantics": "Matched!!",
+      "message": "素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！"
+    }
+  },
+  "profile": {
+    "missingCurrentUser": {
+      "title": "プロフィールを表示できません",
+      "description": "ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。"
+    },
+    "bioPlaceholder": "自己紹介はまだ設定されていません。",
+    "workInfo": "勤務情報",
+    "organization": "所属"
+  },
+  "profileEdit": {
+    "title": "編集",
+    "nameRequired": "名前を入力してください。",
+    "avatarHint": "プロフィール画像は現在編集できません。",
+    "bioPlaceholder": "自己紹介はまだ設定されていません。",
+    "sections": {
+      "profile": "プロフィール",
+      "workInfo": "勤務情報"
+    },
+    "fields": {
+      "name": "NAME",
+      "bio": "BIO",
+      "organization": "所属"
+    }
+  },
+  "preview": {
+    "alertDialog": {
+      "title": "タイトル",
+      "subtitle": "サブタイトル"
+    },
+    "confirmAlertDialog": {
+      "cancel": "キャンセル",
+      "confirm": "OK"
+    },
+    "appSuccessSnackBar": {
+      "description": "成功時の軽いフィードバックを画面下部で返す想定です。"
+    },
+    "appTextField": {
+      "emailLabel": "メールアドレス",
+      "emailHint": "メールアドレスを入力",
+      "emailHelper": "社用メールアドレスを入力してください"
+    },
+    "loadingOverlay": {
+      "headline": "今日のランチ候補を探しています",
+      "description": "通信中は操作を止めて、結果が揃うまでそのまま待てる状態を想定しています。"
+    },
+    "primaryButton": {
+      "continueLabel": "続ける"
+    },
+    "profileImageIcon": {
+      "largeDescription": "Figma で選択した画像アイコンを共通コンポーネント化した状態です。",
+      "smallDescription": "一覧やカード内でも使いやすいように小さいサイズでも確認できます。"
+    }
+  }
+}

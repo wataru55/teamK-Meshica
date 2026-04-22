@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 
 /// 成功完了を伝える共通 SnackBar。
 ///
@@ -107,7 +108,7 @@ class _AppSuccessSnackBarPreviewFrameState
         return;
       }
 
-      showAppSuccessSnackBar(context, message: 'プロフィールを更新しました');
+      showAppSuccessSnackBar(context, message: t.common.profileUpdated);
     });
   }
 
@@ -131,7 +132,7 @@ class _AppSuccessSnackBarPreviewFrameState
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Text(
-                  '成功時の軽いフィードバックを画面下部で返す想定です。',
+                  t.preview.appSuccessSnackBar.description,
                   style: Theme.of(context).textTheme.bodyLarge,
                   textAlign: TextAlign.center,
                 ),

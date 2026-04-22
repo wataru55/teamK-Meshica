@@ -12,10 +12,13 @@
 | `flutter_hooks` | Hook ベースで Widget 内の状態やライフサイクルを扱いやすくするためのパッケージ。 |
 | `hooks_riverpod` | Riverpod 本体を含み、Flutter Hooks と組み合わせて状態管理と画面実装をシンプルにするためのパッケージ。アプリで直接使う Riverpod エントリはこれ。 |
 | `cached_network_image` | ネットワーク画像をキャッシュ付きで表示し、再表示を高速化するためのパッケージ。ネットワーク画像表示の標準手段として使う。 |
+| `flutter_localizations` | Flutter 標準 UI のローカライズと `MaterialApp` の locale 連携を有効にするための SDK パッケージ。 |
 | `freezed` | 不変モデルや union/sealed class をコード生成で安全に定義するためのパッケージ。 |
 | `freezed_annotation` | `freezed` のコード生成対象をアノテーションで定義するためのパッケージ。 |
 | `go_router` | 宣言的に画面遷移とルーティングを管理するためのパッケージ。`TypedGoRoute` を基本にする。 |
 | `json_annotation` | JSON シリアライズ対象のモデルをアノテーションで定義するためのパッケージ。 |
+| `slang` | JSON などから型安全な翻訳コードを生成し、アプリ全体の L10n 基盤を構築するためのパッケージ。 |
+| `slang_flutter` | `slang` を Flutter の `BuildContext` や `TranslationProvider` と連携して使うための補助パッケージ。 |
 | `riverpod_annotation` | Riverpod の Provider をアノテーションから生成し、定義を簡潔にするためのパッケージ。 |
 | `shared_preferences` | 端末内に軽量な設定値やフラグを保存するためのパッケージ。 |
 | `flutter_secure_storage` | token や session credential などの機密値を OS の安全な保存領域に保持するためのパッケージ。 |

@@ -167,7 +167,7 @@ class _MatchingButtonFace extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'マッチングを開始',
+      label: context.t.home.matchStart.label,
       child: SizedBox(
         width: size,
         height: size,
@@ -263,7 +263,7 @@ class _MatchingButtonFace extends StatelessWidget {
                         ),
                         SizedBox(height: size * 0.08),
                         Text(
-                          'マッチングを開始',
+                          context.t.home.matchStart.label,
                           textAlign: TextAlign.center,
                           style: labelStyle,
                         ),

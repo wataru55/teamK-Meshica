@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/circular_icon_button.dart';
 import 'package:meshica_mobile_app/presentation/components/primary_button.dart';
 import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';

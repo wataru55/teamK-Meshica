@@ -58,7 +58,12 @@ verify: format-check analyze test
 format-check:
 	mise exec -- dart format -o none --set-exit-if-changed $(shell find lib test -name '*.dart' -not -path 'lib/data/service/connect/generated/*')
 
+# l10n 生成
+.PHONY: l10n
+l10n:
+	mise exec -- dart run slang
+
 # 自動生成
 .PHONY: build-runner
-build-runner:
+build-runner: l10n
 	mise exec -- flutter pub run build_runner build --delete-conflicting-outputs

@@ -82,3 +82,34 @@ feature ごとの docs に分散記載している内容を、未整備のまま
 | backend API の利用前提 | WIP | `design-doc/` 配下の `backend への依存` 節、および `rules/architecture.md` の Data / Repository 境界 |
 | analytics と観測要件 | TODO | `reference/analytics.md`。各 feature doc では必要 event / observable state を個別に明記する |
 | 機能別仕様 | 随時 | `design-doc/` 配下 |
+
+## analytics と観測
+
+> ステータス: 骨格のみ。詳細は導入時に別ドキュメント化する。TODO。
+
+- event 命名規約は TBD（snake_case 推奨）
+- MVP で最低限計測したい event:
+  - アプリ起動
+  - ログイン成功 / 失敗
+  - マッチ参加
+  - マッチ結果表示（成立 / 未成立）
+  - チャット開始
+- 実装 package / SDK は未定。決定時にこのセクションを差し替える。
+
+## Makefile の主要コマンド
+
+`mobile/Makefile` を正とします。主要な target のみ抜粋:
+
+| target | 用途 |
+| --- | --- |
+| `make setup` | `mise trust` と Flutter 依存の再導入 |
+| `make clean` | toolchain と `flutter pub get` の再実行 |
+| `make run ENV=<dev\|staging\|production\|mock>` | `dart-define-from-file` 付きでアプリを起動 |
+| `make analyze` | `flutter analyze` を実行 |
+| `make test ENV=<dev\|staging\|production\|mock>` | `dart-define-from-file` 付きで `flutter test` を実行 |
+| `make verify ENV=<dev\|staging\|production\|mock>` | format check, analyze, test をまとめて実行 |
+| `make l10n` | `slang` による翻訳コード生成を実行 |
+| `make format-check` | `dart format` の差分チェック（生成物は除外） |
+| `make build-runner` | `slang` と `build_runner` によるコード生成を実行 |
+
+Git hook は repo root の `.githooks/pre-commit` を使います。未設定なら root で `bash scripts/install_git_hooks.sh` を一度実行してください。

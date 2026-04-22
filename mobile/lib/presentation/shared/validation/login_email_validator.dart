@@ -1,12 +1,6 @@
-enum LoginEmailValidationResult {
-  empty('メールアドレスを入力してください。'),
-  invalidFormat('社員番号@cyberagent.email の形式で入力してください。')
-  ;
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 
-  const LoginEmailValidationResult(this.message);
-
-  final String message;
-}
+enum LoginEmailValidationResult { empty, invalidFormat }
 
 final class LoginEmailValidator {
   const LoginEmailValidator._();
@@ -24,4 +18,14 @@ final class LoginEmailValidator {
 
     return null;
   }
+}
+
+String resolveLoginEmailValidationMessage(
+  LoginEmailValidationResult validationResult,
+) {
+  return switch (validationResult) {
+    LoginEmailValidationResult.empty => t.login.validation.emptyEmail,
+    LoginEmailValidationResult.invalidFormat =>
+      t.login.validation.invalidFormat,
+  };
 }

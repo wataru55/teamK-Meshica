@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
-import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/domain/model/organization_model.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart';
@@ -11,6 +9,7 @@ import 'package:meshica_mobile_app/presentation/pages/profile/ui/page/profile_pa
 import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_id_provider.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
+import '../../../test_i18n.dart';
 
 @GenerateNiceMocks([MockSpec<ProfileRepository>()])
 import 'profile_page_test.mocks.dart';
@@ -127,9 +126,9 @@ class _TestApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ProviderScope(
+    return buildLocalizedTestApp(
       overrides: overrides,
-      child: MaterialApp(theme: AppTheme.light(), home: child),
+      child: child,
     );
   }
 }

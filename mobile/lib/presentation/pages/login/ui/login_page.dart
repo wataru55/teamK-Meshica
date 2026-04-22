@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/app_alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/app_text_field.dart';
@@ -84,7 +85,7 @@ class LoginPage extends HookWidget {
                               ),
                               SizedBox(height: metrics.fieldToButtonSpacing),
                               PrimaryButton(
-                                label: '次へ',
+                                label: context.t.common.next,
                                 height: metrics.buttonHeight,
                                 onPressed: () => _handlePrimaryAction(
                                   context,
@@ -116,9 +117,9 @@ Future<void> _handlePrimaryAction(BuildContext context, String rawEmail) async {
     await showAlertDialog<void>(
       context: context,
       dialog: AlertDialogSheet.error(
-        title: _loginValidationDialogTitle,
-        message: validationResult.message,
-        actionLabel: _loginValidationDialogActionLabel,
+        title: context.t.login.validationTitle,
+        message: resolveLoginEmailValidationMessage(validationResult),
+        actionLabel: context.t.common.close,
         onActionPressed: () {
           Navigator.of(context).pop();
         },
@@ -142,7 +143,7 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Text(
-        'Meshica',
+        context.t.common.brandName,
         style: Theme.of(context).textTheme.titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.primary,
         ),
@@ -248,7 +249,7 @@ class _Heading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'もう、飯か',
+      context.t.login.heading,
       textAlign: TextAlign.center,
       style: Theme.of(
         context,
@@ -269,7 +270,7 @@ class _EmailField extends StatelessWidget {
     return AppTextField(
       controller: controller,
       height: height,
-      hintText: 'メールアドレスを入力',
+      hintText: context.t.login.emailHint,
       prefixIcon: const Icon(Icons.mail_outline_rounded),
       keyboardType: TextInputType.emailAddress,
       textInputAction: TextInputAction.done,
@@ -277,9 +278,6 @@ class _EmailField extends StatelessWidget {
     );
   }
 }
-
-const _loginValidationDialogTitle = '入力内容を確認してください';
-const _loginValidationDialogActionLabel = '閉じる';
 
 /// 画面高に応じてログイン画面全体のサイズと余白を決めるレイアウト設定です。
 class _LoginPageLayoutMetrics {

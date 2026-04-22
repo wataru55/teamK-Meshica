@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/app_success_snack_bar.dart';
 import 'package:meshica_mobile_app/presentation/components/placeholder_page_scaffold.dart';
@@ -13,10 +14,6 @@ import 'package:meshica_mobile_app/presentation/pages/profile/ui/components/prof
 import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_error_message.dart';
 import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_id_provider.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
-
-const _missingCurrentUserTitle = 'プロフィールを表示できません';
-const _missingCurrentUserDescription =
-    'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key, this.userId});
@@ -31,9 +28,9 @@ class ProfilePage extends ConsumerWidget {
         : null;
     final resolvedUserId = _resolveTargetUserId(currentUserId);
     if (userId == null && resolvedUserId == null) {
-      return const PlaceholderPageScaffold(
-        title: _missingCurrentUserTitle,
-        description: _missingCurrentUserDescription,
+      return PlaceholderPageScaffold(
+        title: context.t.profile.missingCurrentUser.title,
+        description: context.t.profile.missingCurrentUser.description,
       );
     }
 
@@ -78,9 +75,9 @@ class ProfilePage extends ConsumerWidget {
                     Expanded(
                       child: Center(
                         child: AlertDialogSheet.error(
-                          title: 'エラー',
+                          title: context.t.common.errorTitle,
                           message: resolveErrorMessage(error),
-                          actionLabel: '再試行',
+                          actionLabel: context.t.common.retry,
                           onActionPressed: () => _refreshProfile(
                             ref,
                             resolvedUserId: resolvedUserId,
@@ -178,7 +175,7 @@ class ProfilePage extends ConsumerWidget {
     ref
         .read(profilePageControllerProvider(userId: resolvedUserId).notifier)
         .applyUpdatedProfile(updatedProfile);
-    showAppSuccessSnackBar(context, message: 'プロフィールを更新しました');
+    showAppSuccessSnackBar(context, message: context.t.common.profileUpdated);
   }
 }
 

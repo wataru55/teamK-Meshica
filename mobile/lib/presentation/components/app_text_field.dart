@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 
 /// Figma の単一行入力欄をもとにした共通テキストフィールド。
 ///
@@ -248,10 +249,10 @@ class _AppTextFieldPreviewFrame extends StatelessWidget {
 Widget appTextFieldPreview() {
   return MaterialApp(
     theme: AppTheme.light(),
-    home: const _AppTextFieldPreviewFrame(
+    home: _AppTextFieldPreviewFrame(
       child: AppTextField(
-        hintText: 'メールアドレスを入力',
-        prefixIcon: Icon(Icons.mail_outline_rounded),
+        hintText: t.preview.appTextField.emailHint,
+        prefixIcon: const Icon(Icons.mail_outline_rounded),
         height: 64,
       ),
     ),
@@ -262,12 +263,12 @@ Widget appTextFieldPreview() {
 Widget appTextFieldWithLabelPreview() {
   return MaterialApp(
     theme: AppTheme.light(),
-    home: const _AppTextFieldPreviewFrame(
+    home: _AppTextFieldPreviewFrame(
       child: AppTextField(
-        label: 'メールアドレス',
-        hintText: 'メールアドレスを入力',
-        prefixIcon: Icon(Icons.mail_outline_rounded),
-        helperText: '社用メールアドレスを入力してください',
+        label: t.preview.appTextField.emailLabel,
+        hintText: t.preview.appTextField.emailHint,
+        prefixIcon: const Icon(Icons.mail_outline_rounded),
+        helperText: t.preview.appTextField.emailHelper,
         height: 48,
       ),
     ),

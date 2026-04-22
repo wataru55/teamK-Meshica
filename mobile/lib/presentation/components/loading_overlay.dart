@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/primary_button.dart';
 
 /// 画面全体を暗く覆い、中央にローディングを重ねる共通 overlay。
@@ -155,19 +156,19 @@ class _LoadingOverlayPreviewBody extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '今日のランチ候補を探しています',
+                    t.preview.loadingOverlay.headline,
                     style: headline,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    '通信中は操作を止めて、結果が揃うまでそのまま待てる状態を想定しています。',
+                    t.preview.loadingOverlay.description,
                     style: Theme.of(context).textTheme.bodyLarge,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  const PrimaryButton(
-                    label: 'マッチングを開始',
+                  PrimaryButton(
+                    label: t.home.matchStart.label,
                     onPressed: _previewNoop,
                   ),
                 ],

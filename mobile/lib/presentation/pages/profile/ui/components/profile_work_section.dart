@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 
 class ProfileWorkSection extends StatelessWidget {
   const ProfileWorkSection({super.key, required this.organizationName});
@@ -27,7 +28,7 @@ class ProfileWorkSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '勤務情報',
+            context.t.profile.workInfo,
             style: theme.textTheme.labelLarge?.copyWith(
               color: colors.onBrandPrimary.withValues(alpha: 0.6),
               fontSize: 11,
@@ -68,7 +69,7 @@ class _WorkInfoTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '所属',
+              context.t.profile.organization,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: colors.onBrandPrimary.withValues(alpha: 0.54),
                 fontSize: 11,

@@ -46,7 +46,7 @@ class _MatchActionArea extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8 * scale),
                   child: PrimaryButton.icon(
-                    label: 'グループチャットへ',
+                    label: context.t.matchmaking.openChat,
                     icon: Icons.chat_bubble_rounded,
                     onPressed: onOpenChat,
                     height: 64 * scale,
@@ -72,7 +72,7 @@ class _CancelMatchmakingButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'キャンセル',
+      label: context.t.common.cancel,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -87,7 +87,7 @@ class _CancelMatchmakingButton extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(
-                'キャンセル',
+                context.t.common.cancel,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,

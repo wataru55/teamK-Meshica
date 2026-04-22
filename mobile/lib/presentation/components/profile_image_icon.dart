@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 
 /// Figma の画像アイコンをもとにした共通のプロフィール画像コンポーネント。
 ///
@@ -151,9 +152,9 @@ const _previewImageUrl =
 Widget profileImageIconPreview() {
   return MaterialApp(
     theme: AppTheme.light(),
-    home: const _ProfileImageIconPreviewFrame(
-      description: 'Figma で選択した画像アイコンを共通コンポーネント化した状態です。',
-      child: ProfileImageIcon(size: 120, imageUrl: _previewImageUrl),
+    home: _ProfileImageIconPreviewFrame(
+      description: t.preview.profileImageIcon.largeDescription,
+      child: const ProfileImageIcon(size: 120, imageUrl: _previewImageUrl),
     ),
   );
 }
@@ -162,9 +163,9 @@ Widget profileImageIconPreview() {
 Widget profileImageIconSmallPreview() {
   return MaterialApp(
     theme: AppTheme.light(),
-    home: const _ProfileImageIconPreviewFrame(
-      description: '一覧やカード内でも使いやすいように小さいサイズでも確認できます。',
-      child: ProfileImageIcon(size: 64, imageUrl: _previewImageUrl),
+    home: _ProfileImageIconPreviewFrame(
+      description: t.preview.profileImageIcon.smallDescription,
+      child: const ProfileImageIcon(size: 64, imageUrl: _previewImageUrl),
     ),
   );
 }

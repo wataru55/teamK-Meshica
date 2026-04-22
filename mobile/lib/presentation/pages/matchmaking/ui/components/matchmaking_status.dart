@@ -54,7 +54,9 @@ class _MatchStatusHeadline extends HookWidget {
         final progress = searchingController.value;
 
         return Semantics(
-          label: headlineSwap > 0.5 ? 'Matched!!' : 'Searching...',
+          label: headlineSwap > 0.5
+              ? context.t.matchmaking.matched.semantics
+              : context.t.matchmaking.searching.semantics,
           child: ExcludeSemantics(
             child: SizedBox(
               height: 56 * scale,
@@ -69,7 +71,10 @@ class _MatchStatusHeadline extends HookWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('Searching', style: searchingStyle),
+                          Text(
+                            context.t.matchmaking.searching.headline,
+                            style: searchingStyle,
+                          ),
                           SizedBox(width: 4 * scale),
                           for (var index = 0; index < 3; index++)
                             Builder(
@@ -101,7 +106,10 @@ class _MatchStatusHeadline extends HookWidget {
                     opacity: headlineSwap,
                     child: Transform.translate(
                       offset: Offset(0, 14 * scale * (1 - headlineSwap)),
-                      child: Text('Matched!!', style: matchedStyle),
+                      child: Text(
+                        context.t.matchmaking.matched.headline,
+                        style: matchedStyle,
+                      ),
                     ),
                   ),
                 ],
@@ -154,7 +162,7 @@ class _MatchStatusMessage extends StatelessWidget {
             child: Transform.translate(
               offset: Offset(0, -8 * scale * matchedOpacity),
               child: Text(
-                'ぴったりなメンバーを探しています\n少々お待ちください！',
+                context.t.matchmaking.searching.message,
                 textAlign: TextAlign.center,
                 style: searchingStyle,
               ),
@@ -165,7 +173,7 @@ class _MatchStatusMessage extends StatelessWidget {
             child: Transform.translate(
               offset: Offset(0, 10 * scale * (1 - matchedOpacity)),
               child: Text(
-                '素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！',
+                context.t.matchmaking.matched.message,
                 textAlign: TextAlign.center,
                 style: matchedStyle,
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 
 class MainTabScaffold extends StatelessWidget {
   const MainTabScaffold({required this.navigationShell, super.key});
@@ -11,15 +12,18 @@ class MainTabScaffold extends StatelessWidget {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.history_rounded),
-            label: '履歴',
+            icon: const Icon(Icons.history_rounded),
+            label: context.t.tabs.history,
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'ホーム'),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_rounded),
-            label: 'プロフィール',
+            icon: const Icon(Icons.home_rounded),
+            label: context.t.tabs.home,
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.person_rounded),
+            label: context.t.tabs.profile,
           ),
         ],
         currentIndex: navigationShell.currentIndex,

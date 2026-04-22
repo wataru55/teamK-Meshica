@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -122,16 +123,16 @@ class _PrimaryButtonPreviewFrame extends StatelessWidget {
 
 @Preview(name: 'Primary Button')
 Widget primaryButtonPreview() {
-  return const _PrimaryButtonPreviewFrame(
-    child: PrimaryButton(label: '次へ', onPressed: _previewNoop),
+  return _PrimaryButtonPreviewFrame(
+    child: PrimaryButton(label: t.common.next, onPressed: _previewNoop),
   );
 }
 
 @Preview(name: 'Primary Button Loading')
 Widget primaryButtonLoadingPreview() {
-  return const _PrimaryButtonPreviewFrame(
+  return _PrimaryButtonPreviewFrame(
     child: PrimaryButton(
-      label: '続ける',
+      label: t.preview.primaryButton.continueLabel,
       onPressed: _previewNoop,
       isLoading: true,
     ),

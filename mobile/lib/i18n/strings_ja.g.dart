@@ -1,0 +1,572 @@
+///
+/// Generated file. Do not edit.
+///
+// coverage:ignore-file
+// ignore_for_file: type=lint, unused_import
+
+part of 'strings.g.dart';
+
+// Path: <root>
+typedef TranslationsJa = Translations; // ignore: unused_element
+
+class Translations with BaseTranslations<AppLocale, Translations> {
+  /// Returns the current translations of the given [context].
+  ///
+  /// Usage:
+  /// final t = Translations.of(context);
+  static Translations of(BuildContext context) =>
+      InheritedLocaleData.of<AppLocale, Translations>(context).translations;
+
+  /// You can call this constructor and build your own translation instance of this locale.
+  /// Constructing via the enum [AppLocale.build] is preferred.
+  Translations({
+    Map<String, Node>? overrides,
+    PluralResolver? cardinalResolver,
+    PluralResolver? ordinalResolver,
+    TranslationMetadata<AppLocale, Translations>? meta,
+  }) : assert(
+         overrides == null,
+         'Set "translation_overrides: true" in order to enable this feature.',
+       ),
+       $meta =
+           meta ??
+           TranslationMetadata(
+             locale: AppLocale.ja,
+             overrides: overrides ?? {},
+             cardinalResolver: cardinalResolver,
+             ordinalResolver: ordinalResolver,
+           ) {
+    $meta.setFlatMapFunction(_flatMapFunction);
+  }
+
+  /// Metadata for the translations of <ja>.
+  @override
+  final TranslationMetadata<AppLocale, Translations> $meta;
+
+  /// Access flat map
+  dynamic operator [](String key) => $meta.getTranslation(key);
+
+  late final Translations _root = this; // ignore: unused_field
+
+  Translations $copyWith({
+    TranslationMetadata<AppLocale, Translations>? meta,
+  }) => Translations(meta: meta ?? this.$meta);
+
+  // Translations
+  late final TranslationsCommonJa common = TranslationsCommonJa.internal(_root);
+  late final TranslationsTabsJa tabs = TranslationsTabsJa.internal(_root);
+  late final TranslationsLoginJa login = TranslationsLoginJa.internal(_root);
+  late final TranslationsHomeJa home = TranslationsHomeJa.internal(_root);
+  late final TranslationsMatchmakingJa matchmaking =
+      TranslationsMatchmakingJa.internal(_root);
+  late final TranslationsProfileJa profile = TranslationsProfileJa.internal(
+    _root,
+  );
+  late final TranslationsProfileEditJa profileEdit =
+      TranslationsProfileEditJa.internal(_root);
+  late final TranslationsPreviewJa preview = TranslationsPreviewJa.internal(
+    _root,
+  );
+}
+
+// Path: common
+class TranslationsCommonJa {
+  TranslationsCommonJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'Meshica'
+  String get brandName => 'Meshica';
+
+  /// ja: '次へ'
+  String get next => '次へ';
+
+  /// ja: '閉じる'
+  String get close => '閉じる';
+
+  /// ja: '確認'
+  String get confirm => '確認';
+
+  /// ja: '再試行'
+  String get retry => '再試行';
+
+  /// ja: '保存'
+  String get save => '保存';
+
+  /// ja: '編集'
+  String get edit => '編集';
+
+  /// ja: 'キャンセル'
+  String get cancel => 'キャンセル';
+
+  /// ja: 'OK'
+  String get ok => 'OK';
+
+  /// ja: 'エラー'
+  String get errorTitle => 'エラー';
+
+  /// ja: 'プロフィールを更新しました'
+  String get profileUpdated => 'プロフィールを更新しました';
+}
+
+// Path: tabs
+class TranslationsTabsJa {
+  TranslationsTabsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '履歴'
+  String get history => '履歴';
+
+  /// ja: 'ホーム'
+  String get home => 'ホーム';
+
+  /// ja: 'プロフィール'
+  String get profile => 'プロフィール';
+}
+
+// Path: login
+class TranslationsLoginJa {
+  TranslationsLoginJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'もう、飯か'
+  String get heading => 'もう、飯か';
+
+  /// ja: 'メールアドレスを入力'
+  String get emailHint => 'メールアドレスを入力';
+
+  /// ja: '入力内容を確認してください'
+  String get validationTitle => '入力内容を確認してください';
+
+  late final TranslationsLoginValidationJa validation =
+      TranslationsLoginValidationJa.internal(
+        _root,
+      );
+}
+
+// Path: home
+class TranslationsHomeJa {
+  TranslationsHomeJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '素敵なランチの出会いを'
+  String get heroTitle => '素敵なランチの出会いを';
+
+  /// ja: '現在 {{count}} 名が待機中'
+  String waitingCount({required Object count}) => '現在 ${count} 名が待機中';
+
+  late final TranslationsHomeBuddyJa buddy = TranslationsHomeBuddyJa.internal(
+    _root,
+  );
+  late final TranslationsHomeMatchStartJa matchStart =
+      TranslationsHomeMatchStartJa.internal(_root);
+}
+
+// Path: matchmaking
+class TranslationsMatchmakingJa {
+  TranslationsMatchmakingJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'グループチャットへ'
+  String get openChat => 'グループチャットへ';
+
+  late final TranslationsMatchmakingSearchingJa searching =
+      TranslationsMatchmakingSearchingJa.internal(_root);
+  late final TranslationsMatchmakingMatchedJa matched =
+      TranslationsMatchmakingMatchedJa.internal(
+        _root,
+      );
+}
+
+// Path: profile
+class TranslationsProfileJa {
+  TranslationsProfileJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final TranslationsProfileMissingCurrentUserJa missingCurrentUser =
+      TranslationsProfileMissingCurrentUserJa.internal(_root);
+
+  /// ja: '自己紹介はまだ設定されていません。'
+  String get bioPlaceholder => '自己紹介はまだ設定されていません。';
+
+  /// ja: '勤務情報'
+  String get workInfo => '勤務情報';
+
+  /// ja: '所属'
+  String get organization => '所属';
+}
+
+// Path: profileEdit
+class TranslationsProfileEditJa {
+  TranslationsProfileEditJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '編集'
+  String get title => '編集';
+
+  /// ja: '名前を入力してください。'
+  String get nameRequired => '名前を入力してください。';
+
+  /// ja: 'プロフィール画像は現在編集できません。'
+  String get avatarHint => 'プロフィール画像は現在編集できません。';
+
+  /// ja: '自己紹介はまだ設定されていません。'
+  String get bioPlaceholder => '自己紹介はまだ設定されていません。';
+
+  late final TranslationsProfileEditSectionsJa sections =
+      TranslationsProfileEditSectionsJa.internal(_root);
+  late final TranslationsProfileEditFieldsJa fields =
+      TranslationsProfileEditFieldsJa.internal(
+        _root,
+      );
+}
+
+// Path: preview
+class TranslationsPreviewJa {
+  TranslationsPreviewJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final TranslationsPreviewAlertDialogJa alertDialog =
+      TranslationsPreviewAlertDialogJa.internal(_root);
+  late final TranslationsPreviewConfirmAlertDialogJa confirmAlertDialog =
+      TranslationsPreviewConfirmAlertDialogJa.internal(_root);
+  late final TranslationsPreviewAppSuccessSnackBarJa appSuccessSnackBar =
+      TranslationsPreviewAppSuccessSnackBarJa.internal(_root);
+  late final TranslationsPreviewAppTextFieldJa appTextField =
+      TranslationsPreviewAppTextFieldJa.internal(_root);
+  late final TranslationsPreviewLoadingOverlayJa loadingOverlay =
+      TranslationsPreviewLoadingOverlayJa.internal(_root);
+  late final TranslationsPreviewPrimaryButtonJa primaryButton =
+      TranslationsPreviewPrimaryButtonJa.internal(_root);
+  late final TranslationsPreviewProfileImageIconJa profileImageIcon =
+      TranslationsPreviewProfileImageIconJa.internal(_root);
+}
+
+// Path: login.validation
+class TranslationsLoginValidationJa {
+  TranslationsLoginValidationJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'メールアドレスを入力してください。'
+  String get emptyEmail => 'メールアドレスを入力してください。';
+
+  /// ja: '社員番号@cyberagent.email の形式で入力してください。'
+  String get invalidFormat => '社員番号@cyberagent.email の形式で入力してください。';
+}
+
+// Path: home.buddy
+class TranslationsHomeBuddyJa {
+  TranslationsHomeBuddyJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'バディ機能'
+  String get title => 'バディ機能';
+
+  /// ja: '親しい友人と一緒にマッチングに参加できます。 二人で素敵なランチタイムを。'
+  String get description => '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。';
+
+  /// ja: 'バディを組む'
+  String get cta => 'バディを組む';
+}
+
+// Path: home.matchStart
+class TranslationsHomeMatchStartJa {
+  TranslationsHomeMatchStartJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'マッチングを開始'
+  String get label => 'マッチングを開始';
+}
+
+// Path: matchmaking.searching
+class TranslationsMatchmakingSearchingJa {
+  TranslationsMatchmakingSearchingJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'Searching'
+  String get headline => 'Searching';
+
+  /// ja: 'Searching...'
+  String get semantics => 'Searching...';
+
+  /// ja: 'ぴったりなメンバーを探しています 少々お待ちください！'
+  String get message => 'ぴったりなメンバーを探しています\n少々お待ちください！';
+}
+
+// Path: matchmaking.matched
+class TranslationsMatchmakingMatchedJa {
+  TranslationsMatchmakingMatchedJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'Matched!!'
+  String get headline => 'Matched!!';
+
+  /// ja: 'Matched!!'
+  String get semantics => 'Matched!!';
+
+  /// ja: '素晴らしいメンバーが見つかりました！ まずは挨拶から始めましょう！'
+  String get message => '素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！';
+}
+
+// Path: profile.missingCurrentUser
+class TranslationsProfileMissingCurrentUserJa {
+  TranslationsProfileMissingCurrentUserJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'プロフィールを表示できません'
+  String get title => 'プロフィールを表示できません';
+
+  /// ja: 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。'
+  String get description =>
+      'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。';
+}
+
+// Path: profileEdit.sections
+class TranslationsProfileEditSectionsJa {
+  TranslationsProfileEditSectionsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'プロフィール'
+  String get profile => 'プロフィール';
+
+  /// ja: '勤務情報'
+  String get workInfo => '勤務情報';
+}
+
+// Path: profileEdit.fields
+class TranslationsProfileEditFieldsJa {
+  TranslationsProfileEditFieldsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'NAME'
+  String get name => 'NAME';
+
+  /// ja: 'BIO'
+  String get bio => 'BIO';
+
+  /// ja: '所属'
+  String get organization => '所属';
+}
+
+// Path: preview.alertDialog
+class TranslationsPreviewAlertDialogJa {
+  TranslationsPreviewAlertDialogJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'タイトル'
+  String get title => 'タイトル';
+
+  /// ja: 'サブタイトル'
+  String get subtitle => 'サブタイトル';
+}
+
+// Path: preview.confirmAlertDialog
+class TranslationsPreviewConfirmAlertDialogJa {
+  TranslationsPreviewConfirmAlertDialogJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'キャンセル'
+  String get cancel => 'キャンセル';
+
+  /// ja: 'OK'
+  String get confirm => 'OK';
+}
+
+// Path: preview.appSuccessSnackBar
+class TranslationsPreviewAppSuccessSnackBarJa {
+  TranslationsPreviewAppSuccessSnackBarJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '成功時の軽いフィードバックを画面下部で返す想定です。'
+  String get description => '成功時の軽いフィードバックを画面下部で返す想定です。';
+}
+
+// Path: preview.appTextField
+class TranslationsPreviewAppTextFieldJa {
+  TranslationsPreviewAppTextFieldJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'メールアドレス'
+  String get emailLabel => 'メールアドレス';
+
+  /// ja: 'メールアドレスを入力'
+  String get emailHint => 'メールアドレスを入力';
+
+  /// ja: '社用メールアドレスを入力してください'
+  String get emailHelper => '社用メールアドレスを入力してください';
+}
+
+// Path: preview.loadingOverlay
+class TranslationsPreviewLoadingOverlayJa {
+  TranslationsPreviewLoadingOverlayJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '今日のランチ候補を探しています'
+  String get headline => '今日のランチ候補を探しています';
+
+  /// ja: '通信中は操作を止めて、結果が揃うまでそのまま待てる状態を想定しています。'
+  String get description => '通信中は操作を止めて、結果が揃うまでそのまま待てる状態を想定しています。';
+}
+
+// Path: preview.primaryButton
+class TranslationsPreviewPrimaryButtonJa {
+  TranslationsPreviewPrimaryButtonJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '続ける'
+  String get continueLabel => '続ける';
+}
+
+// Path: preview.profileImageIcon
+class TranslationsPreviewProfileImageIconJa {
+  TranslationsPreviewProfileImageIconJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'Figma で選択した画像アイコンを共通コンポーネント化した状態です。'
+  String get largeDescription => 'Figma で選択した画像アイコンを共通コンポーネント化した状態です。';
+
+  /// ja: '一覧やカード内でも使いやすいように小さいサイズでも確認できます。'
+  String get smallDescription => '一覧やカード内でも使いやすいように小さいサイズでも確認できます。';
+}
+
+/// The flat map containing all translations for locale <ja>.
+/// Only for edge cases! For simple maps, use the map function of this library.
+///
+/// The Dart AOT compiler has issues with very large switch statements,
+/// so the map is split into smaller functions (512 entries each).
+extension on Translations {
+  dynamic _flatMapFunction(String path) {
+    return switch (path) {
+      'common.brandName' => 'Meshica',
+      'common.next' => '次へ',
+      'common.close' => '閉じる',
+      'common.confirm' => '確認',
+      'common.retry' => '再試行',
+      'common.save' => '保存',
+      'common.edit' => '編集',
+      'common.cancel' => 'キャンセル',
+      'common.ok' => 'OK',
+      'common.errorTitle' => 'エラー',
+      'common.profileUpdated' => 'プロフィールを更新しました',
+      'tabs.history' => '履歴',
+      'tabs.home' => 'ホーム',
+      'tabs.profile' => 'プロフィール',
+      'login.heading' => 'もう、飯か',
+      'login.emailHint' => 'メールアドレスを入力',
+      'login.validationTitle' => '入力内容を確認してください',
+      'login.validation.emptyEmail' => 'メールアドレスを入力してください。',
+      'login.validation.invalidFormat' => '社員番号@cyberagent.email の形式で入力してください。',
+      'home.heroTitle' => '素敵なランチの出会いを',
+      'home.waitingCount' => ({required Object count}) => '現在 ${count} 名が待機中',
+      'home.buddy.title' => 'バディ機能',
+      'home.buddy.description' => '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。',
+      'home.buddy.cta' => 'バディを組む',
+      'home.matchStart.label' => 'マッチングを開始',
+      'matchmaking.openChat' => 'グループチャットへ',
+      'matchmaking.searching.headline' => 'Searching',
+      'matchmaking.searching.semantics' => 'Searching...',
+      'matchmaking.searching.message' => 'ぴったりなメンバーを探しています\n少々お待ちください！',
+      'matchmaking.matched.headline' => 'Matched!!',
+      'matchmaking.matched.semantics' => 'Matched!!',
+      'matchmaking.matched.message' => '素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！',
+      'profile.missingCurrentUser.title' => 'プロフィールを表示できません',
+      'profile.missingCurrentUser.description' =>
+        'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。',
+      'profile.bioPlaceholder' => '自己紹介はまだ設定されていません。',
+      'profile.workInfo' => '勤務情報',
+      'profile.organization' => '所属',
+      'profileEdit.title' => '編集',
+      'profileEdit.nameRequired' => '名前を入力してください。',
+      'profileEdit.avatarHint' => 'プロフィール画像は現在編集できません。',
+      'profileEdit.bioPlaceholder' => '自己紹介はまだ設定されていません。',
+      'profileEdit.sections.profile' => 'プロフィール',
+      'profileEdit.sections.workInfo' => '勤務情報',
+      'profileEdit.fields.name' => 'NAME',
+      'profileEdit.fields.bio' => 'BIO',
+      'profileEdit.fields.organization' => '所属',
+      'preview.alertDialog.title' => 'タイトル',
+      'preview.alertDialog.subtitle' => 'サブタイトル',
+      'preview.confirmAlertDialog.cancel' => 'キャンセル',
+      'preview.confirmAlertDialog.confirm' => 'OK',
+      'preview.appSuccessSnackBar.description' => '成功時の軽いフィードバックを画面下部で返す想定です。',
+      'preview.appTextField.emailLabel' => 'メールアドレス',
+      'preview.appTextField.emailHint' => 'メールアドレスを入力',
+      'preview.appTextField.emailHelper' => '社用メールアドレスを入力してください',
+      'preview.loadingOverlay.headline' => '今日のランチ候補を探しています',
+      'preview.loadingOverlay.description' =>
+        '通信中は操作を止めて、結果が揃うまでそのまま待てる状態を想定しています。',
+      'preview.primaryButton.continueLabel' => '続ける',
+      'preview.profileImageIcon.largeDescription' =>
+        'Figma で選択した画像アイコンを共通コンポーネント化した状態です。',
+      'preview.profileImageIcon.smallDescription' =>
+        '一覧やカード内でも使いやすいように小さいサイズでも確認できます。',
+      _ => null,
+    };
+  }
+}
