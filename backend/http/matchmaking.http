@@ -28,8 +28,7 @@ Connect-Protocol-Version: 1
 
 ### CancelMatchmaking Local
 POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CancelMatchmaking
-Content-Type: application/connect+json
-Connect-Protocol-Version: 1
+Content-Type: application/json
 
 {}
 

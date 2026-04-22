@@ -20,12 +20,12 @@ func NewCancelMatchmakingUseCase(repository matchmakingrepository.MatchmakingRep
 }
 
 func (u *cancelMatchmakingUseCase) Execute(ctx context.Context, userID matchmakingmodel.UserID) error {
-	partyID, err := u.repository.FindActivePartyByUserID(ctx, userID)
+	status, err := u.repository.GetMatchMakingStatusByUserID(ctx, userID)
 	if err != nil {
 		return err
 	}
-	if partyID != nil {
-		return ErrMatchmakingAlreadyActive
+	if status.Value() != matchmakingmodel.MatchMakingStatusWaiting {
+		return nil
 	}
 
 	noneStatus, err := matchmakingmodel.NewMatchMakingStatus(matchmakingmodel.MatchMakingStatusNone)
