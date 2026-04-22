@@ -34,6 +34,7 @@
 - マッチングロジック、評価、特徴量、将来の推薦ロジックを担当する
 - `backend` の undocumented な内部実装に依存しない
 - 評価指標、前提条件、fallback 方針を docs に残す
+- `ml/` は複数のサブプロジェクトを持てる。領域直下に入口文書が無ければ、対象サブプロジェクト配下の最も近い `AGENTS.md` / `ARCHITECTURE.md` / `docs/README.md` を読み、不整合を報告する
 
 ## Backend Layer Order
 

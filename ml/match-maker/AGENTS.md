@@ -27,7 +27,10 @@ Python / uv / ruff / ty / pytest / gRPC / Pydantic / SQLAlchemy / OpenTelemetry 
 ## まず読むもの
 
 1. ルートの `AGENTS.md`（`../../AGENTS.md`）
-2. `ARCHITECTURE.md`
-3. `../docs/PRODUCT_SENSE.md`
-4. `../docs/MVP_SCOPE.md`
-5. 関連する execution plan
+2. `../AGENTS.md`
+3. `../../ARCHITECTURE.md`
+4. `../docs/README.md`
+5. `../../docs/PRODUCT_SENSE.md`
+6. `../../docs/MVP_SCOPE.md`
+7. `../docs/matchmaking-mvp.md`
+8. 関連する execution plan

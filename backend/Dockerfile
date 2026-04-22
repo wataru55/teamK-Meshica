@@ -11,6 +11,7 @@ COPY backend/go.mod ./
 RUN go mod download
 
 COPY backend/.air.toml ./
+COPY backend/.air.worker.toml ./
 COPY backend/src ./src
 COPY backend/gen ./gen
 

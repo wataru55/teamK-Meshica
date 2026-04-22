@@ -1,6 +1,7 @@
 enum LoginEmailValidationResult {
   empty('メールアドレスを入力してください。'),
-  invalidFormat('社員番号@cyberagent.email の形式で入力してください。');
+  invalidFormat('社員番号@cyberagent.email の形式で入力してください。')
+  ;
 
   const LoginEmailValidationResult(this.message);
 

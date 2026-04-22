@@ -1,23 +1,31 @@
 include .env
 
-.PHONY: help install format lint test test-slow test-smoke dev dev-call
+.PHONY: help setup format lint test test-slow test-smoke dev dev-call
 
 PORT := 50051
 CONTAINER_NAME := destination-recommender
 SHORT_SHA := $(shell git rev-parse --short HEAD)
-
+PARTY_ID ?= debug-party
+DESIRED_START_AT ?=
+DESIRED_END_AT ?=
+PRICE_LEVEL ?= 0
 IMAGE_NAME := $(AWS_REGION)-docker.pkg.dev/$(PROJECT_ID)/$(REPOSITORY_NAME)/$(CONTAINER_NAME):$(SHORT_SHA)
 
 help:
 	@echo "Usage: make <target>"
 	@echo "Targets:"
 	@echo "  help: Show this help message"
-	@echo "  install: Install dependencies"
+	@echo "  setup: Install dependencies"
 	@echo "  dev: Start gRPC server"
-	@echo "  dev-call: Call gRPC server with dummy party_id"
+	@echo "  dev-call: Call gRPC server"
+	@echo "    Example: make dev-call PARTY_ID=123"
+	@echo "    Example: make dev-call DESIRED_START_AT=2026-04-21T10:00:00+09:00 DESIRED_END_AT=2026-04-21T12:00:00+09:00"
+	@echo "    Example: make dev-call PRICE_LEVEL=2"
 
-install:
+mise:
 	mise install
+
+setup:
 	uv sync
 
 format:
@@ -42,10 +50,11 @@ dev:
 	uv run python -m destination_recommender.cmd.main
 
 dev-call:
-	uv run python -m destination_recommender.cmd.client
-
-dev-post:
-	curl -X POST -H "Content-Type: application/json" -d '{"party_id": "1234567890"}' http://localhost:$(PORT)/destination-recommender/recommend
+	uv run python -m destination_recommender.cmd.client \
+		--party-id "$(PARTY_ID)" \
+		--price-level "$(PRICE_LEVEL)" \
+		$(if $(DESIRED_START_AT),--desired-start-at "$(DESIRED_START_AT)",) \
+		$(if $(DESIRED_END_AT),--desired-end-at "$(DESIRED_END_AT)",)
 
 build:
 	docker buildx build --platform linux/amd64 -t $(IMAGE_NAME) .

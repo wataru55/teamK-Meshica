@@ -1,0 +1,688 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/domain/model/profile.dart';
+import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
+import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
+import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_controller.dart';
+import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_state.dart';
+import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_error_message.dart';
+import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
+
+const _profileNameValidationMessage = '名前を入力してください。';
+const _profileEditAvatarHint = 'プロフィール画像は現在編集できません。';
+const _profileEditBioPlaceholder = '自己紹介はまだ設定されていません。';
+
+class ProfileEditPage extends HookConsumerWidget {
+  const ProfileEditPage({super.key, required this.initialProfile});
+
+  final Profile initialProfile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
+    final controllerProvider = profileEditPageControllerProvider(
+      initialProfile: initialProfile,
+    );
+    final pageState = ref.watch(controllerProvider);
+    final nameController = useTextEditingController();
+    final bioController = useTextEditingController();
+    final initializedUserId = useRef<String?>(null);
+    final loadedState = pageState.asData?.value;
+
+    useListenable(nameController);
+    useListenable(bioController);
+
+    useEffect(() {
+      if (loadedState == null) {
+        return null;
+      }
+      if (initializedUserId.value == loadedState.profile.userId) {
+        return null;
+      }
+
+      nameController.text = loadedState.profile.name;
+      bioController.text = loadedState.profile.bio ?? '';
+      initializedUserId.value = loadedState.profile.userId;
+      return null;
+    }, [loadedState?.profile.userId]);
+
+    return pageState.when(
+      loading: () => Scaffold(
+        backgroundColor: colors.backgroundBase,
+        body: MeshicaGradientBackground(
+          bottomColor: colors.backgroundBottom.withValues(alpha: 0.82),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -56,
+                right: -48,
+                child: AmbientGlow(
+                  size: 220,
+                  color: colors.heroGlow.withValues(alpha: 0.12),
+                ),
+              ),
+              Positioned(
+                top: 360,
+                left: -72,
+                child: AmbientGlow(
+                  size: 240,
+                  color: colors.brandPrimary.withValues(alpha: 0.06),
+                ),
+              ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    _Header(
+                      isSubmitting: false,
+                      canSave: false,
+                      onBackPressed: () => Navigator.maybePop(context),
+                      onSavePressed: () {},
+                    ),
+                    const Expanded(child: _EditProfileLoading()),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      error: (error, _) => Scaffold(
+        backgroundColor: colors.backgroundBase,
+        body: MeshicaGradientBackground(
+          bottomColor: colors.backgroundBottom.withValues(alpha: 0.82),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -56,
+                right: -48,
+                child: AmbientGlow(
+                  size: 220,
+                  color: colors.heroGlow.withValues(alpha: 0.12),
+                ),
+              ),
+              Positioned(
+                top: 360,
+                left: -72,
+                child: AmbientGlow(
+                  size: 240,
+                  color: colors.brandPrimary.withValues(alpha: 0.06),
+                ),
+              ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    _Header(
+                      isSubmitting: false,
+                      canSave: false,
+                      onBackPressed: () => Navigator.maybePop(context),
+                      onSavePressed: () {},
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: AlertDialogSheet.error(
+                          title: 'エラー',
+                          message: resolveErrorMessage(error),
+                          actionLabel: '再試行',
+                          onActionPressed: () {
+                            ref.read(controllerProvider.notifier).refresh();
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      data: (data) => Scaffold(
+        backgroundColor: colors.backgroundBase,
+        body: MeshicaGradientBackground(
+          bottomColor: colors.backgroundBottom.withValues(alpha: 0.82),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -56,
+                right: -48,
+                child: AmbientGlow(
+                  size: 220,
+                  color: colors.heroGlow.withValues(alpha: 0.12),
+                ),
+              ),
+              Positioned(
+                top: 360,
+                left: -72,
+                child: AmbientGlow(
+                  size: 240,
+                  color: colors.brandPrimary.withValues(alpha: 0.06),
+                ),
+              ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    _Header(
+                      isSubmitting: data.isSubmitting,
+                      canSave: _canSave(
+                        loadedState: data,
+                        name: nameController.text,
+                        bio: bioController.text,
+                      ),
+                      onBackPressed: () => Navigator.maybePop(context),
+                      onSavePressed: () => _saveProfile(
+                        context,
+                        ref,
+                        name: nameController.text,
+                        bio: bioController.text,
+                      ),
+                    ),
+                    Expanded(
+                      child: _EditProfileBody(
+                        state: data,
+                        nameController: nameController,
+                        bioController: bioController,
+                        onChanged: () {
+                          ref
+                              .read(controllerProvider.notifier)
+                              .clearSubmissionError();
+                        },
+                        onSubmissionErrorDismissed: () {
+                          ref
+                              .read(controllerProvider.notifier)
+                              .clearSubmissionError();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool _canSave({
+    required ProfileEditPageState? loadedState,
+    required String name,
+    required String bio,
+  }) {
+    if (loadedState == null || loadedState.isSubmitting) {
+      return false;
+    }
+    if (name.trim().isEmpty) {
+      return false;
+    }
+
+    return name != loadedState.profile.name ||
+        bio != (loadedState.profile.bio ?? '');
+  }
+
+  Future<void> _saveProfile(
+    BuildContext context,
+    WidgetRef ref, {
+    required String name,
+    required String bio,
+  }) async {
+    final updatedProfile = await ref
+        .read(
+          profileEditPageControllerProvider(
+            initialProfile: initialProfile,
+          ).notifier,
+        )
+        .save(name: name, bio: bio);
+    if (!context.mounted || updatedProfile == null) {
+      return;
+    }
+
+    Navigator.of(context).pop<Profile>(updatedProfile);
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.isSubmitting,
+    required this.canSave,
+    required this.onBackPressed,
+    required this.onSavePressed,
+  });
+
+  final bool isSubmitting;
+  final bool canSave;
+  final VoidCallback onBackPressed;
+  final VoidCallback onSavePressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 16, 16),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: isSubmitting ? null : onBackPressed,
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: colors.brandPrimary,
+              size: 22,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              '編集',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: colors.heading,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 72,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: isSubmitting
+                  ? SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4,
+                        valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
+                      ),
+                    )
+                  : TextButton(
+                      onPressed: canSave ? onSavePressed : null,
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.brandPrimary,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        textStyle: theme.textTheme.bodyLarge?.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      child: const Text('保存'),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditProfileLoading extends StatelessWidget {
+  const _EditProfileLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Center(
+      child: CircularProgressIndicator(
+        valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
+      ),
+    );
+  }
+}
+
+class _EditProfileBody extends StatelessWidget {
+  const _EditProfileBody({
+    required this.state,
+    required this.nameController,
+    required this.bioController,
+    required this.onChanged,
+    required this.onSubmissionErrorDismissed,
+  });
+
+  final ProfileEditPageState state;
+  final TextEditingController nameController;
+  final TextEditingController bioController;
+  final VoidCallback onChanged;
+  final VoidCallback onSubmissionErrorDismissed;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = state.profile;
+    final isNameValid = nameController.text.trim().isNotEmpty;
+    final submissionErrorMessage = state.submissionErrorMessage;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+
+        return SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: bottomInset + 40),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
+                maxWidth: 720,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 12),
+                    _ProfileAvatarSection(avatarPath: profile.avatarPath),
+                    const SizedBox(height: 40),
+                    _FormSection(
+                      title: 'プロフィール',
+                      children: [
+                        _EditableField(
+                          label: 'NAME',
+                          controller: nameController,
+                          onChanged: (_) => onChanged(),
+                          errorText: isNameValid
+                              ? null
+                              : _profileNameValidationMessage,
+                        ),
+                        _EditableField(
+                          label: 'BIO',
+                          controller: bioController,
+                          onChanged: (_) => onChanged(),
+                          isMultiline: true,
+                          minLines: 4,
+                          maxLines: 6,
+                          hintText: _profileEditBioPlaceholder,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 32),
+                    _FormSection(
+                      title: '勤務情報',
+                      children: [
+                        _ReadonlyField(
+                          label: '所属',
+                          value: profile.organization.name,
+                          icon: Icons.apartment_outlined,
+                        ),
+                      ],
+                    ),
+                    if (submissionErrorMessage != null) ...[
+                      const SizedBox(height: 20),
+                      AlertDialogSheet.error(
+                        title: 'エラー',
+                        message: submissionErrorMessage,
+                        actionLabel: '確認',
+                        onActionPressed: onSubmissionErrorDismissed,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ProfileAvatarSection extends StatelessWidget {
+  const _ProfileAvatarSection({required this.avatarPath});
+
+  final String? avatarPath;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+
+    return Column(
+      children: [
+        _ProfileAvatar(avatarPath: avatarPath),
+        const SizedBox(height: 16),
+        Text(
+          _profileEditAvatarHint,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.fieldHint,
+            fontWeight: FontWeight.w600,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfileAvatar extends StatelessWidget {
+  const _ProfileAvatar({required this.avatarPath});
+
+  final String? avatarPath;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmedAvatarPath = avatarPath?.trim();
+    if (trimmedAvatarPath == null || trimmedAvatarPath.isEmpty) {
+      return const _ProfileAvatarPlaceholder(size: 144);
+    }
+
+    return ProfileImageIcon(size: 144, imageUrl: trimmedAvatarPath);
+  }
+}
+
+class _ProfileAvatarPlaceholder extends StatelessWidget {
+  const _ProfileAvatarPlaceholder({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colors.surfaceMuted,
+        border: Border.all(color: colors.surfaceBorder),
+      ),
+      child: Icon(
+        Icons.person_rounded,
+        size: size * 0.42,
+        color: colors.fieldIcon,
+      ),
+    );
+  }
+}
+
+class _FormSection extends StatelessWidget {
+  const _FormSection({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              title,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.brandPrimary,
+                fontSize: 24,
+                letterSpacing: -0.6,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Container(
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.surfaceBorder.withValues(alpha: 0.56),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        ...children,
+      ],
+    );
+  }
+}
+
+class _EditableField extends StatelessWidget {
+  const _EditableField({
+    required this.label,
+    required this.controller,
+    required this.onChanged,
+    this.errorText,
+    this.hintText,
+    this.isMultiline = false,
+    this.minLines,
+    this.maxLines,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final String? errorText;
+  final String? hintText;
+  final bool isMultiline;
+  final int? minLines;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(isMultiline ? 24 : 999),
+      borderSide: BorderSide.none,
+    );
+    final focusedBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(isMultiline ? 24 : 999),
+      borderSide: BorderSide(color: colors.brandPrimary),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              label,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: colors.brandPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: controller,
+            onChanged: onChanged,
+            minLines: minLines,
+            maxLines: maxLines ?? (isMultiline ? 6 : 1),
+            keyboardType: isMultiline
+                ? TextInputType.multiline
+                : TextInputType.text,
+            style: theme.textTheme.bodyLarge,
+            decoration: InputDecoration(
+              hintText: hintText,
+              errorText: errorText,
+              filled: true,
+              fillColor: colors.surfaceMuted,
+              border: border,
+              enabledBorder: border,
+              focusedBorder: focusedBorder,
+              errorBorder: focusedBorder.copyWith(
+                borderSide: BorderSide(color: colors.statusDangerForeground),
+              ),
+              focusedErrorBorder: focusedBorder.copyWith(
+                borderSide: BorderSide(color: colors.statusDangerForeground),
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: isMultiline ? 20 : 20,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReadonlyField extends StatelessWidget {
+  const _ReadonlyField({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              label,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: colors.brandPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surfaceMuted.withValues(alpha: 0.82),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              child: Row(
+                children: [
+                  Icon(icon, size: 22, color: colors.fieldIcon),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      value,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: colors.heading,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,57 @@
+package main
+
+import (
+	"context"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+
+	dbinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/database"
+	matchmakinginfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/matchmaking"
+	mlinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/ml"
+	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	cfg, err := mlinfra.LoadWorkerConfigFromEnv()
+	if err != nil {
+		slog.Error("failed to load worker config", "err", err)
+		os.Exit(1)
+	}
+
+	db, err := dbinfra.NewPostgresDBFromEnv(ctx)
+	if err != nil {
+		slog.Error("failed to connect postgres", "err", err)
+		os.Exit(1)
+	}
+	defer db.Close()
+
+	workerRepository := matchmakinginfra.NewPostgresMatchWorkerRepository(db)
+
+	algorithmRepository, err := mlinfra.NewGRPCMatchmakingAlgorithmRepository(cfg.MLEndpoint)
+	if err != nil {
+		slog.Error("failed to create ml client", "err", err)
+		os.Exit(1)
+	}
+	defer algorithmRepository.Close()
+
+	workerUseCase := usecase.NewRunMatchmakingWorkerUseCase(
+		workerRepository,
+		algorithmRepository,
+		cfg.MinPartySize,
+		cfg.LockKey,
+		cfg.Interval,
+		slog.Default(),
+	)
+
+	slog.Info("starting match worker", "interval", cfg.Interval.String(), "ml_endpoint", cfg.MLEndpoint)
+
+	if err := workerUseCase.Execute(ctx); err != nil && err != context.Canceled {
+		slog.Error("match worker stopped with error", "err", err)
+		os.Exit(1)
+	}
+}

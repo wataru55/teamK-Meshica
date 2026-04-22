@@ -44,7 +44,7 @@
 
 *各領域について
 
-`mobile/`が変更されていた場合は、`mobile/docs/flutter_review_rule.md`を追加で参照すること。
+`mobile/`が変更されていた場合は、`mobile/docs/rules/review.md`を追加で参照すること。
 
 ## VCAL
 

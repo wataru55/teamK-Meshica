@@ -1,0 +1,55 @@
+# 例外型と Connect code 対応表
+
+`AppException` サブクラスの用途と、Connect エラーコードからのマッピングの詳細。
+
+上位ルールは `../rules/errors.md`。
+
+## 配置
+
+`lib/core/exception/app_exception.dart` に集約する。
+
+## 想定例外型
+
+| 例外型 | 用途 |
+| --- | --- |
+| `AppException` | アプリ内で共通利用する基底例外 |
+| `NetworkException` | 通信失敗（接続不可、タイムアウト） |
+| `AuthException` | 認証失敗、セッション切れ |
+| `PermissionException` | 権限不足 |
+| `NotFoundException` | 要求リソースが存在しない |
+| `ValidationException` | サーバ側バリデーション失敗 |
+| `DomainException` | 業務ルール違反（マッチ不成立等） |
+| `RequestCanceledException` | ユーザー操作や画面破棄に伴うキャンセル |
+| `UnknownDomainException` | 上記のいずれにも当てはまらない未分類失敗 |
+
+- 全例外は `message`, `cause`, `stackTrace` を持つ。
+- `message` はログ、監視、UI 表示の第一候補に使うためのメッセージ。最終的な表示可否は `../rules/errors.md` の文言優先順位表で判断する。
+- `cause` には元の SDK 例外を保持し、監視やデバッグで参照できるようにする。
+
+## Connect code とアプリ内例外の対応
+
+Repository レイヤーで `connect.ConnectException` を受けた際、`Code` ごとに下記の `AppException` サブクラスへ変換する。共通変換関数は `lib/data/repository_impl/repository_exception_mapper.dart` の `mapRepositoryException`。
+
+| Connect code | App exception |
+| --- | --- |
+| `canceled` | `RequestCanceledException` |
+| `deadlineExceeded`, `unavailable` | `NetworkException` |
+| `unauthenticated` | `AuthException` |
+| `permissionDenied` | `PermissionException` |
+| `notFound` | `NotFoundException` |
+| `invalidArgument`, `outOfRange` | `ValidationException` |
+| `alreadyExists`, `resourceExhausted`, `failedPrecondition`, `aborted` | `DomainException` |
+| `unknown`, `unimplemented`, `internal`, `dataLoss` | `UnknownDomainException` |
+
+## 再 throw の書き方
+
+```dart
+Future<UserProfile> fetchUserProfile() async {
+  try {
+    final response = await _client.fetchUserProfile(FetchUserProfileRequest());
+    return response.toDomain();
+  } on Exception catch (e, st) {
+    Error.throwWithStackTrace(mapRepositoryException(e, st), st);
+  }
+}
+```

@@ -3,6 +3,8 @@ package internal.destination_recommender.v1;
 
 import "google/protobuf/timestamp.proto";
 
+option go_package = "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/destination_recommender/v1;destination_recommenderv1";
+
 service DestinationRecommenderService {
   rpc GetDestinationRecommendation(GetDestinationRecommendationRequest) returns (GetDestinationRecommendationResponse);
 }

@@ -211,6 +211,21 @@ jobs:
               .github/task-definitions/go-task-def.json > go-task-def-final.json
           cat go-task-def-final.json
 
+      - name: Prepare match worker task definition
+        id: prepare-match-worker-task-def
+        run: |
+          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:latest|g" \
+              -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
+              -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
+              -e "s|meshica-match-worker-dev-task|meshica-match-worker-${{ inputs.environment }}-task|g" \
+              -e "s|meshica-dev-task-role|meshica-${{ inputs.environment }}-task-role|g" \
+              -e "s|meshica-dev-task-exec-role|meshica-${{ inputs.environment }}-task-exec-role|g" \
+              -e "s|/ecs/meshica-dev/match-worker|/ecs/meshica-${{ inputs.environment }}/match-worker|g" \
+              -e "s|python:50051|python:50051|g" \
+              -e "s|ap-northeast-1|ap-northeast-1|g" \
+              .github/task-definitions/match-worker-task-def.json > match-worker-task-def-final.json
+          cat match-worker-task-def-final.json
+
       - name: Register task definition
         id: register-task-def
         run: |
@@ -220,7 +235,16 @@ jobs:
             --output text)
           echo "task-def-arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
 
-      - name: Update ECS service
+      - name: Register match worker task definition
+        id: register-match-worker-task-def
+        run: |
+          task_def_arn=$(aws ecs register-task-definition \
+            --cli-input-json file://match-worker-task-def-final.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+          echo "task-def-arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
+
+      - name: Update Go ECS service
         run: |
           aws ecs update-service \
             --cluster meshica-${{ inputs.environment }}-cluster \
@@ -228,8 +252,16 @@ jobs:
             --task-definition ${{ steps.register-task-def.outputs.task-def-arn }} \
             --force-new-deployment
 
-      - name: Wait for service stability
+      - name: Update match worker ECS service
+        run: |
+          aws ecs update-service \
+            --cluster meshica-${{ inputs.environment }}-cluster \
+            --service meshica-match-worker-${{ inputs.environment }}-service \
+            --task-definition ${{ steps.register-match-worker-task-def.outputs.task-def-arn }} \
+            --force-new-deployment
+
+      - name: Wait for services stability
         run: |
           aws ecs wait services-stable \
             --cluster meshica-${{ inputs.environment }}-cluster \
-            --services meshica-go-${{ inputs.environment }}-service
+            --services meshica-go-${{ inputs.environment }}-service meshica-match-worker-${{ inputs.environment }}-service

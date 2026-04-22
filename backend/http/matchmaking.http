@@ -1,0 +1,54 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+@orgId = 11111111-1111-1111-1111-111111111111
+@seedUser1Id = 33333333-3333-3333-3333-333333333331
+@seedUser2Id = 33333333-3333-3333-3333-333333333332
+@seedUser3Id = 33333333-3333-3333-3333-333333333333
+@authTestUserId = 77777777-7777-7777-7777-777777777777
+
+// local では route の stub resolver が返す UUID を auth user として使う。
+// 現在の StartMatchmaking は auth header なしでも、stub resolver 経由で user を解決できる想定。
+// auth user を変えた場合は route.go 側の StubLoginUserIDResolver の値も合わせる。
+
+### GetMyMatchmakingStatus Local
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/GetMyMatchmakingStatus
+Content-Type: application/json
+
+{}
+
+### StartMatchmaking Local
+# Connect の server stream。`.http` での確認には向かないので、
+# `go run ./src/cmd/matchmaking-client --base-url http://localhost:8080` を使う。
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/StartMatchmaking
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+
+{}
+
+### CancelMatchmaking Local
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CancelMatchmaking
+Content-Type: application/json
+
+{}
+
+### GetMyMatchmakingStatus Dev
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/GetMyMatchmakingStatus
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+
+{}
+
+### StartMatchmaking Dev
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/StartMatchmaking
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+
+{}
+
+### CancelMatchmaking Dev
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/CancelMatchmaking
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+
+{}

@@ -67,3 +67,18 @@ output "aurora_master_password_secret_name" {
   description = "Aurora PostgreSQL master credentials secret name"
   value       = module.aurora.master_password_secret_name
 }
+
+output "bastion_public_ip" {
+  description = "Aurora 接続用 Bastion の public IP"
+  value       = var.enable_aurora_bastion ? module.aurora_bastion[0].public_ip : null
+}
+
+output "bastion_public_dns" {
+  description = "Aurora 接続用 Bastion の public DNS"
+  value       = var.enable_aurora_bastion ? module.aurora_bastion[0].public_dns : null
+}
+
+output "bastion_ssh_user" {
+  description = "Aurora 接続用 Bastion の SSH user"
+  value       = var.enable_aurora_bastion ? "ec2-user" : null
+}

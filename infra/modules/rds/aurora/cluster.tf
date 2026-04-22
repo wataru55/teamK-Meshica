@@ -98,6 +98,7 @@ resource "aws_rds_cluster" "aurora" {
   database_name   = var.database_name
   master_username = var.master_username
   master_password = random_password.master_password.result
+  enable_http_endpoint = var.enable_http_endpoint
 
   db_subnet_group_name   = aws_db_subnet_group.aurora.name
   vpc_security_group_ids = [aws_security_group.aurora.id]

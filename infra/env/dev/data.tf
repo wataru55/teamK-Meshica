@@ -38,3 +38,9 @@ data "aws_ecs_task_definition" "task_definition_python" {
 
   depends_on = [module.ecs_task_python]
 }
+
+data "aws_ecs_task_definition" "task_definition_match_worker" {
+  task_definition = module.ecs_task_match_worker.task_family_name
+
+  depends_on = [module.ecs_task_match_worker]
+}

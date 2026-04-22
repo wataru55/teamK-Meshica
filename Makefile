@@ -1,6 +1,6 @@
 BACKEND_GEN_DIR := backend/gen
 BACKEND_PUBLIC_GEN_DIR := $(BACKEND_GEN_DIR)/public
-BACKEND_INTERNAL_GEN_DIR := $(BACKEND_GEN_DIR)/internal
+BACKEND_INTERNAL_GEN_DIR := backend/src/infrastructure/internal/gen
 MOBILE_PUBLIC_GEN_DIR := mobile/lib/data/service/connect/generated/public
 ML_INTERNAL_GEN_DIR := ml/match-maker/src/generated
 
@@ -37,7 +37,8 @@ gen-ml-internal: clean-ml-internal
 		--pyi_out=src/generated \
 		../../proto/internal/matchmaking/v1/matching.proto
 	cd ./ml/destination-recommender && \
-		mkdir -p ./src/destination_recommender/infra/proto && \
+		make setup && \
+		mkdir -p ./src/internal && \
 		.venv/bin/python -m grpc_tools.protoc \
 		--proto_path=../../proto \
 		--python_out=src/destination_recommender/infra/proto \
@@ -48,6 +49,9 @@ gen-ml-internal: clean-ml-internal
 	touch ml/match-maker/src/generated/internal/__init__.py
 	touch ml/match-maker/src/generated/internal/matchmaking/__init__.py
 	touch ml/match-maker/src/generated/internal/matchmaking/v1/__init__.py
+	touch ml/destination-recommender/src/destination_recommender/infra/proto/internal/__init__.py
+	touch ml/destination-recommender/src/destination_recommender/infra/proto/internal/destination_recommender/__init__.py
+	touch ml/destination-recommender/src/destination_recommender/infra/proto/internal/destination_recommender/v1/__init__.py
 
 clean:
 	rm -rf $(BACKEND_GEN_DIR)
@@ -69,6 +73,8 @@ clean-backend-internal:
 
 clean-ml-internal:
 	rm -rf $(ML_INTERNAL_GEN_DIR)
+	rm -rf ml/destination-recommender/src/internal/destination_recommender
+	rm -rf ml/destination-recommender/src/destination_recommender/infra/proto/internal/destination_recommender
 
 public:
 	@:

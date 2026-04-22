@@ -1,13 +1,17 @@
 # mobile src
 
-mobile クライアントの実装コードはこの配下に置きます。
+このディレクトリは旧構成の名残です。
+Flutter の実装コードは `mobile/lib/`、テストコードは `mobile/test/` を正とします。
+新規の実装や docs からの参照先として `mobile/src/` は使いません。
 
-## 想定構成
+## 現在の正しい入口
 
 ```text
-mobile/src/
-  app/
-  features/
-  shared/
-  tests/
+mobile/
+  lib/
+  test/
 ```
+
+- 実装配置は `mobile/ARCHITECTURE.md` と `mobile/docs/rules/layout.md` を参照する
+- task の入口は `mobile/AGENTS.md` を参照する
+- `src/` 配下へ新規コードは追加しない

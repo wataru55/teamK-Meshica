@@ -7,7 +7,8 @@
 __MACOSX/
 .AppleDouble
 .LSOverride
-Icon[]
+Icon[
+]
 
 # Thumbnails
 ._*
@@ -311,6 +312,6 @@ __marimo__/
 # Built Visual Studio Code Extensions
 *.vsix
 # Generated proto stubs (re-generate via `make proto`)
-src/generated/
+# src/generated/
 # Ruff cache
 .ruff_cache/

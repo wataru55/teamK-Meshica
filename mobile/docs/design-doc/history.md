@@ -1,8 +1,8 @@
 # 履歴画面（mobile 観点）
 
 mobile 観点で履歴画面を定義するドキュメントです。
-画面の細かな見た目は Figma と `DESIGN.md` を正とし、本書では画面状態、導線、実装境界、backend 依存を定義します。
-共通テンプレートは `../feature_template.md` を参照してください。
+画面の細かな見た目は Figma と `../reference/DESIGN.md` を正とし、本書では画面状態、導線、実装境界、backend 依存を定義します。
+共通テンプレートは `../reference/feature_template.md` を参照してください。
 
 ## 1. このタスクの目的
 
@@ -25,7 +25,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 - `../../../docs/MVP_SCOPE.md`
 - `../../../docs/FRONTEND.md`
 - `../../../docs/RELIABILITY.md`
-- `../DESIGN.md`
+- `../reference/DESIGN.md`
 - `../../../proto/public/interaction/v1/interaction.proto`
 - `../../lib/pages/history_page.dart`
 - `../../lib/presentation/components/loading_overlay.dart`
@@ -90,7 +90,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 
 ## 9. UI 仕様
 
-- 見た目のトーン、余白、タイポグラフィは `DESIGN.md` に揃える
+- 見た目のトーン、余白、タイポグラフィは `../reference/DESIGN.md` に揃える
 - 履歴セルは現行 `history_cell.dart` の構造を踏襲し、次の要素を最低限表示する
   - 月 / 日のカレンダーバッジ
   - 最新メッセージ本文
@@ -175,7 +175,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 ```text
 前提:
 - 履歴画面の mobile 仕様は mobile/docs/design-doc/history.md を正とする
-- 見た目の詳細は Figma と mobile/docs/DESIGN.md を参照する
+- 見た目の詳細は Figma と mobile/docs/reference/DESIGN.md を参照する
 - 編集可能なのは mobile/ 配下のみ
 - backend / ml は別担当
 

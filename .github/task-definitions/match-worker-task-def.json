@@ -1,0 +1,71 @@
+{
+  "family": "meshica-match-worker-dev-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/meshica-dev-task-role",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/meshica-dev-task-exec-role",
+  "containerDefinitions": [
+    {
+      "name": "match-worker",
+      "image": "IMAGE_TAG",
+      "cpu": 512,
+      "memory": 1024,
+      "essential": true,
+      "entryPoint": ["/bin/match-worker"],
+      "environment": [
+        {
+          "name": "DB_SSLMODE",
+          "value": "require"
+        },
+        {
+          "name": "MATCH_WORKER_INTERVAL",
+          "value": "10s"
+        },
+        {
+          "name": "MATCH_MIN_PARTY_SIZE",
+          "value": "3"
+        },
+        {
+          "name": "MATCHMAKING_ML_ENDPOINT",
+          "value": "python:50051"
+        },
+        {
+          "name": "MATCHMAKING_BATCH_LOCK_ID",
+          "value": "260421"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_HOST",
+          "valueFrom": "SECRET_ARN:host::"
+        },
+        {
+          "name": "DB_PORT",
+          "valueFrom": "SECRET_ARN:port::"
+        },
+        {
+          "name": "DB_NAME",
+          "valueFrom": "SECRET_ARN:dbname::"
+        },
+        {
+          "name": "DB_USER",
+          "valueFrom": "SECRET_ARN:username::"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "SECRET_ARN:password::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/meshica-dev/match-worker",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

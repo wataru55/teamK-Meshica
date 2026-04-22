@@ -10,7 +10,7 @@
 - `mobile/lib/data/repository_impl/repository_exception_mapper.dart` に `Exception -> AppException` 変換を追加
 - `connect.ConnectException` を `Code` ごとに `AppException` サブクラスへ変換
 - `mobile/test/data/repository_impl/repository_exception_mapper_test.dart` で変換ロジックを検証
-- `mobile/docs/error_handling.md` に Repository 境界の方針とマッピング表を追記
+- `mobile/docs/rules/errors.md` に Repository 境界の方針とマッピング表を追記
 
 ## 現在の状態
 

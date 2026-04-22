@@ -58,6 +58,30 @@ variable "image_bucket_force_destroy" {
   default     = true
 }
 
+variable "enable_aurora_bastion" {
+  type        = bool
+  description = "Aurora 接続用の Bastion EC2 を作成するか"
+  default     = false
+}
+
+variable "bastion_instance_type" {
+  type        = string
+  description = "Aurora 接続用 Bastion の EC2 instance type"
+  default     = "t3.micro"
+}
+
+variable "bastion_key_name" {
+  type        = string
+  description = "Aurora 接続用 Bastion に割り当てる EC2 Key Pair 名"
+  default     = ""
+}
+
+variable "bastion_allowed_ssh_cidrs" {
+  type        = list(string)
+  description = "Aurora 接続用 Bastion への SSH を許可する CIDR 一覧"
+  default     = []
+}
+
 locals {
   normalized_route53_zone_name = var.route53_zone_name == "" ? "" : "${trimsuffix(var.route53_zone_name, ".")}."
 }
