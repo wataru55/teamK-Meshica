@@ -8,7 +8,7 @@
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
+// ignore_for_file: non_constant_identifier_names
 
 import 'dart:async' as $async;
 import 'dart:core' as $core;
@@ -51,7 +51,7 @@ class Party extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Party clone() => deepCopy();
+  Party clone() => Party()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   Party copyWith(void Function(Party) updates) =>
       super.copyWith((message) => updates(message as Party)) as Party;
@@ -63,6 +63,7 @@ class Party extends $pb.GeneratedMessage {
   static Party create() => Party._();
   @$core.override
   Party createEmptyInstance() => create();
+  static $pb.PbList<Party> createRepeated() => $pb.PbList<Party>();
   @$core.pragma('dart2js:noInline')
   static Party getDefault() =>
       _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Party>(create);
@@ -129,7 +130,7 @@ class User extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  User clone() => deepCopy();
+  User clone() => User()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   User copyWith(void Function(User) updates) =>
       super.copyWith((message) => updates(message as User)) as User;
@@ -141,6 +142,7 @@ class User extends $pb.GeneratedMessage {
   static User create() => User._();
   @$core.override
   User createEmptyInstance() => create();
+  static $pb.PbList<User> createRepeated() => $pb.PbList<User>();
   @$core.pragma('dart2js:noInline')
   static User getDefault() =>
       _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<User>(create);
@@ -216,7 +218,7 @@ class Message extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Message clone() => deepCopy();
+  Message clone() => Message()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   Message copyWith(void Function(Message) updates) =>
       super.copyWith((message) => updates(message as Message)) as Message;
@@ -228,6 +230,7 @@ class Message extends $pb.GeneratedMessage {
   static Message create() => Message._();
   @$core.override
   Message createEmptyInstance() => create();
+  static $pb.PbList<Message> createRepeated() => $pb.PbList<Message>();
   @$core.pragma('dart2js:noInline')
   static Message getDefault() =>
       _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Message>(create);
@@ -316,7 +319,7 @@ class PartyMessageEvent extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  PartyMessageEvent clone() => deepCopy();
+  PartyMessageEvent clone() => PartyMessageEvent()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   PartyMessageEvent copyWith(void Function(PartyMessageEvent) updates) =>
       super.copyWith((message) => updates(message as PartyMessageEvent))
@@ -329,6 +332,8 @@ class PartyMessageEvent extends $pb.GeneratedMessage {
   static PartyMessageEvent create() => PartyMessageEvent._();
   @$core.override
   PartyMessageEvent createEmptyInstance() => create();
+  static $pb.PbList<PartyMessageEvent> createRepeated() =>
+      $pb.PbList<PartyMessageEvent>();
   @$core.pragma('dart2js:noInline')
   static PartyMessageEvent getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<PartyMessageEvent>(create);
@@ -376,7 +381,8 @@ class SendPartyMessageRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SendPartyMessageRequest clone() => deepCopy();
+  SendPartyMessageRequest clone() =>
+      SendPartyMessageRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SendPartyMessageRequest copyWith(
           void Function(SendPartyMessageRequest) updates) =>
@@ -390,6 +396,8 @@ class SendPartyMessageRequest extends $pb.GeneratedMessage {
   static SendPartyMessageRequest create() => SendPartyMessageRequest._();
   @$core.override
   SendPartyMessageRequest createEmptyInstance() => create();
+  static $pb.PbList<SendPartyMessageRequest> createRepeated() =>
+      $pb.PbList<SendPartyMessageRequest>();
   @$core.pragma('dart2js:noInline')
   static SendPartyMessageRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<SendPartyMessageRequest>(create);
@@ -442,7 +450,8 @@ class SendPartyMessageResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SendPartyMessageResponse clone() => deepCopy();
+  SendPartyMessageResponse clone() =>
+      SendPartyMessageResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SendPartyMessageResponse copyWith(
           void Function(SendPartyMessageResponse) updates) =>
@@ -456,6 +465,8 @@ class SendPartyMessageResponse extends $pb.GeneratedMessage {
   static SendPartyMessageResponse create() => SendPartyMessageResponse._();
   @$core.override
   SendPartyMessageResponse createEmptyInstance() => create();
+  static $pb.PbList<SendPartyMessageResponse> createRepeated() =>
+      $pb.PbList<SendPartyMessageResponse>();
   @$core.pragma('dart2js:noInline')
   static SendPartyMessageResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<SendPartyMessageResponse>(create);
@@ -504,7 +515,7 @@ class PartySummary extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  PartySummary clone() => deepCopy();
+  PartySummary clone() => PartySummary()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   PartySummary copyWith(void Function(PartySummary) updates) =>
       super.copyWith((message) => updates(message as PartySummary))
@@ -517,6 +528,8 @@ class PartySummary extends $pb.GeneratedMessage {
   static PartySummary create() => PartySummary._();
   @$core.override
   PartySummary createEmptyInstance() => create();
+  static $pb.PbList<PartySummary> createRepeated() =>
+      $pb.PbList<PartySummary>();
   @$core.pragma('dart2js:noInline')
   static PartySummary getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<PartySummary>(create);
@@ -565,7 +578,7 @@ class ListPartiesRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ListPartiesRequest clone() => deepCopy();
+  ListPartiesRequest clone() => ListPartiesRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ListPartiesRequest copyWith(void Function(ListPartiesRequest) updates) =>
       super.copyWith((message) => updates(message as ListPartiesRequest))
@@ -578,6 +591,8 @@ class ListPartiesRequest extends $pb.GeneratedMessage {
   static ListPartiesRequest create() => ListPartiesRequest._();
   @$core.override
   ListPartiesRequest createEmptyInstance() => create();
+  static $pb.PbList<ListPartiesRequest> createRepeated() =>
+      $pb.PbList<ListPartiesRequest>();
   @$core.pragma('dart2js:noInline')
   static ListPartiesRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<ListPartiesRequest>(create);
@@ -607,12 +622,12 @@ class ListPartiesResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.interaction.v1'),
       createEmptyInstance: create)
-    ..pPM<PartySummary>(1, _omitFieldNames ? '' : 'parties',
+    ..pc<PartySummary>(1, _omitFieldNames ? '' : 'parties', $pb.PbFieldType.PM,
         subBuilder: PartySummary.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ListPartiesResponse clone() => deepCopy();
+  ListPartiesResponse clone() => ListPartiesResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ListPartiesResponse copyWith(void Function(ListPartiesResponse) updates) =>
       super.copyWith((message) => updates(message as ListPartiesResponse))
@@ -625,6 +640,8 @@ class ListPartiesResponse extends $pb.GeneratedMessage {
   static ListPartiesResponse create() => ListPartiesResponse._();
   @$core.override
   ListPartiesResponse createEmptyInstance() => create();
+  static $pb.PbList<ListPartiesResponse> createRepeated() =>
+      $pb.PbList<ListPartiesResponse>();
   @$core.pragma('dart2js:noInline')
   static ListPartiesResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<ListPartiesResponse>(create);
@@ -662,12 +679,13 @@ class ListPartyMessagesRequest extends $pb.GeneratedMessage {
           _omitMessageNames ? '' : 'public.interaction.v1'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'partyId')
-    ..aI(2, _omitFieldNames ? '' : 'limit')
+    ..a<$core.int>(2, _omitFieldNames ? '' : 'limit', $pb.PbFieldType.O3)
     ..aOS(3, _omitFieldNames ? '' : 'beforeMessageId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ListPartyMessagesRequest clone() => deepCopy();
+  ListPartyMessagesRequest clone() =>
+      ListPartyMessagesRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ListPartyMessagesRequest copyWith(
           void Function(ListPartyMessagesRequest) updates) =>
@@ -681,6 +699,8 @@ class ListPartyMessagesRequest extends $pb.GeneratedMessage {
   static ListPartyMessagesRequest create() => ListPartyMessagesRequest._();
   @$core.override
   ListPartyMessagesRequest createEmptyInstance() => create();
+  static $pb.PbList<ListPartyMessagesRequest> createRepeated() =>
+      $pb.PbList<ListPartyMessagesRequest>();
   @$core.pragma('dart2js:noInline')
   static ListPartyMessagesRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<ListPartyMessagesRequest>(create);
@@ -737,12 +757,13 @@ class ListPartyMessagesResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.interaction.v1'),
       createEmptyInstance: create)
-    ..pPM<Message>(1, _omitFieldNames ? '' : 'messages',
+    ..pc<Message>(1, _omitFieldNames ? '' : 'messages', $pb.PbFieldType.PM,
         subBuilder: Message.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ListPartyMessagesResponse clone() => deepCopy();
+  ListPartyMessagesResponse clone() =>
+      ListPartyMessagesResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ListPartyMessagesResponse copyWith(
           void Function(ListPartyMessagesResponse) updates) =>
@@ -756,6 +777,8 @@ class ListPartyMessagesResponse extends $pb.GeneratedMessage {
   static ListPartyMessagesResponse create() => ListPartyMessagesResponse._();
   @$core.override
   ListPartyMessagesResponse createEmptyInstance() => create();
+  static $pb.PbList<ListPartyMessagesResponse> createRepeated() =>
+      $pb.PbList<ListPartyMessagesResponse>();
   @$core.pragma('dart2js:noInline')
   static ListPartyMessagesResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<ListPartyMessagesResponse>(create);
@@ -792,7 +815,8 @@ class ListPartyParticipantsRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ListPartyParticipantsRequest clone() => deepCopy();
+  ListPartyParticipantsRequest clone() =>
+      ListPartyParticipantsRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ListPartyParticipantsRequest copyWith(
           void Function(ListPartyParticipantsRequest) updates) =>
@@ -808,6 +832,8 @@ class ListPartyParticipantsRequest extends $pb.GeneratedMessage {
       ListPartyParticipantsRequest._();
   @$core.override
   ListPartyParticipantsRequest createEmptyInstance() => create();
+  static $pb.PbList<ListPartyParticipantsRequest> createRepeated() =>
+      $pb.PbList<ListPartyParticipantsRequest>();
   @$core.pragma('dart2js:noInline')
   static ListPartyParticipantsRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<ListPartyParticipantsRequest>(create);
@@ -846,11 +872,13 @@ class ListPartyParticipantsResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.interaction.v1'),
       createEmptyInstance: create)
-    ..pPM<User>(1, _omitFieldNames ? '' : 'users', subBuilder: User.create)
+    ..pc<User>(1, _omitFieldNames ? '' : 'users', $pb.PbFieldType.PM,
+        subBuilder: User.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ListPartyParticipantsResponse clone() => deepCopy();
+  ListPartyParticipantsResponse clone() =>
+      ListPartyParticipantsResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ListPartyParticipantsResponse copyWith(
           void Function(ListPartyParticipantsResponse) updates) =>
@@ -866,6 +894,8 @@ class ListPartyParticipantsResponse extends $pb.GeneratedMessage {
       ListPartyParticipantsResponse._();
   @$core.override
   ListPartyParticipantsResponse createEmptyInstance() => create();
+  static $pb.PbList<ListPartyParticipantsResponse> createRepeated() =>
+      $pb.PbList<ListPartyParticipantsResponse>();
   @$core.pragma('dart2js:noInline')
   static ListPartyParticipantsResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<ListPartyParticipantsResponse>(create);
@@ -895,7 +925,8 @@ class SubscribeMyMessageEventsRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SubscribeMyMessageEventsRequest clone() => deepCopy();
+  SubscribeMyMessageEventsRequest clone() =>
+      SubscribeMyMessageEventsRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SubscribeMyMessageEventsRequest copyWith(
           void Function(SubscribeMyMessageEventsRequest) updates) =>
@@ -911,6 +942,8 @@ class SubscribeMyMessageEventsRequest extends $pb.GeneratedMessage {
       SubscribeMyMessageEventsRequest._();
   @$core.override
   SubscribeMyMessageEventsRequest createEmptyInstance() => create();
+  static $pb.PbList<SubscribeMyMessageEventsRequest> createRepeated() =>
+      $pb.PbList<SubscribeMyMessageEventsRequest>();
   @$core.pragma('dart2js:noInline')
   static SubscribeMyMessageEventsRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<SubscribeMyMessageEventsRequest>(

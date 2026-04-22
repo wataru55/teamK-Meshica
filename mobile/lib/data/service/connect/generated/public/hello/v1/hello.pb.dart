@@ -8,7 +8,7 @@
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
+// ignore_for_file: non_constant_identifier_names
 
 import 'dart:async' as $async;
 import 'dart:core' as $core;
@@ -44,7 +44,7 @@ class SayHelloRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SayHelloRequest clone() => deepCopy();
+  SayHelloRequest clone() => SayHelloRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SayHelloRequest copyWith(void Function(SayHelloRequest) updates) =>
       super.copyWith((message) => updates(message as SayHelloRequest))
@@ -57,6 +57,8 @@ class SayHelloRequest extends $pb.GeneratedMessage {
   static SayHelloRequest create() => SayHelloRequest._();
   @$core.override
   SayHelloRequest createEmptyInstance() => create();
+  static $pb.PbList<SayHelloRequest> createRepeated() =>
+      $pb.PbList<SayHelloRequest>();
   @$core.pragma('dart2js:noInline')
   static SayHelloRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<SayHelloRequest>(create);
@@ -99,7 +101,7 @@ class SayHelloResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SayHelloResponse clone() => deepCopy();
+  SayHelloResponse clone() => SayHelloResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SayHelloResponse copyWith(void Function(SayHelloResponse) updates) =>
       super.copyWith((message) => updates(message as SayHelloResponse))
@@ -112,6 +114,8 @@ class SayHelloResponse extends $pb.GeneratedMessage {
   static SayHelloResponse create() => SayHelloResponse._();
   @$core.override
   SayHelloResponse createEmptyInstance() => create();
+  static $pb.PbList<SayHelloResponse> createRepeated() =>
+      $pb.PbList<SayHelloResponse>();
   @$core.pragma('dart2js:noInline')
   static SayHelloResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<SayHelloResponse>(create);
