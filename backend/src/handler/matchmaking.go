@@ -12,6 +12,7 @@ import (
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1/matchmakingv1connect"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"google.golang.org/protobuf/proto"
 )
 
 const matchmakingPollInterval = 5 * time.Second
@@ -124,7 +125,7 @@ func (h *MatchmakingHandler) SubscribeWaitingUserCount(
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if err := stream.Send(&matchmakingv1.SubscribeWaitingUserCountResponse{
-		WaitingUserCount: waitingUserCount,
+		WaitingUserCount: proto.Uint32(waitingUserCount),
 	}); err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
@@ -147,7 +148,7 @@ func (h *MatchmakingHandler) SubscribeWaitingUserCount(
 
 			waitingUserCount = currentWaitingUserCount
 			if err := stream.Send(&matchmakingv1.SubscribeWaitingUserCountResponse{
-				WaitingUserCount: waitingUserCount,
+				WaitingUserCount: proto.Uint32(waitingUserCount),
 			}); err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}

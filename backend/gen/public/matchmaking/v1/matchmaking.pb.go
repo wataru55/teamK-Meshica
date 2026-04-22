@@ -344,7 +344,7 @@ func (*SubscribeWaitingUserCountRequest) Descriptor() ([]byte, []int) {
 
 type SubscribeWaitingUserCountResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
-	WaitingUserCount uint32                 `protobuf:"varint,1,opt,name=waiting_user_count,json=waitingUserCount,proto3" json:"waiting_user_count,omitempty"`
+	WaitingUserCount *uint32                `protobuf:"varint,1,opt,name=waiting_user_count,json=waitingUserCount,proto3,oneof" json:"waiting_user_count,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -380,8 +380,8 @@ func (*SubscribeWaitingUserCountResponse) Descriptor() ([]byte, []int) {
 }
 
 func (x *SubscribeWaitingUserCountResponse) GetWaitingUserCount() uint32 {
-	if x != nil {
-		return x.WaitingUserCount
+	if x != nil && x.WaitingUserCount != nil {
+		return *x.WaitingUserCount
 	}
 	return 0
 }
@@ -399,9 +399,10 @@ const file_public_matchmaking_v1_matchmaking_proto_rawDesc = "" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\"\x1a\n" +
 	"\x18CancelMatchmakingRequest\"\x1b\n" +
 	"\x19CancelMatchmakingResponse\"\"\n" +
-	" SubscribeWaitingUserCountRequest\"Q\n" +
-	"!SubscribeWaitingUserCountResponse\x12,\n" +
-	"\x12waiting_user_count\x18\x01 \x01(\rR\x10waitingUserCount*t\n" +
+	" SubscribeWaitingUserCountRequest\"m\n" +
+	"!SubscribeWaitingUserCountResponse\x121\n" +
+	"\x12waiting_user_count\x18\x01 \x01(\rH\x00R\x10waitingUserCount\x88\x01\x01B\x15\n" +
+	"\x13_waiting_user_count*t\n" +
 	"\x11MatchmakingStatus\x12\"\n" +
 	"\x1eMATCHMAKING_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MATCHMAKING_STATUS_NONE\x10\x01\x12\x1e\n" +
@@ -460,6 +461,7 @@ func file_public_matchmaking_v1_matchmaking_proto_init() {
 	if File_public_matchmaking_v1_matchmaking_proto != nil {
 		return
 	}
+	file_public_matchmaking_v1_matchmaking_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

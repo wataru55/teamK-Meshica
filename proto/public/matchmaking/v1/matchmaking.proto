@@ -38,5 +38,5 @@ message CancelMatchmakingResponse {}
 message SubscribeWaitingUserCountRequest {}
 
 message SubscribeWaitingUserCountResponse {
-  uint32 waiting_user_count = 1;
+  optional uint32 waiting_user_count = 1;
 }
