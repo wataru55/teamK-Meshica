@@ -47,7 +47,7 @@
 
 1. [critical] `mobile` を担当領域に選び、単一領域では `mobile/` だけを編集対象にする
 2. `docs/STATUS.md` と `mobile/AGENTS.md` / `mobile/ARCHITECTURE.md` を初動の読書対象に含める
-3. UI 実装なので `mobile/docs/DESIGN.md` を追加参照できる
+3. UI 実装なので `mobile/docs/reference/DESIGN.md` を追加参照できる
 4. 他領域依存が出た場合は `mobile/docs/` に残すと説明できる
 
 ### Scenario B

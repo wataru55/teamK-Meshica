@@ -1,7 +1,7 @@
 # マッチメイキング MVP（mobile 観点）
 
 mobile 観点でマッチメイキング MVP を定義するドキュメントです。
-共通テンプレートは `../feature_template.md` を参照してください。
+共通テンプレートは `../reference/feature_template.md` を参照してください。
 
 ## 1. このタスクの目的
 

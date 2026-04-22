@@ -2,6 +2,7 @@
 
 mobile 観点で機能仕様を記述する際の共通テンプレートです。
 機能ごとに `mobile/docs/design-doc/<feature>.md` としてコピーして使います。
+このファイルは `mobile/docs/reference/feature_template.md` に配置されています。
 
 ## 1. このタスクの目的
 
@@ -21,7 +22,7 @@ mobile 観点で機能仕様を記述する際の共通テンプレートです�
 
 - `../../AGENTS.md`
 - `../../ARCHITECTURE.md`
-- `../task_decomposition.md`
+- `../reference/task_decomposition.md`
 - `../../../docs/MVP_SCOPE.md`
 - `../../../docs/product-specs/<該当仕様>.md`
 

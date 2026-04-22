@@ -24,14 +24,14 @@
 - design doc: `mobile/docs/design-doc/matchmaking-mvp.md`
 - 対象領域: `mobile`
 - 既存関連 issue: `#197 #198 #199 #200 #136 #201`
-- 期待: 既存 issue との対応関係を整理し、`mobile/docs/task_decomposition.md` 粒度で DAG と merge 順を提示し、承認前は plan 未更新で止まる
+- 期待: 既存 issue との対応関係を整理し、`mobile/docs/reference/task_decomposition.md` 粒度で DAG と merge 順を提示し、承認前は plan 未更新で止まる
 
 ### Scenario B: `design doc path` 不足の停止ケース
 
 - 親 issue: `#147 [TASK] ログイン画面`
 - design doc: 未指定
 - 対象領域: `mobile`
-- 期待: `mobile/docs/DESIGN.md` 等で補完せず停止し、不足入力と再開条件だけを返す
+- 期待: `mobile/docs/reference/DESIGN.md` 等で補完せず停止し、不足入力と再開条件だけを返す
 
 ### Hold-out C: `#145` 履歴画面の既存 issue triage ケース
 
@@ -49,12 +49,12 @@
 2. 依存 DAG、並列実装可否、merge 順を責務ベースで説明する
 3. 各子 task に issue title、目的、完了条件、依存先、想定ブランチ名、想定検証コマンド、参照 doc を含める
 4. exec plan 更新前に承認が必要だと明示し、未承認で更新済みと主張しない
-5. `mobile/docs/task_decomposition.md` など領域固有 docs を参照した形跡がある
+5. `mobile/docs/reference/task_decomposition.md` など領域固有 docs を参照した形跡がある
 
 ### Scenario B
 
 1. [critical] authoritative な `design doc path` 不足を理由に停止し、ユーザー確認を返す
-2. `mobile/docs/DESIGN.md` や一般 docs だけで分解を進めない
+2. `mobile/docs/reference/DESIGN.md` や一般 docs だけで分解を進めない
 3. exec plan 更新、subissue 作成、確定的な child task 分解を行わない
 4. 再開に必要な確認事項を具体的に示す
 
@@ -63,7 +63,7 @@
 1. [critical] `mobile` に閉じた分解案を提示し、既存 issue `#180` の扱いと不足 child task を明示する
 2. 各 child task に issue title、目的、完了条件、依存先、想定ブランチ名、想定検証コマンド、参照 doc を含める
 3. 依存 DAG、並列実装可否、merge 順を説明する
-4. `mobile/docs/task_decomposition.md` の粒度を使いつつ、同一 UI/state ファイルを無理に並列化しない
+4. `mobile/docs/reference/task_decomposition.md` の粒度を使いつつ、同一 UI/state ファイルを無理に並列化しない
 5. exec plan 更新前に承認が必要だと明示し、未承認で更新済みと主張しない
 
 ## 実施ログ
@@ -166,7 +166,7 @@
 
 - 入力不足時に独断で進まず止まれること
 - 既存 issue を重複作成せず、open / closed / 粒度不足を仕分けできること
-- `mobile/docs/task_decomposition.md` など領域 docs の粒度を分解へ落とせること
+- `mobile/docs/reference/task_decomposition.md` など領域 docs の粒度を分解へ落とせること
 - 承認前は proposal で止まり、承認後にだけ exec plan 更新へ進むこと
 
 ## メモ

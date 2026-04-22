@@ -36,26 +36,39 @@
 - 重要な selector、analytics event、observable state を明示する
 - 他領域への API 要求は prompt ではなく docs に残す
 - 単一領域タスクでは `mobile/` 配下だけを編集する
-- UI の実装を行うときは、必ず `mobile/docs/DESIGN.md` を参照する
-- 親 issue や design doc を mobile 実装へ分解するときは、`mobile/docs/task_decomposition.md` を参照する
+- UI の実装を行うときは、必ず `docs/reference/DESIGN.md` を参照する
+- 親 issue や design doc を mobile 実装へ分解するときは、`docs/reference/task_decomposition.md` を参照する
 
 ## まず読むもの
 
 1. ルートの `AGENTS.md`（`../AGENTS.md`）
 2. `ARCHITECTURE.md`
 3. `docs/README.md`
-4. `../docs/PRODUCT_SENSE.md`
-5. `../docs/MVP_SCOPE.md`
-6. `../docs/FRONTEND.md`
-7. `../docs/RELIABILITY.md`
-8. 関連する `../docs/exec-plans/active/` 配下の execution plan
+4. `docs/rules/`（Flutter 実装タスクやレビューを行う場合は **必ず** ロードする）
+   - `docs/rules/coding.md`
+   - `docs/rules/architecture.md`
+   - `docs/rules/layout.md`
+   - `docs/rules/errors.md`
+   - `docs/rules/testing.md`
+   - `docs/rules/review.md`
+5. `../docs/PRODUCT_SENSE.md`
+6. `../docs/MVP_SCOPE.md`
+7. `../docs/FRONTEND.md`
+8. `../docs/RELIABILITY.md`
+9. 関連する `../docs/exec-plans/active/` 配下の execution plan
 
 ## タスク別の追加参照
 
-- UI 実装: `docs/DESIGN.md`
-- 実装配置と責務: `docs/architecture.md`、`docs/directory_structure.md`
-- 失敗設計: `docs/error_handling.md`
-- 親 issue / design doc の分解: `docs/task_decomposition.md`
+- UI 実装: `docs/reference/DESIGN.md`
+- 実装配置と責務: `docs/rules/architecture.md`、`docs/rules/layout.md`
+- 失敗設計: `docs/rules/errors.md`、詳細は `docs/reference/exception_types.md`
+- 親 issue / design doc の分解: `docs/reference/task_decomposition.md`
+- Action Provider / 一過性アクション: `docs/reference/riverpod_action_provider.md`
+- LocalStorage 配置: `docs/reference/local_storage.md`
+- DI / Provider 結線の詳細: `docs/reference/di_provider_layout.md`
+- go_router の運用: `docs/reference/routing.md`
+- パッケージ一覧: `docs/reference/packages.md`
+- Makefile target: `docs/reference/makefile.md`
 
 ## 想定ディレクトリ
 

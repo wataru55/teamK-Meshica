@@ -12,6 +12,6 @@ mobile/
   test/
 ```
 
-- 実装配置は `mobile/ARCHITECTURE.md` と `mobile/docs/directory_structure.md` を参照する
+- 実装配置は `mobile/ARCHITECTURE.md` と `mobile/docs/rules/layout.md` を参照する
 - task の入口は `mobile/AGENTS.md` を参照する
 - `src/` 配下へ新規コードは追加しない

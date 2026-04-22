@@ -1,8 +1,8 @@
 # プロフィール画面（mobile 観点）
 
 mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義するドキュメントです。
-画面の細かな見た目は Figma と `DESIGN.md` を正とし、本書では画面状態、導線、実装境界、backend 依存を定義します。
-共通テンプレートは `../feature_template.md` を参照してください。
+画面の細かな見た目は Figma と `../reference/DESIGN.md` を正とし、本書では画面状態、導線、実装境界、backend 依存を定義します。
+共通テンプレートは `../reference/feature_template.md` を参照してください。
 
 ## 1. このタスクの目的
 
@@ -26,7 +26,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 - `../../../docs/MVP_SCOPE.md`
 - `../../../docs/FRONTEND.md`
 - `../../../docs/RELIABILITY.md`
-- `../DESIGN.md`
+- `../reference/DESIGN.md`
 - `../../../proto/public/community/v1/user.proto`
 
 ## 5. 今回扱う機能範囲
@@ -107,7 +107,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 
 ## 9. UI 仕様
 
-- 見た目のトーン、余白、タイポグラフィ、入力欄スタイルは `DESIGN.md` に揃える
+- 見た目のトーン、余白、タイポグラフィ、入力欄スタイルは `../reference/DESIGN.md` に揃える
 - プロフィール画面では次の情報ブロックを最低限表示する
   - avatar
   - name
@@ -197,7 +197,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 ```text
 前提:
 - プロフィール画面の mobile 仕様は mobile/docs/design-doc/profile.md を正とする
-- 見た目の詳細は Figma と mobile/docs/DESIGN.md を参照する
+- 見た目の詳細は Figma と mobile/docs/reference/DESIGN.md を参照する
 - 編集可能なのは mobile/ 配下のみ
 - backend / ml は別担当
 

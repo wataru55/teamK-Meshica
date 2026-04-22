@@ -1,9 +1,8 @@
-# ディレクトリ構成
+# ディレクトリ配置
 
-## 目的
-
-このドキュメントは、アーキテクチャに対応する具体的なディレクトリ配置ルールを定義するためのものです。
-レイヤ責務や依存方向は `docs/architecture.md` を参照してください。
+`lib/` 配下および `test/` の配置ルールの正本。
+レイヤ責務と依存方向は `architecture.md`、Dart / Widget の書き方は `coding.md` を参照。
+DI / LocalStorage / routing の詳細は `../reference/` 配下。
 
 ## 基本方針
 
@@ -11,6 +10,7 @@
 - 画面単位の実装は `presentation/pages/<page>` 配下に集約する
 - 画面をまたいで再利用する UI は `presentation/components` に置く
 - 複数ページで共有する presentation 用 state は `presentation/shared` に置く
+- page の root file は `XxxPage` を中心に保ち、大きい UI の塊は `ui/components/` へ分割する
 - UI ローカル state は Widget 内で Hooks を使って持ち、custom hook が必要な場合のみ `ui/hooks` を使う
 - `assets/` と `test/` は `lib/` の外に置く
 - ディレクトリ名は `presentation` を正とし、`presentaion` は使わない
@@ -60,6 +60,7 @@
 │       │       └── <concern>_state.dart
 │       ├── pages/
 │       │   └── <page>/
+│       │       ├── extension/
 │       │       ├── state/
 │       │       │   ├── <page>_page_controller.dart
 │       │       │   └── <page>_page_state.dart
@@ -82,14 +83,14 @@
 - `--dart-define-from-file` で読み込む環境別 JSON を配置する
 - `dev.json` `staging.json` `production.json` を Git 管理する
 - 秘密情報は置かず、アプリ起動に必要な非秘密設定だけを置く
-- Dart 側からは `core/config/` が `String.fromEnvironment` などでラップして読み出す。
-  `dart_defines/` は値の入れ物、`core/config/` は Dart 向けの型付きアクセス層という責務分担とする
+- Dart 側からは `core/config/` が `String.fromEnvironment` などでラップして読み出す
 
 ### `test/`
 
 - ユニットテスト、Widget テスト、必要に応じて integration テストを配置する
 - 本番コードと同じ関心単位でディレクトリを揃える
 - integration テストを分ける場合は `test/integration/` のように整理してよい
+- 詳細は `testing.md`
 
 ## `lib/` 配下
 
@@ -97,17 +98,7 @@
 
 - Provider override を使った実装結線を集約する
 - レイヤそのものではなく、アプリ起動時の composition root として扱う
-
-主な配置先:
-
-- `provider_overrides.dart`: 現在のビルドで使う override 一覧の入口
-- `prod_overrides.dart`: 本番実装を結線する override
-- `mock_overrides.dart`: モックビルド用の override
-
-補足:
-
-- `main.dart` は `ProviderScope(overrides: ...)` を組み立てるだけに留める
-- Provider の定義自体は `data` `domain` `presentation` の責務に近い場所へ置く
+- 詳細は `../reference/di_provider_layout.md`
 
 ### `core/`
 
@@ -118,16 +109,10 @@
 
 - `config/`: 環境設定、flavor、アプリ基盤の設定値。`dart_defines/` の JSON 値を Dart から型付きで読むラッパを置く
 - `constant/`: アプリ全体で共有する定数
-- `routing/`: 画面遷移、ルート定義
-- `exception/`: 共通例外、失敗表現（詳細は `error_handling.md`）
-- `local_storage/`: local storage の抽象契約。non-sensitive / sensitive の分類を含む
+- `routing/`: 画面遷移、ルート定義（詳細は `../reference/routing.md`）
+- `exception/`: 共通例外、失敗表現（詳細は `errors.md` と `../reference/exception_types.md`）
+- `local_storage/`: local storage の抽象契約。non-sensitive / sensitive の分類を含む（詳細は `../reference/local_storage.md`）
 - `theme/`: ThemeData、カラー、タイポグラフィ
-
-`routing/` の運用ルール:
-
-- `go_router` を使う。ルートは `go_router_builder` の `TypedGoRoute` で定義する。
-- 画面 Widget から URL 文字列を直接組み立てない。型付きルートクラス経由で遷移する。
-- ルート定義は `core/routing/` に集約し、各 `presentation/pages/<page>/` からは参照のみ行う。
 
 補足:
 
@@ -144,7 +129,7 @@
 - `service/`: API クライアント、外部 SDK 接続、生成コードの配置
 - `service/providers.dart`: ApiService などの Provider 定義
 - `service/connect/generated/`: Connect / Protobuf の生成コード
-- `service/local_storage/`: `SharedPreferences` や secure storage など端末永続化の SDK 実装
+- `service/local_storage/`: `SharedPreferences` や secure storage など端末永続化の SDK 実装（詳細は `../reference/local_storage.md`）
 - `repository_impl/`: Domain の repository interface 実装
 
 補足:
@@ -152,7 +137,6 @@
 - API 契約モデルは `data` 層に閉じ込める
 - 原則として API 契約モデル用の共通ディレクトリは作らない
 - API 契約モデルと DomainModel の変換は `repository_impl` で行う
-- local storage の SDK 依存も `data` 層に閉じ込める
 
 ### `domain/`
 
@@ -170,7 +154,7 @@
 補足:
 
 - Repository の Provider は `repository_interface/providers.dart` に 1 つだけ置く
-- 実装クラスとの結線は Provider override で行う
+- 実装クラスとの結線は Provider override で行う（詳細は `../reference/di_provider_layout.md`）
 
 ### `presentation/`
 
@@ -183,12 +167,11 @@
 - `shared/`: 複数ページで共有する presentation 用 state
 - `pages/`: 画面単位の実装
 
-`presentation/shared/` は任意です。
-基本は画面単位の state を `pages/<page>/state` に置き、複数画面で共有する必要がある場合のみ使用します。
+`presentation/shared/` は任意。基本は画面単位の state を `pages/<page>/state` に置き、複数画面で共有する必要がある場合のみ使用する。
 
 ## `presentation/pages/<page>/` 配下
 
-各画面は次の単位で整理します。
+各画面は次の単位で整理する。
 
 ```text
 presentation/
@@ -209,9 +192,18 @@ presentation/
 ### `state/`
 
 - Riverpod の `Notifier` / `AsyncNotifier` を置く
-- 画面描画に必要な state モデルも同じ `state/` に置く
+- 画面描画に必要な state モデルを作る場合は同じ `state/` に置く
 - `xxx_page_controller.dart` と `xxx_page_state.dart` を対で管理する
 - 画面専用の Provider 定義は `xxx_page_controller.dart` に置いてよい
+- `AsyncValue<DomainModel>` や単一値だけで十分な画面では、`xxx_page_state.dart` を必須にしない（判断基準は `coding.md`）
+
+### `extension/`
+
+- DomainModel や PageState の表示専用派生値を置く
+- 画面に閉じる表示整形は `presentation/pages/<page>/extension/` を優先する
+- 複数ページで共有する場合だけ `presentation/shared/` 側へ寄せる
+- 表示整形の extension に、入力正規化や業務ロジックを混ぜない
+- UI 用 extension は表示専用派生値に限定し、不要な `trim` やデータ正規化を持ち込まない（詳細は `coding.md`）
 
 ### `ui/components/`
 
@@ -228,6 +220,8 @@ presentation/
 
 - 画面の root Widget を置く
 - `HookConsumerWidget` を基本形とし、Controller の state を監視して描画する
+- page file は root の public page class を中心に保ち、単一 page 内の中規模以上の UI は `ui/components/` へ切り出す
+- page file に private widget class を大量に抱え込まず、小さな補助だけを page 内に残す
 
 ## 配置ルール
 
@@ -251,24 +245,19 @@ presentation/
 
 ### DI の配置
 
-- `data/service/providers.dart` には ApiService などの Provider を置く
-- `data/service/local_storage/` には storage SDK とその adapter / Provider を置く
+DI と Provider 配置の詳細は `../reference/di_provider_layout.md`。
+骨子のみここに残す:
+
+- `data/service/providers.dart` には ApiService 抽象ごとの Provider を集約して置き、Connect 実装単位の個別 Provider（`connectXxxApiServiceProvider` 等）は作らない
 - `domain/repository_interface/providers.dart` には Repository 抽象の Provider を置く
 - `domain/usecase/providers.dart` には UseCase の Provider を置く
 - Provider override の一覧と実装結線は `di/` に集約する
-- 画面専用の Controller Provider は `presentation/pages/<page>/state/<page>_page_controller.dart` に置いてよい
-- 共有 presentation state の Provider も `presentation/shared/<concern>/<concern>_controller.dart` に置いてよい
-- Repository 実装との結線は `di/` から `ProviderScope` の override で行い、`repository_impl` 側には原則 `providers.dart` を作らない
-- 実装の差し替えや mock 化は Riverpod の Provider override で行う
 
 ### local storage の配置
 
-- non-sensitive な key-value は `PreferencesStorage` として扱い、`SharedPreferences` 実装へつなぐ
-- sensitive な key-value は `SecureStorage` として扱い、secure storage 実装へつなぐ
-- storage の抽象は `core/local_storage/`、SDK 実装は `data/service/local_storage/` に置く
-- `SharedPreferences` の stream 化は adapter に混ぜず、同ディレクトリ配下の data source で snapshot と変更通知を扱う
-- `SharedPreferences.getInstance()` のような起動時初期化は `di/prod_overrides.dart` で行う
-- feature ごとの key 定義は raw provider に散らさず、将来的な concern ごとの store / repository が所有する
+詳細は `../reference/local_storage.md`。骨子:
+
+- 抽象は `core/local_storage/`、SDK 実装は `data/service/local_storage/` に置く
 
 ### enum と extension の配置
 
@@ -280,12 +269,12 @@ presentation/
 ### モックビルドとテスト
 
 - モックビルドは UI チェックやフロー確認を目的とし、`di/mock_overrides.dart` で Repository を fake 実装へ差し替える
-- モックビルド用の fake Repository は `data/repository_impl/fake/` に置いてよい
+- Repository impl を追加・更新するときは、対応する fake Repository を `data/repository_impl/fake/` に**必ず同時に作成・更新する**
+- fake Repository は Repository interface の全メソッドを実装し、モックビルドで UI / フロー確認が成立する最低限のダミーデータを返す
 - モックビルドでは fake Repository が `ApiService` を呼ばなくても問題ない
-- `test/` 配下のテストには `mockito` を用いる
-- Widget / Controller / UseCase のテストでは Repository を mock 化し、Repository impl のテストでは ApiService を mock 化する
+- `test/` 配下のテスト規約は `testing.md`
 
 ## 運用メモ
 
 - 機能数が増えて `data/` `domain/` 配下が肥大化した場合は、配下を feature 単位でサブディレクトリ分割してよい
-- ただし、レイヤ責務と依存方向は `docs/architecture.md` の定義を維持する
+- ただし、レイヤ責務と依存方向は `architecture.md` の定義を維持する

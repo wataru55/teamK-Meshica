@@ -48,7 +48,7 @@ mobile 領域で親 issue や design doc から実装タスクへ分解すると
 
 - 画面、widget、表示レイアウト、見た目の状態表現を作る
 - この段階では見た目と入力導線を主責務にする
-- UI 実装時は `mobile/docs/DESIGN.md` を参照する
+- UI 実装時は `mobile/docs/reference/DESIGN.md` を参照する
 
 ### 6. UI state 繋ぎ込み
 
@@ -81,7 +81,7 @@ UI と UI state 繋ぎ込みは分けることを基本とする。
 
 - `mobile/AGENTS.md`
 - `mobile/ARCHITECTURE.md`
-- `mobile/docs/architecture.md`
-- `mobile/docs/directory_structure.md`
-- `mobile/docs/DESIGN.md`
-- `mobile/docs/error_handling.md`
+- `mobile/docs/rules/architecture.md`
+- `mobile/docs/rules/layout.md`
+- `mobile/docs/reference/DESIGN.md`
+- `mobile/docs/rules/errors.md`
