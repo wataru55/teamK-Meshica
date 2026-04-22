@@ -66,7 +66,6 @@ commit、push、PR 作成、子 task 分解、実装は扱わない。必要な�
 ## exec plan の原則
 
 - 配置: `docs/exec-plans/active/YYYY-MM-DD-<slug>.md`
-- 雛形: `docs/exec-plans/active/2026-04-20-mobile-profile-domain-repository-api-service.md` と `2026-04-17-mobile-profile-design-doc.md` の構成に倣う
 - 必須章
   - 目的
   - 対象範囲

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:meshica_mobile_app/core/config/app_config.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/main_app.dart';
 
@@ -9,7 +8,7 @@ import '../test_i18n.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('mock build ではログイン画面から shell route へ進める', (
+  testWidgets('有効なメールアドレス入力後に shell route へ進める', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -20,9 +19,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(AppConfig.isMock, isTrue);
     await tester.enterText(
-      find.byType(TextField),
+      find.byType(TextField).first,
       'test@cyberagent.email',
     );
     await tester.tap(find.text(t.common.next));

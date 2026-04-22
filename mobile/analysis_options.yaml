@@ -6,6 +6,7 @@ plugins:
 analyzer:
   exclude:
     - lib/data/service/connect/generated/**
+    - lib/i18n/**
     - '**/*.freezed.dart'
     - '**/*.g.dart'
     - '**/*.mocks.dart'

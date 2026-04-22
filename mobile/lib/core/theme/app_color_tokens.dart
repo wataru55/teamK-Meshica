@@ -140,8 +140,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       brandPrimary: Color.lerp(brandPrimary, other.brandPrimary, t)!,
       onBrandPrimary: Color.lerp(onBrandPrimary, other.onBrandPrimary, t)!,
       matchCtaDeep: Color.lerp(matchCtaDeep, other.matchCtaDeep, t)!,
-      matchCtaPrimary:
-          Color.lerp(matchCtaPrimary, other.matchCtaPrimary, t)!,
+      matchCtaPrimary: Color.lerp(matchCtaPrimary, other.matchCtaPrimary, t)!,
       matchCtaAccent: Color.lerp(matchCtaAccent, other.matchCtaAccent, t)!,
       matchRipple: Color.lerp(matchRipple, other.matchRipple, t)!,
       transparent: Color.lerp(transparent, other.transparent, t)!,
