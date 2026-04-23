@@ -176,10 +176,10 @@ class StartMatchmakingRequest extends $pb.GeneratedMessage {
 
 class StartMatchmakingResponse extends $pb.GeneratedMessage {
   factory StartMatchmakingResponse({
-    $core.String? groupId,
+    $core.String? partyId,
   }) {
     final result = create();
-    if (groupId != null) result.groupId = groupId;
+    if (partyId != null) result.partyId = partyId;
     return result;
   }
 
@@ -197,7 +197,7 @@ class StartMatchmakingResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.matchmaking.v1'),
       createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'groupId')
+    ..aOS(1, _omitFieldNames ? '' : 'partyId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -224,13 +224,13 @@ class StartMatchmakingResponse extends $pb.GeneratedMessage {
   static StartMatchmakingResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.String get groupId => $_getSZ(0);
+  $core.String get partyId => $_getSZ(0);
   @$pb.TagNumber(1)
-  set groupId($core.String value) => $_setString(0, value);
+  set partyId($core.String value) => $_setString(0, value);
   @$pb.TagNumber(1)
-  $core.bool hasGroupId() => $_has(0);
+  $core.bool hasPartyId() => $_has(0);
   @$pb.TagNumber(1)
-  void clearGroupId() => $_clearField(1);
+  void clearPartyId() => $_clearField(1);
 }
 
 class CancelMatchmakingRequest extends $pb.GeneratedMessage {
