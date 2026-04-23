@@ -15,31 +15,31 @@ import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
-import 'matchmaking.pb.dart' as $0;
+import 'matchmaking.pb.dart' as $1;
 import 'matchmaking.pbjson.dart';
 
 export 'matchmaking.pb.dart';
 
 abstract class MatchmakingServiceBase extends $pb.GeneratedService {
-  $async.Future<$0.GetMyMatchmakingStatusResponse> getMyMatchmakingStatus(
-      $pb.ServerContext ctx, $0.GetMyMatchmakingStatusRequest request);
-  $async.Future<$0.StartMatchmakingResponse> startMatchmaking(
-      $pb.ServerContext ctx, $0.StartMatchmakingRequest request);
-  $async.Future<$0.CancelMatchmakingResponse> cancelMatchmaking(
-      $pb.ServerContext ctx, $0.CancelMatchmakingRequest request);
-  $async.Future<$0.SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
-      $pb.ServerContext ctx, $0.SubscribeWaitingUserCountRequest request);
+  $async.Future<$1.GetMyMatchmakingStatusResponse> getMyMatchmakingStatus(
+      $pb.ServerContext ctx, $1.GetMyMatchmakingStatusRequest request);
+  $async.Future<$1.StartMatchmakingResponse> startMatchmaking(
+      $pb.ServerContext ctx, $1.StartMatchmakingRequest request);
+  $async.Future<$1.CancelMatchmakingResponse> cancelMatchmaking(
+      $pb.ServerContext ctx, $1.CancelMatchmakingRequest request);
+  $async.Future<$1.SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
+      $pb.ServerContext ctx, $1.SubscribeWaitingUserCountRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
       case 'GetMyMatchmakingStatus':
-        return $0.GetMyMatchmakingStatusRequest();
+        return $1.GetMyMatchmakingStatusRequest();
       case 'StartMatchmaking':
-        return $0.StartMatchmakingRequest();
+        return $1.StartMatchmakingRequest();
       case 'CancelMatchmaking':
-        return $0.CancelMatchmakingRequest();
+        return $1.CancelMatchmakingRequest();
       case 'SubscribeWaitingUserCount':
-        return $0.SubscribeWaitingUserCountRequest();
+        return $1.SubscribeWaitingUserCountRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -50,14 +50,14 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
     switch (methodName) {
       case 'GetMyMatchmakingStatus':
         return getMyMatchmakingStatus(
-            ctx, request as $0.GetMyMatchmakingStatusRequest);
+            ctx, request as $1.GetMyMatchmakingStatusRequest);
       case 'StartMatchmaking':
-        return startMatchmaking(ctx, request as $0.StartMatchmakingRequest);
+        return startMatchmaking(ctx, request as $1.StartMatchmakingRequest);
       case 'CancelMatchmaking':
-        return cancelMatchmaking(ctx, request as $0.CancelMatchmakingRequest);
+        return cancelMatchmaking(ctx, request as $1.CancelMatchmakingRequest);
       case 'SubscribeWaitingUserCount':
         return subscribeWaitingUserCount(
-            ctx, request as $0.SubscribeWaitingUserCountRequest);
+            ctx, request as $1.SubscribeWaitingUserCountRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }

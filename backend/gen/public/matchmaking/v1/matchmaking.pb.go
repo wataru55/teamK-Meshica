@@ -9,6 +9,7 @@ package matchmakingv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -345,6 +346,7 @@ func (*SubscribeWaitingUserCountRequest) Descriptor() ([]byte, []int) {
 type SubscribeWaitingUserCountResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	WaitingUserCount uint32                 `protobuf:"varint,1,opt,name=waiting_user_count,json=waitingUserCount,proto3" json:"waiting_user_count,omitempty"`
+	CountedAt        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=counted_at,json=countedAt,proto3" json:"counted_at,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -386,11 +388,18 @@ func (x *SubscribeWaitingUserCountResponse) GetWaitingUserCount() uint32 {
 	return 0
 }
 
+func (x *SubscribeWaitingUserCountResponse) GetCountedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CountedAt
+	}
+	return nil
+}
+
 var File_public_matchmaking_v1_matchmaking_proto protoreflect.FileDescriptor
 
 const file_public_matchmaking_v1_matchmaking_proto_rawDesc = "" +
 	"\n" +
-	"'public/matchmaking/v1/matchmaking.proto\x12\x15public.matchmaking.v1\"\x1f\n" +
+	"'public/matchmaking/v1/matchmaking.proto\x12\x15public.matchmaking.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x1f\n" +
 	"\x1dGetMyMatchmakingStatusRequest\"b\n" +
 	"\x1eGetMyMatchmakingStatusResponse\x12@\n" +
 	"\x06status\x18\x01 \x01(\x0e2(.public.matchmaking.v1.MatchmakingStatusR\x06status\"\x19\n" +
@@ -399,9 +408,11 @@ const file_public_matchmaking_v1_matchmaking_proto_rawDesc = "" +
 	"\bparty_id\x18\x01 \x01(\tR\apartyId\"\x1a\n" +
 	"\x18CancelMatchmakingRequest\"\x1b\n" +
 	"\x19CancelMatchmakingResponse\"\"\n" +
-	" SubscribeWaitingUserCountRequest\"Q\n" +
+	" SubscribeWaitingUserCountRequest\"\x8c\x01\n" +
 	"!SubscribeWaitingUserCountResponse\x12,\n" +
-	"\x12waiting_user_count\x18\x01 \x01(\rR\x10waitingUserCount*t\n" +
+	"\x12waiting_user_count\x18\x01 \x01(\rR\x10waitingUserCount\x129\n" +
+	"\n" +
+	"counted_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tcountedAt*t\n" +
 	"\x11MatchmakingStatus\x12\"\n" +
 	"\x1eMATCHMAKING_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MATCHMAKING_STATUS_NONE\x10\x01\x12\x1e\n" +
@@ -437,22 +448,24 @@ var file_public_matchmaking_v1_matchmaking_proto_goTypes = []any{
 	(*CancelMatchmakingResponse)(nil),         // 6: public.matchmaking.v1.CancelMatchmakingResponse
 	(*SubscribeWaitingUserCountRequest)(nil),  // 7: public.matchmaking.v1.SubscribeWaitingUserCountRequest
 	(*SubscribeWaitingUserCountResponse)(nil), // 8: public.matchmaking.v1.SubscribeWaitingUserCountResponse
+	(*timestamppb.Timestamp)(nil),             // 9: google.protobuf.Timestamp
 }
 var file_public_matchmaking_v1_matchmaking_proto_depIdxs = []int32{
 	0, // 0: public.matchmaking.v1.GetMyMatchmakingStatusResponse.status:type_name -> public.matchmaking.v1.MatchmakingStatus
-	1, // 1: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:input_type -> public.matchmaking.v1.GetMyMatchmakingStatusRequest
-	3, // 2: public.matchmaking.v1.MatchmakingService.StartMatchmaking:input_type -> public.matchmaking.v1.StartMatchmakingRequest
-	5, // 3: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:input_type -> public.matchmaking.v1.CancelMatchmakingRequest
-	7, // 4: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:input_type -> public.matchmaking.v1.SubscribeWaitingUserCountRequest
-	2, // 5: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:output_type -> public.matchmaking.v1.GetMyMatchmakingStatusResponse
-	4, // 6: public.matchmaking.v1.MatchmakingService.StartMatchmaking:output_type -> public.matchmaking.v1.StartMatchmakingResponse
-	6, // 7: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:output_type -> public.matchmaking.v1.CancelMatchmakingResponse
-	8, // 8: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:output_type -> public.matchmaking.v1.SubscribeWaitingUserCountResponse
-	5, // [5:9] is the sub-list for method output_type
-	1, // [1:5] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	9, // 1: public.matchmaking.v1.SubscribeWaitingUserCountResponse.counted_at:type_name -> google.protobuf.Timestamp
+	1, // 2: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:input_type -> public.matchmaking.v1.GetMyMatchmakingStatusRequest
+	3, // 3: public.matchmaking.v1.MatchmakingService.StartMatchmaking:input_type -> public.matchmaking.v1.StartMatchmakingRequest
+	5, // 4: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:input_type -> public.matchmaking.v1.CancelMatchmakingRequest
+	7, // 5: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:input_type -> public.matchmaking.v1.SubscribeWaitingUserCountRequest
+	2, // 6: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:output_type -> public.matchmaking.v1.GetMyMatchmakingStatusResponse
+	4, // 7: public.matchmaking.v1.MatchmakingService.StartMatchmaking:output_type -> public.matchmaking.v1.StartMatchmakingResponse
+	6, // 8: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:output_type -> public.matchmaking.v1.CancelMatchmakingResponse
+	8, // 9: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:output_type -> public.matchmaking.v1.SubscribeWaitingUserCountResponse
+	6, // [6:10] is the sub-list for method output_type
+	2, // [2:6] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_public_matchmaking_v1_matchmaking_proto_init() }

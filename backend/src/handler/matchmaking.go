@@ -12,6 +12,7 @@ import (
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1/matchmakingv1connect"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const matchmakingPollInterval = 5 * time.Second
@@ -119,15 +120,18 @@ func (h *MatchmakingHandler) SubscribeWaitingUserCount(
 	_ *connect.Request[matchmakingv1.SubscribeWaitingUserCountRequest],
 	stream *connect.ServerStream[matchmakingv1.SubscribeWaitingUserCountResponse],
 ) error {
-	waitingUserCount, err := h.getWaitingUserCountUseCase.Execute(ctx)
+	snapshot, err := h.getWaitingUserCountUseCase.Execute(ctx)
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if err := stream.Send(&matchmakingv1.SubscribeWaitingUserCountResponse{
-		WaitingUserCount: waitingUserCount,
+		WaitingUserCount: snapshot.Count,
+		CountedAt:        timestamppb.New(snapshot.CountedAt),
 	}); err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
+
+	waitingUserCount := snapshot.Count
 
 	ticker := time.NewTicker(matchmakingPollInterval)
 	defer ticker.Stop()
@@ -137,17 +141,18 @@ func (h *MatchmakingHandler) SubscribeWaitingUserCount(
 		case <-ctx.Done():
 			return nil
 		case <-ticker.C:
-			currentWaitingUserCount, err := h.getWaitingUserCountUseCase.Execute(ctx)
+			snapshot, err := h.getWaitingUserCountUseCase.Execute(ctx)
 			if err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}
-			if currentWaitingUserCount == waitingUserCount {
+			if snapshot.Count == waitingUserCount {
 				continue
 			}
 
-			waitingUserCount = currentWaitingUserCount
+			waitingUserCount = snapshot.Count
 			if err := stream.Send(&matchmakingv1.SubscribeWaitingUserCountResponse{
 				WaitingUserCount: waitingUserCount,
+				CountedAt:        timestamppb.New(snapshot.CountedAt),
 			}); err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}

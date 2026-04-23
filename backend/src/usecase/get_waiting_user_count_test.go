@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 	matchmakingrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/repository"
@@ -15,18 +16,22 @@ func TestGetWaitingUserCountUseCaseExecute(t *testing.T) {
 	t.Run("returns waiting user count from repository", func(t *testing.T) {
 		t.Parallel()
 
-		useCase := NewGetWaitingUserCountUseCase(waitingUserCountStubRepository{
+		countedAt := time.Date(2026, 4, 23, 16, 0, 0, 0, time.UTC)
+		useCase := newGetWaitingUserCountUseCase(waitingUserCountStubRepository{
 			countWaitingUsers: func(context.Context) (uint32, error) {
 				return 248, nil
 			},
-		})
+		}, func() time.Time { return countedAt })
 
 		got, err := useCase.Execute(context.Background())
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got != 248 {
-			t.Fatalf("expected 248, got %d", got)
+		if got.Count != 248 {
+			t.Fatalf("expected 248, got %d", got.Count)
+		}
+		if !got.CountedAt.Equal(countedAt) {
+			t.Fatalf("expected countedAt %v, got %v", countedAt, got.CountedAt)
 		}
 	})
 
@@ -34,11 +39,11 @@ func TestGetWaitingUserCountUseCaseExecute(t *testing.T) {
 		t.Parallel()
 
 		expectedErr := errors.New("count waiting users failed")
-		useCase := NewGetWaitingUserCountUseCase(waitingUserCountStubRepository{
+		useCase := newGetWaitingUserCountUseCase(waitingUserCountStubRepository{
 			countWaitingUsers: func(context.Context) (uint32, error) {
 				return 0, expectedErr
 			},
-		})
+		}, time.Now)
 
 		_, err := useCase.Execute(context.Background())
 		if !errors.Is(err, expectedErr) {

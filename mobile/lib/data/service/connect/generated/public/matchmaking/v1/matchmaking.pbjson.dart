@@ -14,6 +14,8 @@ import 'dart:convert' as $convert;
 import 'dart:core' as $core;
 import 'dart:typed_data' as $typed_data;
 
+import '../../../google/protobuf/timestamp.pbjson.dart' as $0;
+
 @$core.Deprecated('Use matchmakingStatusDescriptor instead')
 const MatchmakingStatus$json = {
   '1': 'MatchmakingStatus',
@@ -120,6 +122,14 @@ const SubscribeWaitingUserCountResponse$json = {
       '5': 13,
       '10': 'waitingUserCount'
     },
+    {
+      '1': 'counted_at',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'countedAt'
+    },
   ],
 };
 
@@ -127,7 +137,8 @@ const SubscribeWaitingUserCountResponse$json = {
 final $typed_data.Uint8List subscribeWaitingUserCountResponseDescriptor =
     $convert.base64Decode(
         'CiFTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50UmVzcG9uc2USLAoSd2FpdGluZ191c2VyX2NvdW'
-        '50GAEgASgNUhB3YWl0aW5nVXNlckNvdW50');
+        '50GAEgASgNUhB3YWl0aW5nVXNlckNvdW50EjkKCmNvdW50ZWRfYXQYAiABKAsyGi5nb29nbGUu'
+        'cHJvdG9idWYuVGltZXN0YW1wUgljb3VudGVkQXQ=');
 
 const $core.Map<$core.String, $core.dynamic> MatchmakingServiceBase$json = {
   '1': 'MatchmakingService',
@@ -176,6 +187,7 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
       SubscribeWaitingUserCountRequest$json,
   '.public.matchmaking.v1.SubscribeWaitingUserCountResponse':
       SubscribeWaitingUserCountResponse$json,
+  '.google.protobuf.Timestamp': $0.Timestamp$json,
 };
 
 /// Descriptor for `MatchmakingService`. Decode as a `google.protobuf.ServiceDescriptorProto`.

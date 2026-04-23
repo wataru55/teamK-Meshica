@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package public.matchmaking.v1;
 
+import "google/protobuf/timestamp.proto";
+
 service MatchmakingService {
   rpc GetMyMatchmakingStatus(GetMyMatchmakingStatusRequest) returns (GetMyMatchmakingStatusResponse);
   rpc StartMatchmaking(StartMatchmakingRequest) returns (stream StartMatchmakingResponse);
@@ -39,4 +41,5 @@ message SubscribeWaitingUserCountRequest {}
 
 message SubscribeWaitingUserCountResponse {
   uint32 waiting_user_count = 1;
+  google.protobuf.Timestamp counted_at = 2;
 }

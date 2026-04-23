@@ -15,6 +15,7 @@ import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
+import '../../../google/protobuf/timestamp.pb.dart' as $0;
 import 'matchmaking.pbenum.dart';
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
@@ -369,9 +370,11 @@ class SubscribeWaitingUserCountRequest extends $pb.GeneratedMessage {
 class SubscribeWaitingUserCountResponse extends $pb.GeneratedMessage {
   factory SubscribeWaitingUserCountResponse({
     $core.int? waitingUserCount,
+    $0.Timestamp? countedAt,
   }) {
     final result = create();
     if (waitingUserCount != null) result.waitingUserCount = waitingUserCount;
+    if (countedAt != null) result.countedAt = countedAt;
     return result;
   }
 
@@ -392,6 +395,8 @@ class SubscribeWaitingUserCountResponse extends $pb.GeneratedMessage {
       createEmptyInstance: create)
     ..a<$core.int>(
         1, _omitFieldNames ? '' : 'waitingUserCount', $pb.PbFieldType.OU3)
+    ..aOM<$0.Timestamp>(2, _omitFieldNames ? '' : 'countedAt',
+        subBuilder: $0.Timestamp.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -428,6 +433,17 @@ class SubscribeWaitingUserCountResponse extends $pb.GeneratedMessage {
   $core.bool hasWaitingUserCount() => $_has(0);
   @$pb.TagNumber(1)
   void clearWaitingUserCount() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $0.Timestamp get countedAt => $_getN(1);
+  @$pb.TagNumber(2)
+  set countedAt($0.Timestamp value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCountedAt() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCountedAt() => $_clearField(2);
+  @$pb.TagNumber(2)
+  $0.Timestamp ensureCountedAt() => $_ensure(1);
 }
 
 class MatchmakingServiceApi {
