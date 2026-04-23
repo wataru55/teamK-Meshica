@@ -108,3 +108,35 @@ def test_below_min_size_with_buddy_splits_unmatched_fields(
     assert result.parties == []
     assert result.unmatched_user_ids == [UserId("user-0")]
     assert result.unmatched_buddy_ids == [BuddyId("b1")]
+
+
+def test_all_buddy_n10_prefers_4_and_6_over_5_and_5(
+    algorithm: RandomGroupingAlgorithm,
+) -> None:
+    """全員 buddy で N=10 (B=5) のとき、[5,5] は buddy 分割なしでは組めないので infeasible。"""
+    buddy_groups = [
+        BuddyGroup(
+            buddy_id=BuddyId(f"b{i}"),
+            user_ids=(UserId(f"buddy-{i}-a"), UserId(f"buddy-{i}-b")),
+        )
+        for i in range(5)
+    ]
+
+    result = algorithm.group({}, _AS_OF, buddy_groups)
+
+    party_sizes = sorted(len(p) for p in result.parties)
+    assert party_sizes == [4, 6]
+    assert result.unmatched_user_ids == []
+    assert result.unmatched_buddy_ids == []
+
+    expected_users = {uid for g in buddy_groups for uid in g.user_ids}
+    assigned_users = {uid for p in result.parties for uid in p}
+    assert assigned_users == expected_users
+
+    for party in result.parties:
+        party_set = set(party)
+        for g in buddy_groups:
+            u1, u2 = g.user_ids
+            assert (u1 in party_set) == (u2 in party_set), (
+                f"buddy {g.buddy_id.value} split across parties"
+            )
