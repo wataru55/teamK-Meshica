@@ -16,6 +16,35 @@
 // sub={{user2Id}}
 @user2BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333332
 
+### UpdateMyProfile Local user-1 name and bio
+POST {{baseUrl}}/public.community.v1.UserService/UpdateMyProfile
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "name": "Updated Name",
+  "bio": "updated bio000"
+}
+
+### UpdateMyProfile Local user-1 bio only
+POST {{baseUrl}}/public.community.v1.UserService/UpdateMyProfile
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "bio": "updated bio only"
+}
+
+### UpdateMyProfile Dev user-1 name and bio
+POST {{devBaseUrl}}/public.community.v1.UserService/UpdateMyProfile
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "name": "Updated Name",
+  "bio": "updated bio"
+}
+
 ### GetUserProfile Local seeded user-1
 POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
