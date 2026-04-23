@@ -107,3 +107,13 @@ output "cognito_oidc_provider_name" {
   description = "Configured external OIDC provider name"
   value       = module.cognito.oidc_provider_name
 }
+
+output "cognito_oidc_credentials_secret_name" {
+  description = "Perman OIDC credentials secret name"
+  value       = aws_secretsmanager_secret.cognito_oidc_credentials.name
+}
+
+output "cognito_oidc_credentials_secret_arn" {
+  description = "Perman OIDC credentials secret ARN"
+  value       = aws_secretsmanager_secret.cognito_oidc_credentials.arn
+}
