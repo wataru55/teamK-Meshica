@@ -82,6 +82,12 @@ variable "bastion_allowed_ssh_cidrs" {
   default     = []
 }
 
+variable "cognito_oidc_credentials_secret_name" {
+  type        = string
+  description = "Perman OIDC credentials を格納する AWS Secrets Manager secret name。JSON で client_id, client_secret を持つ想定"
+  default     = "meshica-dev-perman-oidc-credentials"
+}
+
 locals {
   normalized_route53_zone_name = var.route53_zone_name == "" ? "" : "${trimsuffix(var.route53_zone_name, ".")}."
 }

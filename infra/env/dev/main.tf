@@ -34,6 +34,11 @@ module "service_connect_namespace" {
   env          = local.env
 }
 
+resource "aws_secretsmanager_secret" "cognito_oidc_credentials" {
+  name        = var.cognito_oidc_credentials_secret_name
+  description = "Perman OIDC credentials for Cognito. Secret string must be JSON with client_id and client_secret."
+}
+
 # CloudWatch Logs for Go
 resource "aws_cloudwatch_log_group" "go" {
   name              = "/ecs/${local.service_name}-${local.env}/go"
@@ -90,12 +95,12 @@ module "ecs_task_python" {
 }
 
 module "ecs_task_match_worker" {
-  source             = "../../modules/ecs/task"
-  service_name       = "${local.service_name}-match-worker"
-  env                = local.env
-  task_role_arn      = module.roles.task_role_arn
-  task_exec_role_arn = module.roles.task_exec_role_arn
-  task_cpu_allocation = 512
+  source                 = "../../modules/ecs/task"
+  service_name           = "${local.service_name}-match-worker"
+  env                    = local.env
+  task_role_arn          = module.roles.task_role_arn
+  task_exec_role_arn     = module.roles.task_exec_role_arn
+  task_cpu_allocation    = 512
   task_memory_allocation = 1024
   container_definition = jsonencode([
     {

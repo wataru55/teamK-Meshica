@@ -82,3 +82,13 @@ output "bastion_ssh_user" {
   description = "Aurora 接続用 Bastion の SSH user"
   value       = var.enable_aurora_bastion ? "ec2-user" : null
 }
+
+output "cognito_oidc_credentials_secret_name" {
+  description = "Perman OIDC credentials secret name"
+  value       = aws_secretsmanager_secret.cognito_oidc_credentials.name
+}
+
+output "cognito_oidc_credentials_secret_arn" {
+  description = "Perman OIDC credentials secret ARN"
+  value       = aws_secretsmanager_secret.cognito_oidc_credentials.arn
+}
