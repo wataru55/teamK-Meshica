@@ -1,4 +1,5 @@
 import 'package:connectrpc/connect.dart' as connect;
+import 'package:http2/transport.dart' as http2;
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 
 /// Repository 境界で捕捉した例外をアプリ内共通例外へ変換します。
@@ -16,6 +17,8 @@ AppException mapRepositoryException(
       connectException,
       stackTrace,
     ),
+    final http2.TransportException transportException =>
+      _mapHttp2TransportException(transportException, stackTrace),
     _ => UnknownDomainException(
       message: exception.toString(),
       cause: exception,
@@ -28,6 +31,19 @@ AppException _mapConnectException(
   connect.ConnectException exception,
   StackTrace stackTrace,
 ) {
+  // connectrpc は http/2 transport 由来のエラーを `ConnectException.from(err)`
+  // で包み、cause に `TransportException` 系の例外を保持する。
+  // `Code.unknown` に落ちてきたものの実体が接続レイヤの失敗なら
+  // `NetworkException` に降格して扱う。
+  if (exception.code == connect.Code.unknown &&
+      exception.cause is http2.TransportException) {
+    return _mapHttp2TransportException(
+      exception.cause! as http2.TransportException,
+      stackTrace,
+      fallbackMessage: _resolveMessage(exception),
+    );
+  }
+
   final message = _resolveMessage(exception);
 
   return switch (exception.code) {
@@ -80,6 +96,24 @@ AppException _mapConnectException(
       stackTrace: stackTrace,
     ),
   };
+}
+
+AppException _mapHttp2TransportException(
+  http2.TransportException exception,
+  StackTrace stackTrace, {
+  String? fallbackMessage,
+}) {
+  final message = _resolveTransportMessage(exception) ?? fallbackMessage ?? '';
+  return NetworkException(
+    message: message,
+    cause: exception,
+    stackTrace: stackTrace,
+  );
+}
+
+String? _resolveTransportMessage(http2.TransportException exception) {
+  final raw = exception.toString().trim();
+  return raw.isNotEmpty ? raw : null;
 }
 
 String _resolveMessage(connect.ConnectException exception) {

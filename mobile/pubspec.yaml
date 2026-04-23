@@ -12,6 +12,10 @@ dependencies:
   cached_network_image: 3.4.1
   flutter:
     sdk: flutter
+  # connectrpc 経由で transitive 依存しているが、Repository 例外マッピングで
+  # `TransportException` を直接参照するため明示依存にしている。
+  # connectrpc 1.0.0 が `^2.3.0` を要求するのでレンジを合わせる。
+  http2: 2.3.0
   flutter_localizations:
     sdk: flutter
   flutter_hooks: 0.21.3+1

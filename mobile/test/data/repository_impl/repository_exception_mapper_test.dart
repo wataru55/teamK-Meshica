@@ -1,5 +1,6 @@
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http2/transport.dart' as http2;
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/data/repository_impl/repository_exception_mapper.dart';
 
@@ -71,6 +72,59 @@ void main() {
       final mapped = mapRepositoryException(exception, stackTrace);
 
       expect(mapped, same(exception));
+    });
+
+    test('maps raw http2 TransportConnectionException to NetworkException', () {
+      final stackTrace = StackTrace.fromString('repository stack trace');
+      final exception = http2.TransportConnectionException(
+        10,
+        'Connection is being forcefully terminated.',
+      );
+
+      final mapped = mapRepositoryException(exception, stackTrace);
+
+      expect(mapped, isA<NetworkException>());
+      expect(mapped.cause, same(exception));
+      expect(mapped.stackTrace, same(stackTrace));
+      expect(mapped.message, isNotEmpty);
+    });
+
+    test('maps ConnectException.unknown with TransportException cause to '
+        'NetworkException', () {
+      final stackTrace = StackTrace.fromString('repository stack trace');
+      final transport = http2.TransportConnectionException(
+        10,
+        'Connection is being forcefully terminated.',
+      );
+      final exception = connect.ConnectException(
+        connect.Code.unknown,
+        'HTTP/2 error: Connection error',
+        cause: transport,
+      );
+
+      final mapped = mapRepositoryException(exception, stackTrace);
+
+      expect(mapped, isA<NetworkException>());
+      expect(
+        mapped.cause,
+        same(transport),
+        reason: 'transport cause must be preserved for debugging',
+      );
+      expect(mapped.stackTrace, same(stackTrace));
+    });
+
+    test('keeps ConnectException.unknown without transport cause as '
+        'UnknownDomainException', () {
+      final stackTrace = StackTrace.fromString('repository stack trace');
+      final exception = connect.ConnectException(
+        connect.Code.unknown,
+        'unknown failure',
+      );
+
+      final mapped = mapRepositoryException(exception, stackTrace);
+
+      expect(mapped, isA<UnknownDomainException>());
+      expect(mapped.cause, same(exception));
     });
   });
 }

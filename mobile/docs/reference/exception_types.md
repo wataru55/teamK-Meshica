@@ -40,6 +40,16 @@ Repository レイヤーで `connect.ConnectException` を受けた際、`Code` �
 | `invalidArgument`, `outOfRange` | `ValidationException` |
 | `alreadyExists`, `resourceExhausted`, `failedPrecondition`, `aborted` | `DomainException` |
 | `unknown`, `unimplemented`, `internal`, `dataLoss` | `UnknownDomainException` |
+| `unknown` かつ `cause` が `http2.TransportException` | `NetworkException`（接続レイヤ起因として降格） |
+
+## HTTP/2 transport 例外の扱い
+
+connectrpc は `http2` パッケージ由来の `TransportException` を `ConnectException.from(err)` で包み、`Code.unknown` を付けて返すことがある。この場合の実体は TCP/TLS / HTTP/2 の接続断（例: CloudFront や ALB の idle timeout で `RST_STREAM` → `TransportConnectionException(errorCode: 10 CONNECT_ERROR)`）であり、サーバ側ビジネスロジックの失敗ではない。`mapRepositoryException` は以下の両方を `NetworkException` に変換する。
+
+- `http2.TransportException`（直接 throw されるケース）
+- `ConnectException(Code.unknown, ..., cause: http2.TransportException)`
+
+`cause` には元の `TransportException` を保持するため、ログや監視では `errorCode` や RST_STREAM code を辿れる。
 
 ## 再 throw の書き方
 

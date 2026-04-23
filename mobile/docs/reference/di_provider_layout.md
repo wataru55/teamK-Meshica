@@ -24,7 +24,7 @@ Riverpod Provider 定義と override 結線の配置ルール。
 
 - `data/service/providers.dart`: ApiService などの Provider を置く
   - ApiService 抽象ごとの Provider を集約し、**1 抽象につき 1 Provider** だけ置く
-  - Connect / Protobuf の生成クライアントを使う具象実装（例: `ConnectProfileApiService`）に対して**専用 Provider を作らない**。具象の生成は `data/service/providers.dart` の Provider 内で直接行い、`connectTransportProvider` など必要な依存はその内部で `ref.watch` する
+  - Connect / Protobuf の生成クライアントを使う具象実装（例: `ConnectProfileApiService`）に対して**専用 Provider を作らない**。具象の生成は `data/service/providers.dart` の Provider 内で直接行い、`connectUnaryTransportProvider` / `connectStreamingTransportProvider` など必要な依存はその内部で `ref.watch` する。Unary RPC 主体の ApiService は `connectUnaryTransportProvider`、server streaming RPC を含む ApiService は `connectStreamingTransportProvider` を watch する
   - 例: `profileApiServiceProvider` が `ConnectProfileApiService(UserServiceClient(transport))` を直接 return する（`lib/data/service/providers.dart`）
   - Provider 名は抽象名ベースで `xxxApiServiceProvider` と命名し、`connectXxxApiServiceProvider` のような実装名ベースの Provider は作らない
   - mock / fake への差し替えは、ApiService 抽象の Provider を `di/` から override して行う
