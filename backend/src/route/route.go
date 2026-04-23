@@ -4,6 +4,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/buddy/v1/buddyv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1/communityv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/hello/v1/hellov1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1/interactionv1connect"
@@ -12,6 +13,7 @@ import (
 	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler"
 	authinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/auth"
+	buddyinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/buddy"
 	communityinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/community"
 	interactioninfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/interaction"
 	matchmakinginfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/matchmaking"
@@ -64,6 +66,20 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	)
 	matchmakingPath, matchmakingConnectHandler := matchmakingv1connect.NewMatchmakingServiceHandler(matchmakingHandler)
 	e.Any(matchmakingPath+"*", echo.WrapHandler(matchmakingConnectHandler))
+
+	// Buddy Service
+	buddyRepository := buddyinfra.NewPostgresBuddyRepository(db)
+	createBuddyUseCase := usecase.NewCreateBuddyUseCase(buddyRepository, userRepository, matchmakingRepository)
+	deleteMyBuddyUseCase := usecase.NewDeleteMyBuddyUseCase(buddyRepository, matchmakingRepository)
+	getMyBuddyUseCase := usecase.NewGetMyBuddyUseCase(buddyRepository)
+	buddyHandler := handler.NewBuddyHandler(
+		createBuddyUseCase,
+		deleteMyBuddyUseCase,
+		getMyBuddyUseCase,
+		loginUserIDResolver,
+	)
+	buddyPath, buddyConnectHandler := buddyv1connect.NewBuddyServiceHandler(buddyHandler)
+	e.Any(buddyPath+"*", echo.WrapHandler(buddyConnectHandler))
 
 	// Interaction Service
 	partyRepository := interactioninfra.NewPostgresPartyRepository(db)
