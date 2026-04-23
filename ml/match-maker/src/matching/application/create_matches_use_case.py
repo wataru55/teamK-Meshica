@@ -75,7 +75,12 @@ class CreateMatchesUseCase:
 
         result = self._grouping.group(valid_single_candidates, as_of, valid_buddy_groups)
 
-        self._log_party_harmonies(result.parties, valid_candidates_for_harmony, as_of)
+        self._log_party_harmonies(
+            result.parties,
+            valid_candidates_for_harmony,
+            as_of,
+            valid_buddy_groups,
+        )
 
         final_result = GroupingResult(
             parties=result.parties,
@@ -97,11 +102,12 @@ class CreateMatchesUseCase:
         parties: list[list[UserId]],
         valid_candidates: dict[UserId, MatchCandidate],
         as_of: datetime,
+        buddy_groups: Sequence[BuddyGroup],
     ) -> None:
         """各 party の harmony score を INFO で log する (observability)。"""
         for party_uids in parties:
             party_members = [valid_candidates[uid] for uid in party_uids]
-            score = self._harmony.harmony_of(party_members, as_of).value
+            score = self._harmony.harmony_of(party_members, as_of, buddy_groups).value
             _logger.info(
                 "party_created size=%d harmony=%.4f algorithm=%s",
                 len(party_uids),

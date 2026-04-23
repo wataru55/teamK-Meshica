@@ -1,13 +1,16 @@
 import random
 from collections.abc import Callable
 from collections.abc import Mapping
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from itertools import combinations
 from itertools import permutations
 
+from matching.domain.model.buddy_group import BuddyGroup
 from matching.domain.model.group_size import MAX_SIZE
 from matching.domain.model.group_size import MIN_SIZE
+from matching.domain.model.grouping_result import GroupingResult
 from matching.domain.model.ids import UserId
 from matching.domain.model.match_candidate import MatchCandidate
 from matching.domain.service.compatibility_scoring import CompatibilityScoringService
@@ -46,10 +49,17 @@ class GreedyGroupingAlgorithm:
         self,
         candidates: Mapping[UserId, MatchCandidate],
         as_of: datetime,
-    ) -> tuple[list[list[UserId]], list[UserId]]:
+        buddy_groups: Sequence[BuddyGroup] = (),
+    ) -> GroupingResult:
+        unmatched_buddy_ids = [bg.buddy_id for bg in buddy_groups]
+
         all_ids = list(candidates.keys())
         if len(all_ids) < MIN_SIZE:
-            return [], list(all_ids)
+            return GroupingResult(
+                parties=[],
+                unmatched_user_ids=list(all_ids),
+                unmatched_buddy_ids=unmatched_buddy_ids,
+            )
 
         rng = self._rng_factory()
         pair_scores = self._precompute_pair_scores(candidates, as_of)
@@ -58,7 +68,11 @@ class GreedyGroupingAlgorithm:
 
         parties = [sorted(g, key=lambda u: u.value) for g in groups]
         unmatched = sorted(leftover, key=lambda u: u.value)
-        return parties, unmatched
+        return GroupingResult(
+            parties=parties,
+            unmatched_user_ids=unmatched,
+            unmatched_buddy_ids=unmatched_buddy_ids,
+        )
 
     def _precompute_pair_scores(
         self,
