@@ -51,18 +51,18 @@ def test_empty_input_returns_empty() -> None:
 
 def test_below_min_size_all_unmatched() -> None:
     algo = _make_algorithm()
-    candidates = _build([_candidate("u1"), _candidate("u2")])
+    candidates = _build([_candidate("u1"), _candidate("u2"), _candidate("u3")])
     parties, unmatched = algo.group(candidates, _AS_OF)
     assert parties == []
     assert set(unmatched) == set(candidates.keys())
 
 
-def test_exact_three_forms_single_group() -> None:
+def test_exact_four_forms_single_group() -> None:
     algo = _make_algorithm()
-    candidates = _build([_candidate(f"u{i}") for i in range(3)])
+    candidates = _build([_candidate(f"u{i}") for i in range(4)])
     parties, unmatched = algo.group(candidates, _AS_OF)
     assert len(parties) == 1
-    assert len(parties[0]) == 3
+    assert len(parties[0]) == 4
     assert unmatched == []
 
 
@@ -71,12 +71,12 @@ def test_all_sizes_within_bounds() -> None:
     candidates = _build([_candidate(f"u{i:02d}") for i in range(25)])
     parties, unmatched = algo.group(candidates, _AS_OF)
     for p in parties:
-        assert 3 <= len(p) <= 6
+        assert 4 <= len(p) <= 6
     # すべての party が unique な UserId を持ち、その合計 + unmatched = 入力
     all_assigned = [u for party in parties for u in party]
     assert len(set(all_assigned)) == len(all_assigned)
     assert set(all_assigned) | set(unmatched) == set(candidates.keys())
-    assert len(unmatched) < 3
+    assert len(unmatched) < 4
 
 
 def test_seed_reproducibility() -> None:
@@ -116,7 +116,7 @@ def test_prefers_different_departments_over_same_dept() -> None:
         assert len(depts) >= 2  # 同一部署のみの group は作られない
 
 
-@pytest.mark.parametrize("pool_size", [3, 4, 5, 6, 7, 8, 10, 15, 20])
+@pytest.mark.parametrize("pool_size", [4, 5, 6, 7, 8, 10, 15, 20])
 def test_response_invariant_across_sizes(pool_size: int) -> None:
     algo = _make_algorithm(seed=pool_size)
     candidates = _build([_candidate(f"u{i:02d}", dept=f"d-{i % 3}") for i in range(pool_size)])
@@ -124,7 +124,7 @@ def test_response_invariant_across_sizes(pool_size: int) -> None:
 
     # サイズ制約
     for p in parties:
-        assert 3 <= len(p) <= 6
+        assert 4 <= len(p) <= 6
 
     # 分配完全性
     assigned = [u for p in parties for u in p]

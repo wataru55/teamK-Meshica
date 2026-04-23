@@ -1,11 +1,9 @@
 from collections.abc import Iterator
-from concurrent import futures
+from typing import cast
 
 import grpc
 import pytest
 from internal.matchmaking.v1 import matching_pb2
-from internal.matchmaking.v1.matching_pb2_grpc import MatchmakingServiceStub
-from internal.matchmaking.v1.matching_pb2_grpc import add_MatchmakingServiceServicer_to_server
 
 from matching.application.create_matches_use_case import CreateMatchesUseCase
 from matching.domain.model.ids import DepartmentId
@@ -16,7 +14,17 @@ from matching.infrastructure.in_memory_match_candidate_repository import InMemor
 from matching.infrastructure.random_grouping_algorithm import RandomGroupingAlgorithm
 from matching.interface.servicer import MatchingServicer
 
-_TEST_PORT = "50052"
+
+class _DummyContext:
+    def __init__(self) -> None:
+        self.code: grpc.StatusCode | None = None
+        self.details: str | None = None
+
+    def set_code(self, code: grpc.StatusCode) -> None:
+        self.code = code
+
+    def set_details(self, details: str) -> None:
+        self.details = details
 
 
 def _build_servicer() -> MatchingServicer:
@@ -32,39 +40,62 @@ def _build_servicer() -> MatchingServicer:
     return MatchingServicer(use_case)
 
 
-@pytest.fixture(scope="module")
-def grpc_stub() -> Iterator[MatchmakingServiceStub]:
-    server = grpc.server(futures.ThreadPoolExecutor(max_workers=1))
-    add_MatchmakingServiceServicer_to_server(_build_servicer(), server)
-    server.add_insecure_port(f"[::]:{_TEST_PORT}")
-    server.start()
-
-    channel = grpc.insecure_channel(f"localhost:{_TEST_PORT}")
-    stub = MatchmakingServiceStub(channel)
-
-    yield stub
-
-    channel.close()
-    server.stop(grace=None)
+@pytest.fixture
+def servicer() -> Iterator[MatchingServicer]:
+    yield _build_servicer()
 
 
-def test_create_matches_returns_correct_response(grpc_stub: MatchmakingServiceStub) -> None:
+def test_create_matches_returns_correct_response(servicer: MatchingServicer) -> None:
     user_ids = [f"user-{i}" for i in range(8)]
-    response = grpc_stub.CreateMatches(matching_pb2.CreateMatchesRequest(user_ids=user_ids))
+    response = servicer.CreateMatches(
+        matching_pb2.CreateMatchesRequest(user_ids=user_ids),
+        cast(grpc.ServicerContext, _DummyContext()),
+    )
 
-    result_ids = [uid for party in response.parties for uid in party.user_ids] + list(response.unmatched_user_ids)
+    result_ids = [uid for party in response.parties for uid in party.user_ids] + list(
+        response.unmatched_user_ids
+    )
     assert set(result_ids) == set(user_ids)
     assert len(result_ids) == len(user_ids)
 
 
-def test_create_matches_empty_input(grpc_stub: MatchmakingServiceStub) -> None:
-    response = grpc_stub.CreateMatches(matching_pb2.CreateMatchesRequest(user_ids=[]))
+def test_create_matches_empty_input(servicer: MatchingServicer) -> None:
+    response = servicer.CreateMatches(
+        matching_pb2.CreateMatchesRequest(user_ids=[]),
+        cast(grpc.ServicerContext, _DummyContext()),
+    )
     assert list(response.parties) == []
     assert list(response.unmatched_user_ids) == []
+    assert list(response.unmatched_buddy_ids) == []
 
 
-def test_create_matches_below_min_size(grpc_stub: MatchmakingServiceStub) -> None:
-    user_ids = ["user-0", "user-1"]
-    response = grpc_stub.CreateMatches(matching_pb2.CreateMatchesRequest(user_ids=user_ids))
+def test_create_matches_below_min_size(servicer: MatchingServicer) -> None:
+    user_ids = ["user-0", "user-1", "user-2"]
+    response = servicer.CreateMatches(
+        matching_pb2.CreateMatchesRequest(user_ids=user_ids),
+        cast(grpc.ServicerContext, _DummyContext()),
+    )
     assert list(response.parties) == []
     assert set(response.unmatched_user_ids) == set(user_ids)
+
+
+def test_create_matches_with_buddy_request(servicer: MatchingServicer) -> None:
+    response = servicer.CreateMatches(
+        matching_pb2.CreateMatchesRequest(
+            user_ids=["user-0", "user-1"],
+            buddy_groups=[
+                matching_pb2.BuddyGroup(
+                    buddy_id="b1",
+                    user_ids=["buddy-0", "buddy-1"],
+                )
+            ],
+        ),
+        cast(grpc.ServicerContext, _DummyContext()),
+    )
+
+    assert len(response.parties) == 1
+    assert sorted(response.parties[0].user_ids) == sorted(
+        ["user-0", "user-1", "buddy-0", "buddy-1"]
+    )
+    assert list(response.unmatched_user_ids) == []
+    assert list(response.unmatched_buddy_ids) == []

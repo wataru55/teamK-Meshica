@@ -7,6 +7,9 @@ from datetime import datetime
 import pytest
 
 from matching.application.create_matches_use_case import CreateMatchesUseCase
+from matching.domain.model.buddy_group import BuddyGroup
+from matching.domain.model.grouping_result import GroupingResult
+from matching.domain.model.ids import BuddyId
 from matching.domain.model.ids import DepartmentId
 from matching.domain.model.ids import UserId
 from matching.domain.model.match_candidate import MatchCandidate
@@ -34,20 +37,25 @@ class _FakeGrouping:
         self,
         parties: list[list[UserId]] | None = None,
         unmatched: list[UserId] | None = None,
+        unmatched_buddy_ids: list[BuddyId] | None = None,
     ) -> None:
         self._parties = parties or []
         self._unmatched = unmatched or []
+        self._unmatched_buddy_ids = unmatched_buddy_ids or []
         self.received: list[UserId] | None = None
         self.received_as_of: datetime | None = None
+        self.received_buddy_groups: list[BuddyGroup] | None = None
 
     def group(
         self,
         candidates: Mapping[UserId, MatchCandidate],
         as_of: datetime,
-    ) -> tuple[list[list[UserId]], list[UserId]]:
+        buddy_groups: Sequence[BuddyGroup] = (),
+    ) -> GroupingResult:
         self.received = list(candidates.keys())
         self.received_as_of = as_of
-        return self._parties, self._unmatched
+        self.received_buddy_groups = list(buddy_groups)
+        return GroupingResult(self._parties, self._unmatched, self._unmatched_buddy_ids)
 
 
 def _valid(uid: str) -> MatchCandidate:
@@ -123,12 +131,24 @@ def test_empty_input_returns_empty() -> None:
     assert grouping.received == []
 
 
-class TestObservabilityLogs:
-    """Plan I: observability log 実装の検証。
+def test_invalid_buddy_goes_to_unmatched_buddy_ids() -> None:
+    u1, u2, u3 = UserId("u1"), UserId("u2"), UserId("u3")
+    buddy_group = BuddyGroup(BuddyId("b1"), (u2, u3))
+    repo = _FakeRepository({u1: _valid("u1"), u2: _valid("u2"), u3: _invalid("u3")})
+    grouping = _FakeGrouping(parties=[[u1]])
+    use_case = _make_use_case(repo, grouping)
 
-    `caplog` で stdlib logging の記録を捕捉し、party ごと/マッチ完了時の
-    structured log (extra=) が期待どおり出ることを確認する。
-    """
+    result = use_case.execute([u1], _AS_OF, [buddy_group])
+
+    assert result.parties == [[u1]]
+    assert result.unmatched_user_ids == []
+    assert result.unmatched_buddy_ids == [BuddyId("b1")]
+    assert grouping.received == [u1]
+    assert grouping.received_buddy_groups == []
+
+
+class TestObservabilityLogs:
+    """observability log 実装の検証。"""
 
     _USE_CASE_LOGGER = "matching.application.create_matches_use_case"
 
