@@ -114,8 +114,14 @@ variable "cognito_oidc_provider_name" {
 
 variable "cognito_oidc_credentials_secret_name" {
   type        = string
-  description = "Perman OIDC credentials を格納した AWS Secrets Manager secret name。JSON で client_id, client_secret を持つ想定"
-  default     = ""
+  description = "Perman OIDC credentials を格納する AWS Secrets Manager secret name。JSON で client_id, client_secret を持つ想定"
+  default     = "meshica-dev-perman-oidc-credentials"
+}
+
+variable "cognito_oidc_credentials_enabled" {
+  type        = bool
+  description = "Secrets Manager に投入済みの Perman OIDC credentials を読み取って Cognito Identity Provider を有効化するか"
+  default     = false
 }
 
 variable "cognito_oidc_authorize_scopes" {

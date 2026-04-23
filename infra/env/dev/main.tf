@@ -34,16 +34,15 @@ module "service_connect_namespace" {
   env          = local.env
 }
 
-data "aws_secretsmanager_secret" "cognito_oidc_credentials" {
-  count = var.cognito_oidc_credentials_secret_name == "" ? 0 : 1
-
-  name = var.cognito_oidc_credentials_secret_name
+resource "aws_secretsmanager_secret" "cognito_oidc_credentials" {
+  name        = var.cognito_oidc_credentials_secret_name
+  description = "Perman OIDC credentials for Cognito. Secret string must be JSON with client_id and client_secret."
 }
 
 data "aws_secretsmanager_secret_version" "cognito_oidc_credentials" {
-  count = var.cognito_oidc_credentials_secret_name == "" ? 0 : 1
+  count = var.cognito_oidc_credentials_enabled ? 1 : 0
 
-  secret_id = data.aws_secretsmanager_secret.cognito_oidc_credentials[0].id
+  secret_id = aws_secretsmanager_secret.cognito_oidc_credentials.id
 }
 
 module "cognito" {

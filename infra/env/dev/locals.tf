@@ -11,8 +11,8 @@ locals {
 
   alb_https_certificate_arn = var.existing_alb_certificate_arn != "" ? var.existing_alb_certificate_arn : try(aws_acm_certificate_validation.alb[0].certificate_arn, "")
   alb_https_enabled         = var.manage_alb_certificate || var.existing_alb_certificate_arn != ""
-  oidc_credentials = var.cognito_oidc_credentials_secret_name == "" ? {} : try(
+  oidc_credentials = var.cognito_oidc_credentials_enabled ? try(
     jsondecode(nonsensitive(data.aws_secretsmanager_secret_version.cognito_oidc_credentials[0].secret_string)),
     {}
-  )
+  ) : {}
 }
