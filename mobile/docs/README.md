@@ -77,8 +77,8 @@ feature ごとの docs に分散記載している内容を、未整備のまま
 
 | 項目 | ステータス | 配置先 |
 | --- | --- | --- |
-| ユーザージャーニー | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）。`design-doc/matchmaking-mvp.md` は要補完 |
-| 画面一覧 | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）。`design-doc/matchmaking-mvp.md` は要補完 |
+| ユーザージャーニー | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/matchmaking-mvp.md` |
+| 画面一覧 | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/matchmaking-mvp.md` |
 | ナビゲーションルール | WIP | `reference/routing.md` |
 | backend API の利用前提 | WIP | `design-doc/` 配下の `backend への依存` 節、および `rules/architecture.md` の Data / Repository 境界 |
 | analytics と観測要件 | TODO | `reference/analytics.md`。各 feature doc では必要 event / observable state を個別に明記する |
