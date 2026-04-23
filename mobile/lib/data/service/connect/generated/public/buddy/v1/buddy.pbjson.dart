@@ -18,35 +18,15 @@ import 'dart:typed_data' as $typed_data;
 const Buddy$json = {
   '1': 'Buddy',
   '2': [
-    {
-      '1': 'buddy_id',
-      '3': 1,
-      '4': 1,
-      '5': 9,
-      '9': 0,
-      '10': 'buddyId',
-      '17': true
-    },
-    {
-      '1': 'buddy_user_id',
-      '3': 2,
-      '4': 1,
-      '5': 9,
-      '9': 1,
-      '10': 'buddyUserId',
-      '17': true
-    },
-  ],
-  '8': [
-    {'1': '_buddy_id'},
-    {'1': '_buddy_user_id'},
+    {'1': 'buddy_id', '3': 1, '4': 1, '5': 9, '10': 'buddyId'},
+    {'1': 'buddy_user_id', '3': 2, '4': 1, '5': 9, '10': 'buddyUserId'},
   ],
 };
 
 /// Descriptor for `Buddy`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List buddyDescriptor = $convert.base64Decode(
-    'CgVCdWRkeRIeCghidWRkeV9pZBgBIAEoCUgAUgdidWRkeUlkiAEBEicKDWJ1ZGR5X3VzZXJfaW'
-    'QYAiABKAlIAVILYnVkZHlVc2VySWSIAQFCCwoJX2J1ZGR5X2lkQhAKDl9idWRkeV91c2VyX2lk');
+    'CgVCdWRkeRIZCghidWRkeV9pZBgBIAEoCVIHYnVkZHlJZBIiCg1idWRkeV91c2VyX2lkGAIgAS'
+    'gJUgtidWRkeVVzZXJJZA==');
 
 @$core.Deprecated('Use createBuddyRequestDescriptor instead')
 const CreateBuddyRequest$json = {
@@ -71,20 +51,15 @@ const CreateBuddyResponse$json = {
       '4': 1,
       '5': 11,
       '6': '.public.buddy.v1.Buddy',
-      '9': 0,
-      '10': 'buddy',
-      '17': true
+      '10': 'buddy'
     },
-  ],
-  '8': [
-    {'1': '_buddy'},
   ],
 };
 
 /// Descriptor for `CreateBuddyResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List createBuddyResponseDescriptor = $convert.base64Decode(
-    'ChNDcmVhdGVCdWRkeVJlc3BvbnNlEjEKBWJ1ZGR5GAEgASgLMhYucHVibGljLmJ1ZGR5LnYxLk'
-    'J1ZGR5SABSBWJ1ZGR5iAEBQggKBl9idWRkeQ==');
+    'ChNDcmVhdGVCdWRkeVJlc3BvbnNlEiwKBWJ1ZGR5GAEgASgLMhYucHVibGljLmJ1ZGR5LnYxLk'
+    'J1ZGR5UgVidWRkeQ==');
 
 @$core.Deprecated('Use deleteMyBuddyRequestDescriptor instead')
 const DeleteMyBuddyRequest$json = {
@@ -117,37 +92,27 @@ final $typed_data.Uint8List getMyBuddyRequestDescriptor =
 const GetMyBuddyResponse$json = {
   '1': 'GetMyBuddyResponse',
   '2': [
-    {
-      '1': 'has_buddy',
-      '3': 1,
-      '4': 1,
-      '5': 8,
-      '9': 0,
-      '10': 'hasBuddy',
-      '17': true
-    },
+    {'1': 'has_buddy', '3': 1, '4': 1, '5': 8, '10': 'hasBuddy'},
     {
       '1': 'buddy',
       '3': 2,
       '4': 1,
       '5': 11,
       '6': '.public.buddy.v1.Buddy',
-      '9': 1,
+      '9': 0,
       '10': 'buddy',
       '17': true
     },
   ],
   '8': [
-    {'1': '_has_buddy'},
     {'1': '_buddy'},
   ],
 };
 
 /// Descriptor for `GetMyBuddyResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List getMyBuddyResponseDescriptor = $convert.base64Decode(
-    'ChJHZXRNeUJ1ZGR5UmVzcG9uc2USIAoJaGFzX2J1ZGR5GAEgASgISABSCGhhc0J1ZGR5iAEBEj'
-    'EKBWJ1ZGR5GAIgASgLMhYucHVibGljLmJ1ZGR5LnYxLkJ1ZGR5SAFSBWJ1ZGR5iAEBQgwKCl9o'
-    'YXNfYnVkZHlCCAoGX2J1ZGR5');
+    'ChJHZXRNeUJ1ZGR5UmVzcG9uc2USGwoJaGFzX2J1ZGR5GAEgASgIUghoYXNCdWRkeRIxCgVidW'
+    'RkeRgCIAEoCzIWLnB1YmxpYy5idWRkeS52MS5CdWRkeUgAUgVidWRkeYgBAUIICgZfYnVkZHk=');
 
 const $core.Map<$core.String, $core.dynamic> BuddyServiceBase$json = {
   '1': 'BuddyService',

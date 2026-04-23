@@ -23,8 +23,8 @@ const (
 
 type Buddy struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	BuddyId       *string                `protobuf:"bytes,1,opt,name=buddy_id,json=buddyId,proto3,oneof" json:"buddy_id,omitempty"`
-	BuddyUserId   *string                `protobuf:"bytes,2,opt,name=buddy_user_id,json=buddyUserId,proto3,oneof" json:"buddy_user_id,omitempty"`
+	BuddyId       string                 `protobuf:"bytes,1,opt,name=buddy_id,json=buddyId,proto3" json:"buddy_id,omitempty"`
+	BuddyUserId   string                 `protobuf:"bytes,2,opt,name=buddy_user_id,json=buddyUserId,proto3" json:"buddy_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -60,15 +60,15 @@ func (*Buddy) Descriptor() ([]byte, []int) {
 }
 
 func (x *Buddy) GetBuddyId() string {
-	if x != nil && x.BuddyId != nil {
-		return *x.BuddyId
+	if x != nil {
+		return x.BuddyId
 	}
 	return ""
 }
 
 func (x *Buddy) GetBuddyUserId() string {
-	if x != nil && x.BuddyUserId != nil {
-		return *x.BuddyUserId
+	if x != nil {
+		return x.BuddyUserId
 	}
 	return ""
 }
@@ -119,7 +119,7 @@ func (x *CreateBuddyRequest) GetBuddyUserId() string {
 
 type CreateBuddyResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Buddy         *Buddy                 `protobuf:"bytes,1,opt,name=buddy,proto3,oneof" json:"buddy,omitempty"`
+	Buddy         *Buddy                 `protobuf:"bytes,1,opt,name=buddy,proto3" json:"buddy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -271,7 +271,7 @@ func (*GetMyBuddyRequest) Descriptor() ([]byte, []int) {
 
 type GetMyBuddyResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	HasBuddy      *bool                  `protobuf:"varint,1,opt,name=has_buddy,json=hasBuddy,proto3,oneof" json:"has_buddy,omitempty"`
+	HasBuddy      bool                   `protobuf:"varint,1,opt,name=has_buddy,json=hasBuddy,proto3" json:"has_buddy,omitempty"`
 	Buddy         *Buddy                 `protobuf:"bytes,2,opt,name=buddy,proto3,oneof" json:"buddy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -308,8 +308,8 @@ func (*GetMyBuddyResponse) Descriptor() ([]byte, []int) {
 }
 
 func (x *GetMyBuddyResponse) GetHasBuddy() bool {
-	if x != nil && x.HasBuddy != nil {
-		return *x.HasBuddy
+	if x != nil {
+		return x.HasBuddy
 	}
 	return false
 }
@@ -325,25 +325,20 @@ var File_public_buddy_v1_buddy_proto protoreflect.FileDescriptor
 
 const file_public_buddy_v1_buddy_proto_rawDesc = "" +
 	"\n" +
-	"\x1bpublic/buddy/v1/buddy.proto\x12\x0fpublic.buddy.v1\"o\n" +
-	"\x05Buddy\x12\x1e\n" +
-	"\bbuddy_id\x18\x01 \x01(\tH\x00R\abuddyId\x88\x01\x01\x12'\n" +
-	"\rbuddy_user_id\x18\x02 \x01(\tH\x01R\vbuddyUserId\x88\x01\x01B\v\n" +
-	"\t_buddy_idB\x10\n" +
-	"\x0e_buddy_user_id\"8\n" +
+	"\x1bpublic/buddy/v1/buddy.proto\x12\x0fpublic.buddy.v1\"F\n" +
+	"\x05Buddy\x12\x19\n" +
+	"\bbuddy_id\x18\x01 \x01(\tR\abuddyId\x12\"\n" +
+	"\rbuddy_user_id\x18\x02 \x01(\tR\vbuddyUserId\"8\n" +
 	"\x12CreateBuddyRequest\x12\"\n" +
-	"\rbuddy_user_id\x18\x01 \x01(\tR\vbuddyUserId\"R\n" +
-	"\x13CreateBuddyResponse\x121\n" +
-	"\x05buddy\x18\x01 \x01(\v2\x16.public.buddy.v1.BuddyH\x00R\x05buddy\x88\x01\x01B\b\n" +
-	"\x06_buddy\"\x16\n" +
+	"\rbuddy_user_id\x18\x01 \x01(\tR\vbuddyUserId\"C\n" +
+	"\x13CreateBuddyResponse\x12,\n" +
+	"\x05buddy\x18\x01 \x01(\v2\x16.public.buddy.v1.BuddyR\x05buddy\"\x16\n" +
 	"\x14DeleteMyBuddyRequest\"\x17\n" +
 	"\x15DeleteMyBuddyResponse\"\x13\n" +
-	"\x11GetMyBuddyRequest\"\x81\x01\n" +
-	"\x12GetMyBuddyResponse\x12 \n" +
-	"\thas_buddy\x18\x01 \x01(\bH\x00R\bhasBuddy\x88\x01\x01\x121\n" +
-	"\x05buddy\x18\x02 \x01(\v2\x16.public.buddy.v1.BuddyH\x01R\x05buddy\x88\x01\x01B\f\n" +
-	"\n" +
-	"_has_buddyB\b\n" +
+	"\x11GetMyBuddyRequest\"n\n" +
+	"\x12GetMyBuddyResponse\x12\x1b\n" +
+	"\thas_buddy\x18\x01 \x01(\bR\bhasBuddy\x121\n" +
+	"\x05buddy\x18\x02 \x01(\v2\x16.public.buddy.v1.BuddyH\x00R\x05buddy\x88\x01\x01B\b\n" +
 	"\x06_buddy2\x9f\x02\n" +
 	"\fBuddyService\x12X\n" +
 	"\vCreateBuddy\x12#.public.buddy.v1.CreateBuddyRequest\x1a$.public.buddy.v1.CreateBuddyResponse\x12^\n" +
@@ -396,8 +391,6 @@ func file_public_buddy_v1_buddy_proto_init() {
 	if File_public_buddy_v1_buddy_proto != nil {
 		return
 	}
-	file_public_buddy_v1_buddy_proto_msgTypes[0].OneofWrappers = []any{}
-	file_public_buddy_v1_buddy_proto_msgTypes[2].OneofWrappers = []any{}
 	file_public_buddy_v1_buddy_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

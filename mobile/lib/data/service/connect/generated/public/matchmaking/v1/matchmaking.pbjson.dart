@@ -118,21 +118,16 @@ const SubscribeWaitingUserCountResponse$json = {
       '3': 1,
       '4': 1,
       '5': 13,
-      '9': 0,
-      '10': 'waitingUserCount',
-      '17': true
+      '10': 'waitingUserCount'
     },
-  ],
-  '8': [
-    {'1': '_waiting_user_count'},
   ],
 };
 
 /// Descriptor for `SubscribeWaitingUserCountResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List subscribeWaitingUserCountResponseDescriptor =
     $convert.base64Decode(
-        'CiFTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50UmVzcG9uc2USMQoSd2FpdGluZ191c2VyX2NvdW'
-        '50GAEgASgNSABSEHdhaXRpbmdVc2VyQ291bnSIAQFCFQoTX3dhaXRpbmdfdXNlcl9jb3VudA==');
+        'CiFTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50UmVzcG9uc2USLAoSd2FpdGluZ191c2VyX2NvdW'
+        '50GAEgASgNUhB3YWl0aW5nVXNlckNvdW50');
 
 const $core.Map<$core.String, $core.dynamic> MatchmakingServiceBase$json = {
   '1': 'MatchmakingService',

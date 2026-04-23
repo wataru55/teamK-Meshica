@@ -9,8 +9,8 @@ service BuddyService {
 }
 
 message Buddy {
-  optional string buddy_id = 1;
-  optional string buddy_user_id = 2;
+  string buddy_id = 1;
+  string buddy_user_id = 2;
 }
 
 message CreateBuddyRequest {
@@ -18,7 +18,7 @@ message CreateBuddyRequest {
 }
 
 message CreateBuddyResponse {
-  optional Buddy buddy = 1;
+  Buddy buddy = 1;
 }
 
 message DeleteMyBuddyRequest {}
@@ -28,6 +28,6 @@ message DeleteMyBuddyResponse {}
 message GetMyBuddyRequest {}
 
 message GetMyBuddyResponse {
-  optional bool has_buddy = 1;
+  bool has_buddy = 1;
   optional Buddy buddy = 2;
 }
