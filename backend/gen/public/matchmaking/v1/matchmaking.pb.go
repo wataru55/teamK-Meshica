@@ -192,7 +192,7 @@ func (*StartMatchmakingRequest) Descriptor() ([]byte, []int) {
 
 type StartMatchmakingResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	GroupId       string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	PartyId       string                 `protobuf:"bytes,1,opt,name=party_id,json=partyId,proto3" json:"party_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -227,9 +227,9 @@ func (*StartMatchmakingResponse) Descriptor() ([]byte, []int) {
 	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *StartMatchmakingResponse) GetGroupId() string {
+func (x *StartMatchmakingResponse) GetPartyId() string {
 	if x != nil {
-		return x.GroupId
+		return x.PartyId
 	}
 	return ""
 }
@@ -396,7 +396,7 @@ const file_public_matchmaking_v1_matchmaking_proto_rawDesc = "" +
 	"\x06status\x18\x01 \x01(\x0e2(.public.matchmaking.v1.MatchmakingStatusR\x06status\"\x19\n" +
 	"\x17StartMatchmakingRequest\"5\n" +
 	"\x18StartMatchmakingResponse\x12\x19\n" +
-	"\bgroup_id\x18\x01 \x01(\tR\agroupId\"\x1a\n" +
+	"\bparty_id\x18\x01 \x01(\tR\apartyId\"\x1a\n" +
 	"\x18CancelMatchmakingRequest\"\x1b\n" +
 	"\x19CancelMatchmakingResponse\"\"\n" +
 	" SubscribeWaitingUserCountRequest\"m\n" +

@@ -73,14 +73,14 @@ final $typed_data.Uint8List startMatchmakingRequestDescriptor =
 const StartMatchmakingResponse$json = {
   '1': 'StartMatchmakingResponse',
   '2': [
-    {'1': 'group_id', '3': 1, '4': 1, '5': 9, '10': 'groupId'},
+    {'1': 'party_id', '3': 1, '4': 1, '5': 9, '10': 'partyId'},
   ],
 };
 
 /// Descriptor for `StartMatchmakingResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List startMatchmakingResponseDescriptor =
     $convert.base64Decode(
-        'ChhTdGFydE1hdGNobWFraW5nUmVzcG9uc2USGQoIZ3JvdXBfaWQYASABKAlSB2dyb3VwSWQ=');
+        'ChhTdGFydE1hdGNobWFraW5nUmVzcG9uc2USGQoIcGFydHlfaWQYASABKAlSB3BhcnR5SWQ=');
 
 @$core.Deprecated('Use cancelMatchmakingRequestDescriptor instead')
 const CancelMatchmakingRequest$json = {
