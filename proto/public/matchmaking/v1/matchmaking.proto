@@ -28,7 +28,7 @@ message GetMyMatchmakingStatusResponse {
 message StartMatchmakingRequest {}
 
 message StartMatchmakingResponse {
-  string group_id = 1;
+  string party_id = 1;
 }
 
 message CancelMatchmakingRequest {}
