@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package public.buddy.v1;
+
+service BuddyService {
+  rpc CreateBuddy(CreateBuddyRequest) returns (CreateBuddyResponse);
+  rpc DeleteMyBuddy(DeleteMyBuddyRequest) returns (DeleteMyBuddyResponse);
+  rpc GetMyBuddy(GetMyBuddyRequest) returns (GetMyBuddyResponse);
+}
+
+message Buddy {
+  optional string buddy_id = 1;
+  optional string buddy_user_id = 2;
+}
+
+message CreateBuddyRequest {
+  string buddy_user_id = 1;
+}
+
+message CreateBuddyResponse {
+  optional Buddy buddy = 1;
+}
+
+message DeleteMyBuddyRequest {}
+
+message DeleteMyBuddyResponse {}
+
+message GetMyBuddyRequest {}
+
+message GetMyBuddyResponse {
+  optional bool has_buddy = 1;
+  optional Buddy buddy = 2;
+}
