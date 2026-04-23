@@ -76,7 +76,7 @@ func (h *MatchmakingHandler) StartMatchmaking(
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if partyID != nil {
-		return stream.Send(&matchmakingv1.StartMatchmakingResponse{GroupId: partyID.Value()})
+		return stream.Send(&matchmakingv1.StartMatchmakingResponse{PartyId: partyID.Value()})
 	}
 
 	ticker := time.NewTicker(matchmakingPollInterval)
@@ -94,7 +94,7 @@ func (h *MatchmakingHandler) StartMatchmaking(
 			if partyID == nil {
 				continue
 			}
-			return stream.Send(&matchmakingv1.StartMatchmakingResponse{GroupId: partyID.Value()})
+			return stream.Send(&matchmakingv1.StartMatchmakingResponse{PartyId: partyID.Value()})
 		}
 	}
 }
