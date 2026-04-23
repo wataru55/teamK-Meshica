@@ -82,6 +82,48 @@ variable "bastion_allowed_ssh_cidrs" {
   default     = []
 }
 
+variable "cognito_domain_prefix" {
+  type        = string
+  description = "Cognito Hosted UI 用の domain prefix。不要なら空文字"
+  default     = ""
+}
+
+variable "cognito_callback_urls" {
+  type        = list(string)
+  description = "Cognito Hosted UI の callback URLs"
+  default     = []
+}
+
+variable "cognito_logout_urls" {
+  type        = list(string)
+  description = "Cognito Hosted UI の logout URLs"
+  default     = []
+}
+
+variable "cognito_generate_secret" {
+  type        = bool
+  description = "Cognito User Pool Client の secret を生成するか"
+  default     = false
+}
+
+variable "cognito_oidc_provider_name" {
+  type        = string
+  description = "Cognito に登録する外部 OIDC provider 名"
+  default     = "Perman"
+}
+
+variable "cognito_oidc_credentials_secret_name" {
+  type        = string
+  description = "Perman OIDC credentials を格納した AWS Secrets Manager secret name。JSON で client_id, client_secret を持つ想定"
+  default     = ""
+}
+
+variable "cognito_oidc_authorize_scopes" {
+  type        = string
+  description = "Perman OIDC に要求する scope をスペース区切りで指定"
+  default     = "openid email profile"
+}
+
 locals {
   normalized_route53_zone_name = var.route53_zone_name == "" ? "" : "${trimsuffix(var.route53_zone_name, ".")}."
 }

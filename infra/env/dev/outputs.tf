@@ -82,3 +82,28 @@ output "bastion_ssh_user" {
   description = "Aurora 接続用 Bastion の SSH user"
   value       = var.enable_aurora_bastion ? "ec2-user" : null
 }
+
+output "cognito_user_pool_id" {
+  description = "Cognito User Pool ID"
+  value       = module.cognito.user_pool_id
+}
+
+output "cognito_user_pool_arn" {
+  description = "Cognito User Pool ARN"
+  value       = module.cognito.user_pool_arn
+}
+
+output "cognito_user_pool_client_id" {
+  description = "Cognito User Pool Client ID"
+  value       = module.cognito.user_pool_client_id
+}
+
+output "cognito_hosted_ui_domain" {
+  description = "Cognito Hosted UI domain"
+  value       = module.cognito.hosted_ui_domain
+}
+
+output "cognito_oidc_provider_name" {
+  description = "Configured external OIDC provider name"
+  value       = module.cognito.oidc_provider_name
+}
