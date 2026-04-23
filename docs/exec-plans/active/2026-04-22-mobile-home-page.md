@@ -17,8 +17,6 @@
 
 - 現行 UI（レイアウト、アニメーション、カラー、余白、フォント）の作り直し
 - バディ機能の結線（CTA は `onPressed: () {}` 維持）
-- `SubscribeWaitingUserCount` ストリームの継続購読（リアルタイム待機人数更新）
-- 待機人数取得は `subscribeWaitingUserCount().first` で初回値のみ取得する（リアルタイム更新は後続タスク）
 - `StartMatchmaking` / `CancelMatchmaking` の発火（`matchmaking-mvp.md` が所有）
 - ホーム画面の analytics、deep link、pull to refresh、foreground resume 再フェッチ
 - backend / ml / proto の変更
@@ -29,8 +27,10 @@
 - UI は実装済み。見た目は `mobile/docs/reference/DESIGN.md` と既存実装を正とする
 - proto `public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus` は `status`（`UNSPECIFIED` / `NONE` / `WAITING`）のみ返す
 - `UNSPECIFIED` は Repository で例外化せず `MatchmakingStatus.unknown` として Presentation へ渡し、View 側 data 分岐で error UI に倒す
-- 待機人数は `SubscribeWaitingUserCount(SubscribeWaitingUserCountRequest) returns (stream SubscribeWaitingUserCountResponse)` で取得する（#248 で実装済み）。MVP は stream 初回値（`.first`）を取得し `OverallMatchingStatus.waitingUserCount` に詰める
-- UseCase は Repository ごとに 1 対 1 で対応させ、Controller 側で `Future.wait` で合流する
+- 待機人数は `SubscribeWaitingUserCount(SubscribeWaitingUserCountRequest) returns (stream SubscribeWaitingUserCountResponse)` で取得する（#248 で実装済み）。MVP でも stream を継続購読し、ホーム画面の待機人数バッジへ反映する
+- `SubscribeWaitingUserCountResponse.waitingUserCount` は optional として扱い、未設定なら mobile 側 mapper で contract error として `ValidationException` に倒す
+- 最終更新時刻は page state の受信時刻ではなく API 由来の時刻を使う。proto field は未実装のため backend / proto 側の追従を前提にする
+- UseCase は Repository ごとに 1 対 1 で対応させる。待機人数側は stream を返し、Controller 側で購読と再接続を扱う
 
 ## issue 対応範囲
 
@@ -57,13 +57,17 @@
 - `MATCHMAKING_STATUS_WAITING` 受信時に `MatchmakingRoute` へ 1 度だけ自動遷移し、ホームへ戻ったあと遷移ループしないこと
 - `MATCHMAKING_STATUS_UNSPECIFIED` と通信失敗がいずれも error 表示 + 再試行 CTA に倒れること
 - 待機人数バッジが `OverallMatchingStatus.waitingUserCount` 由来で描画され、数値が presentation にハードコードされていないこと
+- 最終更新時刻表示が `OverallMatchingStatus.lastUpdatedAt` 由来で描画され、画面側で受信時刻を別管理していないこと
+- 待機人数 stream の後続イベントでバッジ表示が更新されること
+- 初回表示成功後に待機人数 stream が切断された場合、最後の値と最終更新時刻を維持したまま再接続中表示となり、自動再接続後に更新が再開すること
 - マッチ開始 CTA 押下で `MatchmakingRoute` へ `push` のみ発火し、`StartMatchmaking` / `CancelMatchmaking` は発火しないこと
 - バディカード CTA 押下で遷移や RPC が発生しないこと
 - `UserActivityStatusRepository` が `MatchmakingStatus.unknown` を受け取ったときに例外化しないこと
 
 ## 未確定事項
 
-- `SubscribeWaitingUserCount` ストリームの継続購読タイミングとライフサイクル管理（アプリ復帰時の再購読など）
+- `SubscribeWaitingUserCount` の再接続間隔と backoff 方針
+- アプリ復帰時や foreground 戻り時に待機人数 stream を再購読するかどうか
 - `OverallMatchingStatus` の将来拡張フィールド（`totalMatchedToday`、`activePartyCount` など）を proto 側で定義するか、presentation 固有の派生値で済ませるか
 - `WAITING` 時の遷移を `HomePage` で行うか、シェル側（`MainTabScaffold` など）に寄せるか
 - アプリ復帰時や foreground 戻り時の `getMyMatchmakingStatus` 再フェッチ戦略
@@ -77,4 +81,4 @@
 - 着手時点では `mobile/lib/presentation/pages/home/ui/` に UI 実装済み、state / Repository / UseCase / ApiService は未作成
 - `_HeroCopy` の待機人数文言は「現在 248 名が待機中」がハードコード、`_MatchingStartButton` は `MatchmakingRoute().push` 済み、`_BuddyCard` CTA は `onPressed: () {}`
 - `#182`: `mobile/docs/design-doc/home.md` と本 exec plan を追加し、ホーム画面の mobile 仕様を固定する
-- `#248`（develop に merge 済み）: `SubscribeWaitingUserCount` streaming RPC が backend / proto / Flutter 生成コードに追加された。これにより待機人数は proto ギャップ解消済みとなり、design doc の `OverallMatchingStatusApiService` 結線方針を実 API 呼び出しに更新した
+- `#248`（develop に merge 済み）: `SubscribeWaitingUserCount` streaming RPC が backend / proto / Flutter 生成コードに追加された。これにより待機人数は proto ギャップ解消済みとなり、MVP でも継続購読を前提に設計できる状態になった
