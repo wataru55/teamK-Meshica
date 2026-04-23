@@ -34,6 +34,46 @@ module "service_connect_namespace" {
   env          = local.env
 }
 
+data "aws_secretsmanager_secret" "cognito_oidc_credentials" {
+  count = var.cognito_oidc_credentials_secret_name == "" ? 0 : 1
+
+  name = var.cognito_oidc_credentials_secret_name
+}
+
+data "aws_secretsmanager_secret_version" "cognito_oidc_credentials" {
+  count = var.cognito_oidc_credentials_secret_name == "" ? 0 : 1
+
+  secret_id = data.aws_secretsmanager_secret.cognito_oidc_credentials[0].id
+}
+
+module "cognito" {
+  source = "../../modules/cognito"
+
+  service_name    = local.service_name
+  env             = local.env
+  domain_prefix   = var.cognito_domain_prefix
+  callback_urls   = var.cognito_callback_urls
+  logout_urls     = var.cognito_logout_urls
+  generate_secret = var.cognito_generate_secret
+
+  oidc_provider_name          = var.cognito_oidc_provider_name
+  oidc_client_id              = try(local.oidc_credentials.client_id, "")
+  oidc_client_secret          = try(local.oidc_credentials.client_secret, "")
+  oidc_authorize_scopes       = var.cognito_oidc_authorize_scopes
+  oidc_issuer                 = "https://federation.perman.jp"
+  oidc_authorization_endpoint = "https://federation.perman.jp/api/v1/oidc/authz"
+  oidc_token_endpoint         = "https://federation.perman.jp/api/v1/oidc/token"
+  oidc_userinfo_endpoint      = "https://federation.perman.jp/api/v1/oidc/userinfo"
+  oidc_jwks_uri               = "https://federation.perman.jp/api/v1/oidc/jwks"
+
+  oidc_attribute_mapping = {
+    email       = "email"
+    family_name = "family_name"
+    given_name  = "given_name"
+    username    = "sub"
+  }
+}
+
 # CloudWatch Logs for Go
 resource "aws_cloudwatch_log_group" "go" {
   name              = "/ecs/${local.service_name}-${local.env}/go"
@@ -90,12 +130,12 @@ module "ecs_task_python" {
 }
 
 module "ecs_task_match_worker" {
-  source             = "../../modules/ecs/task"
-  service_name       = "${local.service_name}-match-worker"
-  env                = local.env
-  task_role_arn      = module.roles.task_role_arn
-  task_exec_role_arn = module.roles.task_exec_role_arn
-  task_cpu_allocation = 512
+  source                 = "../../modules/ecs/task"
+  service_name           = "${local.service_name}-match-worker"
+  env                    = local.env
+  task_role_arn          = module.roles.task_role_arn
+  task_exec_role_arn     = module.roles.task_exec_role_arn
+  task_cpu_allocation    = 512
   task_memory_allocation = 1024
   container_definition = jsonencode([
     {
