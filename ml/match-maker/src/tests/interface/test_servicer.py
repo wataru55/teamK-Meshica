@@ -52,9 +52,7 @@ def test_create_matches_returns_correct_response(servicer: MatchingServicer) -> 
         cast(grpc.ServicerContext, _DummyContext()),
     )
 
-    result_ids = [uid for party in response.parties for uid in party.user_ids] + list(
-        response.unmatched_user_ids
-    )
+    result_ids = [uid for party in response.parties for uid in party.user_ids] + list(response.unmatched_user_ids)
     assert set(result_ids) == set(user_ids)
     assert len(result_ids) == len(user_ids)
 
@@ -94,8 +92,6 @@ def test_create_matches_with_buddy_request(servicer: MatchingServicer) -> None:
     )
 
     assert len(response.parties) == 1
-    assert sorted(response.parties[0].user_ids) == sorted(
-        ["user-0", "user-1", "buddy-0", "buddy-1"]
-    )
+    assert sorted(response.parties[0].user_ids) == sorted(["user-0", "user-1", "buddy-0", "buddy-1"])
     assert list(response.unmatched_user_ids) == []
     assert list(response.unmatched_buddy_ids) == []

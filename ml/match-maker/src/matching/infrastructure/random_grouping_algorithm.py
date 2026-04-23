@@ -1,4 +1,5 @@
 import random
+from collections.abc import Iterator
 from collections.abc import Mapping
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -42,9 +43,7 @@ def _shuffle_then_pack(
     buddy_groups: Sequence[BuddyGroup],
     rng: random.Random,
 ) -> GroupingResult:
-    shuffled_singles, shuffled_buddies = _build_shuffled_atoms(
-        single_user_ids, buddy_groups, rng
-    )
+    shuffled_singles, shuffled_buddies = _build_shuffled_atoms(single_user_ids, buddy_groups, rng)
     available_singles = len(shuffled_singles)
     available_buddies = len(shuffled_buddies)
     total_people = available_singles + 2 * available_buddies
@@ -52,15 +51,11 @@ def _shuffle_then_pack(
     if total_people < MIN_SIZE:
         return _assemble_result([], [], shuffled_singles, shuffled_buddies)
 
-    for size_plan in _build_candidate_party_size_plans(total_people):
-        b_per_party = _solve_buddy_allocation(
-            size_plan, available_singles, available_buddies
-        )
+    for size_plan in _iter_candidate_party_size_plans(total_people):
+        b_per_party = _solve_buddy_allocation(size_plan, available_singles, available_buddies)
         if b_per_party is None:
             continue
-        return _assemble_result(
-            size_plan, b_per_party, shuffled_singles, shuffled_buddies
-        )
+        return _assemble_result(size_plan, b_per_party, shuffled_singles, shuffled_buddies)
 
     return _assemble_result([], [], shuffled_singles, shuffled_buddies)
 
@@ -132,17 +127,15 @@ def _assemble_result(
     )
 
 
-def _build_candidate_party_size_plans(total_people: int) -> list[list[int]]:
+def _iter_candidate_party_size_plans(total_people: int) -> Iterator[list[int]]:
     """matched_people を total_people から MIN_SIZE まで降順に走査し、
 
-    4/5/6 の和で表せる構成を優先順位付きで列挙する。
     優先順位:
       1. matched_people が大きい (= unmatched が少ない)
       2. size 4 party の数が多い
       3. size 5 party の数が多い
       4. size 6 party の数が少ない
     """
-    candidates: list[list[int]] = []
     for matched_people in range(total_people, MIN_SIZE - 1, -1):
         plans = _enumerate_size_plans(matched_people)
         plans.sort(
@@ -152,8 +145,7 @@ def _build_candidate_party_size_plans(total_people: int) -> list[list[int]]:
                 _count_size(plan, 6),
             )
         )
-        candidates.extend(plans)
-    return candidates
+        yield from plans
 
 
 def _enumerate_size_plans(matched_people: int) -> list[list[int]]:

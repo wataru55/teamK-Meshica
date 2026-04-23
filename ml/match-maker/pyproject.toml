@@ -77,6 +77,9 @@ ignore = [
     "PLR2004", # Magic value used in comparison
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"scripts/**" = ["E402"]  # sys.path 調整の後に matching を import する
+
 [tool.ruff.lint.isort]
 known-first-party = ["matching", "generated"]
 force-single-line = true

@@ -152,19 +152,10 @@ class TestObservabilityLogs:
 
     _USE_CASE_LOGGER = "matching.application.create_matches_use_case"
 
-    def _extras(
-        self, caplog: pytest.LogCaptureFixture, event: str
-    ) -> list[logging.LogRecord]:
-        return [
-            r
-            for r in caplog.records
-            if r.name == self._USE_CASE_LOGGER
-            and getattr(r, "event", None) == event
-        ]
+    def _extras(self, caplog: pytest.LogCaptureFixture, event: str) -> list[logging.LogRecord]:
+        return [r for r in caplog.records if r.name == self._USE_CASE_LOGGER and getattr(r, "event", None) == event]
 
-    def test_party_created_emits_one_log_per_party(
-        self, caplog: pytest.LogCaptureFixture
-    ) -> None:
+    def test_party_created_emits_one_log_per_party(self, caplog: pytest.LogCaptureFixture) -> None:
         u1, u2, u3, u4, u5, u6 = (UserId(f"u{i}") for i in range(1, 7))
         repo = _FakeRepository({u: _valid(u.value) for u in [u1, u2, u3, u4, u5, u6]})
         grouping = _FakeGrouping(parties=[[u1, u2, u3], [u4, u5, u6]])
@@ -180,13 +171,9 @@ class TestObservabilityLogs:
             assert rec.party_size == 3
             assert 0.0 <= rec.harmony <= 1.0
 
-    def test_matching_completed_emits_summary_once(
-        self, caplog: pytest.LogCaptureFixture
-    ) -> None:
+    def test_matching_completed_emits_summary_once(self, caplog: pytest.LogCaptureFixture) -> None:
         u1, u2, u3 = UserId("u1"), UserId("u2"), UserId("u3")
-        repo = _FakeRepository(
-            {u1: _valid("u1"), u2: _invalid("u2"), u3: _valid("u3")}
-        )
+        repo = _FakeRepository({u1: _valid("u1"), u2: _invalid("u2"), u3: _valid("u3")})
         grouping = _FakeGrouping(parties=[[u1, u3]])
         use_case = _make_use_case(repo, grouping, algorithm_name="random")
 
@@ -203,9 +190,7 @@ class TestObservabilityLogs:
         assert rec.num_invalid_candidate == 1
         assert rec.num_grouping_leftover == 0
 
-    def test_empty_input_still_logs_summary(
-        self, caplog: pytest.LogCaptureFixture
-    ) -> None:
+    def test_empty_input_still_logs_summary(self, caplog: pytest.LogCaptureFixture) -> None:
         repo = _FakeRepository({})
         grouping = _FakeGrouping()
         use_case = _make_use_case(repo, grouping, algorithm_name="random")
@@ -220,17 +205,13 @@ class TestObservabilityLogs:
         assert summary[0].num_matched == 0
         assert summary[0].num_unmatched == 0
 
-    def test_algorithm_name_default_is_unknown(
-        self, caplog: pytest.LogCaptureFixture
-    ) -> None:
+    def test_algorithm_name_default_is_unknown(self, caplog: pytest.LogCaptureFixture) -> None:
         """`algorithm_name` を渡さずに構築した場合は 'unknown' になる（後方互換）。"""
         compatibility = CompatibilityScoringService(DEFAULT_SCORING_POLICY)
         harmony = GroupHarmonyService(compatibility)
         u1, u2, u3 = UserId("u1"), UserId("u2"), UserId("u3")
         use_case = CreateMatchesUseCase(
-            repository=_FakeRepository(
-                {u1: _valid("u1"), u2: _valid("u2"), u3: _valid("u3")}
-            ),
+            repository=_FakeRepository({u1: _valid("u1"), u2: _valid("u2"), u3: _valid("u3")}),
             grouping=_FakeGrouping(parties=[[u1, u2, u3]]),
             harmony=harmony,
         )

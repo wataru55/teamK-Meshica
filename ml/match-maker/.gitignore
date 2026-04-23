@@ -319,5 +319,8 @@ __marimo__/
 .ruff_cache/
 
 # R&D generated artifacts (synthetic dataset, eval reports) — regenerated via scripts
+configs/
 data/synthetic/
+data/eval/
 reports/
+scripts/eval/

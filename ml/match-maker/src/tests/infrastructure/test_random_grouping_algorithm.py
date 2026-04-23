@@ -137,6 +137,4 @@ def test_all_buddy_n10_prefers_4_and_6_over_5_and_5(
         party_set = set(party)
         for g in buddy_groups:
             u1, u2 = g.user_ids
-            assert (u1 in party_set) == (u2 in party_set), (
-                f"buddy {g.buddy_id.value} split across parties"
-            )
+            assert (u1 in party_set) == (u2 in party_set), f"buddy {g.buddy_id.value} split across parties"
