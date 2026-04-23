@@ -16,12 +16,15 @@ void main() {
     addTearDown(container.dispose);
 
     final currentUserId = container.read(currentUserIdProvider);
-    final repository = container.read(profileRepositoryProvider);
-    final profile = await repository.getUserProfile(
+    final historyRepository = container.read(historyRepositoryProvider);
+    final profileRepository = container.read(profileRepositoryProvider);
+    final histories = await historyRepository.listHistorySummaries();
+    final profile = await profileRepository.getUserProfile(
       userId: MockAppData.currentUserId,
     );
 
     expect(currentUserId, MockAppData.currentUserId);
+    expect(histories, isNotEmpty);
     expect(profile.isLoginUser, isTrue);
   });
 }

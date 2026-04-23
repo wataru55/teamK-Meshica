@@ -1,4 +1,5 @@
 import 'package:hooks_riverpod/misc.dart';
+import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/profile_repository_impl.dart';
 import 'package:meshica_mobile_app/data/service/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
@@ -10,6 +11,11 @@ Future<List<Override>> createProdOverrides() async {
 
   return [
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+    historyRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(historyApiServiceProvider);
+
+      return HistoryRepositoryImpl(apiService);
+    }),
     profileRepositoryProvider.overrideWith((ref) {
       final apiService = ref.watch(profileApiServiceProvider);
 
