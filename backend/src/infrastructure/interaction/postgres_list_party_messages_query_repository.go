@@ -1,0 +1,118 @@
+package interaction
+
+import (
+	"context"
+	"database/sql"
+
+	"github.com/jmoiron/sqlx"
+
+	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
+)
+
+type PostgresListPartyMessagesQueryRepository struct {
+	db *sqlx.DB
+}
+
+type listPartyMessagesRow struct {
+	ID              string         `db:"id"`
+	PartyID         string         `db:"party_id"`
+	SenderID        string         `db:"sender_id"`
+	Content         sql.NullString `db:"content"`
+	CreatedAtUnixMs int64          `db:"created_at_unix_ms"`
+	UpdatedAtUnixMs int64          `db:"updated_at_unix_ms"`
+}
+
+func NewPostgresListPartyMessagesQueryRepository(db *sqlx.DB) *PostgresListPartyMessagesQueryRepository {
+	return &PostgresListPartyMessagesQueryRepository{db: db}
+}
+
+func (r *PostgresListPartyMessagesQueryRepository) ListLatestPartyMessages(
+	ctx context.Context,
+	partyID interactionmodel.PartyID,
+	limit int32,
+) ([]*interactionmodel.Message, error) {
+	const query = `
+SELECT
+	m.id,
+	m.party_id,
+	m.sender_id,
+	m.content,
+	CAST(EXTRACT(EPOCH FROM m.created_at) * 1000 AS BIGINT) AS created_at_unix_ms,
+	CAST(EXTRACT(EPOCH FROM m.updated_at) * 1000 AS BIGINT) AS updated_at_unix_ms
+FROM messages AS m
+WHERE m.party_id = $1
+ORDER BY m.created_at DESC, m.id DESC
+LIMIT $2
+`
+
+	return r.listByQuery(ctx, query, partyID.Value(), limit)
+}
+
+func (r *PostgresListPartyMessagesQueryRepository) ListPartyMessagesBefore(
+	ctx context.Context,
+	partyID interactionmodel.PartyID,
+	beforeMessageID interactionmodel.MessageID,
+	limit int32,
+) ([]*interactionmodel.Message, error) {
+	const query = `
+SELECT
+	m.id,
+	m.party_id,
+	m.sender_id,
+	m.content,
+	CAST(EXTRACT(EPOCH FROM m.created_at) * 1000 AS BIGINT) AS created_at_unix_ms,
+	CAST(EXTRACT(EPOCH FROM m.updated_at) * 1000 AS BIGINT) AS updated_at_unix_ms
+FROM messages AS m
+WHERE m.party_id = $1
+  AND (m.created_at, m.id) < (
+    SELECT created_at, id
+    FROM messages
+    WHERE id = $2
+  )
+ORDER BY m.created_at DESC, m.id DESC
+LIMIT $3
+`
+
+	return r.listByQuery(ctx, query, partyID.Value(), beforeMessageID.Value(), limit)
+}
+
+func (r *PostgresListPartyMessagesQueryRepository) listByQuery(
+	ctx context.Context,
+	query string,
+	args ...any,
+) ([]*interactionmodel.Message, error) {
+	var rows []listPartyMessagesRow
+	if err := r.db.SelectContext(ctx, &rows, query, args...); err != nil {
+		return nil, err
+	}
+
+	messages := make([]*interactionmodel.Message, 0, len(rows))
+	for _, row := range rows {
+		message, err := row.toDomain()
+		if err != nil {
+			return nil, err
+		}
+		messages = append(messages, message)
+	}
+	return messages, nil
+}
+
+func (r listPartyMessagesRow) toDomain() (*interactionmodel.Message, error) {
+	var content *interactionmodel.MessageContent
+	if r.Content.Valid {
+		value, err := interactionmodel.NewMessageContent(r.Content.String)
+		if err != nil {
+			return nil, err
+		}
+		content = &value
+	}
+
+	return interactionmodel.NewMessage(
+		interactionmodel.NewMessageID(r.ID),
+		interactionmodel.NewPartyID(r.PartyID),
+		interactionmodel.NewUserID(r.SenderID),
+		content,
+		r.CreatedAtUnixMs,
+		r.UpdatedAtUnixMs,
+	), nil
+}

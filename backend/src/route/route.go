@@ -2,14 +2,18 @@ package route
 
 import (
 	"os"
+	"time"
 
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1/communityv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/hello/v1/hellov1connect"
+	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1/interactionv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1/matchmakingv1connect"
 	communityrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/repository"
+	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler"
 	authinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/auth"
 	communityinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/community"
+	interactioninfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/interaction"
 	matchmakinginfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/matchmaking"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 	"github.com/jmoiron/sqlx"
@@ -60,5 +64,64 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	)
 	matchmakingPath, matchmakingConnectHandler := matchmakingv1connect.NewMatchmakingServiceHandler(matchmakingHandler)
 	e.Any(matchmakingPath+"*", echo.WrapHandler(matchmakingConnectHandler))
+
+	// Interaction Service
+	partyRepository := interactioninfra.NewPostgresPartyRepository(db)
+	listPartiesQueryRepository := interactioninfra.NewPostgresListPartiesQueryRepository(db)
+	listPartiesUseCase := usecase.NewListPartiesUseCase(listPartiesQueryRepository)
+	listPartyMessagesQueryRepository := interactioninfra.NewPostgresListPartyMessagesQueryRepository(db)
+	listPartyMessagesService, err := interactionservice.NewListPartyMessagesService(
+		partyRepository,
+		listPartyMessagesQueryRepository,
+	)
+	if err != nil {
+		panic(err)
+	}
+	listPartyMessagesUseCase, err := usecase.NewListPartyMessagesUseCase(listPartyMessagesService)
+	if err != nil {
+		panic(err)
+	}
+	listPartyParticipantsQueryRepository := interactioninfra.NewPostgresListPartyParticipantsQueryRepository(db)
+	listPartyParticipantsService, err := interactionservice.NewListPartyParticipantsService(
+		partyRepository,
+		listPartyParticipantsQueryRepository,
+	)
+	if err != nil {
+		panic(err)
+	}
+	listPartyParticipantsUseCase, err := usecase.NewListPartyParticipantsUseCase(listPartyParticipantsService)
+	if err != nil {
+		panic(err)
+	}
+	messageRepository := interactioninfra.NewPostgresMessageRepository(db)
+	sendMessageService, err := interactionservice.NewSendMessageService(partyRepository)
+	if err != nil {
+		panic(err)
+	}
+	sendPartyMessageUseCase, err := usecase.NewSendPartyMessageUseCase(
+		sendMessageService,
+		messageRepository,
+		interactioninfra.NewMessageIDGenerator(),
+	)
+	if err != nil {
+		panic(err)
+	}
+	subscribeMyMessageEventsUseCase, err := usecase.NewSubscribeMyMessageEventsUseCase(
+		listPartiesUseCase,
+		2*time.Second,
+	)
+	if err != nil {
+		panic(err)
+	}
+	interactionHandler := handler.NewInteractionHandler(
+		listPartiesUseCase,
+		listPartyMessagesUseCase,
+		listPartyParticipantsUseCase,
+		sendPartyMessageUseCase,
+		subscribeMyMessageEventsUseCase,
+		loginUserIDResolver,
+	)
+	interactionPath, interactionConnectHandler := interactionv1connect.NewInteractionServiceHandler(interactionHandler)
+	e.Any(interactionPath+"*", echo.WrapHandler(interactionConnectHandler))
 
 }

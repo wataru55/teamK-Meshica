@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+@user1Id = 33333333-3333-3333-3333-333333333331
+@party1Id = 22222222-2222-2222-2222-222222222221
+@beforeMessageId = 44444444-4444-4444-4444-444444444444
+
+// signed with:
+// BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
+// BEARER_TOKEN_ISSUER=meshica-backend
+// BEARER_TOKEN_AUDIENCE=meshica-mobile
+// sub={{user1Id}}
+@user1BearerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZXNoaWNhLWJhY2tlbmQiLCJhdWQiOlsibWVzaGljYS1tb2JpbGUiXSwic3ViIjoiMzMzMzMzMzMtMzMzMy0zMzMzLTMzMzMtMzMzMzMzMzMzMzMxIn0.t3xRD2zteFllVkeyteG8FM5_FxG_IaMvCwl7gMGgu1A
+
+### ListPartyMessages Local latest
+POST {{baseUrl}}/public.interaction.v1.InteractionService/ListPartyMessages
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "party_id": "{{party1Id}}",
+  "limit": 20
+}
+
+### ListPartyMessages Local before_message_id
+POST {{baseUrl}}/public.interaction.v1.InteractionService/ListPartyMessages
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "party_id": "{{party1Id}}",
+  "limit": 20,
+  "before_message_id": "{{beforeMessageId}}"
+}
+
+### ListPartyMessages Dev latest
+POST {{devBaseUrl}}/public.interaction.v1.InteractionService/ListPartyMessages
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "party_id": "{{party1Id}}",
+  "limit": 20
+}

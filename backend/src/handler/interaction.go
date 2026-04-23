@@ -1,0 +1,265 @@
+package handler
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"strings"
+
+	"connectrpc.com/connect"
+	interactionv1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1"
+	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1/interactionv1connect"
+	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
+	interactionrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/repository"
+	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+)
+
+type InteractionHandler struct {
+	interactionv1connect.UnimplementedInteractionServiceHandler
+	listPartiesUseCase              usecase.ListPartiesUseCase
+	listPartyMessagesUseCase        usecase.ListPartyMessagesUseCase
+	listPartyParticipantsUseCase    usecase.ListPartyParticipantsUseCase
+	sendPartyMessageUseCase         usecase.SendPartyMessageUseCase
+	subscribeMyMessageEventsUseCase usecase.SubscribeMyMessageEventsUseCase
+	loginUserIDResolver             LoginUserIDResolver
+}
+
+func NewInteractionHandler(
+	listPartiesUseCase usecase.ListPartiesUseCase,
+	listPartyMessagesUseCase usecase.ListPartyMessagesUseCase,
+	listPartyParticipantsUseCase usecase.ListPartyParticipantsUseCase,
+	sendPartyMessageUseCase usecase.SendPartyMessageUseCase,
+	subscribeMyMessageEventsUseCase usecase.SubscribeMyMessageEventsUseCase,
+	loginUserIDResolver LoginUserIDResolver,
+) *InteractionHandler {
+	return &InteractionHandler{
+		listPartiesUseCase:              listPartiesUseCase,
+		listPartyMessagesUseCase:        listPartyMessagesUseCase,
+		listPartyParticipantsUseCase:    listPartyParticipantsUseCase,
+		sendPartyMessageUseCase:         sendPartyMessageUseCase,
+		subscribeMyMessageEventsUseCase: subscribeMyMessageEventsUseCase,
+		loginUserIDResolver:             loginUserIDResolver,
+	}
+}
+
+func (h *InteractionHandler) ListParties(
+	ctx context.Context,
+	req *connect.Request[interactionv1.ListPartiesRequest],
+) (*connect.Response[interactionv1.ListPartiesResponse], error) {
+	userID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return nil, err
+	}
+
+	summaries, err := h.listPartiesUseCase.Execute(ctx, usecase.ListPartiesInput{
+		UserID: userID,
+	})
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	return connect.NewResponse(&interactionv1.ListPartiesResponse{
+		Parties: newPartySummaryResponses(summaries),
+	}), nil
+}
+
+func (h *InteractionHandler) ListPartyMessages(
+	ctx context.Context,
+	req *connect.Request[interactionv1.ListPartyMessagesRequest],
+) (*connect.Response[interactionv1.ListPartyMessagesResponse], error) {
+	userID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return nil, err
+	}
+
+	if strings.TrimSpace(req.Msg.GetPartyId()) == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("party_id is required"))
+	}
+
+	var beforeMessageID *interactionmodel.MessageID
+	if req.Msg.BeforeMessageId != nil {
+		value := interactionmodel.NewMessageID(req.Msg.GetBeforeMessageId())
+		beforeMessageID = &value
+	}
+
+	messages, err := h.listPartyMessagesUseCase.Execute(ctx, usecase.ListPartyMessagesInput{
+		UserID:          userID,
+		PartyID:         interactionmodel.NewPartyID(req.Msg.GetPartyId()),
+		Limit:           req.Msg.GetLimit(),
+		BeforeMessageID: beforeMessageID,
+	})
+	if err != nil {
+		if errors.Is(err, interactionmodel.ErrUserNotInParty) {
+			return nil, connect.NewError(connect.CodePermissionDenied, err)
+		}
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	return connect.NewResponse(&interactionv1.ListPartyMessagesResponse{
+		Messages: newMessageResponses(messages),
+	}), nil
+}
+
+func (h *InteractionHandler) ListPartyParticipants(
+	ctx context.Context,
+	req *connect.Request[interactionv1.ListPartyParticipantsRequest],
+) (*connect.Response[interactionv1.ListPartyParticipantsResponse], error) {
+	userID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return nil, err
+	}
+
+	if strings.TrimSpace(req.Msg.GetPartyId()) == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("party_id is required"))
+	}
+
+	users, err := h.listPartyParticipantsUseCase.Execute(ctx, usecase.ListPartyParticipantsInput{
+		UserID:  userID,
+		PartyID: interactionmodel.NewPartyID(req.Msg.GetPartyId()),
+	})
+	if err != nil {
+		if errors.Is(err, interactionmodel.ErrUserNotInParty) {
+			return nil, connect.NewError(connect.CodePermissionDenied, err)
+		}
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	return connect.NewResponse(&interactionv1.ListPartyParticipantsResponse{
+		Users: newUserResponses(users),
+	}), nil
+}
+
+func (h *InteractionHandler) SendPartyMessage(
+	ctx context.Context,
+	req *connect.Request[interactionv1.SendPartyMessageRequest],
+) (*connect.Response[interactionv1.SendPartyMessageResponse], error) {
+	userID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return nil, err
+	}
+
+	if strings.TrimSpace(req.Msg.GetPartyId()) == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("party_id is required"))
+	}
+
+	contentValue := strings.TrimSpace(req.Msg.GetContent())
+	if contentValue == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("content is required"))
+	}
+
+	content, err := interactionmodel.NewMessageContent(contentValue)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+
+	message, err := h.sendPartyMessageUseCase.Execute(ctx, usecase.SendPartyMessageInput{
+		PartyID:  interactionmodel.NewPartyID(req.Msg.GetPartyId()),
+		SenderID: userID,
+		Content:  &content,
+	})
+	if err != nil {
+		if errors.Is(err, interactionmodel.ErrUserNotInParty) {
+			return nil, connect.NewError(connect.CodePermissionDenied, err)
+		}
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	return connect.NewResponse(&interactionv1.SendPartyMessageResponse{
+		Message: newMessageResponse(message),
+	}), nil
+}
+
+func (h *InteractionHandler) SubscribeMyMessageEvents(
+	ctx context.Context,
+	req *connect.Request[interactionv1.SubscribeMyMessageEventsRequest],
+	stream *connect.ServerStream[interactionv1.PartyMessageEvent],
+) error {
+	userID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return err
+	}
+
+	err = h.subscribeMyMessageEventsUseCase.Execute(ctx, userID, func(message *interactionmodel.Message) error {
+		return stream.Send(&interactionv1.PartyMessageEvent{
+			Message: newMessageResponse(message),
+		})
+	})
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	return nil
+}
+
+func (h *InteractionHandler) resolveLoginUserID(header http.Header) (interactionmodel.UserID, error) {
+	loginUserID, err := h.loginUserIDResolver.Resolve(header)
+	if err != nil {
+		return interactionmodel.UserID{}, connect.NewError(connect.CodeUnauthenticated, err)
+	}
+	if strings.TrimSpace(loginUserID) == "" {
+		return interactionmodel.UserID{}, connect.NewError(connect.CodeUnauthenticated, errors.New("login user id is required"))
+	}
+	return interactionmodel.NewUserID(loginUserID), nil
+}
+
+func newPartySummaryResponses(summaries []interactionrepository.ListPartiesSummary) []*interactionv1.PartySummary {
+	responses := make([]*interactionv1.PartySummary, 0, len(summaries))
+	for _, summary := range summaries {
+		responses = append(responses, &interactionv1.PartySummary{
+			Party:       newPartyResponse(summary.Party),
+			LastMessage: newMessageResponse(summary.LastMessage),
+		})
+	}
+	return responses
+}
+
+func newPartyResponse(party *interactionmodel.Party) *interactionv1.Party {
+	if party == nil {
+		return nil
+	}
+	return &interactionv1.Party{
+		Id:              party.ID().Value(),
+		CreatedAtUnixMs: party.CreatedAtUnixMs(),
+		UpdatedAtUnixMs: party.UpdatedAtUnixMs(),
+	}
+}
+
+func newMessageResponse(message *interactionmodel.Message) *interactionv1.Message {
+	if message == nil {
+		return nil
+	}
+
+	response := &interactionv1.Message{
+		Id:              message.ID().Value(),
+		PartyId:         message.PartyID().Value(),
+		SenderId:        message.SenderID().Value(),
+		CreatedAtUnixMs: message.CreatedAtUnixMs(),
+		UpdatedAtUnixMs: message.UpdatedAtUnixMs(),
+	}
+	if message.Content() != nil {
+		response.Content = message.Content().Value()
+	}
+	return response
+}
+
+func newMessageResponses(messages []*interactionmodel.Message) []*interactionv1.Message {
+	responses := make([]*interactionv1.Message, 0, len(messages))
+	for _, message := range messages {
+		responses = append(responses, newMessageResponse(message))
+	}
+	return responses
+}
+
+func newUserResponses(users []interactionmodel.User) []*interactionv1.User {
+	responses := make([]*interactionv1.User, 0, len(users))
+	for _, user := range users {
+		response := &interactionv1.User{
+			Id:   user.ID().Value(),
+			Name: user.Name().Value(),
+		}
+		if user.AvatarPath() != nil {
+			response.AvatarPath = user.AvatarPath().Value()
+		}
+		responses = append(responses, response)
+	}
+	return responses
+}

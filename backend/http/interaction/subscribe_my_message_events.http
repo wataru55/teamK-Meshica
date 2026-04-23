@@ -1,0 +1,29 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+@user1Id = 33333333-3333-3333-3333-333333333331
+
+// signed with:
+// BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
+// BEARER_TOKEN_ISSUER=meshica-backend
+// BEARER_TOKEN_AUDIENCE=meshica-mobile
+// sub={{user1Id}}
+@user1BearerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZXNoaWNhLWJhY2tlbmQiLCJhdWQiOlsibWVzaGljYS1tb2JpbGUiXSwic3ViIjoiMzMzMzMzMzMtMzMzMy0zMzMzLTMzMzMtMzMzMzMzMzMzMzMxIn0.t3xRD2zteFllVkeyteG8FM5_FxG_IaMvCwl7gMGgu1A
+
+### SubscribeMyMessageEvents Local
+# Connect の server stream。`.http` での継続購読には向かないので、
+# generated client か curl / grpcurl 系のストリーミング可能なクライアントで確認する。
+POST {{baseUrl}}/public.interaction.v1.InteractionService/SubscribeMyMessageEvents
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{}
+
+### SubscribeMyMessageEvents Dev
+POST {{devBaseUrl}}/public.interaction.v1.InteractionService/SubscribeMyMessageEvents
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{}
