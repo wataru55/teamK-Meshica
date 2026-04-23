@@ -317,7 +317,7 @@ __marimo__/
 # src/generated/
 # Ruff cache
 .ruff_cache/
-<<<<<<< HEAD
+
 # R&D generated artifacts (synthetic dataset, eval reports) — regenerated via scripts
 data/synthetic/
 reports/

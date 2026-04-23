@@ -6,6 +6,7 @@ import grpc
 from generated.internal.matchmaking.v1 import matching_pb2
 from generated.internal.matchmaking.v1.matching_pb2_grpc import MatchmakingServiceServicer
 from matching.application.create_matches_use_case import CreateMatchesUseCase
+from matching.interface.mapper import to_buddy_groups
 from matching.interface.mapper import to_response
 from matching.interface.mapper import to_user_ids
 
@@ -21,9 +22,10 @@ class MatchingServicer(MatchmakingServiceServicer):
     ) -> matching_pb2.CreateMatchesResponse:
         try:
             user_ids = to_user_ids(request)
+            buddy_groups = to_buddy_groups(request)
             as_of = datetime.now(tz=UTC)
-            parties, unmatched = self._use_case.execute(user_ids, as_of)
-            return to_response(parties, unmatched)
+            result = self._use_case.execute(user_ids, as_of, buddy_groups)
+            return to_response(result)
         except Exception:
             context.set_code(grpc.StatusCode.INTERNAL)
             context.set_details("Internal server error")
