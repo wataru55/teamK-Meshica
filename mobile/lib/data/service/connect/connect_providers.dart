@@ -1,13 +1,12 @@
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:connectrpc/protobuf.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/config/app_config.dart';
 import 'package:meshica_mobile_app/data/service/connect/interceptors.dart';
 import 'package:meshica_mobile_app/data/service/connect/transport.dart';
 
-const _connectDefaultHeaders = <String, String>{
-  'content-type': 'application/json',
-};
+const _meshicaClientTypeHeaderName = 'x-meshica-client-type';
 
 // TODO(miura): tokenの仕様が決まってないのでここに仮置き
 final connectAuthTokenProvider = Provider<String?>((ref) {
@@ -41,7 +40,10 @@ final connectUnaryTransportProvider = Provider<connect.Transport>((ref) {
     baseUrl: AppConfig.apiBaseUrl,
     httpClient: httpClient,
     codec: const JsonCodec(),
-    interceptors: _createConnectInterceptors(bearerToken: bearerToken),
+    interceptors: _createConnectInterceptors(
+      bearerToken: bearerToken,
+      clientType: resolveConnectClientType(defaultTargetPlatform),
+    ),
   );
 });
 
@@ -56,17 +58,39 @@ final connectStreamingTransportProvider = Provider<connect.Transport>((ref) {
     baseUrl: AppConfig.apiBaseUrl,
     httpClient: httpClient,
     codec: const JsonCodec(),
-    interceptors: _createConnectInterceptors(bearerToken: bearerToken),
+    interceptors: _createConnectInterceptors(
+      bearerToken: bearerToken,
+      clientType: resolveConnectClientType(defaultTargetPlatform),
+    ),
   );
 });
 
+/// Flutter の target platform を Meshica API に送るクライアント種別へ変換します。
+String? resolveConnectClientType(TargetPlatform targetPlatform) {
+  return switch (targetPlatform) {
+    TargetPlatform.iOS => 'ios',
+    TargetPlatform.android => 'android',
+    _ => null,
+  };
+}
+
+/// Connect RPC に共通付与する header を作ります。
+Map<String, String> createConnectDefaultHeaders({required String? clientType}) {
+  return <String, String>{
+    'content-type': 'application/json',
+    if (clientType != null && clientType.isNotEmpty)
+      _meshicaClientTypeHeaderName: clientType,
+  };
+}
+
 List<connect.Interceptor> _createConnectInterceptors({
   required String? bearerToken,
+  required String? clientType,
 }) {
   return [
     createLoggingInterceptor(),
     createDefaultHeadersInterceptor(
-      defaultHeaders: _connectDefaultHeaders,
+      defaultHeaders: createConnectDefaultHeaders(clientType: clientType),
       bearerToken: bearerToken,
     ),
   ];
