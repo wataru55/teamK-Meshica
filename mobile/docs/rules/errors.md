@@ -21,6 +21,7 @@ AppException サブクラス一覧と Connect code 対応表は `../reference/ex
 - 変換できない未知例外は生で throw せず `UnknownDomainException` などにラップする（SDK 例外を Domain に漏らさない）。
 - 共通変換は `lib/data/repository_impl/repository_exception_mapper.dart` の `mapRepositoryException` を使う。
 - `connect.ConnectException` は `Code` ごとに `AppException` サブクラスへ変換する。詳細な対応表は `../reference/exception_types.md`。
+- 元のスタックトレースは throw 時の第 2 引数ではなく、`AppException.stackTrace` に保持する。
 - `http2.TransportException`（`TransportConnectionException` / `StreamTransportException` を含む）および、それらを `cause` に持つ `ConnectException(Code.unknown)` は接続レイヤの失敗として `NetworkException` に分類する。HTTP/2 の `errorCode` や CloudFront / ALB の RST_STREAM 起因を `UnknownDomainException` に潰さない。
 - Repository では `on Exception catch (e, st)` で受け、`Error.throwWithStackTrace(mapRepositoryException(e, st), st)` で再 throw する。
 
@@ -74,7 +75,7 @@ Future<UserProfile> fetchUserProfile() async {
     final response = await _client.fetchUserProfile(FetchUserProfileRequest());
     return response.toDomain();
   } on Exception catch (e, st) {
-    Error.throwWithStackTrace(mapRepositoryException(e, st), st);
+    throw mapRepositoryException(e, st);
   }
 }
 ```

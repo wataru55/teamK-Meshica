@@ -27,8 +27,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 - `../../../docs/RELIABILITY.md`
 - `../reference/DESIGN.md`
 - `../../../proto/public/interaction/v1/interaction.proto`
-- `../../lib/pages/history_page.dart`
-- `../../lib/presentation/components/loading_overlay.dart`
+- `../../lib/presentation/pages/history/ui/history_page.dart`
 - `../../lib/data/service/connect/generated/public/interaction/v1/interaction.pb.dart`
 - `../../lib/data/service/connect/generated/public/interaction/v1/interaction.connect.client.dart`
 - `../../lib/data/service/connect/generated/public/interaction/v1/interaction.connect.spec.dart`
@@ -37,6 +36,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 
 - `HistoryPage` 表示時の `ListParties` 実行
 - 履歴一覧の loading / success / empty / error 状態
+- `success` / `empty` 状態での pull-to-refresh 再取得
 - 履歴セルでの作成日時、最新メッセージ、最新メッセージ送信日時の描画
 - 履歴セル押下によるチャット画面への遷移
 
@@ -56,6 +56,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 5. ユーザーが任意のセルを押す
 6. `party.id` を使って対象チャット画面へ遷移する
 7. データが 0 件なら empty、取得失敗なら error を表示し、再試行できるようにする
+8. `success` / `empty` 状態では、一覧領域を下方向へ引くと `ListParties` を再実行できる
 
 ## 8. 画面・状態
 
@@ -63,8 +64,8 @@ mobile 観点で履歴画面を定義するドキュメントです。
 
 - `loading`
   - 画面表示直後に `ListParties` 実行中であることが分かる状態を表示する
-  - ローディング表示には共通コンポーネント `LoadingOverlay`（`mobile/lib/presentation/components/loading_overlay.dart`）を用いる
-  - `HistoryPage` の主要コンテンツを `LoadingOverlay` で包み、読み込み中は入力をブロックする
+  - `HistoryPage` の一覧領域内中央にローディングインジケーターを表示する
+  - ローディング中も画面全体のレイアウトは維持し、入力ブロック用の overlay は使わない
   - 履歴セルはまだ描画しない
 - `success`
   - `Repository` が返す履歴一覧 DomainModel を一覧として描画する
@@ -78,15 +79,18 @@ mobile 観点で履歴画面を定義するドキュメントです。
   - `last_message` が存在しない party では、最新メッセージ送信日時は表示しない
   - 日付バッジの月 / 日表示、および最新メッセージ日時の表示文言への整形は mobile 側で行う
   - 最新メッセージ日時は、当日なら `今日`、前日なら `昨日`、それ以外は日付で表示する
+  - 一覧を下方向へ引くと `ListParties` を再実行できる
 - `empty`
   - `parties` が 0 件のときは、履歴がまだないことが分かる empty 表示を出す
   - empty 時は、履歴が空であることが分かる簡単な UI を表示する
   - empty 専用 CTA は置かない
   - エラー表示とは分ける
+  - empty 表示中も下方向へ引くことで `ListParties` を再実行できる
 - `error`
   - 通信失敗や想定外レスポンス時はエラーダイアログを表示する
   - ダイアログには `ListParties` を再実行する再試行ボタンを表示する
   - エラー発生時も履歴画面のレイアウト自体は維持する
+  - error UI はモーダルではなく、`HistoryPage` の一覧領域内中央に `AlertDialogSheet.error` を表示する
 
 ## 9. UI 仕様
 
@@ -96,14 +100,16 @@ mobile 観点で履歴画面を定義するドキュメントです。
   - 最新メッセージ本文
   - 最新メッセージ送信日時
   - 右端の遷移シェブロン
-- セル全体をタップ領域とし、`GroupChatRoute(partyId: party.id)` でチャット画面へ遷移する
+- セル全体をタップ領域とし、`GroupChatRoute(groupId: party.id)` でチャット画面へ遷移する
 - ラストメッセージ本文は 1 行で省略表示する
 - `last_message` が存在しない場合、本文欄には `チャットを開始しましょう！` を表示する
 - `created_at_unix_ms` と `updated_at_unix_ms` は Unix milliseconds として受け取り、端末ローカル時刻で表示用文字列へ整形する
 - 最新メッセージ送信日時の表示は `今日` / `昨日` / 日付 の 3 パターンに限定する
+- 画面上部のフィルターチップは見た目だけ残し、MVP では表示切り替え機能を持たせない
 - empty 時は、履歴が空であることが分かる簡単な文言のみを表示する
 - empty 専用 CTA は表示しない
 - error 時は、エラーダイアログと再試行ボタンを表示する
+- `success` / `empty` 状態では、一覧領域に pull-to-refresh を提供する
 
 ## 10. backend への依存
 
@@ -132,6 +138,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 
 - 現在の static な `_historyItems` は API レスポンス由来の DomainModel / PageState へ置き換える
 - `HistoryPage` は Appear 時に 1 度だけ `listParties` を呼ぶライフサイクルを持つ
+- Appear 後は `success` / `empty` 状態で pull-to-refresh による再取得を許可する
 - generated protobuf 型は `data` 層に閉じ込め、Presentation から直接参照しない
 - proto 契約から DomainModel へ変換する責務は Repository / Mapper 層へ寄せる
 - TODO: 履歴一覧の取得は、`limit` を追加するだけでは解決しない。最後のメッセージが新しい順でソートされた後に新規メッセージが来ると順序がずれるため、ページング方式と並び順整合の扱いを backend / mobile で再設計する
@@ -163,11 +170,11 @@ mobile 観点で履歴画面を定義するドキュメントです。
 - empty 時に履歴が空であることが分かる簡単な UI が表示される
 - API 失敗時にエラーダイアログと再試行ボタンが表示される
 - 再試行ボタン押下で `ListParties` が再実行される
+- `success` / `empty` 状態で pull-to-refresh により `ListParties` が再実行される
 
 ## 13. 今回やらないこと
 
 - 履歴一覧のページネーション
-- `success` / `empty` 状態での pull-to-refresh
 - 未読件数表示
 - 参加者一覧や参加者アバターの表示
 - `SubscribePartyMessages` を使った履歴一覧のリアルタイム更新

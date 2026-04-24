@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:http2/transport.dart' as http2;
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
@@ -5,14 +7,19 @@ import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 /// Repository 境界で捕捉した例外をアプリ内共通例外へ変換します。
 ///
 /// Repository 実装では `on Exception catch` からこの関数を呼び、
-/// 元のスタックトレースを保つために `Error.throwWithStackTrace` で
-/// 再 throw します。
+/// 戻り値の [AppException.stackTrace] に元のスタックトレースを保持したまま
+/// throw します。
 AppException mapRepositoryException(
   Exception exception,
   StackTrace stackTrace,
 ) {
   return switch (exception) {
     final AppException appException => appException,
+    final SocketException socketException => NetworkException(
+      message: _resolveSocketExceptionMessage(socketException),
+      cause: socketException,
+      stackTrace: stackTrace,
+    ),
     final connect.ConnectException connectException => _mapConnectException(
       connectException,
       stackTrace,
@@ -117,6 +124,11 @@ String? _resolveTransportMessage(http2.TransportException exception) {
 }
 
 String _resolveMessage(connect.ConnectException exception) {
+  final message = exception.message.trim();
+  return message.isNotEmpty ? message : exception.toString();
+}
+
+String _resolveSocketExceptionMessage(SocketException exception) {
   final message = exception.message.trim();
   return message.isNotEmpty ? message : exception.toString();
 }

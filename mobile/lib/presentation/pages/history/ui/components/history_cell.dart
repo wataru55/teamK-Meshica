@@ -4,29 +4,27 @@ import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/presentation/components/app_chevron.dart';
 
 /// 履歴セル描画に必要な表示用データをまとめたモデルです。
-class HistoryItem {
-  const HistoryItem({
-    required this.groupId,
+class HistoryCellItem {
+  const HistoryCellItem({
+    required this.partyId,
     required this.monthLabel,
     required this.dayLabel,
-    required this.preview,
-    required this.lastMessageLabel,
-    required this.lastMessageTime,
+    required this.lastMessageContent,
+    this.lastMessageTimestampLabel,
   });
 
-  final String groupId;
+  final String partyId;
   final String monthLabel;
   final String dayLabel;
-  final String preview;
-  final String lastMessageLabel;
-  final String lastMessageTime;
+  final String lastMessageContent;
+  final String? lastMessageTimestampLabel;
 }
 
 /// 日付バッジと最新メッセージ概要を並べた履歴セルです。
 class HistoryCell extends StatelessWidget {
   const HistoryCell({required this.item, super.key});
 
-  final HistoryItem item;
+  final HistoryCellItem item;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +34,9 @@ class HistoryCell extends StatelessWidget {
     return Material(
       color: colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(32),
-        onTap: () => GroupChatRoute(groupId: item.groupId).push<void>(context),
+        onTap: () => GroupChatRoute(groupId: item.partyId).push<void>(context),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -55,7 +52,7 @@ class HistoryCell extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item.preview,
+                        item.lastMessageContent,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyLarge?.copyWith(
@@ -65,17 +62,19 @@ class HistoryCell extends StatelessWidget {
                           height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '最新メッセージ: ${item.lastMessageLabel} ${item.lastMessageTime}',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: colors.fieldIcon,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: 0.6,
-                          height: 1.5,
+                      if (item.lastMessageTimestampLabel != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          item.lastMessageTimestampLabel!,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: colors.fieldIcon,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.6,
+                            height: 1.5,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

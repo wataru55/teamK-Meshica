@@ -62,6 +62,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final TranslationsProfileJa profile = TranslationsProfileJa.internal(
     _root,
   );
+  late final TranslationsHistoryJa history = TranslationsHistoryJa.internal(
+    _root,
+  );
   late final TranslationsProfileEditJa profileEdit =
       TranslationsProfileEditJa.internal(_root);
   late final TranslationsPreviewJa preview = TranslationsPreviewJa.internal(
@@ -109,6 +112,9 @@ class TranslationsCommonJa {
 
   /// ja: 'プロフィールを更新しました'
   String get profileUpdated => 'プロフィールを更新しました';
+
+  late final TranslationsCommonErrorMessagesJa errorMessages =
+      TranslationsCommonErrorMessagesJa.internal(_root);
 }
 
 // Path: tabs
@@ -227,6 +233,36 @@ class TranslationsProfileJa {
   String get organization => '所属';
 }
 
+// Path: history
+class TranslationsHistoryJa {
+  TranslationsHistoryJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'マッチ履歴'
+  String get title => 'マッチ履歴';
+
+  /// ja: '参加したグループチャットを確認できます'
+  String get description => '参加したグループチャットを確認できます';
+
+  /// ja: 'まだ履歴はありません'
+  String get empty => 'まだ履歴はありません';
+
+  /// ja: 'チャットを開始しましょう！'
+  String get noMessage => 'チャットを開始しましょう！';
+
+  /// ja: '今日'
+  String get today => '今日';
+
+  /// ja: '昨日'
+  String get yesterday => '昨日';
+
+  late final TranslationsHistoryFiltersJa filters =
+      TranslationsHistoryFiltersJa.internal(_root);
+}
+
 // Path: profileEdit
 class TranslationsProfileEditJa {
   TranslationsProfileEditJa.internal(this._root);
@@ -276,6 +312,39 @@ class TranslationsPreviewJa {
       TranslationsPreviewPrimaryButtonJa.internal(_root);
   late final TranslationsPreviewProfileImageIconJa profileImageIcon =
       TranslationsPreviewProfileImageIconJa.internal(_root);
+}
+
+// Path: common.errorMessages
+class TranslationsCommonErrorMessagesJa {
+  TranslationsCommonErrorMessagesJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'ネットワーク接続を確認して、もう一度お試しください。'
+  String get network => 'ネットワーク接続を確認して、もう一度お試しください。';
+
+  /// ja: '再度ログインしてから、もう一度お試しください。'
+  String get auth => '再度ログインしてから、もう一度お試しください。';
+
+  /// ja: 'この機能を利用する権限がありません。'
+  String get permission => 'この機能を利用する権限がありません。';
+
+  /// ja: '表示しようとした情報は現在利用できません。'
+  String get notFound => '表示しようとした情報は現在利用できません。';
+
+  /// ja: '入力内容に不足または誤りがあります。'
+  String get validation => '入力内容に不足または誤りがあります。';
+
+  /// ja: '条件を確認して、もう一度お試しください。'
+  String get domain => '条件を確認して、もう一度お試しください。';
+
+  /// ja: '必要であれば、もう一度操作してください。'
+  String get requestCanceled => '必要であれば、もう一度操作してください。';
+
+  /// ja: 'しばらくしてから、もう一度お試しください。'
+  String get unknown => 'しばらくしてから、もう一度お試しください。';
 }
 
 // Path: login.validation
@@ -373,6 +442,21 @@ class TranslationsProfileMissingCurrentUserJa {
   /// ja: 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。'
   String get description =>
       'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。';
+}
+
+// Path: history.filters
+class TranslationsHistoryFiltersJa {
+  TranslationsHistoryFiltersJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '最近のチャット'
+  String get recentChats => '最近のチャット';
+
+  /// ja: '最近のグループ'
+  String get recentGroups => '最近のグループ';
 }
 
 // Path: profileEdit.sections
@@ -529,6 +613,14 @@ extension on Translations {
       'common.ok' => 'OK',
       'common.errorTitle' => 'エラー',
       'common.profileUpdated' => 'プロフィールを更新しました',
+      'common.errorMessages.network' => 'ネットワーク接続を確認して、もう一度お試しください。',
+      'common.errorMessages.auth' => '再度ログインしてから、もう一度お試しください。',
+      'common.errorMessages.permission' => 'この機能を利用する権限がありません。',
+      'common.errorMessages.notFound' => '表示しようとした情報は現在利用できません。',
+      'common.errorMessages.validation' => '入力内容に不足または誤りがあります。',
+      'common.errorMessages.domain' => '条件を確認して、もう一度お試しください。',
+      'common.errorMessages.requestCanceled' => '必要であれば、もう一度操作してください。',
+      'common.errorMessages.unknown' => 'しばらくしてから、もう一度お試しください。',
       'tabs.history' => '履歴',
       'tabs.home' => 'ホーム',
       'tabs.profile' => 'プロフィール',
@@ -561,6 +653,14 @@ extension on Translations {
       'profile.bioPlaceholder' => '自己紹介はまだ設定されていません。',
       'profile.workInfo' => '勤務情報',
       'profile.organization' => '所属',
+      'history.title' => 'マッチ履歴',
+      'history.description' => '参加したグループチャットを確認できます',
+      'history.empty' => 'まだ履歴はありません',
+      'history.noMessage' => 'チャットを開始しましょう！',
+      'history.today' => '今日',
+      'history.yesterday' => '昨日',
+      'history.filters.recentChats' => '最近のチャット',
+      'history.filters.recentGroups' => '最近のグループ',
       'profileEdit.title' => '編集',
       'profileEdit.nameRequired' => '名前を入力してください。',
       'profileEdit.avatarHint' => 'プロフィール画像は現在編集できません。',

@@ -10,7 +10,17 @@
     "cancel": "キャンセル",
     "ok": "OK",
     "errorTitle": "エラー",
-    "profileUpdated": "プロフィールを更新しました"
+    "profileUpdated": "プロフィールを更新しました",
+    "errorMessages": {
+      "network": "ネットワーク接続を確認して、もう一度お試しください。",
+      "auth": "再度ログインしてから、もう一度お試しください。",
+      "permission": "この機能を利用する権限がありません。",
+      "notFound": "表示しようとした情報は現在利用できません。",
+      "validation": "入力内容に不足または誤りがあります。",
+      "domain": "条件を確認して、もう一度お試しください。",
+      "requestCanceled": "必要であれば、もう一度操作してください。",
+      "unknown": "しばらくしてから、もう一度お試しください。"
+    }
   },
   "tabs": {
     "history": "履歴",
@@ -64,6 +74,18 @@
     "bioPlaceholder": "自己紹介はまだ設定されていません。",
     "workInfo": "勤務情報",
     "organization": "所属"
+  },
+  "history": {
+    "title": "マッチ履歴",
+    "description": "参加したグループチャットを確認できます",
+    "empty": "まだ履歴はありません",
+    "noMessage": "チャットを開始しましょう！",
+    "today": "今日",
+    "yesterday": "昨日",
+    "filters": {
+      "recentChats": "最近のチャット",
+      "recentGroups": "最近のグループ"
+    }
   },
   "profileEdit": {
     "title": "編集",

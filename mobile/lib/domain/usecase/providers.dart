@@ -5,8 +5,17 @@ import 'package:meshica_mobile_app/domain/usecase/fetch_my_activity_status_use_c
 import 'package:meshica_mobile_app/domain/usecase/fetch_overall_matching_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/get_matched_party_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/get_user_profile_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/list_history_summaries_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/start_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/update_my_profile_use_case.dart';
+
+/// 履歴一覧取得 use case の provider です。
+final listHistorySummariesUseCaseProvider =
+    Provider<ListHistorySummariesUseCase>((ref) {
+      final repository = ref.watch(historyRepositoryProvider);
+
+      return ListHistorySummariesUseCase(repository);
+    });
 
 /// マッチメイキング開始 use case の provider です。
 final startMatchmakingUseCaseProvider = Provider<StartMatchmakingUseCase>((

@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.pb.dart';
 import 'package:meshica_mobile_app/data/service/history_api_service.dart';
@@ -104,19 +108,69 @@ void main() {
   });
 
   group('異常系', () {
-    test('listHistorySummariesでApiServiceの例外をそのまま伝播する', () async {
+    test('listHistorySummariesでConnectExceptionをAppExceptionへ変換する', () async {
+      late StackTrace expectedStackTrace;
       final apiService = FakeHistoryApiService(
         listPartiesHandler: (_) async {
-          throw StateError('list failed');
+          try {
+            throw connect.ConnectException(
+              connect.Code.unavailable,
+              'list failed',
+            );
+          } on connect.ConnectException catch (_, st) {
+            expectedStackTrace = st;
+            rethrow;
+          }
         },
       );
       final repository = HistoryRepositoryImpl(apiService);
 
       await expectLater(
         repository.listHistorySummaries(),
-        throwsA(isA<StateError>()),
+        throwsA(
+          isA<NetworkException>()
+              .having(
+                (exception) => exception.message,
+                'message',
+                'list failed',
+              )
+              .having(
+                (exception) => exception.stackTrace,
+                'stackTrace',
+                same(expectedStackTrace),
+              ),
+        ),
       );
     });
+
+    test(
+      'listHistorySummariesでSocketExceptionをNetworkExceptionへ変換する',
+      () async {
+        final apiService = FakeHistoryApiService(
+          listPartiesHandler: (_) async {
+            throw const SocketException('Failed host lookup: ...');
+          },
+        );
+        final repository = HistoryRepositoryImpl(apiService);
+
+        await expectLater(
+          repository.listHistorySummaries(),
+          throwsA(
+            isA<NetworkException>()
+                .having(
+                  (exception) => exception.message,
+                  'message',
+                  'Failed host lookup: ...',
+                )
+                .having(
+                  (exception) => exception.cause,
+                  'cause',
+                  isA<SocketException>(),
+                ),
+          ),
+        );
+      },
+    );
   });
 }
 

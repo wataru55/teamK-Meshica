@@ -93,5 +93,6 @@ List<connect.Interceptor> _createConnectInterceptors({
       defaultHeaders: createConnectDefaultHeaders(clientType: clientType),
       bearerToken: bearerToken,
     ),
+    createConnectDebugLoggingInterceptor(),
   ];
 }

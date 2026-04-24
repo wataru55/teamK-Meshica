@@ -1,6 +1,7 @@
 import 'dart:developer' as dev;
 
 import 'package:connectrpc/connect.dart' as connect;
+import 'package:flutter/foundation.dart';
 
 /// リクエスト送信とレスポンス受信を `dart:developer` ログに記録する interceptor。
 ///
@@ -43,6 +44,28 @@ connect.Interceptor createLoggingInterceptor() {
           stackTrace: st,
           name: 'connect',
         );
+        rethrow;
+      }
+    };
+  };
+}
+
+/// debug 時だけ Connect request の送信内容を `debugPrint` に出力する interceptor。
+///
+/// `dart:developer` ログとは別に、手元で baseUrl / path / headers を確認したい時に使う。
+connect.Interceptor createConnectDebugLoggingInterceptor() {
+  return <I extends Object, O extends Object>(next) {
+    return (request) async {
+      if (!kDebugMode) {
+        return next(request);
+      }
+
+      _debugPrintConnectRequest(request);
+
+      try {
+        return await next(request);
+      } on Object catch (error) {
+        _debugPrintConnectFailure(request, error);
         rethrow;
       }
     };
@@ -94,4 +117,57 @@ connect.Response<I, O> _wrapResponse<I, O>(
         response.trailers,
       );
   }
+}
+
+void _debugPrintConnectRequest<I extends Object, O extends Object>(
+  connect.Request<I, O> request,
+) {
+  final uri = Uri.parse(request.url);
+  final path = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+
+  final lines = <String>[
+    'Connect request',
+    'procedure: ${request.spec.procedure}',
+    'baseUrl: ${uri.origin}',
+    'path: $path',
+    'headers:',
+    ..._formatRequestHeaders(request.headers),
+  ];
+
+  debugPrint(lines.join('\n'));
+}
+
+void _debugPrintConnectFailure<I extends Object, O extends Object>(
+  connect.Request<I, O> request,
+  Object error,
+) {
+  final lines = <String>[
+    'Connect request failed',
+    'procedure: ${request.spec.procedure}',
+    'error: $error',
+  ];
+
+  debugPrint(lines.join('\n'));
+}
+
+List<String> _formatRequestHeaders(connect.Headers headers) {
+  final groupedHeaders = <String, List<String>>{};
+
+  for (final (:name, :value) in headers.entries) {
+    groupedHeaders.putIfAbsent(name, () => <String>[]).add(value);
+  }
+
+  final names = groupedHeaders.keys.toList()..sort();
+
+  return names
+      .map((name) {
+        final values = groupedHeaders[name]!;
+        final maskedValues = switch (name) {
+          'authorization' => const <String>['***'],
+          _ => values,
+        };
+
+        return '$name: ${maskedValues.join(', ')}';
+      })
+      .toList(growable: false);
 }

@@ -9,10 +9,16 @@ void main() {
 
       final histories = await repository.listHistorySummaries();
 
-      expect(histories, hasLength(3));
+      expect(histories, hasLength(5));
       expect(
         histories.map((history) => history.partyId).toList(),
-        <String>['mock-party-1', 'mock-party-2', 'mock-party-3'],
+        <String>[
+          'group-lunch-001',
+          'group-lunch-002',
+          'group-lunch-003',
+          'group-lunch-004',
+          'group-lunch-005',
+        ],
       );
     });
 
