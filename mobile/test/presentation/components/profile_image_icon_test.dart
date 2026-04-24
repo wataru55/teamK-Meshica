@@ -33,4 +33,13 @@ void main() {
     expect(image.image, isA<NetworkImage>());
     expect((image.image as NetworkImage).url, imageUrl);
   });
+
+  testWidgets('renders fallback icon when imageUrl is omitted', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(buildTestApp(const ProfileImageIcon(size: 96)));
+
+    expect(find.byIcon(Icons.person_rounded), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+  });
 }

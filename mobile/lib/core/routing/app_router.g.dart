@@ -197,8 +197,10 @@ RouteBase get $groupChatRoute => GoRouteData.$route(
 );
 
 mixin $GroupChatRoute on GoRouteData {
-  static GroupChatRoute _fromState(GoRouterState state) =>
-      GroupChatRoute(groupId: state.pathParameters['groupId']!);
+  static GroupChatRoute _fromState(GoRouterState state) => GroupChatRoute(
+    groupId: state.pathParameters['groupId']!,
+    $extra: state.extra as List<String>?,
+  );
 
   GroupChatRoute get _self => this as GroupChatRoute;
 
@@ -207,17 +209,19 @@ mixin $GroupChatRoute on GoRouteData {
       GoRouteData.$location('/chat/${Uri.encodeComponent(_self.groupId)}');
 
   @override
-  void go(BuildContext context) => context.go(location);
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
 
   @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
 
   @override
   void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
+      context.pushReplacement(location, extra: _self.$extra);
 
   @override
-  void replace(BuildContext context) => context.replace(location);
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
 }
 
 RouteBase get $userProfileRoute => GoRouteData.$route(

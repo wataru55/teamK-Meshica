@@ -13,14 +13,14 @@ import 'package:meshica_mobile_app/i18n/strings.g.dart';
 class ProfileImageIcon extends StatelessWidget {
   const ProfileImageIcon({
     required this.size,
-    required this.imageUrl,
+    this.imageUrl,
     super.key,
   });
 
   static const _figmaReferenceSize = 120.0;
 
   final double size;
-  final String imageUrl;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -51,37 +51,9 @@ class ProfileImageIcon extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(imageInset),
           child: ClipOval(
-            child: Image.network(
-              imageUrl,
-              fit: BoxFit.cover,
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) {
-                  return child;
-                }
-
-                return ColoredBox(
-                  color: colors.surfaceMuted,
-                  child: Center(
-                    child: SizedBox.square(
-                      dimension: loadingIndicatorSize,
-                      child: CircularProgressIndicator(
-                        strokeWidth: math.max(2.0, size * 0.03),
-                        valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
-                      ),
-                    ),
-                  ),
-                );
-              },
-              errorBuilder: (context, error, stackTrace) {
-                return ColoredBox(
-                  color: colors.surfaceMuted,
-                  child: Icon(
-                    Icons.person_rounded,
-                    size: size * 0.44,
-                    color: colors.fieldIcon,
-                  ),
-                );
-              },
+            child: _buildImageContent(
+              colors: colors,
+              loadingIndicatorSize: loadingIndicatorSize,
             ),
           ),
         ),
@@ -89,8 +61,63 @@ class ProfileImageIcon extends StatelessWidget {
     );
   }
 
+  Widget _buildImageContent({
+    required AppColorTokens colors,
+    required double loadingIndicatorSize,
+  }) {
+    if (imageUrl == null || imageUrl!.isEmpty) {
+      return _FallbackAvatar(size: size);
+    }
+
+    return Image.network(
+      imageUrl!,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) {
+          return child;
+        }
+
+        return ColoredBox(
+          color: colors.surfaceMuted,
+          child: Center(
+            child: SizedBox.square(
+              dimension: loadingIndicatorSize,
+              child: CircularProgressIndicator(
+                strokeWidth: math.max(2.0, size * 0.03),
+                valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
+              ),
+            ),
+          ),
+        );
+      },
+      errorBuilder: (context, error, stackTrace) {
+        return _FallbackAvatar(size: size);
+      },
+    );
+  }
+
   double _scaleFromFigma(double value) {
     return math.max(1.0, size * (value / _figmaReferenceSize));
+  }
+}
+
+class _FallbackAvatar extends StatelessWidget {
+  const _FallbackAvatar({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return ColoredBox(
+      color: colors.surfaceMuted,
+      child: Icon(
+        Icons.person_rounded,
+        size: size * 0.44,
+        color: colors.fieldIcon,
+      ),
+    );
   }
 }
 

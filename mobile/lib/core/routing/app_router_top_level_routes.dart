@@ -14,13 +14,14 @@ class LoginRoute extends GoRouteData with $LoginRoute {
 
 @TypedGoRoute<GroupChatRoute>(path: '${AppRoutePaths.chat}/:groupId')
 class GroupChatRoute extends GoRouteData with $GroupChatRoute {
-  const GroupChatRoute({required this.groupId});
+  const GroupChatRoute({required this.groupId, this.$extra});
 
   final String groupId;
+  final List<String>? $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return ChatPage(groupId: groupId);
+    return ChatPage(groupId: groupId, participantUserIds: $extra);
   }
 }
 
