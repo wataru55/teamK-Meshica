@@ -50,6 +50,33 @@ void main() {
         ),
       );
     });
+
+    test(
+      'getMyMatchmakingStatusでUNSPECIFIEDをUnknownDomainExceptionへ変換する',
+      () async {
+        final apiService = FakeMatchmakingApiService(
+          getMyMatchmakingStatusHandler: (_) async {
+            return matchmaking_pb.GetMyMatchmakingStatusResponse(
+              status: matchmaking_pb
+                  .MatchmakingStatus
+                  .MATCHMAKING_STATUS_UNSPECIFIED,
+            );
+          },
+        );
+        final repository = MatchmakingRepositoryImpl(apiService);
+
+        await expectLater(
+          repository.getMyMatchmakingStatus(),
+          throwsA(
+            isA<UnknownDomainException>().having(
+              (e) => e.message,
+              'message',
+              'Unexpected matchmaking status: MATCHMAKING_STATUS_UNSPECIFIED',
+            ),
+          ),
+        );
+      },
+    );
   });
 }
 

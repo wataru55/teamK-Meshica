@@ -5,7 +5,4 @@ enum MatchmakingStatus {
 
   /// 現在はマッチメイキング待機中の状態です。
   waiting,
-
-  /// proto の `UNSPECIFIED` や未知値を受けた fallback 状態です。
-  unknown,
 }

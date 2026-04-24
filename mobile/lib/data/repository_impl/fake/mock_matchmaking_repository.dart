@@ -6,6 +6,9 @@ final class MockMatchmakingRepository implements MatchmakingRepository {
   @override
   Future<MatchmakingStatus> getMyMatchmakingStatus() async {
     await Future<void>.delayed(mockRepositoryLatency);
-    return MatchmakingStatus.none;
+    // throw Exception(
+    //   'MockMatchmakingRepository.getMyMatchmakingStatus is not implemented yet.',
+    // );
+    return MatchmakingStatus.waiting;
   }
 }

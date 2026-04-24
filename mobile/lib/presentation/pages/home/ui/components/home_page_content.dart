@@ -2,9 +2,15 @@ part of '../home_page.dart';
 
 /// 画面上部のコピーと待機人数バッジを表示する紹介セクションです。
 class _HeroCopy extends StatelessWidget {
-  const _HeroCopy({required this.metrics});
+  const _HeroCopy({
+    required this.metrics,
+    required this.badgeText,
+    required this.badgeStatusText,
+  });
 
   final _HomePageLayoutMetrics metrics;
+  final String badgeText;
+  final String badgeStatusText;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +55,7 @@ class _HeroCopy extends StatelessWidget {
               ),
               SizedBox(width: metrics.badgeSpacing),
               Text(
-                context.t.home.waitingCount(count: 248),
+                badgeText,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontSize: metrics.badgeFontSize,
                   letterSpacing: 0.4,
@@ -59,6 +65,16 @@ class _HeroCopy extends StatelessWidget {
             ],
           ),
         ),
+        SizedBox(height: 10 * metrics.scale),
+        Text(
+          badgeStatusText,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: metrics.badgeFontSize * 0.9,
+            height: 1.4,
+            color: colors.heading.withValues(alpha: 0.66),
+          ),
+        ),
       ],
     );
   }
@@ -66,9 +82,15 @@ class _HeroCopy extends StatelessWidget {
 
 /// バディ機能の概要と導線をまとめた補助カードです。
 class _BuddyCard extends StatelessWidget {
-  const _BuddyCard({required this.metrics});
+  const _BuddyCard({
+    required this.metrics,
+    required this.isEnabled,
+    required this.onPressed,
+  });
 
   final _HomePageLayoutMetrics metrics;
+  final bool isEnabled;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -115,11 +137,17 @@ class _BuddyCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: metrics.buddyButtonSpacing),
-          PrimaryButton.icon(
-            label: context.t.home.buddy.cta,
-            icon: Icons.people_alt_outlined,
-            height: metrics.buddyButtonHeight,
-            onPressed: () {},
+          AbsorbPointer(
+            absorbing: !isEnabled,
+            child: Opacity(
+              opacity: isEnabled ? 1 : 0.56,
+              child: PrimaryButton.icon(
+                label: context.t.home.buddy.cta,
+                icon: Icons.people_alt_outlined,
+                height: metrics.buddyButtonHeight,
+                onPressed: onPressed,
+              ),
+            ),
           ),
         ],
       ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meshica_mobile_app/di/mock_overrides.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/main_app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test_i18n.dart';
 
@@ -11,9 +13,13 @@ void main() {
   testWidgets('有効なメールアドレス入力後に shell route へ進める', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final overrides = await createMockOverrides();
+
     await tester.pumpWidget(
       buildLocalizedTestApp(
         child: const MainApp(),
+        overrides: overrides,
         addMaterialApp: false,
       ),
     );
@@ -25,7 +31,7 @@ void main() {
     );
     await tester.tap(find.text(t.common.next));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(BottomNavigationBar), findsOneWidget);
     expect(find.text(t.home.heroTitle), findsOneWidget);

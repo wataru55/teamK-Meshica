@@ -12,18 +12,26 @@ import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
 /// エラー発生時に、案内文と再試行導線をまとめて表示するビュー。
 class ErrorStateView extends StatelessWidget {
   const ErrorStateView({
-    required this.exception,
+    required this.error,
     required this.onPressed,
+    this.titleOverride,
+    this.contentOverride,
     super.key,
   });
 
-  final Exception exception;
+  final Object error;
   final AsyncCallback onPressed;
+  final String? titleOverride;
+  final String? contentOverride;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final errorCopy = _ErrorStateCopy.fromException(exception);
+    final resolvedErrorCopy = _ErrorStateCopy.fromError(error);
+    final errorCopy = _ErrorStateCopy(
+      title: titleOverride ?? resolvedErrorCopy.title,
+      content: contentOverride ?? resolvedErrorCopy.content,
+    );
 
     return ColoredBox(
       color: colors.backgroundBase,
@@ -140,8 +148,8 @@ final class _ErrorStateCopy {
     content: 'しばらくしてから、もう一度お試しください。',
   );
 
-  static _ErrorStateCopy fromException(Exception exception) {
-    return switch (exception) {
+  static _ErrorStateCopy fromError(Object error) {
+    return switch (error) {
       NetworkException _ => _network,
       AuthException _ => _auth,
       PermissionException _ => _permission,
@@ -151,6 +159,7 @@ final class _ErrorStateCopy {
       RequestCanceledException _ => _requestCanceled,
       UnknownDomainException _ => _unknown,
       AppException _ => _unknown,
+      Exception _ => _unknown,
       _ => _unknown,
     };
   }
@@ -310,7 +319,7 @@ Widget _buildPreview({
   return _ErrorStatePreviewFrame(
     deviceSize: const Size(375, 667),
     child: ErrorStateView(
-      exception: exception,
+      error: exception,
       onPressed: _previewNoop,
     ),
   );

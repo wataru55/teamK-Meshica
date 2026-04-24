@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_repository_mapper.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart'
     as matchmaking_pb;
@@ -19,14 +20,15 @@ void main() {
 
       expect(status, MatchmakingStatus.waiting);
     });
+  });
 
-    test('UNSPECIFIEDをdomainのunknownへ変換できる', () {
-      final status = matchmaking_pb
-          .MatchmakingStatus
-          .MATCHMAKING_STATUS_UNSPECIFIED
-          .toDomain();
-
-      expect(status, MatchmakingStatus.unknown);
+  group('異常系', () {
+    test('UNSPECIFIEDはdomain modelへ変換せずUnknownDomainExceptionにする', () {
+      expect(
+        () => matchmaking_pb.MatchmakingStatus.MATCHMAKING_STATUS_UNSPECIFIED
+            .toDomain(),
+        throwsA(isA<UnknownDomainException>()),
+      );
     });
   });
 }

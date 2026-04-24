@@ -29,6 +29,11 @@
   "home": {
     "heroTitle": "素敵なランチの出会いを",
     "waitingCount": "現在 {{count}} 名が待機中",
+    "loadingCount": "待機人数を確認中",
+    "loadingStatus": "ホーム情報を読み込んでいます",
+    "lastUpdated": "最終更新 {{time}}",
+    "reconnecting": "待機人数を再接続中",
+    "redirecting": "待機画面へ移動しています",
     "buddy": {
       "title": "バディ機能",
       "description": "親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。",

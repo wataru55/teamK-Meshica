@@ -4,12 +4,12 @@ import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 
 void main() {
   group('正常系', () {
-    test('モックは未参加状態を返す', () async {
+    test('モックは待機中状態を返す', () async {
       final repository = MockMatchmakingRepository();
 
       final status = await repository.getMyMatchmakingStatus();
 
-      expect(status, MatchmakingStatus.none);
+      expect(status, MatchmakingStatus.waiting);
     });
   });
 }

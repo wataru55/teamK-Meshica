@@ -22,12 +22,12 @@ void main() {
 
   Future<void> pumpErrorStateView(
     WidgetTester tester, {
-    required Exception exception,
+    required Object error,
   }) async {
     await tester.pumpWidget(
       buildTestApp(
         ErrorStateView(
-          exception: exception,
+          error: error,
           onPressed: () async {},
         ),
       ),
@@ -39,72 +39,72 @@ void main() {
   ) async {
     configureSurfaceSize(tester, size: const Size(375, 667));
 
-    final cases = <({Exception exception, String title, String content})>[
+    final cases = <({Exception error, String title, String content})>[
       (
-        exception: const NetworkException(message: 'network'),
+        error: const NetworkException(message: 'network'),
         title: '通信に失敗しました',
         content: 'ネットワーク接続を確認して、もう一度お試しください。',
       ),
       (
-        exception: const AuthException(message: 'auth'),
+        error: const AuthException(message: 'auth'),
         title: 'ログインの有効期限が切れました',
         content: '再度ログインしてから、もう一度お試しください。',
       ),
       (
-        exception: const PermissionException(message: 'permission'),
+        error: const PermissionException(message: 'permission'),
         title: 'この操作は利用できません',
         content: 'この機能を利用する権限がありません。',
       ),
       (
-        exception: const NotFoundException(message: 'not found'),
+        error: const NotFoundException(message: 'not found'),
         title: '情報が見つかりませんでした',
         content: '表示しようとした情報は現在利用できません。',
       ),
       (
-        exception: const ValidationException(message: 'validation'),
+        error: const ValidationException(message: 'validation'),
         title: '入力内容を確認してください',
         content: '入力内容に不足または誤りがあります。',
       ),
       (
-        exception: const DomainException(message: 'domain'),
+        error: const DomainException(message: 'domain'),
         title: 'この操作は完了できませんでした',
         content: '条件を確認して、もう一度お試しください。',
       ),
       (
-        exception: const RequestCanceledException(message: 'request canceled'),
+        error: const RequestCanceledException(message: 'request canceled'),
         title: '処理を中断しました',
         content: '必要であれば、もう一度操作してください。',
       ),
       (
-        exception: const UnknownDomainException(message: 'unknown'),
+        error: const UnknownDomainException(message: 'unknown'),
         title: '予期しないエラーが発生しました',
         content: 'しばらくしてから、もう一度お試しください。',
       ),
     ];
 
     for (final testCase in cases) {
-      await pumpErrorStateView(tester, exception: testCase.exception);
+      await pumpErrorStateView(tester, error: testCase.error);
 
       expect(
         find.text(testCase.title),
         findsOneWidget,
-        reason: '${testCase.exception.runtimeType} title',
+        reason: '${testCase.error.runtimeType} title',
       );
       expect(
         find.text(testCase.content),
         findsOneWidget,
-        reason: '${testCase.exception.runtimeType} content',
+        reason: '${testCase.error.runtimeType} content',
       );
       expect(find.widgetWithText(PrimaryButton, '再試行'), findsOneWidget);
     }
   });
 
-  testWidgets('falls back to unknown copy for non AppException', (
+  testWidgets('falls back to unknown copy for non Exception object', (
     WidgetTester tester,
   ) async {
     configureSurfaceSize(tester, size: const Size(375, 667));
 
-    await pumpErrorStateView(tester, exception: Exception('unexpected'));
+    await pumpErrorStateView(tester, error: 'unexpected');
 
     expect(find.text('予期しないエラーが発生しました'), findsOneWidget);
     expect(find.text('しばらくしてから、もう一度お試しください。'), findsOneWidget);
@@ -117,7 +117,7 @@ void main() {
     configureSurfaceSize(tester, size: const Size(375, 667));
     await pumpErrorStateView(
       tester,
-      exception: const NetworkException(message: 'network'),
+      error: const NetworkException(message: 'network'),
     );
 
     await tester.pump();
@@ -137,7 +137,7 @@ void main() {
     configureSurfaceSize(tester, size: const Size(402, 874));
     await pumpErrorStateView(
       tester,
-      exception: const NetworkException(message: 'network'),
+      error: const NetworkException(message: 'network'),
     );
 
     await tester.pump();

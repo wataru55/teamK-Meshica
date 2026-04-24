@@ -166,6 +166,21 @@ class TranslationsHomeJa {
   /// ja: '現在 {{count}} 名が待機中'
   String waitingCount({required Object count}) => '現在 ${count} 名が待機中';
 
+  /// ja: '待機人数を確認中'
+  String get loadingCount => '待機人数を確認中';
+
+  /// ja: 'ホーム情報を読み込んでいます'
+  String get loadingStatus => 'ホーム情報を読み込んでいます';
+
+  /// ja: '最終更新 {{time}}'
+  String lastUpdated({required Object time}) => '最終更新 ${time}';
+
+  /// ja: '待機人数を再接続中'
+  String get reconnecting => '待機人数を再接続中';
+
+  /// ja: '待機画面へ移動しています'
+  String get redirecting => '待機画面へ移動しています';
+
   late final TranslationsHomeBuddyJa buddy = TranslationsHomeBuddyJa.internal(
     _root,
   );
@@ -524,6 +539,11 @@ extension on Translations {
       'login.validation.invalidFormat' => '社員番号@cyberagent.email の形式で入力してください。',
       'home.heroTitle' => '素敵なランチの出会いを',
       'home.waitingCount' => ({required Object count}) => '現在 ${count} 名が待機中',
+      'home.loadingCount' => '待機人数を確認中',
+      'home.loadingStatus' => 'ホーム情報を読み込んでいます',
+      'home.lastUpdated' => ({required Object time}) => '最終更新 ${time}',
+      'home.reconnecting' => '待機人数を再接続中',
+      'home.redirecting' => '待機画面へ移動しています',
       'home.buddy.title' => 'バディ機能',
       'home.buddy.description' => '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。',
       'home.buddy.cta' => 'バディを組む',

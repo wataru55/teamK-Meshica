@@ -1,0 +1,315 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'home_page_state.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$HomePageState {
+
+ UserActivityStatus get activityStatus; OverallMatchingStatus get overallStatus;/// 初回表示成功後に待機人数 stream の再接続中かどうかです。
+ bool get isWaitingCountReconnecting;
+/// Create a copy of HomePageState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HomePageStateCopyWith<HomePageState> get copyWith => _$HomePageStateCopyWithImpl<HomePageState>(this as HomePageState, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomePageState&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus)&&(identical(other.overallStatus, overallStatus) || other.overallStatus == overallStatus)&&(identical(other.isWaitingCountReconnecting, isWaitingCountReconnecting) || other.isWaitingCountReconnecting == isWaitingCountReconnecting));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,activityStatus,overallStatus,isWaitingCountReconnecting);
+
+@override
+String toString() {
+  return 'HomePageState(activityStatus: $activityStatus, overallStatus: $overallStatus, isWaitingCountReconnecting: $isWaitingCountReconnecting)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $HomePageStateCopyWith<$Res>  {
+  factory $HomePageStateCopyWith(HomePageState value, $Res Function(HomePageState) _then) = _$HomePageStateCopyWithImpl;
+@useResult
+$Res call({
+ UserActivityStatus activityStatus, OverallMatchingStatus overallStatus, bool isWaitingCountReconnecting
+});
+
+
+$UserActivityStatusCopyWith<$Res> get activityStatus;$OverallMatchingStatusCopyWith<$Res> get overallStatus;
+
+}
+/// @nodoc
+class _$HomePageStateCopyWithImpl<$Res>
+    implements $HomePageStateCopyWith<$Res> {
+  _$HomePageStateCopyWithImpl(this._self, this._then);
+
+  final HomePageState _self;
+  final $Res Function(HomePageState) _then;
+
+/// Create a copy of HomePageState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? activityStatus = null,Object? overallStatus = null,Object? isWaitingCountReconnecting = null,}) {
+  return _then(_self.copyWith(
+activityStatus: null == activityStatus ? _self.activityStatus : activityStatus // ignore: cast_nullable_to_non_nullable
+as UserActivityStatus,overallStatus: null == overallStatus ? _self.overallStatus : overallStatus // ignore: cast_nullable_to_non_nullable
+as OverallMatchingStatus,isWaitingCountReconnecting: null == isWaitingCountReconnecting ? _self.isWaitingCountReconnecting : isWaitingCountReconnecting // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+/// Create a copy of HomePageState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserActivityStatusCopyWith<$Res> get activityStatus {
+  
+  return $UserActivityStatusCopyWith<$Res>(_self.activityStatus, (value) {
+    return _then(_self.copyWith(activityStatus: value));
+  });
+}/// Create a copy of HomePageState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$OverallMatchingStatusCopyWith<$Res> get overallStatus {
+  
+  return $OverallMatchingStatusCopyWith<$Res>(_self.overallStatus, (value) {
+    return _then(_self.copyWith(overallStatus: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [HomePageState].
+extension HomePageStatePatterns on HomePageState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _HomePageState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _HomePageState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _HomePageState value)  $default,){
+final _that = this;
+switch (_that) {
+case _HomePageState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _HomePageState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _HomePageState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( UserActivityStatus activityStatus,  OverallMatchingStatus overallStatus,  bool isWaitingCountReconnecting)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _HomePageState() when $default != null:
+return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountReconnecting);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( UserActivityStatus activityStatus,  OverallMatchingStatus overallStatus,  bool isWaitingCountReconnecting)  $default,) {final _that = this;
+switch (_that) {
+case _HomePageState():
+return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountReconnecting);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( UserActivityStatus activityStatus,  OverallMatchingStatus overallStatus,  bool isWaitingCountReconnecting)?  $default,) {final _that = this;
+switch (_that) {
+case _HomePageState() when $default != null:
+return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountReconnecting);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _HomePageState extends HomePageState {
+  const _HomePageState({required this.activityStatus, required this.overallStatus, this.isWaitingCountReconnecting = false}): super._();
+  
+
+@override final  UserActivityStatus activityStatus;
+@override final  OverallMatchingStatus overallStatus;
+/// 初回表示成功後に待機人数 stream の再接続中かどうかです。
+@override@JsonKey() final  bool isWaitingCountReconnecting;
+
+/// Create a copy of HomePageState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$HomePageStateCopyWith<_HomePageState> get copyWith => __$HomePageStateCopyWithImpl<_HomePageState>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomePageState&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus)&&(identical(other.overallStatus, overallStatus) || other.overallStatus == overallStatus)&&(identical(other.isWaitingCountReconnecting, isWaitingCountReconnecting) || other.isWaitingCountReconnecting == isWaitingCountReconnecting));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,activityStatus,overallStatus,isWaitingCountReconnecting);
+
+@override
+String toString() {
+  return 'HomePageState(activityStatus: $activityStatus, overallStatus: $overallStatus, isWaitingCountReconnecting: $isWaitingCountReconnecting)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$HomePageStateCopyWith<$Res> implements $HomePageStateCopyWith<$Res> {
+  factory _$HomePageStateCopyWith(_HomePageState value, $Res Function(_HomePageState) _then) = __$HomePageStateCopyWithImpl;
+@override @useResult
+$Res call({
+ UserActivityStatus activityStatus, OverallMatchingStatus overallStatus, bool isWaitingCountReconnecting
+});
+
+
+@override $UserActivityStatusCopyWith<$Res> get activityStatus;@override $OverallMatchingStatusCopyWith<$Res> get overallStatus;
+
+}
+/// @nodoc
+class __$HomePageStateCopyWithImpl<$Res>
+    implements _$HomePageStateCopyWith<$Res> {
+  __$HomePageStateCopyWithImpl(this._self, this._then);
+
+  final _HomePageState _self;
+  final $Res Function(_HomePageState) _then;
+
+/// Create a copy of HomePageState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? activityStatus = null,Object? overallStatus = null,Object? isWaitingCountReconnecting = null,}) {
+  return _then(_HomePageState(
+activityStatus: null == activityStatus ? _self.activityStatus : activityStatus // ignore: cast_nullable_to_non_nullable
+as UserActivityStatus,overallStatus: null == overallStatus ? _self.overallStatus : overallStatus // ignore: cast_nullable_to_non_nullable
+as OverallMatchingStatus,isWaitingCountReconnecting: null == isWaitingCountReconnecting ? _self.isWaitingCountReconnecting : isWaitingCountReconnecting // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+/// Create a copy of HomePageState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserActivityStatusCopyWith<$Res> get activityStatus {
+  
+  return $UserActivityStatusCopyWith<$Res>(_self.activityStatus, (value) {
+    return _then(_self.copyWith(activityStatus: value));
+  });
+}/// Create a copy of HomePageState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$OverallMatchingStatusCopyWith<$Res> get overallStatus {
+  
+  return $OverallMatchingStatusCopyWith<$Res>(_self.overallStatus, (value) {
+    return _then(_self.copyWith(overallStatus: value));
+  });
+}
+}
+
+// dart format on

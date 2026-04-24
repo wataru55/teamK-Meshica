@@ -55,7 +55,7 @@ void main() {
     expect(partyId, MockAppData.sampleGroupId);
     expect(matchedParty.participants, isNotEmpty);
     expect(profile.isLoginUser, isTrue);
-    expect(matchmakingStatus, MatchmakingStatus.none);
+    expect(matchmakingStatus, MatchmakingStatus.waiting);
     expect(
       userActivityStatus,
       const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),

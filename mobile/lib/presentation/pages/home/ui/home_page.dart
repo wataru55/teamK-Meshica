@@ -2,25 +2,65 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
+import 'package:meshica_mobile_app/presentation/components/error_state_view.dart';
 import 'package:meshica_mobile_app/presentation/components/primary_button.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/extension/home_page_state_badge_text.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_controller.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/ui/hooks/use_home_page_effects.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
 
-part 'components/home_page_layout_metrics.dart';
 part 'components/home_page_content.dart';
+part 'components/home_page_layout_metrics.dart';
 part 'components/home_page_matching_start_button.dart';
 
 /// ホーム画面全体のレイアウトと主要セクションの並びを構成するページです。
-class HomePage extends StatelessWidget {
+class HomePage extends HookConsumerWidget {
   const HomePage({super.key});
 
   static const _horizontalPadding = 24.0;
   static const _maxContentWidth = 448.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Riverpod の AsyncValue を監視し、表示内容と遷移判定の入力にする。
+    final controllerProvider = homePageControllerProvider;
+    final pageState = ref.watch(controllerProvider);
+
+    final pageData = pageState.asData?.value;
+
+    useHomePageEffects(context: context, ref: ref, pageData: pageData);
+
+    final pageContent = pageState.when(
+      loading: () => _HomeProgressState(message: context.t.home.loadingStatus),
+      error: (error, _) => ErrorStateView(
+        error: error,
+        onPressed: () async => ref.read(controllerProvider.notifier).retry(),
+      ),
+      data: (data) {
+        if (data.matchmakingStatus == MatchmakingStatus.waiting) {
+          return _HomeProgressState(message: context.t.home.redirecting);
+        }
+
+        return _HomePageContent(
+          badgeText: data.waitingCountText,
+          badgeStatusText: data.badgeStatusText,
+          // TODO(miura): バディ実装後に onPressed を実装
+          onBuddyPressed: () {},
+        );
+      },
+    );
+
+    final showsStandaloneError = pageState.hasError;
+
+    if (showsStandaloneError) {
+      return Scaffold(body: pageContent);
+    }
+
     final colors = context.appColors;
 
     return Scaffold(
@@ -43,47 +83,132 @@ class HomePage extends StatelessWidget {
                 color: colors.heroGlow.withValues(alpha: 0.14),
               ),
             ),
-            SafeArea(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final metrics = _HomePageLayoutMetrics.fromConstraints(
-                    constraints,
-                    horizontalPadding: _horizontalPadding,
-                    maxContentWidth: _maxContentWidth,
-                  );
-
-                  return Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      _horizontalPadding,
-                      metrics.topPadding,
-                      _horizontalPadding,
-                      metrics.bottomPadding,
-                    ),
-                    child: Center(
-                      child: SizedBox(
-                        width: metrics.contentWidth,
-                        height: metrics.contentHeight,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _HeroCopy(metrics: metrics),
-                            SizedBox(height: metrics.heroToCtaSpacing),
-                            Expanded(
-                              child: _MatchingStartButton(metrics: metrics),
-                            ),
-                            SizedBox(height: metrics.ctaToCardSpacing),
-                            _BuddyCard(metrics: metrics),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+            SafeArea(child: pageContent),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _HomeProgressState extends StatelessWidget {
+  const _HomeProgressState({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.backgroundTop.withValues(alpha: 0.84),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: colors.brandPrimary.withValues(alpha: 0.08),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: colors.heading.withValues(alpha: 0.06),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: colors.heading,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HomePageContent extends StatelessWidget {
+  const _HomePageContent({
+    required this.badgeText,
+    required this.badgeStatusText,
+    required this.onBuddyPressed,
+  });
+
+  final String badgeText;
+  final String badgeStatusText;
+  final VoidCallback onBuddyPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final metrics = _HomePageLayoutMetrics.fromConstraints(
+          constraints,
+          horizontalPadding: HomePage._horizontalPadding,
+          maxContentWidth: HomePage._maxContentWidth,
+        );
+
+        final content = Padding(
+          padding: EdgeInsets.fromLTRB(
+            HomePage._horizontalPadding,
+            metrics.topPadding,
+            HomePage._horizontalPadding,
+            metrics.bottomPadding,
+          ),
+          child: Center(
+            child: SizedBox(
+              width: metrics.contentWidth,
+              height: metrics.contentHeight,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _HeroCopy(
+                    metrics: metrics,
+                    badgeText: badgeText,
+                    badgeStatusText: badgeStatusText,
+                  ),
+                  SizedBox(height: metrics.heroToCtaSpacing),
+                  Expanded(
+                    child: _MatchingStartButton(
+                      metrics: metrics,
+                      onTap: () => const MatchmakingRoute().push<void>(context),
+                    ),
+                  ),
+                  SizedBox(height: metrics.ctaToCardSpacing),
+                  _BuddyCard(
+                    metrics: metrics,
+                    isEnabled: true,
+                    onPressed: onBuddyPressed,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        return content;
+      },
     );
   }
 }
