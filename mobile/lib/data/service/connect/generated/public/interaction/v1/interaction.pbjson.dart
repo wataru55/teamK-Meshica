@@ -48,14 +48,14 @@ const User$json = {
   '2': [
     {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
     {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
-    {'1': 'avatar_path', '3': 3, '4': 1, '5': 9, '10': 'avatarPath'},
+    {'1': 'avatar_url', '3': 3, '4': 1, '5': 9, '10': 'avatarUrl'},
   ],
 };
 
 /// Descriptor for `User`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List userDescriptor = $convert.base64Decode(
-    'CgRVc2VyEg4KAmlkGAEgASgJUgJpZBISCgRuYW1lGAIgASgJUgRuYW1lEh8KC2F2YXRhcl9wYX'
-    'RoGAMgASgJUgphdmF0YXJQYXRo');
+    'CgRVc2VyEg4KAmlkGAEgASgJUgJpZBISCgRuYW1lGAIgASgJUgRuYW1lEh0KCmF2YXRhcl91cm'
+    'wYAyABKAlSCWF2YXRhclVybA==');
 
 @$core.Deprecated('Use messageDescriptor instead')
 const Message$json = {

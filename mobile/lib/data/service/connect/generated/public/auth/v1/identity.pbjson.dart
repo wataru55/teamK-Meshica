@@ -81,34 +81,26 @@ const StartLoginResponse$json = {
       '5': 9,
       '10': 'authorizationUrl'
     },
-    {'1': 'token_endpoint', '3': 2, '4': 1, '5': 9, '10': 'tokenEndpoint'},
   ],
 };
 
 /// Descriptor for `StartLoginResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List startLoginResponseDescriptor = $convert.base64Decode(
     'ChJTdGFydExvZ2luUmVzcG9uc2USKwoRYXV0aG9yaXphdGlvbl91cmwYASABKAlSEGF1dGhvcm'
-    'l6YXRpb25VcmwSJQoOdG9rZW5fZW5kcG9pbnQYAiABKAlSDXRva2VuRW5kcG9pbnQ=');
+    'l6YXRpb25Vcmw=');
 
-@$core.Deprecated('Use completeLoginRequestDescriptor instead')
-const CompleteLoginRequest$json = {
-  '1': 'CompleteLoginRequest',
-  '2': [
-    {'1': 'id_token', '3': 1, '4': 1, '5': 9, '10': 'idToken'},
-    {'1': 'access_token', '3': 2, '4': 1, '5': 9, '10': 'accessToken'},
-    {'1': 'refresh_token', '3': 3, '4': 1, '5': 9, '10': 'refreshToken'},
-  ],
+@$core.Deprecated('Use syncIdentityRequestDescriptor instead')
+const SyncIdentityRequest$json = {
+  '1': 'SyncIdentityRequest',
 };
 
-/// Descriptor for `CompleteLoginRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List completeLoginRequestDescriptor = $convert.base64Decode(
-    'ChRDb21wbGV0ZUxvZ2luUmVxdWVzdBIZCghpZF90b2tlbhgBIAEoCVIHaWRUb2tlbhIhCgxhY2'
-    'Nlc3NfdG9rZW4YAiABKAlSC2FjY2Vzc1Rva2VuEiMKDXJlZnJlc2hfdG9rZW4YAyABKAlSDHJl'
-    'ZnJlc2hUb2tlbg==');
+/// Descriptor for `SyncIdentityRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List syncIdentityRequestDescriptor =
+    $convert.base64Decode('ChNTeW5jSWRlbnRpdHlSZXF1ZXN0');
 
-@$core.Deprecated('Use completeLoginResponseDescriptor instead')
-const CompleteLoginResponse$json = {
-  '1': 'CompleteLoginResponse',
+@$core.Deprecated('Use syncIdentityResponseDescriptor instead')
+const SyncIdentityResponse$json = {
+  '1': 'SyncIdentityResponse',
   '2': [
     {
       '1': 'identity',
@@ -118,23 +110,14 @@ const CompleteLoginResponse$json = {
       '6': '.public.auth.v1.Identity',
       '10': 'identity'
     },
-    {'1': 'bearer_token', '3': 2, '4': 1, '5': 9, '10': 'bearerToken'},
-    {
-      '1': 'bearer_token_expires_at_unix_ms',
-      '3': 3,
-      '4': 1,
-      '5': 3,
-      '10': 'bearerTokenExpiresAtUnixMs'
-    },
+    {'1': 'is_new_user', '3': 2, '4': 1, '5': 8, '10': 'isNewUser'},
   ],
 };
 
-/// Descriptor for `CompleteLoginResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List completeLoginResponseDescriptor = $convert.base64Decode(
-    'ChVDb21wbGV0ZUxvZ2luUmVzcG9uc2USNAoIaWRlbnRpdHkYASABKAsyGC5wdWJsaWMuYXV0aC'
-    '52MS5JZGVudGl0eVIIaWRlbnRpdHkSIQoMYmVhcmVyX3Rva2VuGAIgASgJUgtiZWFyZXJUb2tl'
-    'bhJDCh9iZWFyZXJfdG9rZW5fZXhwaXJlc19hdF91bml4X21zGAMgASgDUhpiZWFyZXJUb2tlbk'
-    'V4cGlyZXNBdFVuaXhNcw==');
+/// Descriptor for `SyncIdentityResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List syncIdentityResponseDescriptor = $convert.base64Decode(
+    'ChRTeW5jSWRlbnRpdHlSZXNwb25zZRI0CghpZGVudGl0eRgBIAEoCzIYLnB1YmxpYy5hdXRoLn'
+    'YxLklkZW50aXR5UghpZGVudGl0eRIeCgtpc19uZXdfdXNlchgCIAEoCFIJaXNOZXdVc2Vy');
 
 const $core.Map<$core.String, $core.dynamic> IdentityServiceBase$json = {
   '1': 'IdentityService',
@@ -145,9 +128,9 @@ const $core.Map<$core.String, $core.dynamic> IdentityServiceBase$json = {
       '3': '.public.auth.v1.StartLoginResponse'
     },
     {
-      '1': 'CompleteLogin',
-      '2': '.public.auth.v1.CompleteLoginRequest',
-      '3': '.public.auth.v1.CompleteLoginResponse'
+      '1': 'SyncIdentity',
+      '2': '.public.auth.v1.SyncIdentityRequest',
+      '3': '.public.auth.v1.SyncIdentityResponse'
     },
   ],
 };
@@ -157,14 +140,14 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
     IdentityServiceBase$messageJson = {
   '.public.auth.v1.StartLoginRequest': StartLoginRequest$json,
   '.public.auth.v1.StartLoginResponse': StartLoginResponse$json,
-  '.public.auth.v1.CompleteLoginRequest': CompleteLoginRequest$json,
-  '.public.auth.v1.CompleteLoginResponse': CompleteLoginResponse$json,
+  '.public.auth.v1.SyncIdentityRequest': SyncIdentityRequest$json,
+  '.public.auth.v1.SyncIdentityResponse': SyncIdentityResponse$json,
   '.public.auth.v1.Identity': Identity$json,
 };
 
 /// Descriptor for `IdentityService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
 final $typed_data.Uint8List identityServiceDescriptor = $convert.base64Decode(
     'Cg9JZGVudGl0eVNlcnZpY2USUwoKU3RhcnRMb2dpbhIhLnB1YmxpYy5hdXRoLnYxLlN0YXJ0TG'
-    '9naW5SZXF1ZXN0GiIucHVibGljLmF1dGgudjEuU3RhcnRMb2dpblJlc3BvbnNlElwKDUNvbXBs'
-    'ZXRlTG9naW4SJC5wdWJsaWMuYXV0aC52MS5Db21wbGV0ZUxvZ2luUmVxdWVzdBolLnB1YmxpYy'
-    '5hdXRoLnYxLkNvbXBsZXRlTG9naW5SZXNwb25zZQ==');
+    '9naW5SZXF1ZXN0GiIucHVibGljLmF1dGgudjEuU3RhcnRMb2dpblJlc3BvbnNlElkKDFN5bmNJ'
+    'ZGVudGl0eRIjLnB1YmxpYy5hdXRoLnYxLlN5bmNJZGVudGl0eVJlcXVlc3QaJC5wdWJsaWMuYX'
+    'V0aC52MS5TeW5jSWRlbnRpdHlSZXNwb25zZQ==');

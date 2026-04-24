@@ -19,7 +19,7 @@ message Party {
 message User {
   string id = 1;
   string name = 2;
-  string avatar_path = 3;
+  string avatar_url = 3;
 }
 
 message Message {

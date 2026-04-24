@@ -36,19 +36,15 @@ const (
 	// IdentityServiceStartLoginProcedure is the fully-qualified name of the IdentityService's
 	// StartLogin RPC.
 	IdentityServiceStartLoginProcedure = "/public.auth.v1.IdentityService/StartLogin"
-	// IdentityServiceCompleteLoginProcedure is the fully-qualified name of the IdentityService's
-	// CompleteLogin RPC.
-	IdentityServiceCompleteLoginProcedure = "/public.auth.v1.IdentityService/CompleteLogin"
+	// IdentityServiceSyncIdentityProcedure is the fully-qualified name of the IdentityService's
+	// SyncIdentity RPC.
+	IdentityServiceSyncIdentityProcedure = "/public.auth.v1.IdentityService/SyncIdentity"
 )
 
 // IdentityServiceClient is a client for the public.auth.v1.IdentityService service.
 type IdentityServiceClient interface {
-	// メールアドレスから適切な Cognito User Pool を選び、
-	// PKCE challenge を含む Hosted UI の認可 URL を返す。
 	StartLogin(context.Context, *connect.Request[v1.StartLoginRequest]) (*connect.Response[v1.StartLoginResponse], error)
-	// モバイルアプリが Cognito から受け取った ID token を backend に渡し、
-	// backend 用の認証済みセッショントークンを受け取る。
-	CompleteLogin(context.Context, *connect.Request[v1.CompleteLoginRequest]) (*connect.Response[v1.CompleteLoginResponse], error)
+	SyncIdentity(context.Context, *connect.Request[v1.SyncIdentityRequest]) (*connect.Response[v1.SyncIdentityResponse], error)
 }
 
 // NewIdentityServiceClient constructs a client for the public.auth.v1.IdentityService service. By
@@ -68,10 +64,10 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(identityServiceMethods.ByName("StartLogin")),
 			connect.WithClientOptions(opts...),
 		),
-		completeLogin: connect.NewClient[v1.CompleteLoginRequest, v1.CompleteLoginResponse](
+		syncIdentity: connect.NewClient[v1.SyncIdentityRequest, v1.SyncIdentityResponse](
 			httpClient,
-			baseURL+IdentityServiceCompleteLoginProcedure,
-			connect.WithSchema(identityServiceMethods.ByName("CompleteLogin")),
+			baseURL+IdentityServiceSyncIdentityProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("SyncIdentity")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -79,8 +75,8 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 
 // identityServiceClient implements IdentityServiceClient.
 type identityServiceClient struct {
-	startLogin    *connect.Client[v1.StartLoginRequest, v1.StartLoginResponse]
-	completeLogin *connect.Client[v1.CompleteLoginRequest, v1.CompleteLoginResponse]
+	startLogin   *connect.Client[v1.StartLoginRequest, v1.StartLoginResponse]
+	syncIdentity *connect.Client[v1.SyncIdentityRequest, v1.SyncIdentityResponse]
 }
 
 // StartLogin calls public.auth.v1.IdentityService.StartLogin.
@@ -88,19 +84,15 @@ func (c *identityServiceClient) StartLogin(ctx context.Context, req *connect.Req
 	return c.startLogin.CallUnary(ctx, req)
 }
 
-// CompleteLogin calls public.auth.v1.IdentityService.CompleteLogin.
-func (c *identityServiceClient) CompleteLogin(ctx context.Context, req *connect.Request[v1.CompleteLoginRequest]) (*connect.Response[v1.CompleteLoginResponse], error) {
-	return c.completeLogin.CallUnary(ctx, req)
+// SyncIdentity calls public.auth.v1.IdentityService.SyncIdentity.
+func (c *identityServiceClient) SyncIdentity(ctx context.Context, req *connect.Request[v1.SyncIdentityRequest]) (*connect.Response[v1.SyncIdentityResponse], error) {
+	return c.syncIdentity.CallUnary(ctx, req)
 }
 
 // IdentityServiceHandler is an implementation of the public.auth.v1.IdentityService service.
 type IdentityServiceHandler interface {
-	// メールアドレスから適切な Cognito User Pool を選び、
-	// PKCE challenge を含む Hosted UI の認可 URL を返す。
 	StartLogin(context.Context, *connect.Request[v1.StartLoginRequest]) (*connect.Response[v1.StartLoginResponse], error)
-	// モバイルアプリが Cognito から受け取った ID token を backend に渡し、
-	// backend 用の認証済みセッショントークンを受け取る。
-	CompleteLogin(context.Context, *connect.Request[v1.CompleteLoginRequest]) (*connect.Response[v1.CompleteLoginResponse], error)
+	SyncIdentity(context.Context, *connect.Request[v1.SyncIdentityRequest]) (*connect.Response[v1.SyncIdentityResponse], error)
 }
 
 // NewIdentityServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -116,18 +108,18 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 		connect.WithSchema(identityServiceMethods.ByName("StartLogin")),
 		connect.WithHandlerOptions(opts...),
 	)
-	identityServiceCompleteLoginHandler := connect.NewUnaryHandler(
-		IdentityServiceCompleteLoginProcedure,
-		svc.CompleteLogin,
-		connect.WithSchema(identityServiceMethods.ByName("CompleteLogin")),
+	identityServiceSyncIdentityHandler := connect.NewUnaryHandler(
+		IdentityServiceSyncIdentityProcedure,
+		svc.SyncIdentity,
+		connect.WithSchema(identityServiceMethods.ByName("SyncIdentity")),
 		connect.WithHandlerOptions(opts...),
 	)
 	return "/public.auth.v1.IdentityService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case IdentityServiceStartLoginProcedure:
 			identityServiceStartLoginHandler.ServeHTTP(w, r)
-		case IdentityServiceCompleteLoginProcedure:
-			identityServiceCompleteLoginHandler.ServeHTTP(w, r)
+		case IdentityServiceSyncIdentityProcedure:
+			identityServiceSyncIdentityHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -141,6 +133,6 @@ func (UnimplementedIdentityServiceHandler) StartLogin(context.Context, *connect.
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.auth.v1.IdentityService.StartLogin is not implemented"))
 }
 
-func (UnimplementedIdentityServiceHandler) CompleteLogin(context.Context, *connect.Request[v1.CompleteLoginRequest]) (*connect.Response[v1.CompleteLoginResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.auth.v1.IdentityService.CompleteLogin is not implemented"))
+func (UnimplementedIdentityServiceHandler) SyncIdentity(context.Context, *connect.Request[v1.SyncIdentityRequest]) (*connect.Response[v1.SyncIdentityResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.auth.v1.IdentityService.SyncIdentity is not implemented"))
 }

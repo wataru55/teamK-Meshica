@@ -101,12 +101,12 @@ class User extends $pb.GeneratedMessage {
   factory User({
     $core.String? id,
     $core.String? name,
-    $core.String? avatarPath,
+    $core.String? avatarUrl,
   }) {
     final result = create();
     if (id != null) result.id = id;
     if (name != null) result.name = name;
-    if (avatarPath != null) result.avatarPath = avatarPath;
+    if (avatarUrl != null) result.avatarUrl = avatarUrl;
     return result;
   }
 
@@ -126,7 +126,7 @@ class User extends $pb.GeneratedMessage {
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'name')
-    ..aOS(3, _omitFieldNames ? '' : 'avatarPath')
+    ..aOS(3, _omitFieldNames ? '' : 'avatarUrl')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -167,13 +167,13 @@ class User extends $pb.GeneratedMessage {
   void clearName() => $_clearField(2);
 
   @$pb.TagNumber(3)
-  $core.String get avatarPath => $_getSZ(2);
+  $core.String get avatarUrl => $_getSZ(2);
   @$pb.TagNumber(3)
-  set avatarPath($core.String value) => $_setString(2, value);
+  set avatarUrl($core.String value) => $_setString(2, value);
   @$pb.TagNumber(3)
-  $core.bool hasAvatarPath() => $_has(2);
+  $core.bool hasAvatarUrl() => $_has(2);
   @$pb.TagNumber(3)
-  void clearAvatarPath() => $_clearField(3);
+  void clearAvatarUrl() => $_clearField(3);
 }
 
 class Message extends $pb.GeneratedMessage {

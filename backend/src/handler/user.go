@@ -17,17 +17,24 @@ type UserHandler struct {
 	getUserProfileUseCase  usecase.GetUserProfileUseCase
 	updateMyProfileUseCase usecase.UpdateMyProfileUseCase
 	loginUserIDResolver    LoginUserIDResolver
+	avatarURLBuilder       AvatarURLBuilder
 }
 
 func NewUserHandler(
 	getUserProfileUseCase usecase.GetUserProfileUseCase,
 	updateMyProfileUseCase usecase.UpdateMyProfileUseCase,
 	loginUserIDResolver LoginUserIDResolver,
+	avatarURLBuilder AvatarURLBuilder,
 ) *UserHandler {
+	if avatarURLBuilder == nil {
+		avatarURLBuilder = NewAvatarURLBuilder("")
+	}
+
 	return &UserHandler{
 		getUserProfileUseCase:  getUserProfileUseCase,
 		updateMyProfileUseCase: updateMyProfileUseCase,
 		loginUserIDResolver:    loginUserIDResolver,
+		avatarURLBuilder:       avatarURLBuilder,
 	}
 }
 
@@ -50,7 +57,7 @@ func (h *UserHandler) GetUserProfile(
 	}
 
 	response := connect.NewResponse(&communityv1.GetUserProfileResponse{
-		User:        newUserResponse(profile),
+		User:        h.newUserResponse(profile),
 		IsLoginUser: loginUserID != "" && loginUserID == profile.User.ID().Value(),
 	})
 
@@ -97,7 +104,7 @@ func (h *UserHandler) UpdateMyProfile(
 	}
 
 	return connect.NewResponse(&communityv1.UpdateMyProfileResponse{
-		User: newUserResponse(profile),
+		User: h.newUserResponse(profile),
 	}), nil
 }
 
@@ -138,7 +145,7 @@ func newOptionalUserBio(value *string) (*communitymodel.UserBio, error) {
 	return &userBio, nil
 }
 
-func newUserResponse(profile *communitymodel.UserProfile) *communityv1.User {
+func (h *UserHandler) newUserResponse(profile *communitymodel.UserProfile) *communityv1.User {
 	response := &communityv1.User{
 		UserId: profile.User.ID().Value(),
 		Name:   profile.User.Name().Value(),
@@ -157,8 +164,8 @@ func newUserResponse(profile *communitymodel.UserProfile) *communityv1.User {
 	}
 
 	if avatarPath := profile.User.AvatarPath(); avatarPath != nil {
-		value := avatarPath.Value()
-		response.AvatarPath = &value
+		value := h.avatarURLBuilder.Build(avatarPath.Value())
+		response.AvatarUrl = &value
 	}
 
 	return response

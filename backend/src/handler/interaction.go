@@ -22,6 +22,7 @@ type InteractionHandler struct {
 	sendPartyMessageUseCase         usecase.SendPartyMessageUseCase
 	subscribeMyMessageEventsUseCase usecase.SubscribeMyMessageEventsUseCase
 	loginUserIDResolver             LoginUserIDResolver
+	avatarURLBuilder                AvatarURLBuilder
 }
 
 func NewInteractionHandler(
@@ -31,7 +32,12 @@ func NewInteractionHandler(
 	sendPartyMessageUseCase usecase.SendPartyMessageUseCase,
 	subscribeMyMessageEventsUseCase usecase.SubscribeMyMessageEventsUseCase,
 	loginUserIDResolver LoginUserIDResolver,
+	avatarURLBuilder AvatarURLBuilder,
 ) *InteractionHandler {
+	if avatarURLBuilder == nil {
+		avatarURLBuilder = NewAvatarURLBuilder("")
+	}
+
 	return &InteractionHandler{
 		listPartiesUseCase:              listPartiesUseCase,
 		listPartyMessagesUseCase:        listPartyMessagesUseCase,
@@ -39,6 +45,7 @@ func NewInteractionHandler(
 		sendPartyMessageUseCase:         sendPartyMessageUseCase,
 		subscribeMyMessageEventsUseCase: subscribeMyMessageEventsUseCase,
 		loginUserIDResolver:             loginUserIDResolver,
+		avatarURLBuilder:                avatarURLBuilder,
 	}
 }
 
@@ -125,7 +132,7 @@ func (h *InteractionHandler) ListPartyParticipants(
 	}
 
 	return connect.NewResponse(&interactionv1.ListPartyParticipantsResponse{
-		Users: newUserResponses(users),
+		Users: h.newUserResponses(users),
 	}), nil
 }
 
@@ -249,7 +256,7 @@ func newMessageResponses(messages []*interactionmodel.Message) []*interactionv1.
 	return responses
 }
 
-func newUserResponses(users []interactionmodel.User) []*interactionv1.User {
+func (h *InteractionHandler) newUserResponses(users []interactionmodel.User) []*interactionv1.User {
 	responses := make([]*interactionv1.User, 0, len(users))
 	for _, user := range users {
 		response := &interactionv1.User{
@@ -257,7 +264,7 @@ func newUserResponses(users []interactionmodel.User) []*interactionv1.User {
 			Name: user.Name().Value(),
 		}
 		if user.AvatarPath() != nil {
-			response.AvatarPath = user.AvatarPath().Value()
+			response.AvatarUrl = h.avatarURLBuilder.Build(user.AvatarPath().Value())
 		}
 		responses = append(responses, response)
 	}

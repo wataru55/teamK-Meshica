@@ -289,14 +289,14 @@ class User extends $pb.GeneratedMessage {
     $core.String? userId,
     $core.String? name,
     $core.String? bio,
-    $core.String? avatarPath,
+    $core.String? avatarUrl,
     $0.Organization? organization,
   }) {
     final result = create();
     if (userId != null) result.userId = userId;
     if (name != null) result.name = name;
     if (bio != null) result.bio = bio;
-    if (avatarPath != null) result.avatarPath = avatarPath;
+    if (avatarUrl != null) result.avatarUrl = avatarUrl;
     if (organization != null) result.organization = organization;
     return result;
   }
@@ -318,7 +318,7 @@ class User extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'userId')
     ..aOS(2, _omitFieldNames ? '' : 'name')
     ..aOS(3, _omitFieldNames ? '' : 'bio')
-    ..aOS(4, _omitFieldNames ? '' : 'avatarPath')
+    ..aOS(4, _omitFieldNames ? '' : 'avatarUrl')
     ..aOM<$0.Organization>(5, _omitFieldNames ? '' : 'organization',
         subBuilder: $0.Organization.create)
     ..hasRequiredFields = false;
@@ -370,13 +370,13 @@ class User extends $pb.GeneratedMessage {
   void clearBio() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  $core.String get avatarPath => $_getSZ(3);
+  $core.String get avatarUrl => $_getSZ(3);
   @$pb.TagNumber(4)
-  set avatarPath($core.String value) => $_setString(3, value);
+  set avatarUrl($core.String value) => $_setString(3, value);
   @$pb.TagNumber(4)
-  $core.bool hasAvatarPath() => $_has(3);
+  $core.bool hasAvatarUrl() => $_has(3);
   @$pb.TagNumber(4)
-  void clearAvatarPath() => $_clearField(4);
+  void clearAvatarUrl() => $_clearField(4);
 
   @$pb.TagNumber(5)
   $0.Organization get organization => $_getN(4);

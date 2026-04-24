@@ -98,12 +98,12 @@ const User$json = {
     {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
     {'1': 'bio', '3': 3, '4': 1, '5': 9, '9': 0, '10': 'bio', '17': true},
     {
-      '1': 'avatar_path',
+      '1': 'avatar_url',
       '3': 4,
       '4': 1,
       '5': 9,
       '9': 1,
-      '10': 'avatarPath',
+      '10': 'avatarUrl',
       '17': true
     },
     {
@@ -117,16 +117,16 @@ const User$json = {
   ],
   '8': [
     {'1': '_bio'},
-    {'1': '_avatar_path'},
+    {'1': '_avatar_url'},
   ],
 };
 
 /// Descriptor for `User`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List userDescriptor = $convert.base64Decode(
     'CgRVc2VyEhcKB3VzZXJfaWQYASABKAlSBnVzZXJJZBISCgRuYW1lGAIgASgJUgRuYW1lEhUKA2'
-    'JpbxgDIAEoCUgAUgNiaW+IAQESJAoLYXZhdGFyX3BhdGgYBCABKAlIAVIKYXZhdGFyUGF0aIgB'
-    'ARJFCgxvcmdhbml6YXRpb24YBSABKAsyIS5wdWJsaWMuY29tbXVuaXR5LnYxLk9yZ2FuaXphdG'
-    'lvblIMb3JnYW5pemF0aW9uQgYKBF9iaW9CDgoMX2F2YXRhcl9wYXRo');
+    'JpbxgDIAEoCUgAUgNiaW+IAQESIgoKYXZhdGFyX3VybBgEIAEoCUgBUglhdmF0YXJVcmyIAQES'
+    'RQoMb3JnYW5pemF0aW9uGAUgASgLMiEucHVibGljLmNvbW11bml0eS52MS5Pcmdhbml6YXRpb2'
+    '5SDG9yZ2FuaXphdGlvbkIGCgRfYmlvQg0KC19hdmF0YXJfdXJs');
 
 const $core.Map<$core.String, $core.dynamic> UserServiceBase$json = {
   '1': 'UserService',

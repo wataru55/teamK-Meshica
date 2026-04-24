@@ -23,6 +23,7 @@ import (
 )
 
 func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
+	avatarURLBuilder := handler.NewAvatarURLBuilder(os.Getenv("AVATAR_URL_BASE"))
 
 	// Greet Service
 	greetUseCase := usecase.NewGreetUseCase()
@@ -47,7 +48,7 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	} else {
 		loginUserIDResolver = jwtVerifier
 	}
-	userHandler := handler.NewUserHandler(getUserProfileUseCase, updateMyProfileUseCase, loginUserIDResolver)
+	userHandler := handler.NewUserHandler(getUserProfileUseCase, updateMyProfileUseCase, loginUserIDResolver, avatarURLBuilder)
 	userPath, userConnectHandler := communityv1connect.NewUserServiceHandler(userHandler)
 	e.Any(userPath+"*", echo.WrapHandler(userConnectHandler))
 
@@ -136,6 +137,7 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 		sendPartyMessageUseCase,
 		subscribeMyMessageEventsUseCase,
 		loginUserIDResolver,
+		avatarURLBuilder,
 	)
 	interactionPath, interactionConnectHandler := interactionv1connect.NewInteractionServiceHandler(interactionHandler)
 	e.Any(interactionPath+"*", echo.WrapHandler(interactionConnectHandler))

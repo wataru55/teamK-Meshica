@@ -219,7 +219,7 @@ type User struct {
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Bio           *string                `protobuf:"bytes,3,opt,name=bio,proto3,oneof" json:"bio,omitempty"`
-	AvatarPath    *string                `protobuf:"bytes,4,opt,name=avatar_path,json=avatarPath,proto3,oneof" json:"avatar_path,omitempty"`
+	AvatarUrl     *string                `protobuf:"bytes,4,opt,name=avatar_url,json=avatarUrl,proto3,oneof" json:"avatar_url,omitempty"`
 	Organization  *Organization          `protobuf:"bytes,5,opt,name=organization,proto3" json:"organization,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -276,9 +276,9 @@ func (x *User) GetBio() string {
 	return ""
 }
 
-func (x *User) GetAvatarPath() string {
-	if x != nil && x.AvatarPath != nil {
-		return *x.AvatarPath
+func (x *User) GetAvatarUrl() string {
+	if x != nil && x.AvatarUrl != nil {
+		return *x.AvatarUrl
 	}
 	return ""
 }
@@ -306,16 +306,16 @@ const file_public_community_v1_user_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"k\n" +
 	"\x16GetUserProfileResponse\x12-\n" +
 	"\x04user\x18\x01 \x01(\v2\x19.public.community.v1.UserR\x04user\x12\"\n" +
-	"\ris_login_user\x18\x02 \x01(\bR\visLoginUser\"\xcf\x01\n" +
+	"\ris_login_user\x18\x02 \x01(\bR\visLoginUser\"\xcc\x01\n" +
 	"\x04User\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x15\n" +
-	"\x03bio\x18\x03 \x01(\tH\x00R\x03bio\x88\x01\x01\x12$\n" +
-	"\vavatar_path\x18\x04 \x01(\tH\x01R\n" +
-	"avatarPath\x88\x01\x01\x12E\n" +
+	"\x03bio\x18\x03 \x01(\tH\x00R\x03bio\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"avatar_url\x18\x04 \x01(\tH\x01R\tavatarUrl\x88\x01\x01\x12E\n" +
 	"\forganization\x18\x05 \x01(\v2!.public.community.v1.OrganizationR\forganizationB\x06\n" +
-	"\x04_bioB\x0e\n" +
-	"\f_avatar_path2\xe6\x01\n" +
+	"\x04_bioB\r\n" +
+	"\v_avatar_url2\xe6\x01\n" +
 	"\vUserService\x12l\n" +
 	"\x0fUpdateMyProfile\x12+.public.community.v1.UpdateMyProfileRequest\x1a,.public.community.v1.UpdateMyProfileResponse\x12i\n" +
 	"\x0eGetUserProfile\x12*.public.community.v1.GetUserProfileRequest\x1a+.public.community.v1.GetUserProfileResponseB\xf1\x01\n" +

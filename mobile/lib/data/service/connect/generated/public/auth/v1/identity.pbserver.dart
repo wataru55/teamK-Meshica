@@ -23,15 +23,15 @@ export 'identity.pb.dart';
 abstract class IdentityServiceBase extends $pb.GeneratedService {
   $async.Future<$0.StartLoginResponse> startLogin(
       $pb.ServerContext ctx, $0.StartLoginRequest request);
-  $async.Future<$0.CompleteLoginResponse> completeLogin(
-      $pb.ServerContext ctx, $0.CompleteLoginRequest request);
+  $async.Future<$0.SyncIdentityResponse> syncIdentity(
+      $pb.ServerContext ctx, $0.SyncIdentityRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
       case 'StartLogin':
         return $0.StartLoginRequest();
-      case 'CompleteLogin':
-        return $0.CompleteLoginRequest();
+      case 'SyncIdentity':
+        return $0.SyncIdentityRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -42,8 +42,8 @@ abstract class IdentityServiceBase extends $pb.GeneratedService {
     switch (methodName) {
       case 'StartLogin':
         return startLogin(ctx, request as $0.StartLoginRequest);
-      case 'CompleteLogin':
-        return completeLogin(ctx, request as $0.CompleteLoginRequest);
+      case 'SyncIdentity':
+        return syncIdentity(ctx, request as $0.SyncIdentityRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }

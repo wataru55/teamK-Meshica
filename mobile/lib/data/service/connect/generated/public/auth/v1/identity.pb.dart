@@ -13,7 +13,6 @@
 import 'dart:async' as $async;
 import 'dart:core' as $core;
 
-import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
 import 'identity.pbenum.dart';
@@ -166,11 +165,9 @@ class StartLoginRequest extends $pb.GeneratedMessage {
 class StartLoginResponse extends $pb.GeneratedMessage {
   factory StartLoginResponse({
     $core.String? authorizationUrl,
-    $core.String? tokenEndpoint,
   }) {
     final result = create();
     if (authorizationUrl != null) result.authorizationUrl = authorizationUrl;
-    if (tokenEndpoint != null) result.tokenEndpoint = tokenEndpoint;
     return result;
   }
 
@@ -188,7 +185,6 @@ class StartLoginResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'public.auth.v1'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'authorizationUrl')
-    ..aOS(2, _omitFieldNames ? '' : 'tokenEndpoint')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -220,153 +216,98 @@ class StartLoginResponse extends $pb.GeneratedMessage {
   $core.bool hasAuthorizationUrl() => $_has(0);
   @$pb.TagNumber(1)
   void clearAuthorizationUrl() => $_clearField(1);
-
-  @$pb.TagNumber(2)
-  $core.String get tokenEndpoint => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set tokenEndpoint($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasTokenEndpoint() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearTokenEndpoint() => $_clearField(2);
 }
 
-class CompleteLoginRequest extends $pb.GeneratedMessage {
-  factory CompleteLoginRequest({
-    $core.String? idToken,
-    $core.String? accessToken,
-    $core.String? refreshToken,
-  }) {
-    final result = create();
-    if (idToken != null) result.idToken = idToken;
-    if (accessToken != null) result.accessToken = accessToken;
-    if (refreshToken != null) result.refreshToken = refreshToken;
-    return result;
-  }
+class SyncIdentityRequest extends $pb.GeneratedMessage {
+  factory SyncIdentityRequest() => create();
 
-  CompleteLoginRequest._();
+  SyncIdentityRequest._();
 
-  factory CompleteLoginRequest.fromBuffer($core.List<$core.int> data,
+  factory SyncIdentityRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory CompleteLoginRequest.fromJson($core.String json,
+  factory SyncIdentityRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'CompleteLoginRequest',
+      _omitMessageNames ? '' : 'SyncIdentityRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'public.auth.v1'),
       createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'idToken')
-    ..aOS(2, _omitFieldNames ? '' : 'accessToken')
-    ..aOS(3, _omitFieldNames ? '' : 'refreshToken')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CompleteLoginRequest clone() =>
-      CompleteLoginRequest()..mergeFromMessage(this);
+  SyncIdentityRequest clone() => SyncIdentityRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CompleteLoginRequest copyWith(void Function(CompleteLoginRequest) updates) =>
-      super.copyWith((message) => updates(message as CompleteLoginRequest))
-          as CompleteLoginRequest;
+  SyncIdentityRequest copyWith(void Function(SyncIdentityRequest) updates) =>
+      super.copyWith((message) => updates(message as SyncIdentityRequest))
+          as SyncIdentityRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static CompleteLoginRequest create() => CompleteLoginRequest._();
+  static SyncIdentityRequest create() => SyncIdentityRequest._();
   @$core.override
-  CompleteLoginRequest createEmptyInstance() => create();
-  static $pb.PbList<CompleteLoginRequest> createRepeated() =>
-      $pb.PbList<CompleteLoginRequest>();
+  SyncIdentityRequest createEmptyInstance() => create();
+  static $pb.PbList<SyncIdentityRequest> createRepeated() =>
+      $pb.PbList<SyncIdentityRequest>();
   @$core.pragma('dart2js:noInline')
-  static CompleteLoginRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<CompleteLoginRequest>(create);
-  static CompleteLoginRequest? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get idToken => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set idToken($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasIdToken() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearIdToken() => $_clearField(1);
-
-  @$pb.TagNumber(2)
-  $core.String get accessToken => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set accessToken($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasAccessToken() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearAccessToken() => $_clearField(2);
-
-  @$pb.TagNumber(3)
-  $core.String get refreshToken => $_getSZ(2);
-  @$pb.TagNumber(3)
-  set refreshToken($core.String value) => $_setString(2, value);
-  @$pb.TagNumber(3)
-  $core.bool hasRefreshToken() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearRefreshToken() => $_clearField(3);
+  static SyncIdentityRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SyncIdentityRequest>(create);
+  static SyncIdentityRequest? _defaultInstance;
 }
 
-class CompleteLoginResponse extends $pb.GeneratedMessage {
-  factory CompleteLoginResponse({
+class SyncIdentityResponse extends $pb.GeneratedMessage {
+  factory SyncIdentityResponse({
     Identity? identity,
-    $core.String? bearerToken,
-    $fixnum.Int64? bearerTokenExpiresAtUnixMs,
+    $core.bool? isNewUser,
   }) {
     final result = create();
     if (identity != null) result.identity = identity;
-    if (bearerToken != null) result.bearerToken = bearerToken;
-    if (bearerTokenExpiresAtUnixMs != null)
-      result.bearerTokenExpiresAtUnixMs = bearerTokenExpiresAtUnixMs;
+    if (isNewUser != null) result.isNewUser = isNewUser;
     return result;
   }
 
-  CompleteLoginResponse._();
+  SyncIdentityResponse._();
 
-  factory CompleteLoginResponse.fromBuffer($core.List<$core.int> data,
+  factory SyncIdentityResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory CompleteLoginResponse.fromJson($core.String json,
+  factory SyncIdentityResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'CompleteLoginResponse',
+      _omitMessageNames ? '' : 'SyncIdentityResponse',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'public.auth.v1'),
       createEmptyInstance: create)
     ..aOM<Identity>(1, _omitFieldNames ? '' : 'identity',
         subBuilder: Identity.create)
-    ..aOS(2, _omitFieldNames ? '' : 'bearerToken')
-    ..aInt64(3, _omitFieldNames ? '' : 'bearerTokenExpiresAtUnixMs')
+    ..aOB(2, _omitFieldNames ? '' : 'isNewUser')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CompleteLoginResponse clone() =>
-      CompleteLoginResponse()..mergeFromMessage(this);
+  SyncIdentityResponse clone() =>
+      SyncIdentityResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CompleteLoginResponse copyWith(
-          void Function(CompleteLoginResponse) updates) =>
-      super.copyWith((message) => updates(message as CompleteLoginResponse))
-          as CompleteLoginResponse;
+  SyncIdentityResponse copyWith(void Function(SyncIdentityResponse) updates) =>
+      super.copyWith((message) => updates(message as SyncIdentityResponse))
+          as SyncIdentityResponse;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static CompleteLoginResponse create() => CompleteLoginResponse._();
+  static SyncIdentityResponse create() => SyncIdentityResponse._();
   @$core.override
-  CompleteLoginResponse createEmptyInstance() => create();
-  static $pb.PbList<CompleteLoginResponse> createRepeated() =>
-      $pb.PbList<CompleteLoginResponse>();
+  SyncIdentityResponse createEmptyInstance() => create();
+  static $pb.PbList<SyncIdentityResponse> createRepeated() =>
+      $pb.PbList<SyncIdentityResponse>();
   @$core.pragma('dart2js:noInline')
-  static CompleteLoginResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<CompleteLoginResponse>(create);
-  static CompleteLoginResponse? _defaultInstance;
+  static SyncIdentityResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SyncIdentityResponse>(create);
+  static SyncIdentityResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
   Identity get identity => $_getN(0);
@@ -380,22 +321,13 @@ class CompleteLoginResponse extends $pb.GeneratedMessage {
   Identity ensureIdentity() => $_ensure(0);
 
   @$pb.TagNumber(2)
-  $core.String get bearerToken => $_getSZ(1);
+  $core.bool get isNewUser => $_getBF(1);
   @$pb.TagNumber(2)
-  set bearerToken($core.String value) => $_setString(1, value);
+  set isNewUser($core.bool value) => $_setBool(1, value);
   @$pb.TagNumber(2)
-  $core.bool hasBearerToken() => $_has(1);
+  $core.bool hasIsNewUser() => $_has(1);
   @$pb.TagNumber(2)
-  void clearBearerToken() => $_clearField(2);
-
-  @$pb.TagNumber(3)
-  $fixnum.Int64 get bearerTokenExpiresAtUnixMs => $_getI64(2);
-  @$pb.TagNumber(3)
-  set bearerTokenExpiresAtUnixMs($fixnum.Int64 value) => $_setInt64(2, value);
-  @$pb.TagNumber(3)
-  $core.bool hasBearerTokenExpiresAtUnixMs() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearBearerTokenExpiresAtUnixMs() => $_clearField(3);
+  void clearIsNewUser() => $_clearField(2);
 }
 
 class IdentityServiceApi {
@@ -403,19 +335,14 @@ class IdentityServiceApi {
 
   IdentityServiceApi(this._client);
 
-  /// メールアドレスから適切な Cognito User Pool を選び、
-  /// PKCE challenge を含む Hosted UI の認可 URL を返す。
   $async.Future<StartLoginResponse> startLogin(
           $pb.ClientContext? ctx, StartLoginRequest request) =>
       _client.invoke<StartLoginResponse>(
           ctx, 'IdentityService', 'StartLogin', request, StartLoginResponse());
-
-  /// モバイルアプリが Cognito から受け取った ID token を backend に渡し、
-  /// backend 用の認証済みセッショントークンを受け取る。
-  $async.Future<CompleteLoginResponse> completeLogin(
-          $pb.ClientContext? ctx, CompleteLoginRequest request) =>
-      _client.invoke<CompleteLoginResponse>(ctx, 'IdentityService',
-          'CompleteLogin', request, CompleteLoginResponse());
+  $async.Future<SyncIdentityResponse> syncIdentity(
+          $pb.ClientContext? ctx, SyncIdentityRequest request) =>
+      _client.invoke<SyncIdentityResponse>(ctx, 'IdentityService',
+          'SyncIdentity', request, SyncIdentityResponse());
 }
 
 const $core.bool _omitFieldNames =

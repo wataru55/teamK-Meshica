@@ -19,7 +19,7 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 		t.Parallel()
 
 		profile := newTestUserProfile(t, "user-1", "org-1", "Meshica Taro", "/avatars/user-1.png", "新卒研修")
-		handler := NewUserHandler(stubGetUserProfileUseCase{
+		handler := newTestUserHandler(stubGetUserProfileUseCase{
 			execute: func(_ context.Context, userID communitymodel.UserID) (*communitymodel.UserProfile, error) {
 				if userID.Value() != "user-1" {
 					t.Fatalf("expected user id %q, got %q", "user-1", userID.Value())
@@ -44,8 +44,8 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 		if res.Msg.GetUser().GetBio() != "よろしくお願いします" {
 			t.Fatalf("expected bio %q, got %q", "よろしくお願いします", res.Msg.GetUser().GetBio())
 		}
-		if res.Msg.GetUser().GetAvatarPath() != "/avatars/user-1.png" {
-			t.Fatalf("expected avatar path %q, got %q", "/avatars/user-1.png", res.Msg.GetUser().GetAvatarPath())
+		if res.Msg.GetUser().GetAvatarUrl() != "https://example.jp/avatars/user-1.png" {
+			t.Fatalf("expected avatar url %q, got %q", "https://example.jp/avatars/user-1.png", res.Msg.GetUser().GetAvatarUrl())
 		}
 		if res.Msg.GetUser().GetOrganization().GetId() != "org-1" {
 			t.Fatalf("expected org id %q, got %q", "org-1", res.Msg.GetUser().GetOrganization().GetId())
@@ -62,7 +62,7 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 		t.Parallel()
 
 		profile := newTestUserProfile(t, "user-2", "org-2", "Meshica Hanako", "/avatars/user-2.png", "メディア事業部")
-		handler := NewUserHandler(stubGetUserProfileUseCase{
+		handler := newTestUserHandler(stubGetUserProfileUseCase{
 			execute: func(_ context.Context, _ communitymodel.UserID) (*communitymodel.UserProfile, error) {
 				return profile, nil
 			},
@@ -83,7 +83,7 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 		t.Parallel()
 
 		profile := newTestUserProfile(t, "user-1", "org-1", "Meshica Taro", "", "新卒研修")
-		handler := NewUserHandler(stubGetUserProfileUseCase{
+		handler := newTestUserHandler(stubGetUserProfileUseCase{
 			execute: func(_ context.Context, _ communitymodel.UserID) (*communitymodel.UserProfile, error) {
 				return profile, nil
 			},
@@ -98,15 +98,15 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 		if res.Msg.GetIsLoginUser() {
 			t.Fatal("expected is_login_user to be false")
 		}
-		if res.Msg.GetUser().AvatarPath != nil {
-			t.Fatal("expected avatar path to be omitted")
+		if res.Msg.GetUser().AvatarUrl != nil {
+			t.Fatal("expected avatar url to be omitted")
 		}
 	})
 
 	t.Run("returns invalid argument on empty user id", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewUserHandler(stubGetUserProfileUseCase{}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{})
+		handler := newTestUserHandler(stubGetUserProfileUseCase{}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{})
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "   "})
 
 		_, err := handler.GetUserProfile(context.Background(), req)
@@ -116,7 +116,7 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 	t.Run("returns not found from usecase", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewUserHandler(stubGetUserProfileUseCase{
+		handler := newTestUserHandler(stubGetUserProfileUseCase{
 			execute: func(_ context.Context, _ communitymodel.UserID) (*communitymodel.UserProfile, error) {
 				return nil, communitymodel.ErrUserProfileNotFound
 			},
@@ -130,7 +130,7 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 	t.Run("returns internal on unexpected usecase error", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewUserHandler(stubGetUserProfileUseCase{
+		handler := newTestUserHandler(stubGetUserProfileUseCase{
 			execute: func(_ context.Context, _ communitymodel.UserID) (*communitymodel.UserProfile, error) {
 				return nil, errors.New("boom")
 			},
@@ -145,7 +145,7 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 		t.Parallel()
 
 		profile := newTestUserProfile(t, "user-1", "org-1", "Meshica Taro", "/avatars/user-1.png", "新卒研修")
-		handler := NewUserHandler(stubGetUserProfileUseCase{
+		handler := newTestUserHandler(stubGetUserProfileUseCase{
 			execute: func(_ context.Context, _ communitymodel.UserID) (*communitymodel.UserProfile, error) {
 				return profile, nil
 			},
@@ -168,7 +168,7 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 		t.Parallel()
 
 		profile := newTestUserProfile(t, "user-1", "org-1", "Meshica Taro", "/avatars/user-1.png", "新卒研修")
-		handler := NewUserHandler(stubGetUserProfileUseCase{
+		handler := newTestUserHandler(stubGetUserProfileUseCase{
 			execute: func(_ context.Context, _ communitymodel.UserID) (*communitymodel.UserProfile, error) {
 				return profile, nil
 			},
@@ -186,7 +186,7 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 	t.Run("updates login user profile", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewUserHandler(
+		handler := newTestUserHandler(
 			stubGetUserProfileUseCase{},
 			stubUpdateMyProfileUseCase{
 				execute: func(_ context.Context, input usecase.UpdateMyProfileInput) (*communitymodel.UserProfile, error) {
@@ -234,7 +234,7 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 	t.Run("returns invalid argument when name is invalid", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewUserHandler(
+		handler := newTestUserHandler(
 			stubGetUserProfileUseCase{},
 			stubUpdateMyProfileUseCase{},
 			stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-1", nil }},
@@ -249,7 +249,7 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 	t.Run("returns unauthenticated when resolver fails", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewUserHandler(
+		handler := newTestUserHandler(
 			stubGetUserProfileUseCase{},
 			stubUpdateMyProfileUseCase{},
 			stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "", errors.New("resolver failed") }},
@@ -263,7 +263,7 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 	t.Run("returns not found from usecase", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewUserHandler(
+		handler := newTestUserHandler(
 			stubGetUserProfileUseCase{},
 			stubUpdateMyProfileUseCase{
 				execute: func(_ context.Context, _ usecase.UpdateMyProfileInput) (*communitymodel.UserProfile, error) {
@@ -281,7 +281,7 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 	t.Run("returns failed precondition for inactive user", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewUserHandler(
+		handler := newTestUserHandler(
 			stubGetUserProfileUseCase{},
 			stubUpdateMyProfileUseCase{
 				execute: func(_ context.Context, _ usecase.UpdateMyProfileInput) (*communitymodel.UserProfile, error) {
@@ -317,6 +317,19 @@ func (s stubUpdateMyProfileUseCase) Execute(ctx context.Context, input usecase.U
 		return nil, nil
 	}
 	return s.execute(ctx, input)
+}
+
+func newTestUserHandler(
+	getUserProfileUseCase usecase.GetUserProfileUseCase,
+	updateMyProfileUseCase usecase.UpdateMyProfileUseCase,
+	loginUserIDResolver LoginUserIDResolver,
+) *UserHandler {
+	return NewUserHandler(
+		getUserProfileUseCase,
+		updateMyProfileUseCase,
+		loginUserIDResolver,
+		NewAvatarURLBuilder("https://example.jp"),
+	)
 }
 
 func assertConnectErrorCode(t *testing.T, err error, want connect.Code) {
