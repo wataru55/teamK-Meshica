@@ -3,12 +3,8 @@ syntax = "proto3";
 package public.auth.v1;
 
 service IdentityService {
-  // メールアドレスから適切な Cognito User Pool を選び、
-  // PKCE challenge を含む Hosted UI の認可 URL を返す。
   rpc StartLogin(StartLoginRequest) returns (StartLoginResponse);
-  // モバイルアプリが Cognito から受け取った ID token を backend に渡し、
-  // backend 用の認証済みセッショントークンを受け取る。
-  rpc CompleteLogin(CompleteLoginRequest) returns (CompleteLoginResponse);
+  rpc SyncIdentity(SyncIdentityRequest) returns (SyncIdentityResponse);
 }
 
 enum PkceCodeChallengeMethod {
@@ -28,17 +24,11 @@ message StartLoginRequest {
 
 message StartLoginResponse {
   string authorization_url = 1;
-  string token_endpoint = 2;
 }
 
-message CompleteLoginRequest {
-  string id_token = 1;
-  string access_token = 2;
-  string refresh_token = 3;
-}
+message SyncIdentityRequest {}
 
-message CompleteLoginResponse {
+message SyncIdentityResponse {
   Identity identity = 1;
-  string bearer_token = 2;
-  int64 bearer_token_expires_at_unix_ms = 3;
+  bool is_new_user = 2;
 }
