@@ -34,6 +34,7 @@ module "service_connect_namespace" {
   env          = local.env
 }
 
+
 resource "aws_secretsmanager_secret" "cognito_oidc_credentials" {
   name        = var.cognito_oidc_credentials_secret_name
   description = "Perman OIDC credentials for Cognito. Secret string must be JSON with client_id and client_secret."
@@ -231,6 +232,26 @@ locals {
         {
           name  = "DB_SSLMODE"
           value = "require"
+        },
+        {
+          name  = "AUTH_START_LOGIN_COGNITO_AUTHORIZATION_ENDPOINT"
+          value = "https://meshica-dev.auth.ap-northeast-1.amazoncognito.com/oauth2/authorize"
+        },
+        {
+          name  = "AUTH_START_LOGIN_COGNITO_CLIENT_ID"
+          value = "3db93ap6g3vlrplqb4opd60h9p"
+        },
+        {
+          name  = "AUTH_START_LOGIN_COGNITO_SCOPE"
+          value = "openid email profile"
+        },
+        {
+          name  = "AUTH_START_LOGIN_COGNITO_IDENTITY_PROVIDER"
+          value = "Perman"
+        },
+        {
+          name  = "AUTH_START_LOGIN_CALLBACK_URL_MOBILE"
+          value = "meshica-dev://auth/callback"
         }
       ]
       secrets = [
