@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package public.admin.v1;
+
+service AdminService {
+  rpc ActivateUser(ActivateUserRequest) returns (ActivateUserResponse);
+  rpc DeactivateUser(DeactivateUserRequest) returns (DeactivateUserResponse);
+  rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);  // 完全一致検索
+}
+
+message Organization {
+    string organization_id = 1;
+    string name = 2;
+}
+
+message Department {
+    string id = 1;
+    string organization_id = 2;
+    optional string parent_id = 3;
+    string name = 4;
+}
+
+message User {
+    string id = 1;
+    string name = 2;
+    string email = 3;
+    Organization organization = 4;
+    repeated Department departments = 5;
+}
+
+message ActivateUserRequest {
+  string user_id = 1;
+}
+
+message ActivateUserResponse {}
+
+
+message DeactivateUserRequest {
+  string user_id = 1;
+}
+
+message DeactivateUserResponse {}
+
+message GetAllUsersRequest {}
+
+message GetAllUsersResponse {
+  repeated User users = 1;
+}
+
+message SearchUsersRequest {
+  oneof search {
+    string email = 1;
+    string name = 2;
+  }
+}
+
+message SearchUsersResponse {
+  repeated User users = 1;
+}

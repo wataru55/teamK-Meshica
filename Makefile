@@ -2,9 +2,10 @@ BACKEND_GEN_DIR := backend/gen
 BACKEND_PUBLIC_GEN_DIR := $(BACKEND_GEN_DIR)/public
 BACKEND_INTERNAL_GEN_DIR := backend/src/infrastructure/internal/gen
 MOBILE_PUBLIC_GEN_DIR := mobile/lib/data/service/connect/generated/public
+ADMIN_WEB_PUBLIC_GEN_DIR := admin-web/src/gen
 ML_INTERNAL_GEN_DIR := ml/match-maker/src/generated
 
-.PHONY: gen gen-mobile gen-backend-public gen-backend-internal gen-ml-internal clean clean-public clean-internal clean-mobile clean-backend-public clean-backend-internal clean-ml-internal public internal
+.PHONY: gen gen-mobile gen-backend-public gen-backend-internal gen-ml-internal gen-admin-web clean clean-public clean-internal clean-mobile clean-backend-public clean-backend-internal clean-ml-internal clean-admin-web public internal
 gen:
 	@if [ -z "$(filter public internal,$(MAKECMDGOALS))" ]; then \
 		$(MAKE) gen-mobile && \
@@ -53,6 +54,9 @@ gen-ml-internal: clean-ml-internal
 	touch ml/destination-recommender/src/destination_recommender/infra/proto/internal/destination_recommender/__init__.py
 	touch ml/destination-recommender/src/destination_recommender/infra/proto/internal/destination_recommender/v1/__init__.py
 
+gen-admin-web: clean-admin-web
+	cd proto && buf generate --template ../buf.gen.admin-web.public.yaml --path public/admin
+
 clean:
 	rm -rf $(BACKEND_GEN_DIR)
 	rm -rf $(MOBILE_PUBLIC_GEN_DIR)
@@ -64,6 +68,9 @@ clean-internal: clean-backend-internal clean-ml-internal
 
 clean-mobile:
 	rm -rf $(MOBILE_PUBLIC_GEN_DIR)
+
+clean-admin-web:
+	rm -rf $(ADMIN_WEB_PUBLIC_GEN_DIR)
 
 clean-backend-public:
 	rm -rf $(BACKEND_PUBLIC_GEN_DIR)
