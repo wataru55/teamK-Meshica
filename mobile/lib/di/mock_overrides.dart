@@ -1,22 +1,62 @@
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_history_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_profile_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_user_activity_status_repository.dart';
+import 'package:meshica_mobile_app/data/service/connect/generated/google/protobuf/timestamp.pb.dart'
+    as google_pb;
+import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart';
 import 'package:meshica_mobile_app/data/service/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_id_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+final _mockCountedAt = google_pb.Timestamp.fromDateTime(
+  DateTime.utc(2026, 4, 23),
+);
 
 /// モック起動時の依存実装を Provider override として組み立てます。
 Future<List<Override>> createMockOverrides() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   final historyRepository = MockHistoryRepository();
   final profileRepository = MockProfileRepository();
+  final matchmakingRepository = MockMatchmakingRepository();
+  final userActivityStatusRepository = MockUserActivityStatusRepository();
+  final overallMatchingStatusRepository = MockOverallMatchingStatusRepository();
 
   return [
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),
     currentUserIdProvider.overrideWithValue(MockAppData.currentUserId),
     historyRepositoryProvider.overrideWithValue(historyRepository),
+    matchmakingRepositoryProvider.overrideWithValue(matchmakingRepository),
+    userActivityStatusRepositoryProvider.overrideWithValue(
+      userActivityStatusRepository,
+    ),
+    overallMatchingStatusRepositoryProvider.overrideWithValue(
+      overallMatchingStatusRepository,
+    ),
+    overallMatchingStatusApiServiceProvider.overrideWithValue(
+      const _MockOverallMatchingStatusApiService(),
+    ),
     profileRepositoryProvider.overrideWithValue(profileRepository),
   ];
+}
+
+final class _MockOverallMatchingStatusApiService
+    implements OverallMatchingStatusApiService {
+  const _MockOverallMatchingStatusApiService();
+
+  @override
+  Stream<SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
+    SubscribeWaitingUserCountRequest request,
+  ) {
+    return Stream.value(
+      SubscribeWaitingUserCountResponse(
+        waitingUserCount: 248,
+        countedAt: _mockCountedAt,
+      ),
+    );
+  }
 }

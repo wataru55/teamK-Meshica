@@ -1,9 +1,8 @@
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_repository_latency.dart';
 import 'package:meshica_mobile_app/domain/model/organization_model.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart';
-
-const _mockLatency = Duration(milliseconds: 220);
 
 final class MockProfileRepository implements ProfileRepository {
   MockProfileRepository()
@@ -31,7 +30,7 @@ final class MockProfileRepository implements ProfileRepository {
 
   @override
   Future<Profile> getUserProfile({required String userId}) async {
-    await Future<void>.delayed(_mockLatency);
+    await Future<void>.delayed(mockRepositoryLatency);
 
     final resolvedUserId = userId.trim();
     if (resolvedUserId.isEmpty) {
@@ -46,7 +45,7 @@ final class MockProfileRepository implements ProfileRepository {
 
   @override
   Future<Profile> updateMyProfile(ProfileUpdateInput input) async {
-    await Future<void>.delayed(_mockLatency);
+    await Future<void>.delayed(mockRepositoryLatency);
 
     final currentProfile = _profiles[MockAppData.currentUserId]!;
     final updatedProfile = currentProfile.copyWith(

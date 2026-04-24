@@ -2,12 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
 import 'package:meshica_mobile_app/di/mock_overrides.dart';
+import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
+import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
+import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_id_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final mockLastUpdatedAt = DateTime.utc(2026, 4, 23);
 
   test('createMockOverrides で currentUserId と repository が差し替わる', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -19,12 +23,38 @@ void main() {
     final historyRepository = container.read(historyRepositoryProvider);
     final profileRepository = container.read(profileRepositoryProvider);
     final histories = await historyRepository.listHistorySummaries();
+    final matchmakingRepository = container.read(matchmakingRepositoryProvider);
+    final userActivityStatusRepository = container.read(
+      userActivityStatusRepositoryProvider,
+    );
+    final overallMatchingStatusRepository = container.read(
+      overallMatchingStatusRepositoryProvider,
+    );
     final profile = await profileRepository.getUserProfile(
       userId: MockAppData.currentUserId,
     );
+    final matchmakingStatus = await matchmakingRepository
+        .getMyMatchmakingStatus();
+    final userActivityStatus = await userActivityStatusRepository
+        .getMyActivityStatus();
+    final overallMatchingStatus = await overallMatchingStatusRepository
+        .watchOverallMatchingStatus()
+        .first;
 
     expect(currentUserId, MockAppData.currentUserId);
     expect(histories, isNotEmpty);
     expect(profile.isLoginUser, isTrue);
+    expect(matchmakingStatus, MatchmakingStatus.none);
+    expect(
+      userActivityStatus,
+      const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+    );
+    expect(
+      overallMatchingStatus,
+      OverallMatchingStatus(
+        waitingUserCount: 248,
+        lastUpdatedAt: mockLastUpdatedAt,
+      ),
+    );
   });
 }

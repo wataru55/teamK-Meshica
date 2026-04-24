@@ -1,6 +1,9 @@
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/matchmaking_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/overall_matching_status_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/profile_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/user_activity_status_repository_impl.dart';
 import 'package:meshica_mobile_app/data/service/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +18,21 @@ Future<List<Override>> createProdOverrides() async {
       final apiService = ref.watch(historyApiServiceProvider);
 
       return HistoryRepositoryImpl(apiService);
+    }),
+    matchmakingRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(matchmakingApiServiceProvider);
+
+      return MatchmakingRepositoryImpl(apiService);
+    }),
+    userActivityStatusRepositoryProvider.overrideWith((ref) {
+      final matchmakingRepository = ref.watch(matchmakingRepositoryProvider);
+
+      return UserActivityStatusRepositoryImpl(matchmakingRepository);
+    }),
+    overallMatchingStatusRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(overallMatchingStatusApiServiceProvider);
+
+      return OverallMatchingStatusRepositoryImpl(apiService);
     }),
     profileRepositoryProvider.overrideWith((ref) {
       final apiService = ref.watch(profileApiServiceProvider);

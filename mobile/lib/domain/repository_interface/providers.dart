@@ -1,6 +1,27 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/history_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart';
+
+/// マッチメイキング Repository 実装を注入するための provider です。
+final matchmakingRepositoryProvider = Provider<MatchmakingRepository>(
+  (_) => throw StateError('MatchmakingRepository not initialized'),
+);
+
+/// ログイン中ユーザー活動状態 Repository 実装を注入するための provider です。
+final userActivityStatusRepositoryProvider =
+    Provider<UserActivityStatusRepository>(
+      (_) => throw StateError('UserActivityStatusRepository not initialized'),
+    );
+
+/// サービス全体集計値 Repository 実装を注入するための provider です。
+final overallMatchingStatusRepositoryProvider =
+    Provider<OverallMatchingStatusRepository>(
+      (_) =>
+          throw StateError('OverallMatchingStatusRepository not initialized'),
+    );
 
 /// 履歴 Repository 実装を注入するための provider です。
 final historyRepositoryProvider = Provider<HistoryRepository>(

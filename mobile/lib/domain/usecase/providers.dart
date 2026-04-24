@@ -1,7 +1,25 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
+import 'package:meshica_mobile_app/domain/usecase/fetch_my_activity_status_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/fetch_overall_matching_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/get_user_profile_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/update_my_profile_use_case.dart';
+
+/// ログイン中ユーザー活動状態取得 use case の provider です。
+final fetchMyActivityStatusUseCaseProvider =
+    Provider<FetchMyActivityStatusUseCase>((ref) {
+      final repository = ref.watch(userActivityStatusRepositoryProvider);
+
+      return FetchMyActivityStatusUseCase(repository);
+    });
+
+/// サービス全体集計値取得 use case の provider です。
+final fetchOverallMatchingStatusUseCaseProvider =
+    Provider<FetchOverallMatchingStatusUseCase>((ref) {
+      final repository = ref.watch(overallMatchingStatusRepositoryProvider);
+
+      return FetchOverallMatchingStatusUseCase(repository);
+    });
 
 /// プロフィール取得 use case の provider です。
 final getUserProfileUseCaseProvider = Provider<GetUserProfileUseCase>((ref) {
