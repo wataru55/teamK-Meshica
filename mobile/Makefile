@@ -56,7 +56,7 @@ verify: format-check analyze test
 
 .PHONY: format-check
 format-check:
-	mise exec -- dart format -o none --set-exit-if-changed $(shell find lib test -name '*.dart' -not -path 'lib/data/service/connect/generated/*')
+	mise exec -- dart format -o none --set-exit-if-changed $(shell find lib test -name '*.dart' -not -path 'lib/data/service/connect/generated/*' -not -path 'lib/i18n/*' -not -name '*.freezed.dart' -not -name '*.g.dart' -not -name '*.mocks.dart')
 
 # l10n 生成
 .PHONY: l10n
