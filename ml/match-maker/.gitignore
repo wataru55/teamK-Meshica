@@ -228,6 +228,8 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -315,6 +317,7 @@ __marimo__/
 # src/generated/
 # Ruff cache
 .ruff_cache/
-# R&D generated artifacts (synthetic dataset, eval reports) — regenerated via scripts
+# Synthetic evaluation dataset (R&D: regenerated via separate branch)
 data/synthetic/
+# Evaluation run outputs (R&D: regenerated via separate branch)
 reports/

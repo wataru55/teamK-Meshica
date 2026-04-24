@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from concurrent import futures
 
 import grpc
@@ -6,16 +7,35 @@ from internal.matchmaking.v1 import matching_pb2
 from internal.matchmaking.v1.matching_pb2_grpc import MatchmakingServiceStub
 from internal.matchmaking.v1.matching_pb2_grpc import add_MatchmakingServiceServicer_to_server
 
-from matching.algorithm import RandomMatchingAlgorithm
-from matching.match_maker import MatchmakingService
+from matching.application.create_matches_use_case import CreateMatchesUseCase
+from matching.domain.model.ids import DepartmentId
+from matching.domain.model.scoring_policy import DEFAULT_SCORING_POLICY
+from matching.domain.service.compatibility_scoring import CompatibilityScoringService
+from matching.domain.service.group_harmony import GroupHarmonyService
+from matching.infrastructure.in_memory_match_candidate_repository import InMemoryMatchCandidateRepository
+from matching.infrastructure.random_grouping_algorithm import RandomGroupingAlgorithm
+from matching.interface.servicer import MatchingServicer
 
 _TEST_PORT = "50052"
 
 
+def _build_servicer() -> MatchingServicer:
+    compatibility = CompatibilityScoringService(DEFAULT_SCORING_POLICY)
+    harmony = GroupHarmonyService(compatibility)
+    repository = InMemoryMatchCandidateRepository(default_department=DepartmentId("unset"))
+    grouping = RandomGroupingAlgorithm()
+    use_case = CreateMatchesUseCase(
+        repository=repository,
+        grouping=grouping,
+        harmony=harmony,
+    )
+    return MatchingServicer(use_case)
+
+
 @pytest.fixture(scope="module")
-def grpc_stub() -> MatchmakingServiceStub:
+def grpc_stub() -> Iterator[MatchmakingServiceStub]:
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=1))
-    add_MatchmakingServiceServicer_to_server(MatchmakingService(algorithm=RandomMatchingAlgorithm()), server)
+    add_MatchmakingServiceServicer_to_server(_build_servicer(), server)
     server.add_insecure_port(f"[::]:{_TEST_PORT}")
     server.start()
 

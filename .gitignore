@@ -41,3 +41,6 @@ opencode.jsonc
 # Backend local dev artifacts
 /backend/tmp/
 /backend/bin/
+
+# Match Maker exec-plans (ファイル名に `MM-` を含むものを無視)
+docs/exec-plans/**/*MM-*
