@@ -366,7 +366,7 @@ class _EditProfileBody extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 12),
-                    _ProfileAvatarSection(avatarPath: profile.avatarPath),
+                    _ProfileAvatarSection(avatarUrl: profile.avatarUrl),
                     const SizedBox(height: 40),
                     _FormSection(
                       title: context.t.profileEdit.sections.profile,
@@ -422,9 +422,9 @@ class _EditProfileBody extends StatelessWidget {
 }
 
 class _ProfileAvatarSection extends StatelessWidget {
-  const _ProfileAvatarSection({required this.avatarPath});
+  const _ProfileAvatarSection({required this.avatarUrl});
 
-  final String? avatarPath;
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -433,7 +433,7 @@ class _ProfileAvatarSection extends StatelessWidget {
 
     return Column(
       children: [
-        _ProfileAvatar(avatarPath: avatarPath),
+        _ProfileAvatar(avatarUrl: avatarUrl),
         const SizedBox(height: 16),
         Text(
           context.t.profileEdit.avatarHint,
@@ -449,18 +449,18 @@ class _ProfileAvatarSection extends StatelessWidget {
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({required this.avatarPath});
+  const _ProfileAvatar({required this.avatarUrl});
 
-  final String? avatarPath;
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
-    final trimmedAvatarPath = avatarPath?.trim();
-    if (trimmedAvatarPath == null || trimmedAvatarPath.isEmpty) {
+    final trimmedAvatarUrl = avatarUrl?.trim();
+    if (trimmedAvatarUrl == null || trimmedAvatarUrl.isEmpty) {
       return const _ProfileAvatarPlaceholder(size: 144);
     }
 
-    return ProfileImageIcon(size: 144, imageUrl: trimmedAvatarPath);
+    return ProfileImageIcon(size: 144, imageUrl: trimmedAvatarUrl);
   }
 }
 

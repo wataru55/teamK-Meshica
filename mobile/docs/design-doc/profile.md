@@ -36,14 +36,14 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 - 自分プロフィールの初回入力 / 編集
 - `name` の更新
 - `bio` の更新
-- `avatar_path` の表示
+- `avatar_url` の表示
 
 ## 6. 画面一覧
 
 - `ProfilePage`
   - 自分 / 他人の両方を表示対象にする
   - `GetUserProfileResponse.is_login_user` によって自分画面かどうかを判定する
-  - `bio` や `avatar_path` が未設定でも表示を成立させる
+  - `bio` や `avatar_url` が未設定でも表示を成立させる
 - `EditProfilePage`
   - 自分プロフィールからのみ遷移できる
   - `name` と `bio` を編集対象とする
@@ -71,7 +71,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - 既存データの描画や編集 CTA は表示しない
 - `success`
   - アバター、名前、所属、自己紹介を表示する
-  - `avatar_path` が空のときは、デフォルトのプレースホルダー表示にフォールバックする
+  - `avatar_url` が空のときは、デフォルトのプレースホルダー表示にフォールバックする
   - `is_login_user = true` のときだけ編集 CTA を表示する
   - `bio` が空または未設定のときは、画面全体を empty にはせず、自己紹介欄の中だけプレースホルダー文言を表示する
 - `error`
@@ -131,7 +131,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - `User.user_id`
   - `User.name`
   - `User.bio`
-  - `User.avatar_path`
+  - `User.avatar_url`
   - `User.organization.org_name`
   - `UpdateMyProfileRequest.name`
   - `UpdateMyProfileRequest.bio`
@@ -139,7 +139,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 - mobile 側の扱い
   - 閲覧画面では backend の詳細な失敗理由を UI に出し分けず、error 状態へまとめる
   - `UpdateMyProfileRequest` の optional field は「未送信なら変更なし」として扱う
-  - `avatar_path` は API 契約として扱うが、現行 proto では更新 request に含まれないため mobile では表示専用とする
+  - `avatar_url` は API 契約として扱うが、現行 proto では更新 request に含まれないため mobile では表示専用とする
   - `UpdateMyProfileResponse.user` は保存成功後のローカル同期に利用する
   - 現時点の backend 実装では `UpdateMyProfile` handler が未実装のため、疎通時は failure 状態を通る可能性がある
 
@@ -160,7 +160,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - `success` でプロフィール情報が表示される
   - 自分画面でのみ編集 CTA が表示される
   - `bio` 未設定時にプレースホルダー表示になる
-  - `avatar_path` 未設定時にプレースホルダー表示へフォールバックする
+  - `avatar_url` 未設定時にプレースホルダー表示へフォールバックする
   - `error` で共通エラー UI と再試行 CTA が表示される
 - `EditProfilePage`
   - 初期値がプロフィール情報で埋まる
@@ -186,7 +186,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 
 ## 14. 未確定事項
 
-- `avatar_path` がそのまま表示用 URL なのか、別の解決ロジックが必要か
+- `avatar_url` がそのまま表示用 URL なのか、別の解決ロジックが必要か
 - `name` `bio` の文字数制限、改行制約、サーバ側バリデーション詳細
 - 他ユーザープロフィールへの主な遷移元導線
 - `UpdateMyProfile` の backend 実装タイミングと、validation error の返却形式

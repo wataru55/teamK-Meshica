@@ -42,7 +42,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 - `MatchmakingPage` Appear 時の `StartMatchmaking` stream 開始
 - Searching 中のキャンセル導線
 - `party_id` 受信後の `ListPartyParticipants` 実行
-- `ListPartyParticipantsResponse.users[*].avatar_path` の読み込み完了後に Matched 状態へ切り替えるフロー
+- `ListPartyParticipantsResponse.users[*].avatar_url` の読み込み完了後に Matched 状態へ切り替えるフロー
 - Matched 状態からグループチャット画面へ遷移する導線
 - 初回参加、待機中の再入、subscribe 切断後の再同期、通信失敗時の状態定義
 
@@ -58,7 +58,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
   - responseでは`party_id`が返る
   - Searching 状態ではキャンセルボタンを表示し、押下時に `cancelMatchmaking` を実行してホームへ戻る
   - `party_id` 受信後は `InteractionServiceClient.listPartyParticipants(ListPartyParticipantsRequest` を 1 回実行する
-  - 参加者情報と `avatar_path` の読み込み完了後に Matched 状態へ切り替える
+  - 参加者情報と `avatar_url` の読み込み完了後に Matched 状態へ切り替える
   - Matched 状態では `GroupChatRoute(groupId: partyId)` でチャット画面へ遷移できるようにする
   - `StartMatchmaking` の subscribe が切断されても、それ自体は backend 側の待機終了やマッチ失敗を意味しない
 - `ChatPage`（`lib/pages/chat_page.dart`）
@@ -78,7 +78,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 9. キャンセル時は `StartMatchmaking` の購読を終了し、`HomeTabRoute` へ戻る
 10. `StartMatchmakingResponse.party_id` を含む response を受け取ったら、stream の待機を終える
 11. 受け取った `party_id` をそのまま `ListPartyParticipantsRequest.party_id` に入れて `InteractionServiceClient.listPartyParticipants(...)` を 1 回実行する
-12. `ListPartyParticipantsResponse.users` を受け取ったら、各 `User.avatar_path` を読み込み、画面表示に必要なアバターを準備する
+12. `ListPartyParticipantsResponse.users` を受け取ったら、各 `User.avatar_url` を読み込み、画面表示に必要なアバターを準備する
 13. 参加者情報取得と avatar 読み込みが完了した時点で通信を終了し、画面を Matched 状態へ切り替える
 14. waiting 中に `StartMatchmaking` の subscribe が通信断や app lifecycle 変更で切断されても、mobile はそれを backend 側の待機終了とは扱わない
 15. `MatchmakingPage` が再び Appear した場合は `startMatchmaking` を再実行して既存待機フローへの再接続を試み、`HomePage` に戻った場合は `getMyMatchmakingStatus` を再取得して `WAITING` なら再び `MatchmakingRoute` へ自動遷移する
@@ -100,7 +100,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
   - `StartMatchmaking` stream は`party_id`を取得した時点で待機終了扱いとする
   - 画面は Searching レイアウトを維持してよいが、`party_id`を取得した時点でキャンセルボタンは表示しない
   - `ListPartyParticipants` は 1 回だけ実行し、同じ `party_id` で重複発火させない
-  - 各 `avatar_path` の読み込み完了を待ってから Matched へ進む
+  - 各 `avatar_url` の読み込み完了を待ってから Matched へ進む
   - `StartMatchmaking` の subscribe が切断されても、自動で `CancelMatchmaking` を呼ばず backend 側の待機継続を前提に再接続・再同期する
 - `matched`
   - `ListPartyParticipantsResponse.users` の取得と avatar 読み込みが完了した状態
@@ -129,7 +129,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 - Matched 時は `Matched!!` の見出しへ切り替え、プレースホルダーを参加メンバーのアバターに置き換える
 - `ListPartyParticipantsResponse.users` にログイン中ユーザー自身が含まれる場合は、自分のアバターを中央スロットへ優先配置し、その他メンバーを周囲スロットへ配置する
 - 周囲スロットの並び順は `ListPartyParticipantsResponse.users` の返却順をそのまま採用してよい
-- `avatar_path` は画像 URL / パスとして扱い、描画には `ProfileImageIcon` を使う想定とする
+- `avatar_url` は画像 URL として扱い、描画には `ProfileImageIcon` を使う想定とする
 - `ProfileImageIcon` の画像読み込み失敗時はコンポーネント標準の fallback 表示に委ね、画面全体は Matched 状態のまま維持する
 - Searching 状態でのみキャンセルボタンを表示する
 - Matched 状態でのみ `グループチャットへ` ボタンを表示する
@@ -158,7 +158,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
   - `ListPartyParticipantsResponse.users`
   - `User.id`
   - `User.name`
-  - `User.avatar_path`
+  - `User.avatar_url`
 - mobile 側の扱い
   - ホーム画面の CTA 押下直後に route 遷移し、`MatchmakingPage` の初期化で `startMatchmaking` を開始する
   - `StartMatchmaking` は waiting 中の再入でも既存の待機フローへ再接続できる前提で扱う
@@ -167,7 +167,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
   - `party_id` は mobile state 上では `partyId` として保持してよいが、RPC request ではそのまま `party_id` に詰める
   - `ListPartyParticipants` は `party_id` 受信後に 1 回だけ実行する
   - `ListPartyParticipantsResponse.users` はグループ参加者全員を返す前提で扱う
-  - `ListPartyParticipantsResponse.users[*].avatar_path` は Matched 表示前に読み込みを開始する
+  - `ListPartyParticipantsResponse.users[*].avatar_url` は Matched 表示前に読み込みを開始する
   - `CancelMatchmaking` は Searching 状態でのみユーザー操作から発火し、subscribe 切断や app lifecycle 変更を理由に自動発火しない
   - cancel 完了後は `HomeTabRoute` へ戻り、`StartMatchmaking` の購読も終了している必要がある
 

@@ -1,9 +1,37 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
+import 'package:meshica_mobile_app/domain/usecase/cancel_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_my_activity_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_overall_matching_status_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/get_matched_party_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/get_user_profile_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/start_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/update_my_profile_use_case.dart';
+
+/// マッチメイキング開始 use case の provider です。
+final startMatchmakingUseCaseProvider = Provider<StartMatchmakingUseCase>((
+  ref,
+) {
+  final repository = ref.watch(matchmakingSessionRepositoryProvider);
+
+  return StartMatchmakingUseCase(repository);
+});
+
+/// マッチメイキングキャンセル use case の provider です。
+final cancelMatchmakingUseCaseProvider = Provider<CancelMatchmakingUseCase>((
+  ref,
+) {
+  final repository = ref.watch(matchmakingSessionRepositoryProvider);
+
+  return CancelMatchmakingUseCase(repository);
+});
+
+/// マッチ成立済みパーティ取得 use case の provider です。
+final getMatchedPartyUseCaseProvider = Provider<GetMatchedPartyUseCase>((ref) {
+  final repository = ref.watch(matchmakingSessionRepositoryProvider);
+
+  return GetMatchedPartyUseCase(repository);
+});
 
 /// ログイン中ユーザー活動状態取得 use case の provider です。
 final fetchMyActivityStatusUseCaseProvider =

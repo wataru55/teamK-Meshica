@@ -15,7 +15,7 @@ abstract class Profile with _$Profile {
     required OrganizationModel organization,
     required bool isLoginUser,
     String? bio,
-    String? avatarPath,
+    String? avatarUrl,
   }) = _Profile;
 }
 

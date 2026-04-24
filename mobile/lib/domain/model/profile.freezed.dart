@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Profile {
 
- String get userId; String get name; OrganizationModel get organization; bool get isLoginUser; String? get bio; String? get avatarPath;
+ String get userId; String get name; OrganizationModel get organization; bool get isLoginUser; String? get bio; String? get avatarUrl;
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ProfileCopyWith<Profile> get copyWith => _$ProfileCopyWithImpl<Profile>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.name, name) || other.name == name)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.isLoginUser, isLoginUser) || other.isLoginUser == isLoginUser)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.avatarPath, avatarPath) || other.avatarPath == avatarPath));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.name, name) || other.name == name)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.isLoginUser, isLoginUser) || other.isLoginUser == isLoginUser)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,userId,name,organization,isLoginUser,bio,avatarPath);
+int get hashCode => Object.hash(runtimeType,userId,name,organization,isLoginUser,bio,avatarUrl);
 
 @override
 String toString() {
-  return 'Profile(userId: $userId, name: $name, organization: $organization, isLoginUser: $isLoginUser, bio: $bio, avatarPath: $avatarPath)';
+  return 'Profile(userId: $userId, name: $name, organization: $organization, isLoginUser: $isLoginUser, bio: $bio, avatarUrl: $avatarUrl)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ProfileCopyWith<$Res>  {
   factory $ProfileCopyWith(Profile value, $Res Function(Profile) _then) = _$ProfileCopyWithImpl;
 @useResult
 $Res call({
- String userId, String name, OrganizationModel organization, bool isLoginUser, String? bio, String? avatarPath
+ String userId, String name, OrganizationModel organization, bool isLoginUser, String? bio, String? avatarUrl
 });
 
 
@@ -62,14 +62,14 @@ class _$ProfileCopyWithImpl<$Res>
 
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? name = null,Object? organization = null,Object? isLoginUser = null,Object? bio = freezed,Object? avatarPath = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? name = null,Object? organization = null,Object? isLoginUser = null,Object? bio = freezed,Object? avatarUrl = freezed,}) {
   return _then(_self.copyWith(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,organization: null == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
 as OrganizationModel,isLoginUser: null == isLoginUser ? _self.isLoginUser : isLoginUser // ignore: cast_nullable_to_non_nullable
 as bool,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
-as String?,avatarPath: freezed == avatarPath ? _self.avatarPath : avatarPath // ignore: cast_nullable_to_non_nullable
+as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -164,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  String name,  OrganizationModel organization,  bool isLoginUser,  String? bio,  String? avatarPath)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  String name,  OrganizationModel organization,  bool isLoginUser,  String? bio,  String? avatarUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Profile() when $default != null:
-return $default(_that.userId,_that.name,_that.organization,_that.isLoginUser,_that.bio,_that.avatarPath);case _:
+return $default(_that.userId,_that.name,_that.organization,_that.isLoginUser,_that.bio,_that.avatarUrl);case _:
   return orElse();
 
 }
@@ -185,10 +185,10 @@ return $default(_that.userId,_that.name,_that.organization,_that.isLoginUser,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  String name,  OrganizationModel organization,  bool isLoginUser,  String? bio,  String? avatarPath)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  String name,  OrganizationModel organization,  bool isLoginUser,  String? bio,  String? avatarUrl)  $default,) {final _that = this;
 switch (_that) {
 case _Profile():
-return $default(_that.userId,_that.name,_that.organization,_that.isLoginUser,_that.bio,_that.avatarPath);case _:
+return $default(_that.userId,_that.name,_that.organization,_that.isLoginUser,_that.bio,_that.avatarUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +205,10 @@ return $default(_that.userId,_that.name,_that.organization,_that.isLoginUser,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  String name,  OrganizationModel organization,  bool isLoginUser,  String? bio,  String? avatarPath)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  String name,  OrganizationModel organization,  bool isLoginUser,  String? bio,  String? avatarUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _Profile() when $default != null:
-return $default(_that.userId,_that.name,_that.organization,_that.isLoginUser,_that.bio,_that.avatarPath);case _:
+return $default(_that.userId,_that.name,_that.organization,_that.isLoginUser,_that.bio,_that.avatarUrl);case _:
   return null;
 
 }
@@ -220,7 +220,7 @@ return $default(_that.userId,_that.name,_that.organization,_that.isLoginUser,_th
 
 
 class _Profile extends Profile {
-  const _Profile({required this.userId, required this.name, required this.organization, required this.isLoginUser, this.bio, this.avatarPath}): super._();
+  const _Profile({required this.userId, required this.name, required this.organization, required this.isLoginUser, this.bio, this.avatarUrl}): super._();
   
 
 @override final  String userId;
@@ -228,7 +228,7 @@ class _Profile extends Profile {
 @override final  OrganizationModel organization;
 @override final  bool isLoginUser;
 @override final  String? bio;
-@override final  String? avatarPath;
+@override final  String? avatarUrl;
 
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
@@ -240,16 +240,16 @@ _$ProfileCopyWith<_Profile> get copyWith => __$ProfileCopyWithImpl<_Profile>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Profile&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.name, name) || other.name == name)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.isLoginUser, isLoginUser) || other.isLoginUser == isLoginUser)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.avatarPath, avatarPath) || other.avatarPath == avatarPath));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Profile&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.name, name) || other.name == name)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.isLoginUser, isLoginUser) || other.isLoginUser == isLoginUser)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,userId,name,organization,isLoginUser,bio,avatarPath);
+int get hashCode => Object.hash(runtimeType,userId,name,organization,isLoginUser,bio,avatarUrl);
 
 @override
 String toString() {
-  return 'Profile(userId: $userId, name: $name, organization: $organization, isLoginUser: $isLoginUser, bio: $bio, avatarPath: $avatarPath)';
+  return 'Profile(userId: $userId, name: $name, organization: $organization, isLoginUser: $isLoginUser, bio: $bio, avatarUrl: $avatarUrl)';
 }
 
 
@@ -260,7 +260,7 @@ abstract mixin class _$ProfileCopyWith<$Res> implements $ProfileCopyWith<$Res> {
   factory _$ProfileCopyWith(_Profile value, $Res Function(_Profile) _then) = __$ProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String userId, String name, OrganizationModel organization, bool isLoginUser, String? bio, String? avatarPath
+ String userId, String name, OrganizationModel organization, bool isLoginUser, String? bio, String? avatarUrl
 });
 
 
@@ -277,14 +277,14 @@ class __$ProfileCopyWithImpl<$Res>
 
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? name = null,Object? organization = null,Object? isLoginUser = null,Object? bio = freezed,Object? avatarPath = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? name = null,Object? organization = null,Object? isLoginUser = null,Object? bio = freezed,Object? avatarUrl = freezed,}) {
   return _then(_Profile(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,organization: null == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
 as OrganizationModel,isLoginUser: null == isLoginUser ? _self.isLoginUser : isLoginUser // ignore: cast_nullable_to_non_nullable
 as bool,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
-as String?,avatarPath: freezed == avatarPath ? _self.avatarPath : avatarPath // ignore: cast_nullable_to_non_nullable
+as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

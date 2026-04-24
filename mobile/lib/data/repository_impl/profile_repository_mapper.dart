@@ -13,7 +13,7 @@ extension ProfileUserMapper on User {
       ),
       isLoginUser: isLoginUser,
       bio: hasBio() ? bio : null,
-      avatarPath: hasAvatarPath() ? avatarPath : null,
+      avatarUrl: hasAvatarUrl() ? avatarUrl : null,
     );
   }
 }

@@ -18,7 +18,7 @@ void main() {
               userId: 'user-1',
               name: 'Taro',
               bio: 'Hello',
-              avatarPath: '/avatars/taro.png',
+              avatarUrl: 'https://example.com/avatars/taro.png',
               organization: Organization(id: 'org-1', orgName: 'Meshica'),
             ),
             isLoginUser: false,
@@ -37,7 +37,7 @@ void main() {
           organization: OrganizationModel(id: 'org-1', name: 'Meshica'),
           isLoginUser: false,
           bio: 'Hello',
-          avatarPath: '/avatars/taro.png',
+          avatarUrl: 'https://example.com/avatars/taro.png',
         ),
       );
     });

@@ -85,8 +85,8 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - backend から返る `ListPartyMessagesResponse.messages` は最新メッセージ順だが、mobile では時系列順に並べ替えて描画する
   - 各メッセージは `Message.sender_id` によって自分送信 / 他ユーザー送信を描き分ける
   - 参加メンバー一覧は `ListPartyParticipantsResponse.users` をそのまま表示対象にする
-  - 参加メンバーのプロフィールアイコンは `User.avatar_path` を契約上の参照先として扱う
-  - ただし MVP では `avatar_path` の実データは返らない前提とし、`listPartyParticipants` を発火したうえで stub avatar を表示する
+  - 参加メンバーのプロフィールアイコンは `User.avatar_url` を契約上の参照先として扱う
+  - ただし MVP では `avatar_url` の実データは返らない前提とし、`listPartyParticipants` を発火したうえで stub avatar を表示する
   - `subscribePartyMessages` で受信した `PartyMessageEvent.message` は既存一覧の末尾へ追記する
   - 一覧先頭までスクロールした場合は、現在最古の `message.id` を `before_message_id` に入れて過去メッセージを追加取得する
   - 追加取得したメッセージは既存一覧の先頭へ追記する
@@ -110,8 +110,8 @@ mobile 観点でチャット画面を定義するドキュメントです。
 
 - 見た目のトーン、余白、タイポグラフィは `../reference/DESIGN.md` に揃える
 - 画面上部には `ListPartyParticipantsResponse.users` をもとにした参加メンバーのプロフィールアイコン列を表示する
-- プロフィールアイコンは将来 `User.avatar_path` を用いる前提とする
-- MVP では `avatar_path` の実データが返らないため、参加メンバーアイコンは stub 表示とする
+- プロフィールアイコンは将来 `User.avatar_url` を用いる前提とする
+- MVP では `avatar_url` の実データが返らないため、参加メンバーアイコンは stub 表示とする
 - 会話本文はスクロール可能な一覧で表示する
 - 過去メッセージの追加取得は、一覧先頭への到達をトリガーに行う無限スクロールで実装する
 - 自分のメッセージは右寄せ、他ユーザーのメッセージは左寄せで表示する
@@ -152,7 +152,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - `ListPartyParticipantsResponse.users`
   - `User.id`
   - `User.name`
-  - `User.avatar_path`
+  - `User.avatar_url`
   - `SubscribePartyMessagesRequest.party_id`
   - `PartyMessageEvent.message`
 - mobile 側の扱い
@@ -168,8 +168,8 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - mobile 側では受け取った `ListPartyMessagesResponse.messages` を時系列順に正規化して会話履歴の描画元にする
   - 自分送信メッセージ判定は `Message.sender_id` を使う
   - `listPartyParticipants` は MVP でも発火する
-  - `User.avatar_path` は将来の実データ受け取り用の契約として扱う
-  - MVP では `avatar_path` の実データは返らない前提のため、プロフィールアイコン表示は stub avatar を使う
+  - `User.avatar_url` は将来の実データ受け取り用の契約として扱う
+  - MVP では `avatar_url` の実データは返らない前提のため、プロフィールアイコン表示は stub avatar を使う
   - stream で受信した `PartyMessageEvent.message` も会話一覧の描画対象に含める
 
 ## 11. 実装方針
