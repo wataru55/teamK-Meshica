@@ -45,8 +45,8 @@ next-env.d.ts
 __MACOSX/
 .AppleDouble
 .LSOverride
-Icon[
-]
+# Biome interprets the historical macOS "Icon[" / "]" split entry as an invalid glob.
+# Keep linting stable by omitting that legacy ignore pattern here.
 
 # Thumbnails
 ._*
