@@ -85,19 +85,25 @@ variable "bastion_allowed_ssh_cidrs" {
 variable "cognito_domain_prefix" {
   type        = string
   description = "Cognito Hosted UI 用の domain prefix。不要なら空文字"
-  default     = ""
+  default     = "meshica-dev"
 }
 
 variable "cognito_callback_urls" {
   type        = list(string)
   description = "Cognito Hosted UI の callback URLs"
-  default     = []
+  default = [
+    "https://dev.tech11-handson.ca26.ca-developers.io/auth/callback",
+    "meshica-dev://auth/callback",
+  ]
 }
 
 variable "cognito_logout_urls" {
   type        = list(string)
   description = "Cognito Hosted UI の logout URLs"
-  default     = []
+  default = [
+    "https://dev.tech11-handson.ca26.ca-developers.io/auth/logout",
+    "meshica-dev://auth/logout",
+  ]
 }
 
 variable "cognito_generate_secret" {
@@ -121,7 +127,7 @@ variable "cognito_oidc_credentials_secret_name" {
 variable "cognito_oidc_credentials_enabled" {
   type        = bool
   description = "Secrets Manager に投入済みの Perman OIDC credentials を読み取って Cognito Identity Provider を有効化するか"
-  default     = false
+  default     = true
 }
 
 variable "cognito_oidc_authorize_scopes" {
