@@ -19,11 +19,11 @@ import (
 
 func main() {
 	baseURL := flag.String("base-url", "http://localhost:8080", "Connect API base URL")
-	timeout := flag.Duration("timeout", 90*time.Second, "overall request timeout")
+	timeout := flag.Duration("timeout", 0, "overall request timeout; 0 disables timeout")
 	rpc := flag.String("rpc", "subscribe-waiting-user-count", "RPC to call: get-status | start | cancel | subscribe-waiting-user-count")
 	flag.Parse()
 
-	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
+	ctx, cancel := newRequestContext(*timeout)
 	defer cancel()
 
 	client := matchmakingv1connect.NewMatchmakingServiceClient(http.DefaultClient, *baseURL)
@@ -89,6 +89,14 @@ func main() {
 		fmt.Fprintf(os.Stderr, "unsupported rpc: %s\n", *rpc)
 		os.Exit(2)
 	}
+}
+
+func newRequestContext(timeout time.Duration) (context.Context, context.CancelFunc) {
+	if timeout <= 0 {
+		return context.WithCancel(context.Background())
+	}
+
+	return context.WithTimeout(context.Background(), timeout)
 }
 
 func printConnectError(prefix string, err error) {

@@ -131,8 +131,6 @@ func (h *MatchmakingHandler) SubscribeWaitingUserCount(
 		return connect.NewError(connect.CodeInternal, err)
 	}
 
-	waitingUserCount := snapshot.Count
-
 	ticker := time.NewTicker(matchmakingPollInterval)
 	defer ticker.Stop()
 
@@ -145,13 +143,8 @@ func (h *MatchmakingHandler) SubscribeWaitingUserCount(
 			if err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}
-			if snapshot.Count == waitingUserCount {
-				continue
-			}
-
-			waitingUserCount = snapshot.Count
 			if err := stream.Send(&matchmakingv1.SubscribeWaitingUserCountResponse{
-				WaitingUserCount: waitingUserCount,
+				WaitingUserCount: snapshot.Count,
 				CountedAt:        timestamppb.New(snapshot.CountedAt),
 			}); err != nil {
 				return connect.NewError(connect.CodeInternal, err)
