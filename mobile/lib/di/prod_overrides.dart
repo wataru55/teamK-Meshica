@@ -1,6 +1,7 @@
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/matchmaking_session_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/overall_matching_status_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/profile_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/user_activity_status_repository_impl.dart';
@@ -19,6 +20,20 @@ Future<List<Override>> createProdOverrides() async {
 
       return HistoryRepositoryImpl(apiService);
     }),
+    matchmakingSessionRepositoryProvider.overrideWith((ref) {
+      final matchmakingSessionApiService = ref.watch(
+        matchmakingSessionApiServiceProvider,
+      );
+      final partyParticipantsApiService = ref.watch(
+        partyParticipantsApiServiceProvider,
+      );
+
+      return MatchmakingSessionRepositoryImpl(
+        matchmakingSessionApiService,
+        partyParticipantsApiService,
+      );
+    }),
+
     matchmakingRepositoryProvider.overrideWith((ref) {
       final apiService = ref.watch(matchmakingApiServiceProvider);
 

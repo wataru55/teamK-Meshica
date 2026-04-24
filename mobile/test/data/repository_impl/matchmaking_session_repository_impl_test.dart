@@ -1,0 +1,287 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meshica_mobile_app/data/repository_impl/matchmaking_session_repository_impl.dart';
+import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.pb.dart';
+import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart';
+import 'package:meshica_mobile_app/data/service/matchmaking_session_api_service.dart';
+import 'package:meshica_mobile_app/data/service/party_participants_api_service.dart';
+import 'package:meshica_mobile_app/domain/model/matched_party.dart';
+
+void main() {
+  group('正常系', () {
+    test('startMatchmakingでpartyId未設定イベントを無視して成立イベントだけ返す', () async {
+      final matchmakingSessionApiService = FakeMatchmakingSessionApiService(
+        startMatchmakingHandler: (request) {
+          expect(request, isA<StartMatchmakingRequest>());
+
+          return Stream<StartMatchmakingResponse>.fromIterable([
+            StartMatchmakingResponse(),
+            StartMatchmakingResponse(partyId: 'party-1'),
+          ]);
+        },
+      );
+      final repository = MatchmakingSessionRepositoryImpl(
+        matchmakingSessionApiService,
+        FakePartyParticipantsApiService(),
+      );
+
+      await expectLater(
+        repository.startMatchmaking(),
+        emitsInOrder(<Object?>['party-1', emitsDone]),
+      );
+    });
+
+    test('cancelMatchmakingでCancelMatchmakingRequestを送る', () async {
+      final matchmakingSessionApiService = FakeMatchmakingSessionApiService(
+        cancelMatchmakingHandler: (request) async {
+          expect(request, isA<CancelMatchmakingRequest>());
+          return CancelMatchmakingResponse();
+        },
+      );
+      final repository = MatchmakingSessionRepositoryImpl(
+        matchmakingSessionApiService,
+        FakePartyParticipantsApiService(),
+      );
+
+      await repository.cancelMatchmaking();
+
+      expect(
+        matchmakingSessionApiService.lastCancelMatchmakingRequest,
+        isA<CancelMatchmakingRequest>(),
+      );
+    });
+
+    test('getMatchedPartyで参加者を返却順のままドメインモデルへ変換できる', () async {
+      final partyParticipantsApiService = FakePartyParticipantsApiService(
+        listPartyParticipantsHandler: (request) async {
+          expect(request.partyId, 'party-7');
+
+          return _listPartyParticipantsResponseFromProto3Json({
+            'users': [
+              {
+                'id': 'user-1',
+                'name': 'Taro',
+                'avatarUrl': 'https://example.com/avatars/taro.png',
+              },
+              {
+                'id': 'user-2',
+                'name': 'Hanako',
+              },
+            ],
+          });
+        },
+      );
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(),
+        partyParticipantsApiService,
+      );
+
+      final matchedParty = await repository.getMatchedParty(partyId: 'party-7');
+
+      expect(
+        matchedParty,
+        const MatchedParty(
+          partyId: 'party-7',
+          participants: [
+            MatchedPartyParticipant(
+              userId: 'user-1',
+              name: 'Taro',
+              avatarImageUrl: 'https://example.com/avatars/taro.png',
+            ),
+            MatchedPartyParticipant(userId: 'user-2', name: 'Hanako'),
+          ],
+        ),
+      );
+    });
+  });
+
+  group('異常系', () {
+    test('startMatchmakingで空文字のpartyIdが設定済みならStateError', () async {
+      final response = StartMatchmakingResponse()..setField(1, '');
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(
+          startMatchmakingHandler: (_) {
+            return Stream<StartMatchmakingResponse>.value(response);
+          },
+        ),
+        FakePartyParticipantsApiService(),
+      );
+
+      await expectLater(
+        repository.startMatchmaking().drain<void>(),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('getMatchedPartyでusersが0件ならStateError', () async {
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(),
+        FakePartyParticipantsApiService(
+          listPartyParticipantsHandler: (_) async {
+            return ListPartyParticipantsResponse();
+          },
+        ),
+      );
+
+      await expectLater(
+        repository.getMatchedParty(partyId: 'party-1'),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('getMatchedPartyでparticipantのid欠落ならStateError', () async {
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(),
+        FakePartyParticipantsApiService(
+          listPartyParticipantsHandler: (_) async {
+            return _listPartyParticipantsResponseFromProto3Json({
+              'users': [
+                {'name': 'Taro'},
+              ],
+            });
+          },
+        ),
+      );
+
+      await expectLater(
+        repository.getMatchedParty(partyId: 'party-1'),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('getMatchedPartyでparticipantのname欠落ならStateError', () async {
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(),
+        FakePartyParticipantsApiService(
+          listPartyParticipantsHandler: (_) async {
+            return _listPartyParticipantsResponseFromProto3Json({
+              'users': [
+                {'id': 'user-1'},
+              ],
+            });
+          },
+        ),
+      );
+
+      await expectLater(
+        repository.getMatchedParty(partyId: 'party-1'),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('startMatchmakingでApiServiceの例外をそのまま伝播する', () async {
+      final exception = StateError('start failed');
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(
+          startMatchmakingHandler: (_) {
+            return Stream<StartMatchmakingResponse>.error(exception);
+          },
+        ),
+        FakePartyParticipantsApiService(),
+      );
+
+      await expectLater(
+        repository.startMatchmaking().drain<void>(),
+        throwsA(same(exception)),
+      );
+    });
+
+    test('getMatchedPartyでApiServiceの例外をそのまま伝播する', () async {
+      final exception = StateError('participants failed');
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(),
+        FakePartyParticipantsApiService(
+          listPartyParticipantsHandler: (_) async {
+            throw exception;
+          },
+        ),
+      );
+
+      await expectLater(
+        repository.getMatchedParty(partyId: 'party-1'),
+        throwsA(same(exception)),
+      );
+    });
+  });
+}
+
+ListPartyParticipantsResponse _listPartyParticipantsResponseFromProto3Json(
+  Map<String, Object?> json,
+) {
+  final response = ListPartyParticipantsResponse();
+  response.mergeFromProto3Json(json);
+  return response;
+}
+
+final class FakeMatchmakingSessionApiService
+    implements MatchmakingSessionApiService {
+  FakeMatchmakingSessionApiService({
+    this.startMatchmakingHandler,
+    this.cancelMatchmakingHandler,
+  });
+
+  final Stream<StartMatchmakingResponse> Function(
+    StartMatchmakingRequest request,
+  )?
+  startMatchmakingHandler;
+  final Future<CancelMatchmakingResponse> Function(
+    CancelMatchmakingRequest request,
+  )?
+  cancelMatchmakingHandler;
+
+  StartMatchmakingRequest? lastStartMatchmakingRequest;
+  CancelMatchmakingRequest? lastCancelMatchmakingRequest;
+
+  @override
+  Stream<StartMatchmakingResponse> startMatchmaking(
+    StartMatchmakingRequest request,
+  ) {
+    lastStartMatchmakingRequest = request;
+
+    final handler = startMatchmakingHandler;
+    if (handler == null) {
+      throw UnimplementedError('startMatchmakingHandler is not set');
+    }
+
+    return handler(request);
+  }
+
+  @override
+  Future<CancelMatchmakingResponse> cancelMatchmaking(
+    CancelMatchmakingRequest request,
+  ) {
+    lastCancelMatchmakingRequest = request;
+
+    final handler = cancelMatchmakingHandler;
+    if (handler == null) {
+      throw UnimplementedError('cancelMatchmakingHandler is not set');
+    }
+
+    return handler(request);
+  }
+}
+
+final class FakePartyParticipantsApiService
+    implements PartyParticipantsApiService {
+  FakePartyParticipantsApiService({this.listPartyParticipantsHandler});
+
+  final Future<ListPartyParticipantsResponse> Function(
+    ListPartyParticipantsRequest request,
+  )?
+  listPartyParticipantsHandler;
+
+  ListPartyParticipantsRequest? lastListPartyParticipantsRequest;
+
+  @override
+  Future<ListPartyParticipantsResponse> listPartyParticipants(
+    ListPartyParticipantsRequest request,
+  ) {
+    lastListPartyParticipantsRequest = request;
+
+    final handler = listPartyParticipantsHandler;
+    if (handler == null) {
+      throw UnimplementedError('listPartyParticipantsHandler is not set');
+    }
+
+    return handler(request);
+  }
+}

@@ -21,8 +21,17 @@ void main() {
 
     final currentUserId = container.read(currentUserIdProvider);
     final historyRepository = container.read(historyRepositoryProvider);
+    final matchmakingSessionRepository = container.read(
+      matchmakingSessionRepositoryProvider,
+    );
     final profileRepository = container.read(profileRepositoryProvider);
     final histories = await historyRepository.listHistorySummaries();
+    final partyId = await matchmakingSessionRepository
+        .startMatchmaking()
+        .single;
+    final matchedParty = await matchmakingSessionRepository.getMatchedParty(
+      partyId: partyId,
+    );
     final matchmakingRepository = container.read(matchmakingRepositoryProvider);
     final userActivityStatusRepository = container.read(
       userActivityStatusRepositoryProvider,
@@ -43,6 +52,8 @@ void main() {
 
     expect(currentUserId, MockAppData.currentUserId);
     expect(histories, isNotEmpty);
+    expect(partyId, MockAppData.sampleGroupId);
+    expect(matchedParty.participants, isNotEmpty);
     expect(profile.isLoginUser, isTrue);
     expect(matchmakingStatus, MatchmakingStatus.none);
     expect(

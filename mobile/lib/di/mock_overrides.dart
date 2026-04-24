@@ -2,6 +2,7 @@ import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_history_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_session_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_profile_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_user_activity_status_repository.dart';
@@ -21,6 +22,7 @@ final _mockCountedAt = google_pb.Timestamp.fromDateTime(
 Future<List<Override>> createMockOverrides() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   final historyRepository = MockHistoryRepository();
+  final matchmakingSessionRepository = MockMatchmakingSessionRepository();
   final profileRepository = MockProfileRepository();
   final matchmakingRepository = MockMatchmakingRepository();
   final userActivityStatusRepository = MockUserActivityStatusRepository();
@@ -30,6 +32,9 @@ Future<List<Override>> createMockOverrides() async {
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),
     currentUserIdProvider.overrideWithValue(MockAppData.currentUserId),
     historyRepositoryProvider.overrideWithValue(historyRepository),
+    matchmakingSessionRepositoryProvider.overrideWithValue(
+      matchmakingSessionRepository,
+    ),
     matchmakingRepositoryProvider.overrideWithValue(matchmakingRepository),
     userActivityStatusRepositoryProvider.overrideWithValue(
       userActivityStatusRepository,
