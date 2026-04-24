@@ -18,6 +18,7 @@ from matching.infrastructure.greedy_grouping_algorithm import GreedyGroupingAlgo
 from matching.infrastructure.in_memory_match_candidate_repository import InMemoryMatchCandidateRepository
 from matching.infrastructure.random_grouping_algorithm import RandomGroupingAlgorithm
 from matching.interface.servicer import MatchingServicer
+from sentry_observer import configure_sentry
 
 _DEFAULT_PORT = "50051"
 _DEFAULT_MAX_WORKERS = 10
@@ -107,6 +108,7 @@ def build_servicer(
 
 def serve(port: str, max_workers: int, grouping_name: str) -> None:
     configure_logging()
+    configure_sentry()
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=max_workers))
     add_MatchmakingServiceServicer_to_server(build_servicer(grouping_name), server)
     server.add_insecure_port(f"[::]:{port}")
