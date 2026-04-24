@@ -175,6 +175,7 @@ type StartLoginResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	AuthorizationUrl string                 `protobuf:"bytes,1,opt,name=authorization_url,json=authorizationUrl,proto3" json:"authorization_url,omitempty"`
 	TokenEndpoint    string                 `protobuf:"bytes,2,opt,name=token_endpoint,json=tokenEndpoint,proto3" json:"token_endpoint,omitempty"`
+	ClientId         string                 `protobuf:"bytes,3,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -223,29 +224,33 @@ func (x *StartLoginResponse) GetTokenEndpoint() string {
 	return ""
 }
 
-type CompleteLoginRequest struct {
+func (x *StartLoginResponse) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+type SyncIdentityRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	IdToken       string                 `protobuf:"bytes,1,opt,name=id_token,json=idToken,proto3" json:"id_token,omitempty"`
-	AccessToken   string                 `protobuf:"bytes,2,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
-	RefreshToken  string                 `protobuf:"bytes,3,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CompleteLoginRequest) Reset() {
-	*x = CompleteLoginRequest{}
+func (x *SyncIdentityRequest) Reset() {
+	*x = SyncIdentityRequest{}
 	mi := &file_public_auth_v1_identity_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CompleteLoginRequest) String() string {
+func (x *SyncIdentityRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CompleteLoginRequest) ProtoMessage() {}
+func (*SyncIdentityRequest) ProtoMessage() {}
 
-func (x *CompleteLoginRequest) ProtoReflect() protoreflect.Message {
+func (x *SyncIdentityRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_public_auth_v1_identity_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -257,55 +262,33 @@ func (x *CompleteLoginRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CompleteLoginRequest.ProtoReflect.Descriptor instead.
-func (*CompleteLoginRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use SyncIdentityRequest.ProtoReflect.Descriptor instead.
+func (*SyncIdentityRequest) Descriptor() ([]byte, []int) {
 	return file_public_auth_v1_identity_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *CompleteLoginRequest) GetIdToken() string {
-	if x != nil {
-		return x.IdToken
-	}
-	return ""
+type SyncIdentityResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Identity      *Identity              `protobuf:"bytes,1,opt,name=identity,proto3" json:"identity,omitempty"`
+	IsNewUser     bool                   `protobuf:"varint,2,opt,name=is_new_user,json=isNewUser,proto3" json:"is_new_user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CompleteLoginRequest) GetAccessToken() string {
-	if x != nil {
-		return x.AccessToken
-	}
-	return ""
-}
-
-func (x *CompleteLoginRequest) GetRefreshToken() string {
-	if x != nil {
-		return x.RefreshToken
-	}
-	return ""
-}
-
-type CompleteLoginResponse struct {
-	state                      protoimpl.MessageState `protogen:"open.v1"`
-	Identity                   *Identity              `protobuf:"bytes,1,opt,name=identity,proto3" json:"identity,omitempty"`
-	BearerToken                string                 `protobuf:"bytes,2,opt,name=bearer_token,json=bearerToken,proto3" json:"bearer_token,omitempty"`
-	BearerTokenExpiresAtUnixMs int64                  `protobuf:"varint,3,opt,name=bearer_token_expires_at_unix_ms,json=bearerTokenExpiresAtUnixMs,proto3" json:"bearer_token_expires_at_unix_ms,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
-}
-
-func (x *CompleteLoginResponse) Reset() {
-	*x = CompleteLoginResponse{}
+func (x *SyncIdentityResponse) Reset() {
+	*x = SyncIdentityResponse{}
 	mi := &file_public_auth_v1_identity_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CompleteLoginResponse) String() string {
+func (x *SyncIdentityResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CompleteLoginResponse) ProtoMessage() {}
+func (*SyncIdentityResponse) ProtoMessage() {}
 
-func (x *CompleteLoginResponse) ProtoReflect() protoreflect.Message {
+func (x *SyncIdentityResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_public_auth_v1_identity_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -317,30 +300,23 @@ func (x *CompleteLoginResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CompleteLoginResponse.ProtoReflect.Descriptor instead.
-func (*CompleteLoginResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use SyncIdentityResponse.ProtoReflect.Descriptor instead.
+func (*SyncIdentityResponse) Descriptor() ([]byte, []int) {
 	return file_public_auth_v1_identity_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *CompleteLoginResponse) GetIdentity() *Identity {
+func (x *SyncIdentityResponse) GetIdentity() *Identity {
 	if x != nil {
 		return x.Identity
 	}
 	return nil
 }
 
-func (x *CompleteLoginResponse) GetBearerToken() string {
+func (x *SyncIdentityResponse) GetIsNewUser() bool {
 	if x != nil {
-		return x.BearerToken
+		return x.IsNewUser
 	}
-	return ""
-}
-
-func (x *CompleteLoginResponse) GetBearerTokenExpiresAtUnixMs() int64 {
-	if x != nil {
-		return x.BearerTokenExpiresAtUnixMs
-	}
-	return 0
+	return false
 }
 
 var File_public_auth_v1_identity_proto protoreflect.FileDescriptor
@@ -353,25 +329,22 @@ const file_public_auth_v1_identity_proto_rawDesc = "" +
 	"\x11StartLoginRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12.\n" +
 	"\x13pkce_code_challenge\x18\x02 \x01(\tR\x11pkceCodeChallenge\x12d\n" +
-	"\x1apkce_code_challenge_method\x18\x03 \x01(\x0e2'.public.auth.v1.PkceCodeChallengeMethodR\x17pkceCodeChallengeMethod\"h\n" +
+	"\x1apkce_code_challenge_method\x18\x03 \x01(\x0e2'.public.auth.v1.PkceCodeChallengeMethodR\x17pkceCodeChallengeMethod\"\x85\x01\n" +
 	"\x12StartLoginResponse\x12+\n" +
 	"\x11authorization_url\x18\x01 \x01(\tR\x10authorizationUrl\x12%\n" +
-	"\x0etoken_endpoint\x18\x02 \x01(\tR\rtokenEndpoint\"y\n" +
-	"\x14CompleteLoginRequest\x12\x19\n" +
-	"\bid_token\x18\x01 \x01(\tR\aidToken\x12!\n" +
-	"\faccess_token\x18\x02 \x01(\tR\vaccessToken\x12#\n" +
-	"\rrefresh_token\x18\x03 \x01(\tR\frefreshToken\"\xb5\x01\n" +
-	"\x15CompleteLoginResponse\x124\n" +
-	"\bidentity\x18\x01 \x01(\v2\x18.public.auth.v1.IdentityR\bidentity\x12!\n" +
-	"\fbearer_token\x18\x02 \x01(\tR\vbearerToken\x12C\n" +
-	"\x1fbearer_token_expires_at_unix_ms\x18\x03 \x01(\x03R\x1abearerTokenExpiresAtUnixMs*j\n" +
+	"\x0etoken_endpoint\x18\x02 \x01(\tR\rtokenEndpoint\x12\x1b\n" +
+	"\tclient_id\x18\x03 \x01(\tR\bclientId\"\x15\n" +
+	"\x13SyncIdentityRequest\"l\n" +
+	"\x14SyncIdentityResponse\x124\n" +
+	"\bidentity\x18\x01 \x01(\v2\x18.public.auth.v1.IdentityR\bidentity\x12\x1e\n" +
+	"\vis_new_user\x18\x02 \x01(\bR\tisNewUser*j\n" +
 	"\x17PkceCodeChallengeMethod\x12*\n" +
 	"&PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED\x10\x00\x12#\n" +
-	"\x1fPKCE_CODE_CHALLENGE_METHOD_S256\x10\x012\xc4\x01\n" +
+	"\x1fPKCE_CODE_CHALLENGE_METHOD_S256\x10\x012\xc1\x01\n" +
 	"\x0fIdentityService\x12S\n" +
 	"\n" +
-	"StartLogin\x12!.public.auth.v1.StartLoginRequest\x1a\".public.auth.v1.StartLoginResponse\x12\\\n" +
-	"\rCompleteLogin\x12$.public.auth.v1.CompleteLoginRequest\x1a%.public.auth.v1.CompleteLoginResponseB\xd2\x01\n" +
+	"StartLogin\x12!.public.auth.v1.StartLoginRequest\x1a\".public.auth.v1.StartLoginResponse\x12Y\n" +
+	"\fSyncIdentity\x12#.public.auth.v1.SyncIdentityRequest\x1a$.public.auth.v1.SyncIdentityResponseB\xd2\x01\n" +
 	"\x12com.public.auth.v1B\rIdentityProtoP\x01ZQgithub.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/auth/v1;authv1\xa2\x02\x03PAX\xaa\x02\x0ePublic.Auth.V1\xca\x02\x0fPublic_\\Auth\\V1\xe2\x02\x1bPublic_\\Auth\\V1\\GPBMetadata\xea\x02\x10Public::Auth::V1b\x06proto3"
 
 var (
@@ -389,20 +362,20 @@ func file_public_auth_v1_identity_proto_rawDescGZIP() []byte {
 var file_public_auth_v1_identity_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_public_auth_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_public_auth_v1_identity_proto_goTypes = []any{
-	(PkceCodeChallengeMethod)(0),  // 0: public.auth.v1.PkceCodeChallengeMethod
-	(*Identity)(nil),              // 1: public.auth.v1.Identity
-	(*StartLoginRequest)(nil),     // 2: public.auth.v1.StartLoginRequest
-	(*StartLoginResponse)(nil),    // 3: public.auth.v1.StartLoginResponse
-	(*CompleteLoginRequest)(nil),  // 4: public.auth.v1.CompleteLoginRequest
-	(*CompleteLoginResponse)(nil), // 5: public.auth.v1.CompleteLoginResponse
+	(PkceCodeChallengeMethod)(0), // 0: public.auth.v1.PkceCodeChallengeMethod
+	(*Identity)(nil),             // 1: public.auth.v1.Identity
+	(*StartLoginRequest)(nil),    // 2: public.auth.v1.StartLoginRequest
+	(*StartLoginResponse)(nil),   // 3: public.auth.v1.StartLoginResponse
+	(*SyncIdentityRequest)(nil),  // 4: public.auth.v1.SyncIdentityRequest
+	(*SyncIdentityResponse)(nil), // 5: public.auth.v1.SyncIdentityResponse
 }
 var file_public_auth_v1_identity_proto_depIdxs = []int32{
 	0, // 0: public.auth.v1.StartLoginRequest.pkce_code_challenge_method:type_name -> public.auth.v1.PkceCodeChallengeMethod
-	1, // 1: public.auth.v1.CompleteLoginResponse.identity:type_name -> public.auth.v1.Identity
+	1, // 1: public.auth.v1.SyncIdentityResponse.identity:type_name -> public.auth.v1.Identity
 	2, // 2: public.auth.v1.IdentityService.StartLogin:input_type -> public.auth.v1.StartLoginRequest
-	4, // 3: public.auth.v1.IdentityService.CompleteLogin:input_type -> public.auth.v1.CompleteLoginRequest
+	4, // 3: public.auth.v1.IdentityService.SyncIdentity:input_type -> public.auth.v1.SyncIdentityRequest
 	3, // 4: public.auth.v1.IdentityService.StartLogin:output_type -> public.auth.v1.StartLoginResponse
-	5, // 5: public.auth.v1.IdentityService.CompleteLogin:output_type -> public.auth.v1.CompleteLoginResponse
+	5, // 5: public.auth.v1.IdentityService.SyncIdentity:output_type -> public.auth.v1.SyncIdentityResponse
 	4, // [4:6] is the sub-list for method output_type
 	2, // [2:4] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name
