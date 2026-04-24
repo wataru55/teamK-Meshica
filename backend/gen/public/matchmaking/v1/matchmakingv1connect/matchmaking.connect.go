@@ -42,9 +42,18 @@ const (
 	// MatchmakingServiceCancelMatchmakingProcedure is the fully-qualified name of the
 	// MatchmakingService's CancelMatchmaking RPC.
 	MatchmakingServiceCancelMatchmakingProcedure = "/public.matchmaking.v1.MatchmakingService/CancelMatchmaking"
+	// MatchmakingServiceSubscribeMyMatchmakingStatusProcedure is the fully-qualified name of the
+	// MatchmakingService's SubscribeMyMatchmakingStatus RPC.
+	MatchmakingServiceSubscribeMyMatchmakingStatusProcedure = "/public.matchmaking.v1.MatchmakingService/SubscribeMyMatchmakingStatus"
 	// MatchmakingServiceSubscribeWaitingUserCountProcedure is the fully-qualified name of the
 	// MatchmakingService's SubscribeWaitingUserCount RPC.
 	MatchmakingServiceSubscribeWaitingUserCountProcedure = "/public.matchmaking.v1.MatchmakingService/SubscribeWaitingUserCount"
+	// MatchmakingServiceCreateBuddyProcedure is the fully-qualified name of the MatchmakingService's
+	// CreateBuddy RPC.
+	MatchmakingServiceCreateBuddyProcedure = "/public.matchmaking.v1.MatchmakingService/CreateBuddy"
+	// MatchmakingServiceDeleteMyBuddyProcedure is the fully-qualified name of the MatchmakingService's
+	// DeleteMyBuddy RPC.
+	MatchmakingServiceDeleteMyBuddyProcedure = "/public.matchmaking.v1.MatchmakingService/DeleteMyBuddy"
 )
 
 // MatchmakingServiceClient is a client for the public.matchmaking.v1.MatchmakingService service.
@@ -52,7 +61,11 @@ type MatchmakingServiceClient interface {
 	GetMyMatchmakingStatus(context.Context, *connect.Request[v1.GetMyMatchmakingStatusRequest]) (*connect.Response[v1.GetMyMatchmakingStatusResponse], error)
 	StartMatchmaking(context.Context, *connect.Request[v1.StartMatchmakingRequest]) (*connect.ServerStreamForClient[v1.StartMatchmakingResponse], error)
 	CancelMatchmaking(context.Context, *connect.Request[v1.CancelMatchmakingRequest]) (*connect.Response[v1.CancelMatchmakingResponse], error)
+	SubscribeMyMatchmakingStatus(context.Context, *connect.Request[v1.SubscribeMyMatchmakingStatusRequest]) (*connect.ServerStreamForClient[v1.SubscribeMyMatchmakingStatusResponse], error)
 	SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest]) (*connect.ServerStreamForClient[v1.SubscribeWaitingUserCountResponse], error)
+	// buddy機能
+	CreateBuddy(context.Context, *connect.Request[v1.CreateBuddyRequest]) (*connect.Response[v1.CreateBuddyResponse], error)
+	DeleteMyBuddy(context.Context, *connect.Request[v1.DeleteMyBuddyRequest]) (*connect.Response[v1.DeleteMyBuddyResponse], error)
 }
 
 // NewMatchmakingServiceClient constructs a client for the public.matchmaking.v1.MatchmakingService
@@ -84,10 +97,28 @@ func NewMatchmakingServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(matchmakingServiceMethods.ByName("CancelMatchmaking")),
 			connect.WithClientOptions(opts...),
 		),
+		subscribeMyMatchmakingStatus: connect.NewClient[v1.SubscribeMyMatchmakingStatusRequest, v1.SubscribeMyMatchmakingStatusResponse](
+			httpClient,
+			baseURL+MatchmakingServiceSubscribeMyMatchmakingStatusProcedure,
+			connect.WithSchema(matchmakingServiceMethods.ByName("SubscribeMyMatchmakingStatus")),
+			connect.WithClientOptions(opts...),
+		),
 		subscribeWaitingUserCount: connect.NewClient[v1.SubscribeWaitingUserCountRequest, v1.SubscribeWaitingUserCountResponse](
 			httpClient,
 			baseURL+MatchmakingServiceSubscribeWaitingUserCountProcedure,
 			connect.WithSchema(matchmakingServiceMethods.ByName("SubscribeWaitingUserCount")),
+			connect.WithClientOptions(opts...),
+		),
+		createBuddy: connect.NewClient[v1.CreateBuddyRequest, v1.CreateBuddyResponse](
+			httpClient,
+			baseURL+MatchmakingServiceCreateBuddyProcedure,
+			connect.WithSchema(matchmakingServiceMethods.ByName("CreateBuddy")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteMyBuddy: connect.NewClient[v1.DeleteMyBuddyRequest, v1.DeleteMyBuddyResponse](
+			httpClient,
+			baseURL+MatchmakingServiceDeleteMyBuddyProcedure,
+			connect.WithSchema(matchmakingServiceMethods.ByName("DeleteMyBuddy")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -95,10 +126,13 @@ func NewMatchmakingServiceClient(httpClient connect.HTTPClient, baseURL string, 
 
 // matchmakingServiceClient implements MatchmakingServiceClient.
 type matchmakingServiceClient struct {
-	getMyMatchmakingStatus    *connect.Client[v1.GetMyMatchmakingStatusRequest, v1.GetMyMatchmakingStatusResponse]
-	startMatchmaking          *connect.Client[v1.StartMatchmakingRequest, v1.StartMatchmakingResponse]
-	cancelMatchmaking         *connect.Client[v1.CancelMatchmakingRequest, v1.CancelMatchmakingResponse]
-	subscribeWaitingUserCount *connect.Client[v1.SubscribeWaitingUserCountRequest, v1.SubscribeWaitingUserCountResponse]
+	getMyMatchmakingStatus       *connect.Client[v1.GetMyMatchmakingStatusRequest, v1.GetMyMatchmakingStatusResponse]
+	startMatchmaking             *connect.Client[v1.StartMatchmakingRequest, v1.StartMatchmakingResponse]
+	cancelMatchmaking            *connect.Client[v1.CancelMatchmakingRequest, v1.CancelMatchmakingResponse]
+	subscribeMyMatchmakingStatus *connect.Client[v1.SubscribeMyMatchmakingStatusRequest, v1.SubscribeMyMatchmakingStatusResponse]
+	subscribeWaitingUserCount    *connect.Client[v1.SubscribeWaitingUserCountRequest, v1.SubscribeWaitingUserCountResponse]
+	createBuddy                  *connect.Client[v1.CreateBuddyRequest, v1.CreateBuddyResponse]
+	deleteMyBuddy                *connect.Client[v1.DeleteMyBuddyRequest, v1.DeleteMyBuddyResponse]
 }
 
 // GetMyMatchmakingStatus calls public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus.
@@ -116,10 +150,26 @@ func (c *matchmakingServiceClient) CancelMatchmaking(ctx context.Context, req *c
 	return c.cancelMatchmaking.CallUnary(ctx, req)
 }
 
+// SubscribeMyMatchmakingStatus calls
+// public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus.
+func (c *matchmakingServiceClient) SubscribeMyMatchmakingStatus(ctx context.Context, req *connect.Request[v1.SubscribeMyMatchmakingStatusRequest]) (*connect.ServerStreamForClient[v1.SubscribeMyMatchmakingStatusResponse], error) {
+	return c.subscribeMyMatchmakingStatus.CallServerStream(ctx, req)
+}
+
 // SubscribeWaitingUserCount calls
 // public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount.
 func (c *matchmakingServiceClient) SubscribeWaitingUserCount(ctx context.Context, req *connect.Request[v1.SubscribeWaitingUserCountRequest]) (*connect.ServerStreamForClient[v1.SubscribeWaitingUserCountResponse], error) {
 	return c.subscribeWaitingUserCount.CallServerStream(ctx, req)
+}
+
+// CreateBuddy calls public.matchmaking.v1.MatchmakingService.CreateBuddy.
+func (c *matchmakingServiceClient) CreateBuddy(ctx context.Context, req *connect.Request[v1.CreateBuddyRequest]) (*connect.Response[v1.CreateBuddyResponse], error) {
+	return c.createBuddy.CallUnary(ctx, req)
+}
+
+// DeleteMyBuddy calls public.matchmaking.v1.MatchmakingService.DeleteMyBuddy.
+func (c *matchmakingServiceClient) DeleteMyBuddy(ctx context.Context, req *connect.Request[v1.DeleteMyBuddyRequest]) (*connect.Response[v1.DeleteMyBuddyResponse], error) {
+	return c.deleteMyBuddy.CallUnary(ctx, req)
 }
 
 // MatchmakingServiceHandler is an implementation of the public.matchmaking.v1.MatchmakingService
@@ -128,7 +178,11 @@ type MatchmakingServiceHandler interface {
 	GetMyMatchmakingStatus(context.Context, *connect.Request[v1.GetMyMatchmakingStatusRequest]) (*connect.Response[v1.GetMyMatchmakingStatusResponse], error)
 	StartMatchmaking(context.Context, *connect.Request[v1.StartMatchmakingRequest], *connect.ServerStream[v1.StartMatchmakingResponse]) error
 	CancelMatchmaking(context.Context, *connect.Request[v1.CancelMatchmakingRequest]) (*connect.Response[v1.CancelMatchmakingResponse], error)
+	SubscribeMyMatchmakingStatus(context.Context, *connect.Request[v1.SubscribeMyMatchmakingStatusRequest], *connect.ServerStream[v1.SubscribeMyMatchmakingStatusResponse]) error
 	SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest], *connect.ServerStream[v1.SubscribeWaitingUserCountResponse]) error
+	// buddy機能
+	CreateBuddy(context.Context, *connect.Request[v1.CreateBuddyRequest]) (*connect.Response[v1.CreateBuddyResponse], error)
+	DeleteMyBuddy(context.Context, *connect.Request[v1.DeleteMyBuddyRequest]) (*connect.Response[v1.DeleteMyBuddyResponse], error)
 }
 
 // NewMatchmakingServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -156,10 +210,28 @@ func NewMatchmakingServiceHandler(svc MatchmakingServiceHandler, opts ...connect
 		connect.WithSchema(matchmakingServiceMethods.ByName("CancelMatchmaking")),
 		connect.WithHandlerOptions(opts...),
 	)
+	matchmakingServiceSubscribeMyMatchmakingStatusHandler := connect.NewServerStreamHandler(
+		MatchmakingServiceSubscribeMyMatchmakingStatusProcedure,
+		svc.SubscribeMyMatchmakingStatus,
+		connect.WithSchema(matchmakingServiceMethods.ByName("SubscribeMyMatchmakingStatus")),
+		connect.WithHandlerOptions(opts...),
+	)
 	matchmakingServiceSubscribeWaitingUserCountHandler := connect.NewServerStreamHandler(
 		MatchmakingServiceSubscribeWaitingUserCountProcedure,
 		svc.SubscribeWaitingUserCount,
 		connect.WithSchema(matchmakingServiceMethods.ByName("SubscribeWaitingUserCount")),
+		connect.WithHandlerOptions(opts...),
+	)
+	matchmakingServiceCreateBuddyHandler := connect.NewUnaryHandler(
+		MatchmakingServiceCreateBuddyProcedure,
+		svc.CreateBuddy,
+		connect.WithSchema(matchmakingServiceMethods.ByName("CreateBuddy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	matchmakingServiceDeleteMyBuddyHandler := connect.NewUnaryHandler(
+		MatchmakingServiceDeleteMyBuddyProcedure,
+		svc.DeleteMyBuddy,
+		connect.WithSchema(matchmakingServiceMethods.ByName("DeleteMyBuddy")),
 		connect.WithHandlerOptions(opts...),
 	)
 	return "/public.matchmaking.v1.MatchmakingService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -170,8 +242,14 @@ func NewMatchmakingServiceHandler(svc MatchmakingServiceHandler, opts ...connect
 			matchmakingServiceStartMatchmakingHandler.ServeHTTP(w, r)
 		case MatchmakingServiceCancelMatchmakingProcedure:
 			matchmakingServiceCancelMatchmakingHandler.ServeHTTP(w, r)
+		case MatchmakingServiceSubscribeMyMatchmakingStatusProcedure:
+			matchmakingServiceSubscribeMyMatchmakingStatusHandler.ServeHTTP(w, r)
 		case MatchmakingServiceSubscribeWaitingUserCountProcedure:
 			matchmakingServiceSubscribeWaitingUserCountHandler.ServeHTTP(w, r)
+		case MatchmakingServiceCreateBuddyProcedure:
+			matchmakingServiceCreateBuddyHandler.ServeHTTP(w, r)
+		case MatchmakingServiceDeleteMyBuddyProcedure:
+			matchmakingServiceDeleteMyBuddyHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -193,6 +271,18 @@ func (UnimplementedMatchmakingServiceHandler) CancelMatchmaking(context.Context,
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.CancelMatchmaking is not implemented"))
 }
 
+func (UnimplementedMatchmakingServiceHandler) SubscribeMyMatchmakingStatus(context.Context, *connect.Request[v1.SubscribeMyMatchmakingStatusRequest], *connect.ServerStream[v1.SubscribeMyMatchmakingStatusResponse]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus is not implemented"))
+}
+
 func (UnimplementedMatchmakingServiceHandler) SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest], *connect.ServerStream[v1.SubscribeWaitingUserCountResponse]) error {
 	return connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount is not implemented"))
+}
+
+func (UnimplementedMatchmakingServiceHandler) CreateBuddy(context.Context, *connect.Request[v1.CreateBuddyRequest]) (*connect.Response[v1.CreateBuddyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.CreateBuddy is not implemented"))
+}
+
+func (UnimplementedMatchmakingServiceHandler) DeleteMyBuddy(context.Context, *connect.Request[v1.DeleteMyBuddyRequest]) (*connect.Response[v1.DeleteMyBuddyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.DeleteMyBuddy is not implemented"))
 }

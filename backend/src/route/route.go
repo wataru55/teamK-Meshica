@@ -4,7 +4,6 @@ import (
 	"os"
 	"time"
 
-	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/buddy/v1/buddyv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1/communityv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/hello/v1/hellov1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1/interactionv1connect"
@@ -58,29 +57,22 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	getWaitingUserCountUseCase := usecase.NewGetWaitingUserCountUseCase(matchmakingRepository)
 	startMatchmakingUseCase := usecase.NewStartMatchmakingUseCase(matchmakingRepository)
 	cancelMatchmakingUseCase := usecase.NewCancelMatchmakingUseCase(matchmakingRepository)
+	buddyRepository := buddyinfra.NewPostgresBuddyRepository(db)
+	createBuddyUseCase := usecase.NewCreateBuddyUseCase(buddyRepository, userRepository, matchmakingRepository)
+	deleteMyBuddyUseCase := usecase.NewDeleteMyBuddyUseCase(buddyRepository, matchmakingRepository)
+	getMyBuddyUseCase := usecase.NewGetMyBuddyUseCase(buddyRepository)
 	matchmakingHandler := handler.NewMatchmakingHandler(
 		getMyMatchmakingStatusUseCase,
 		getWaitingUserCountUseCase,
 		startMatchmakingUseCase,
 		cancelMatchmakingUseCase,
-		loginUserIDResolver,
-	)
-	matchmakingPath, matchmakingConnectHandler := matchmakingv1connect.NewMatchmakingServiceHandler(matchmakingHandler)
-	e.Any(matchmakingPath+"*", echo.WrapHandler(matchmakingConnectHandler))
-
-	// Buddy Service
-	buddyRepository := buddyinfra.NewPostgresBuddyRepository(db)
-	createBuddyUseCase := usecase.NewCreateBuddyUseCase(buddyRepository, userRepository, matchmakingRepository)
-	deleteMyBuddyUseCase := usecase.NewDeleteMyBuddyUseCase(buddyRepository, matchmakingRepository)
-	getMyBuddyUseCase := usecase.NewGetMyBuddyUseCase(buddyRepository)
-	buddyHandler := handler.NewBuddyHandler(
 		createBuddyUseCase,
 		deleteMyBuddyUseCase,
 		getMyBuddyUseCase,
 		loginUserIDResolver,
 	)
-	buddyPath, buddyConnectHandler := buddyv1connect.NewBuddyServiceHandler(buddyHandler)
-	e.Any(buddyPath+"*", echo.WrapHandler(buddyConnectHandler))
+	matchmakingPath, matchmakingConnectHandler := matchmakingv1connect.NewMatchmakingServiceHandler(matchmakingHandler)
+	e.Any(matchmakingPath+"*", echo.WrapHandler(matchmakingConnectHandler))
 
 	// Interaction Service
 	partyRepository := interactioninfra.NewPostgresPartyRepository(db)

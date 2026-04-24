@@ -15,37 +15,40 @@
 @user2BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333332
 
 ### CreateBuddy Local user-1 with user-2
-POST {{baseUrl}}/public.buddy.v1.BuddyService/CreateBuddy
-Content-Type: application/json
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddy
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
 Authorization: Bearer {{user1BearerToken}}
 
 {
   "buddy_user_id": "{{user2Id}}"
 }
 
-### GetMyBuddy Local user-1
-POST {{baseUrl}}/public.buddy.v1.BuddyService/GetMyBuddy
-Content-Type: application/json
+### SubscribeMyMatchmakingStatus Local user-1
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/SubscribeMyMatchmakingStatus
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
 Authorization: Bearer {{user1BearerToken}}
 
 {}
 
-### GetMyBuddy Local user-2
-POST {{baseUrl}}/public.buddy.v1.BuddyService/GetMyBuddy
-Content-Type: application/json
+### SubscribeMyMatchmakingStatus Local user-2
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/SubscribeMyMatchmakingStatus
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
 Authorization: Bearer {{user2BearerToken}}
 
 {}
 
 ### DeleteMyBuddy Local user-1
-POST {{baseUrl}}/public.buddy.v1.BuddyService/DeleteMyBuddy
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/DeleteMyBuddy
 Content-Type: application/json
 Authorization: Bearer {{user1BearerToken}}
 
 {}
 
 ### CreateBuddy Local invalid self buddy
-POST {{baseUrl}}/public.buddy.v1.BuddyService/CreateBuddy
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddy
 Content-Type: application/json
 Authorization: Bearer {{user1BearerToken}}
 
@@ -54,24 +57,27 @@ Authorization: Bearer {{user1BearerToken}}
 }
 
 ### CreateBuddy Dev user-1 with user-2
-POST {{devBaseUrl}}/public.buddy.v1.BuddyService/CreateBuddy
-Content-Type: application/json
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddy
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
 Authorization: Bearer {{user1BearerToken}}
 
 {
   "buddy_user_id": "{{user2Id}}"
 }
 
-### GetMyBuddy Dev user-1
-POST {{devBaseUrl}}/public.buddy.v1.BuddyService/GetMyBuddy
-Content-Type: application/json
+### SubscribeMyMatchmakingStatus Dev user-1
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/SubscribeMyMatchmakingStatus
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
 Authorization: Bearer {{user1BearerToken}}
 
 {}
 
 ### DeleteMyBuddy Dev user-1
-POST {{devBaseUrl}}/public.buddy.v1.BuddyService/DeleteMyBuddy
-Content-Type: application/json
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/DeleteMyBuddy
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
 Authorization: Bearer {{user1BearerToken}}
 
 {}

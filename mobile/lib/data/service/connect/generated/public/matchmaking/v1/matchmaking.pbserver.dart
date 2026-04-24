@@ -27,8 +27,15 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
       $pb.ServerContext ctx, $1.StartMatchmakingRequest request);
   $async.Future<$1.CancelMatchmakingResponse> cancelMatchmaking(
       $pb.ServerContext ctx, $1.CancelMatchmakingRequest request);
+  $async.Future<$1.SubscribeMyMatchmakingStatusResponse>
+      subscribeMyMatchmakingStatus($pb.ServerContext ctx,
+          $1.SubscribeMyMatchmakingStatusRequest request);
   $async.Future<$1.SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
       $pb.ServerContext ctx, $1.SubscribeWaitingUserCountRequest request);
+  $async.Future<$1.CreateBuddyResponse> createBuddy(
+      $pb.ServerContext ctx, $1.CreateBuddyRequest request);
+  $async.Future<$1.DeleteMyBuddyResponse> deleteMyBuddy(
+      $pb.ServerContext ctx, $1.DeleteMyBuddyRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
@@ -38,8 +45,14 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
         return $1.StartMatchmakingRequest();
       case 'CancelMatchmaking':
         return $1.CancelMatchmakingRequest();
+      case 'SubscribeMyMatchmakingStatus':
+        return $1.SubscribeMyMatchmakingStatusRequest();
       case 'SubscribeWaitingUserCount':
         return $1.SubscribeWaitingUserCountRequest();
+      case 'CreateBuddy':
+        return $1.CreateBuddyRequest();
+      case 'DeleteMyBuddy':
+        return $1.DeleteMyBuddyRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -55,9 +68,16 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
         return startMatchmaking(ctx, request as $1.StartMatchmakingRequest);
       case 'CancelMatchmaking':
         return cancelMatchmaking(ctx, request as $1.CancelMatchmakingRequest);
+      case 'SubscribeMyMatchmakingStatus':
+        return subscribeMyMatchmakingStatus(
+            ctx, request as $1.SubscribeMyMatchmakingStatusRequest);
       case 'SubscribeWaitingUserCount':
         return subscribeWaitingUserCount(
             ctx, request as $1.SubscribeWaitingUserCountRequest);
+      case 'CreateBuddy':
+        return createBuddy(ctx, request as $1.CreateBuddyRequest);
+      case 'DeleteMyBuddy':
+        return deleteMyBuddy(ctx, request as $1.DeleteMyBuddyRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }

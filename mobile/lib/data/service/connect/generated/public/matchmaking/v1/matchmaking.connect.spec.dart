@@ -31,10 +31,32 @@ abstract final class MatchmakingService {
     publicmatchmakingv1matchmaking.CancelMatchmakingResponse.new,
   );
 
+  static const subscribeMyMatchmakingStatus = connect.Spec(
+    '/$name/SubscribeMyMatchmakingStatus',
+    connect.StreamType.server,
+    publicmatchmakingv1matchmaking.SubscribeMyMatchmakingStatusRequest.new,
+    publicmatchmakingv1matchmaking.SubscribeMyMatchmakingStatusResponse.new,
+  );
+
   static const subscribeWaitingUserCount = connect.Spec(
     '/$name/SubscribeWaitingUserCount',
     connect.StreamType.server,
     publicmatchmakingv1matchmaking.SubscribeWaitingUserCountRequest.new,
     publicmatchmakingv1matchmaking.SubscribeWaitingUserCountResponse.new,
+  );
+
+  /// buddy機能
+  static const createBuddy = connect.Spec(
+    '/$name/CreateBuddy',
+    connect.StreamType.unary,
+    publicmatchmakingv1matchmaking.CreateBuddyRequest.new,
+    publicmatchmakingv1matchmaking.CreateBuddyResponse.new,
+  );
+
+  static const deleteMyBuddy = connect.Spec(
+    '/$name/DeleteMyBuddy',
+    connect.StreamType.unary,
+    publicmatchmakingv1matchmaking.DeleteMyBuddyRequest.new,
+    publicmatchmakingv1matchmaking.DeleteMyBuddyResponse.new,
   );
 }

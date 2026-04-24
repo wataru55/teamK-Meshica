@@ -132,6 +132,146 @@ class GetMyMatchmakingStatusResponse extends $pb.GeneratedMessage {
   void clearStatus() => $_clearField(1);
 }
 
+class SubscribeMyMatchmakingStatusRequest extends $pb.GeneratedMessage {
+  factory SubscribeMyMatchmakingStatusRequest() => create();
+
+  SubscribeMyMatchmakingStatusRequest._();
+
+  factory SubscribeMyMatchmakingStatusRequest.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SubscribeMyMatchmakingStatusRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SubscribeMyMatchmakingStatusRequest',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubscribeMyMatchmakingStatusRequest clone() =>
+      SubscribeMyMatchmakingStatusRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubscribeMyMatchmakingStatusRequest copyWith(
+          void Function(SubscribeMyMatchmakingStatusRequest) updates) =>
+      super.copyWith((message) =>
+              updates(message as SubscribeMyMatchmakingStatusRequest))
+          as SubscribeMyMatchmakingStatusRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SubscribeMyMatchmakingStatusRequest create() =>
+      SubscribeMyMatchmakingStatusRequest._();
+  @$core.override
+  SubscribeMyMatchmakingStatusRequest createEmptyInstance() => create();
+  static $pb.PbList<SubscribeMyMatchmakingStatusRequest> createRepeated() =>
+      $pb.PbList<SubscribeMyMatchmakingStatusRequest>();
+  @$core.pragma('dart2js:noInline')
+  static SubscribeMyMatchmakingStatusRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+          SubscribeMyMatchmakingStatusRequest>(create);
+  static SubscribeMyMatchmakingStatusRequest? _defaultInstance;
+}
+
+class SubscribeMyMatchmakingStatusResponse extends $pb.GeneratedMessage {
+  factory SubscribeMyMatchmakingStatusResponse({
+    MatchmakingStatus? status,
+    $core.bool? hasBuddy,
+    Buddy? buddy_3,
+  }) {
+    final result = create();
+    if (status != null) result.status = status;
+    if (hasBuddy != null) result.hasBuddy = hasBuddy;
+    if (buddy_3 != null) result.buddy_3 = buddy_3;
+    return result;
+  }
+
+  SubscribeMyMatchmakingStatusResponse._();
+
+  factory SubscribeMyMatchmakingStatusResponse.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SubscribeMyMatchmakingStatusResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SubscribeMyMatchmakingStatusResponse',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..e<MatchmakingStatus>(
+        1, _omitFieldNames ? '' : 'status', $pb.PbFieldType.OE,
+        defaultOrMaker: MatchmakingStatus.MATCHMAKING_STATUS_UNSPECIFIED,
+        valueOf: MatchmakingStatus.valueOf,
+        enumValues: MatchmakingStatus.values)
+    ..aOB(2, _omitFieldNames ? '' : 'hasBuddy')
+    ..aOM<Buddy>(3, _omitFieldNames ? '' : 'buddy', subBuilder: Buddy.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubscribeMyMatchmakingStatusResponse clone() =>
+      SubscribeMyMatchmakingStatusResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubscribeMyMatchmakingStatusResponse copyWith(
+          void Function(SubscribeMyMatchmakingStatusResponse) updates) =>
+      super.copyWith((message) =>
+              updates(message as SubscribeMyMatchmakingStatusResponse))
+          as SubscribeMyMatchmakingStatusResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SubscribeMyMatchmakingStatusResponse create() =>
+      SubscribeMyMatchmakingStatusResponse._();
+  @$core.override
+  SubscribeMyMatchmakingStatusResponse createEmptyInstance() => create();
+  static $pb.PbList<SubscribeMyMatchmakingStatusResponse> createRepeated() =>
+      $pb.PbList<SubscribeMyMatchmakingStatusResponse>();
+  @$core.pragma('dart2js:noInline')
+  static SubscribeMyMatchmakingStatusResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+          SubscribeMyMatchmakingStatusResponse>(create);
+  static SubscribeMyMatchmakingStatusResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  MatchmakingStatus get status => $_getN(0);
+  @$pb.TagNumber(1)
+  set status(MatchmakingStatus value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasStatus() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStatus() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get hasBuddy => $_getBF(1);
+  @$pb.TagNumber(2)
+  set hasBuddy($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasHasBuddy() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearHasBuddy() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  Buddy get buddy_3 => $_getN(2);
+  @$pb.TagNumber(3)
+  set buddy_3(Buddy value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasBuddy_3() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearBuddy_3() => $_clearField(3);
+  @$pb.TagNumber(3)
+  Buddy ensureBuddy_3() => $_ensure(2);
+}
+
 class StartMatchmakingRequest extends $pb.GeneratedMessage {
   factory StartMatchmakingRequest() => create();
 
@@ -446,6 +586,275 @@ class SubscribeWaitingUserCountResponse extends $pb.GeneratedMessage {
   $0.Timestamp ensureCountedAt() => $_ensure(1);
 }
 
+/// buddy機能
+class Buddy extends $pb.GeneratedMessage {
+  factory Buddy({
+    $core.String? buddyId,
+    $core.String? buddyUserId,
+  }) {
+    final result = create();
+    if (buddyId != null) result.buddyId = buddyId;
+    if (buddyUserId != null) result.buddyUserId = buddyUserId;
+    return result;
+  }
+
+  Buddy._();
+
+  factory Buddy.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory Buddy.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'Buddy',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'buddyId')
+    ..aOS(2, _omitFieldNames ? '' : 'buddyUserId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Buddy clone() => Buddy()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Buddy copyWith(void Function(Buddy) updates) =>
+      super.copyWith((message) => updates(message as Buddy)) as Buddy;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static Buddy create() => Buddy._();
+  @$core.override
+  Buddy createEmptyInstance() => create();
+  static $pb.PbList<Buddy> createRepeated() => $pb.PbList<Buddy>();
+  @$core.pragma('dart2js:noInline')
+  static Buddy getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Buddy>(create);
+  static Buddy? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get buddyId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set buddyId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasBuddyId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearBuddyId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get buddyUserId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set buddyUserId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasBuddyUserId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearBuddyUserId() => $_clearField(2);
+}
+
+class CreateBuddyRequest extends $pb.GeneratedMessage {
+  factory CreateBuddyRequest({
+    $core.String? buddyUserId,
+  }) {
+    final result = create();
+    if (buddyUserId != null) result.buddyUserId = buddyUserId;
+    return result;
+  }
+
+  CreateBuddyRequest._();
+
+  factory CreateBuddyRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory CreateBuddyRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CreateBuddyRequest',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'buddyUserId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateBuddyRequest clone() => CreateBuddyRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateBuddyRequest copyWith(void Function(CreateBuddyRequest) updates) =>
+      super.copyWith((message) => updates(message as CreateBuddyRequest))
+          as CreateBuddyRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static CreateBuddyRequest create() => CreateBuddyRequest._();
+  @$core.override
+  CreateBuddyRequest createEmptyInstance() => create();
+  static $pb.PbList<CreateBuddyRequest> createRepeated() =>
+      $pb.PbList<CreateBuddyRequest>();
+  @$core.pragma('dart2js:noInline')
+  static CreateBuddyRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CreateBuddyRequest>(create);
+  static CreateBuddyRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get buddyUserId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set buddyUserId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasBuddyUserId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearBuddyUserId() => $_clearField(1);
+}
+
+class CreateBuddyResponse extends $pb.GeneratedMessage {
+  factory CreateBuddyResponse({
+    Buddy? buddy,
+  }) {
+    final result = create();
+    if (buddy != null) result.buddy = buddy;
+    return result;
+  }
+
+  CreateBuddyResponse._();
+
+  factory CreateBuddyResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory CreateBuddyResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CreateBuddyResponse',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..aOM<Buddy>(1, _omitFieldNames ? '' : 'buddy', subBuilder: Buddy.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateBuddyResponse clone() => CreateBuddyResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateBuddyResponse copyWith(void Function(CreateBuddyResponse) updates) =>
+      super.copyWith((message) => updates(message as CreateBuddyResponse))
+          as CreateBuddyResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static CreateBuddyResponse create() => CreateBuddyResponse._();
+  @$core.override
+  CreateBuddyResponse createEmptyInstance() => create();
+  static $pb.PbList<CreateBuddyResponse> createRepeated() =>
+      $pb.PbList<CreateBuddyResponse>();
+  @$core.pragma('dart2js:noInline')
+  static CreateBuddyResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CreateBuddyResponse>(create);
+  static CreateBuddyResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  Buddy get buddy => $_getN(0);
+  @$pb.TagNumber(1)
+  set buddy(Buddy value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasBuddy() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearBuddy() => $_clearField(1);
+  @$pb.TagNumber(1)
+  Buddy ensureBuddy() => $_ensure(0);
+}
+
+class DeleteMyBuddyRequest extends $pb.GeneratedMessage {
+  factory DeleteMyBuddyRequest() => create();
+
+  DeleteMyBuddyRequest._();
+
+  factory DeleteMyBuddyRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DeleteMyBuddyRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DeleteMyBuddyRequest',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteMyBuddyRequest clone() =>
+      DeleteMyBuddyRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteMyBuddyRequest copyWith(void Function(DeleteMyBuddyRequest) updates) =>
+      super.copyWith((message) => updates(message as DeleteMyBuddyRequest))
+          as DeleteMyBuddyRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DeleteMyBuddyRequest create() => DeleteMyBuddyRequest._();
+  @$core.override
+  DeleteMyBuddyRequest createEmptyInstance() => create();
+  static $pb.PbList<DeleteMyBuddyRequest> createRepeated() =>
+      $pb.PbList<DeleteMyBuddyRequest>();
+  @$core.pragma('dart2js:noInline')
+  static DeleteMyBuddyRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DeleteMyBuddyRequest>(create);
+  static DeleteMyBuddyRequest? _defaultInstance;
+}
+
+class DeleteMyBuddyResponse extends $pb.GeneratedMessage {
+  factory DeleteMyBuddyResponse() => create();
+
+  DeleteMyBuddyResponse._();
+
+  factory DeleteMyBuddyResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DeleteMyBuddyResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DeleteMyBuddyResponse',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteMyBuddyResponse clone() =>
+      DeleteMyBuddyResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteMyBuddyResponse copyWith(
+          void Function(DeleteMyBuddyResponse) updates) =>
+      super.copyWith((message) => updates(message as DeleteMyBuddyResponse))
+          as DeleteMyBuddyResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DeleteMyBuddyResponse create() => DeleteMyBuddyResponse._();
+  @$core.override
+  DeleteMyBuddyResponse createEmptyInstance() => create();
+  static $pb.PbList<DeleteMyBuddyResponse> createRepeated() =>
+      $pb.PbList<DeleteMyBuddyResponse>();
+  @$core.pragma('dart2js:noInline')
+  static DeleteMyBuddyResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DeleteMyBuddyResponse>(create);
+  static DeleteMyBuddyResponse? _defaultInstance;
+}
+
 class MatchmakingServiceApi {
   final $pb.RpcClient _client;
 
@@ -463,6 +872,15 @@ class MatchmakingServiceApi {
           $pb.ClientContext? ctx, CancelMatchmakingRequest request) =>
       _client.invoke<CancelMatchmakingResponse>(ctx, 'MatchmakingService',
           'CancelMatchmaking', request, CancelMatchmakingResponse());
+  $async.Future<SubscribeMyMatchmakingStatusResponse>
+      subscribeMyMatchmakingStatus($pb.ClientContext? ctx,
+              SubscribeMyMatchmakingStatusRequest request) =>
+          _client.invoke<SubscribeMyMatchmakingStatusResponse>(
+              ctx,
+              'MatchmakingService',
+              'SubscribeMyMatchmakingStatus',
+              request,
+              SubscribeMyMatchmakingStatusResponse());
   $async.Future<SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
           $pb.ClientContext? ctx, SubscribeWaitingUserCountRequest request) =>
       _client.invoke<SubscribeWaitingUserCountResponse>(
@@ -471,6 +889,16 @@ class MatchmakingServiceApi {
           'SubscribeWaitingUserCount',
           request,
           SubscribeWaitingUserCountResponse());
+
+  /// buddy機能
+  $async.Future<CreateBuddyResponse> createBuddy(
+          $pb.ClientContext? ctx, CreateBuddyRequest request) =>
+      _client.invoke<CreateBuddyResponse>(ctx, 'MatchmakingService',
+          'CreateBuddy', request, CreateBuddyResponse());
+  $async.Future<DeleteMyBuddyResponse> deleteMyBuddy(
+          $pb.ClientContext? ctx, DeleteMyBuddyRequest request) =>
+      _client.invoke<DeleteMyBuddyResponse>(ctx, 'MatchmakingService',
+          'DeleteMyBuddy', request, DeleteMyBuddyResponse());
 }
 
 const $core.bool _omitFieldNames =

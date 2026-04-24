@@ -10,8 +10,11 @@ import (
 	"connectrpc.com/connect"
 	matchmakingv1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1/matchmakingv1connect"
+	buddymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/model"
+	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -23,6 +26,9 @@ type MatchmakingHandler struct {
 	getWaitingUserCountUseCase usecase.GetWaitingUserCountUseCase
 	startMatchmakingUseCase    usecase.StartMatchmakingUseCase
 	cancelMatchmakingUseCase   usecase.CancelMatchmakingUseCase
+	createBuddyUseCase         usecase.CreateBuddyUseCase
+	deleteMyBuddyUseCase       usecase.DeleteMyBuddyUseCase
+	getMyBuddyUseCase          usecase.GetMyBuddyUseCase
 	loginUserIDResolver        LoginUserIDResolver
 }
 
@@ -31,6 +37,9 @@ func NewMatchmakingHandler(
 	getWaitingUserCountUseCase usecase.GetWaitingUserCountUseCase,
 	startMatchmakingUseCase usecase.StartMatchmakingUseCase,
 	cancelMatchmakingUseCase usecase.CancelMatchmakingUseCase,
+	createBuddyUseCase usecase.CreateBuddyUseCase,
+	deleteMyBuddyUseCase usecase.DeleteMyBuddyUseCase,
+	getMyBuddyUseCase usecase.GetMyBuddyUseCase,
 	loginUserIDResolver LoginUserIDResolver,
 ) *MatchmakingHandler {
 	return &MatchmakingHandler{
@@ -38,6 +47,9 @@ func NewMatchmakingHandler(
 		getWaitingUserCountUseCase: getWaitingUserCountUseCase,
 		startMatchmakingUseCase:    startMatchmakingUseCase,
 		cancelMatchmakingUseCase:   cancelMatchmakingUseCase,
+		createBuddyUseCase:         createBuddyUseCase,
+		deleteMyBuddyUseCase:       deleteMyBuddyUseCase,
+		getMyBuddyUseCase:          getMyBuddyUseCase,
 		loginUserIDResolver:        loginUserIDResolver,
 	}
 }
@@ -151,6 +163,139 @@ func (h *MatchmakingHandler) SubscribeWaitingUserCount(
 			}
 		}
 	}
+}
+
+func (h *MatchmakingHandler) SubscribeMyMatchmakingStatus(
+	ctx context.Context,
+	req *connect.Request[matchmakingv1.SubscribeMyMatchmakingStatusRequest],
+	stream *connect.ServerStream[matchmakingv1.SubscribeMyMatchmakingStatusResponse],
+) error {
+	userID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return err
+	}
+
+	if err := h.sendMyMatchmakingStatus(ctx, userID, stream); err != nil {
+		return err
+	}
+
+	ticker := time.NewTicker(matchmakingPollInterval)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-ticker.C:
+			if err := h.sendMyMatchmakingStatus(ctx, userID, stream); err != nil {
+				return err
+			}
+		}
+	}
+}
+
+func (h *MatchmakingHandler) CreateBuddy(
+	ctx context.Context,
+	req *connect.Request[matchmakingv1.CreateBuddyRequest],
+) (*connect.Response[matchmakingv1.CreateBuddyResponse], error) {
+	loginUserID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(req.Msg.GetBuddyUserId()) == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("buddy_user_id is required"))
+	}
+
+	buddy, err := h.createBuddyUseCase.Execute(ctx, usecase.CreateBuddyInput{
+		BuddyID:     buddymodel.NewBuddyID(uuid.NewString()),
+		MyUserID:    buddymodel.NewUserID(loginUserID.Value()),
+		BuddyUserID: buddymodel.NewUserID(req.Msg.GetBuddyUserId()),
+	})
+	if err != nil {
+		return nil, mapBuddyError(err)
+	}
+
+	buddyUserID, err := buddy.BuddyUserIDOf(buddymodel.NewUserID(loginUserID.Value()))
+	if err != nil {
+		return nil, mapBuddyError(err)
+	}
+
+	return connect.NewResponse(&matchmakingv1.CreateBuddyResponse{
+		Buddy: newMatchmakingBuddyResponse(buddy, &buddyUserID),
+	}), nil
+}
+
+func (h *MatchmakingHandler) DeleteMyBuddy(
+	ctx context.Context,
+	req *connect.Request[matchmakingv1.DeleteMyBuddyRequest],
+) (*connect.Response[matchmakingv1.DeleteMyBuddyResponse], error) {
+	loginUserID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return nil, err
+	}
+
+	if err := h.deleteMyBuddyUseCase.Execute(ctx, buddymodel.NewUserID(loginUserID.Value())); err != nil {
+		return nil, mapBuddyError(err)
+	}
+
+	return connect.NewResponse(&matchmakingv1.DeleteMyBuddyResponse{}), nil
+}
+
+func (h *MatchmakingHandler) sendMyMatchmakingStatus(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+	stream *connect.ServerStream[matchmakingv1.SubscribeMyMatchmakingStatusResponse],
+) error {
+	status, err := h.getStatusUseCase.Execute(ctx, userID)
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+
+	buddyOutput, err := h.getMyBuddyUseCase.Execute(ctx, buddymodel.NewUserID(userID.Value()))
+	if err != nil {
+		return mapBuddyError(err)
+	}
+
+	res := &matchmakingv1.SubscribeMyMatchmakingStatusResponse{
+		Status:   status,
+		HasBuddy: buddyOutput.HasBuddy,
+	}
+	if buddyOutput.HasBuddy && buddyOutput.Buddy != nil && buddyOutput.BuddyUserID != nil {
+		res.Buddy = newMatchmakingBuddyResponse(buddyOutput.Buddy, buddyOutput.BuddyUserID)
+	}
+
+	if err := stream.Send(res); err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	return nil
+}
+
+func mapBuddyError(err error) error {
+	switch {
+	case errors.Is(err, buddymodel.ErrDuplicatedBuddyMember):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, communitymodel.ErrUserNotFound):
+		return connect.NewError(connect.CodeNotFound, err)
+	case errors.Is(err, usecase.ErrBuddyAlreadyExists):
+		return connect.NewError(connect.CodeAlreadyExists, err)
+	case errors.Is(err, usecase.ErrBuddyOperationNotAllowedWhileWaiting):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, buddymodel.ErrUserNotInBuddy):
+		return connect.NewError(connect.CodeInternal, err)
+	default:
+		return connect.NewError(connect.CodeInternal, err)
+	}
+}
+
+func newMatchmakingBuddyResponse(buddy *buddymodel.Buddy, buddyUserID *buddymodel.UserID) *matchmakingv1.Buddy {
+	res := &matchmakingv1.Buddy{}
+	if buddy != nil {
+		res.BuddyId = buddy.ID().Value()
+	}
+	if buddyUserID != nil {
+		res.BuddyUserId = buddyUserID.Value()
+	}
+	return res
 }
 
 func (h *MatchmakingHandler) resolveLoginUserID(header http.Header) (matchmakingmodel.UserID, error) {

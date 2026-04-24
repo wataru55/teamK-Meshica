@@ -59,6 +59,23 @@ extension type MatchmakingServiceClient (connect.Transport _transport) {
     );
   }
 
+  Stream<publicmatchmakingv1matchmaking.SubscribeMyMatchmakingStatusResponse> subscribeMyMatchmakingStatus(
+    publicmatchmakingv1matchmaking.SubscribeMyMatchmakingStatusRequest input, {
+    connect.Headers? headers,
+    connect.AbortSignal? signal,
+    Function(connect.Headers)? onHeader,
+    Function(connect.Headers)? onTrailer,
+  }) {
+    return connect.Client(_transport).server(
+      specs.MatchmakingService.subscribeMyMatchmakingStatus,
+      input,
+      signal: signal,
+      headers: headers,
+      onHeader: onHeader,
+      onTrailer: onTrailer,
+    );
+  }
+
   Stream<publicmatchmakingv1matchmaking.SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
     publicmatchmakingv1matchmaking.SubscribeWaitingUserCountRequest input, {
     connect.Headers? headers,
@@ -68,6 +85,41 @@ extension type MatchmakingServiceClient (connect.Transport _transport) {
   }) {
     return connect.Client(_transport).server(
       specs.MatchmakingService.subscribeWaitingUserCount,
+      input,
+      signal: signal,
+      headers: headers,
+      onHeader: onHeader,
+      onTrailer: onTrailer,
+    );
+  }
+
+  /// buddy機能
+  Future<publicmatchmakingv1matchmaking.CreateBuddyResponse> createBuddy(
+    publicmatchmakingv1matchmaking.CreateBuddyRequest input, {
+    connect.Headers? headers,
+    connect.AbortSignal? signal,
+    Function(connect.Headers)? onHeader,
+    Function(connect.Headers)? onTrailer,
+  }) {
+    return connect.Client(_transport).unary(
+      specs.MatchmakingService.createBuddy,
+      input,
+      signal: signal,
+      headers: headers,
+      onHeader: onHeader,
+      onTrailer: onTrailer,
+    );
+  }
+
+  Future<publicmatchmakingv1matchmaking.DeleteMyBuddyResponse> deleteMyBuddy(
+    publicmatchmakingv1matchmaking.DeleteMyBuddyRequest input, {
+    connect.Headers? headers,
+    connect.AbortSignal? signal,
+    Function(connect.Headers)? onHeader,
+    Function(connect.Headers)? onTrailer,
+  }) {
+    return connect.Client(_transport).unary(
+      specs.MatchmakingService.deleteMyBuddy,
       input,
       signal: signal,
       headers: headers,

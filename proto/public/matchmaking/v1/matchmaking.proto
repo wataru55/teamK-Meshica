@@ -8,7 +8,12 @@ service MatchmakingService {
   rpc GetMyMatchmakingStatus(GetMyMatchmakingStatusRequest) returns (GetMyMatchmakingStatusResponse);
   rpc StartMatchmaking(StartMatchmakingRequest) returns (stream StartMatchmakingResponse);
   rpc CancelMatchmaking(CancelMatchmakingRequest) returns (CancelMatchmakingResponse);
+  rpc SubscribeMyMatchmakingStatus(SubscribeMyMatchmakingStatusRequest) returns (stream SubscribeMyMatchmakingStatusResponse);
   rpc SubscribeWaitingUserCount(SubscribeWaitingUserCountRequest) returns (stream SubscribeWaitingUserCountResponse);
+
+  // buddy機能
+  rpc CreateBuddy(CreateBuddyRequest) returns (CreateBuddyResponse);
+  rpc DeleteMyBuddy(DeleteMyBuddyRequest) returns (DeleteMyBuddyResponse);
 }
 
 enum MatchmakingStatus {
@@ -27,6 +32,14 @@ message GetMyMatchmakingStatusResponse {
   MatchmakingStatus status = 1;
 }
 
+message SubscribeMyMatchmakingStatusRequest {}
+
+message SubscribeMyMatchmakingStatusResponse {
+  MatchmakingStatus status = 1;
+  bool has_buddy = 2;
+  optional Buddy buddy = 3;
+}
+
 message StartMatchmakingRequest {}
 
 message StartMatchmakingResponse {
@@ -43,3 +56,21 @@ message SubscribeWaitingUserCountResponse {
   uint32 waiting_user_count = 1;
   google.protobuf.Timestamp counted_at = 2;
 }
+
+// buddy機能
+message Buddy {
+  string buddy_id = 1;
+  string buddy_user_id = 2;
+}
+
+message CreateBuddyRequest {
+  string buddy_user_id = 1;
+}
+
+message CreateBuddyResponse {
+  Buddy buddy = 1;
+}
+
+message DeleteMyBuddyRequest {}
+
+message DeleteMyBuddyResponse {}

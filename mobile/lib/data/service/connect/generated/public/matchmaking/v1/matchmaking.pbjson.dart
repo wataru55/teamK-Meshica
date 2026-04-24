@@ -62,6 +62,53 @@ final $typed_data.Uint8List getMyMatchmakingStatusResponseDescriptor =
         'Ch5HZXRNeU1hdGNobWFraW5nU3RhdHVzUmVzcG9uc2USQAoGc3RhdHVzGAEgASgOMigucHVibG'
         'ljLm1hdGNobWFraW5nLnYxLk1hdGNobWFraW5nU3RhdHVzUgZzdGF0dXM=');
 
+@$core.Deprecated('Use subscribeMyMatchmakingStatusRequestDescriptor instead')
+const SubscribeMyMatchmakingStatusRequest$json = {
+  '1': 'SubscribeMyMatchmakingStatusRequest',
+};
+
+/// Descriptor for `SubscribeMyMatchmakingStatusRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List subscribeMyMatchmakingStatusRequestDescriptor =
+    $convert
+        .base64Decode('CiNTdWJzY3JpYmVNeU1hdGNobWFraW5nU3RhdHVzUmVxdWVzdA==');
+
+@$core.Deprecated('Use subscribeMyMatchmakingStatusResponseDescriptor instead')
+const SubscribeMyMatchmakingStatusResponse$json = {
+  '1': 'SubscribeMyMatchmakingStatusResponse',
+  '2': [
+    {
+      '1': 'status',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.public.matchmaking.v1.MatchmakingStatus',
+      '10': 'status'
+    },
+    {'1': 'has_buddy', '3': 2, '4': 1, '5': 8, '10': 'hasBuddy'},
+    {
+      '1': 'buddy',
+      '3': 3,
+      '4': 1,
+      '5': 11,
+      '6': '.public.matchmaking.v1.Buddy',
+      '9': 0,
+      '10': 'buddy',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_buddy'},
+  ],
+};
+
+/// Descriptor for `SubscribeMyMatchmakingStatusResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List subscribeMyMatchmakingStatusResponseDescriptor =
+    $convert.base64Decode(
+        'CiRTdWJzY3JpYmVNeU1hdGNobWFraW5nU3RhdHVzUmVzcG9uc2USQAoGc3RhdHVzGAEgASgOMi'
+        'gucHVibGljLm1hdGNobWFraW5nLnYxLk1hdGNobWFraW5nU3RhdHVzUgZzdGF0dXMSGwoJaGFz'
+        'X2J1ZGR5GAIgASgIUghoYXNCdWRkeRI3CgVidWRkeRgDIAEoCzIcLnB1YmxpYy5tYXRjaG1ha2'
+        'luZy52MS5CdWRkeUgAUgVidWRkeYgBAUIICgZfYnVkZHk=');
+
 @$core.Deprecated('Use startMatchmakingRequestDescriptor instead')
 const StartMatchmakingRequest$json = {
   '1': 'StartMatchmakingRequest',
@@ -140,6 +187,71 @@ final $typed_data.Uint8List subscribeWaitingUserCountResponseDescriptor =
         '50GAEgASgNUhB3YWl0aW5nVXNlckNvdW50EjkKCmNvdW50ZWRfYXQYAiABKAsyGi5nb29nbGUu'
         'cHJvdG9idWYuVGltZXN0YW1wUgljb3VudGVkQXQ=');
 
+@$core.Deprecated('Use buddyDescriptor instead')
+const Buddy$json = {
+  '1': 'Buddy',
+  '2': [
+    {'1': 'buddy_id', '3': 1, '4': 1, '5': 9, '10': 'buddyId'},
+    {'1': 'buddy_user_id', '3': 2, '4': 1, '5': 9, '10': 'buddyUserId'},
+  ],
+};
+
+/// Descriptor for `Buddy`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List buddyDescriptor = $convert.base64Decode(
+    'CgVCdWRkeRIZCghidWRkeV9pZBgBIAEoCVIHYnVkZHlJZBIiCg1idWRkeV91c2VyX2lkGAIgAS'
+    'gJUgtidWRkeVVzZXJJZA==');
+
+@$core.Deprecated('Use createBuddyRequestDescriptor instead')
+const CreateBuddyRequest$json = {
+  '1': 'CreateBuddyRequest',
+  '2': [
+    {'1': 'buddy_user_id', '3': 1, '4': 1, '5': 9, '10': 'buddyUserId'},
+  ],
+};
+
+/// Descriptor for `CreateBuddyRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createBuddyRequestDescriptor = $convert.base64Decode(
+    'ChJDcmVhdGVCdWRkeVJlcXVlc3QSIgoNYnVkZHlfdXNlcl9pZBgBIAEoCVILYnVkZHlVc2VySW'
+    'Q=');
+
+@$core.Deprecated('Use createBuddyResponseDescriptor instead')
+const CreateBuddyResponse$json = {
+  '1': 'CreateBuddyResponse',
+  '2': [
+    {
+      '1': 'buddy',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.public.matchmaking.v1.Buddy',
+      '10': 'buddy'
+    },
+  ],
+};
+
+/// Descriptor for `CreateBuddyResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createBuddyResponseDescriptor = $convert.base64Decode(
+    'ChNDcmVhdGVCdWRkeVJlc3BvbnNlEjIKBWJ1ZGR5GAEgASgLMhwucHVibGljLm1hdGNobWFraW'
+    '5nLnYxLkJ1ZGR5UgVidWRkeQ==');
+
+@$core.Deprecated('Use deleteMyBuddyRequestDescriptor instead')
+const DeleteMyBuddyRequest$json = {
+  '1': 'DeleteMyBuddyRequest',
+};
+
+/// Descriptor for `DeleteMyBuddyRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List deleteMyBuddyRequestDescriptor =
+    $convert.base64Decode('ChREZWxldGVNeUJ1ZGR5UmVxdWVzdA==');
+
+@$core.Deprecated('Use deleteMyBuddyResponseDescriptor instead')
+const DeleteMyBuddyResponse$json = {
+  '1': 'DeleteMyBuddyResponse',
+};
+
+/// Descriptor for `DeleteMyBuddyResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List deleteMyBuddyResponseDescriptor =
+    $convert.base64Decode('ChVEZWxldGVNeUJ1ZGR5UmVzcG9uc2U=');
+
 const $core.Map<$core.String, $core.dynamic> MatchmakingServiceBase$json = {
   '1': 'MatchmakingService',
   '2': [
@@ -160,10 +272,26 @@ const $core.Map<$core.String, $core.dynamic> MatchmakingServiceBase$json = {
       '3': '.public.matchmaking.v1.CancelMatchmakingResponse'
     },
     {
+      '1': 'SubscribeMyMatchmakingStatus',
+      '2': '.public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest',
+      '3': '.public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse',
+      '6': true
+    },
+    {
       '1': 'SubscribeWaitingUserCount',
       '2': '.public.matchmaking.v1.SubscribeWaitingUserCountRequest',
       '3': '.public.matchmaking.v1.SubscribeWaitingUserCountResponse',
       '6': true
+    },
+    {
+      '1': 'CreateBuddy',
+      '2': '.public.matchmaking.v1.CreateBuddyRequest',
+      '3': '.public.matchmaking.v1.CreateBuddyResponse'
+    },
+    {
+      '1': 'DeleteMyBuddy',
+      '2': '.public.matchmaking.v1.DeleteMyBuddyRequest',
+      '3': '.public.matchmaking.v1.DeleteMyBuddyResponse'
     },
   ],
 };
@@ -183,11 +311,20 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
       CancelMatchmakingRequest$json,
   '.public.matchmaking.v1.CancelMatchmakingResponse':
       CancelMatchmakingResponse$json,
+  '.public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest':
+      SubscribeMyMatchmakingStatusRequest$json,
+  '.public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse':
+      SubscribeMyMatchmakingStatusResponse$json,
+  '.public.matchmaking.v1.Buddy': Buddy$json,
   '.public.matchmaking.v1.SubscribeWaitingUserCountRequest':
       SubscribeWaitingUserCountRequest$json,
   '.public.matchmaking.v1.SubscribeWaitingUserCountResponse':
       SubscribeWaitingUserCountResponse$json,
   '.google.protobuf.Timestamp': $0.Timestamp$json,
+  '.public.matchmaking.v1.CreateBuddyRequest': CreateBuddyRequest$json,
+  '.public.matchmaking.v1.CreateBuddyResponse': CreateBuddyResponse$json,
+  '.public.matchmaking.v1.DeleteMyBuddyRequest': DeleteMyBuddyRequest$json,
+  '.public.matchmaking.v1.DeleteMyBuddyResponse': DeleteMyBuddyResponse$json,
 };
 
 /// Descriptor for `MatchmakingService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
@@ -199,6 +336,13 @@ final $typed_data.Uint8List matchmakingServiceDescriptor = $convert.base64Decode
     'c3QaLy5wdWJsaWMubWF0Y2htYWtpbmcudjEuU3RhcnRNYXRjaG1ha2luZ1Jlc3BvbnNlMAESdg'
     'oRQ2FuY2VsTWF0Y2htYWtpbmcSLy5wdWJsaWMubWF0Y2htYWtpbmcudjEuQ2FuY2VsTWF0Y2ht'
     'YWtpbmdSZXF1ZXN0GjAucHVibGljLm1hdGNobWFraW5nLnYxLkNhbmNlbE1hdGNobWFraW5nUm'
-    'VzcG9uc2USkAEKGVN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnQSNy5wdWJsaWMubWF0Y2htYWtp'
-    'bmcudjEuU3Vic2NyaWJlV2FpdGluZ1VzZXJDb3VudFJlcXVlc3QaOC5wdWJsaWMubWF0Y2htYW'
-    'tpbmcudjEuU3Vic2NyaWJlV2FpdGluZ1VzZXJDb3VudFJlc3BvbnNlMAE=');
+    'VzcG9uc2USmQEKHFN1YnNjcmliZU15TWF0Y2htYWtpbmdTdGF0dXMSOi5wdWJsaWMubWF0Y2ht'
+    'YWtpbmcudjEuU3Vic2NyaWJlTXlNYXRjaG1ha2luZ1N0YXR1c1JlcXVlc3QaOy5wdWJsaWMubW'
+    'F0Y2htYWtpbmcudjEuU3Vic2NyaWJlTXlNYXRjaG1ha2luZ1N0YXR1c1Jlc3BvbnNlMAESkAEK'
+    'GVN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnQSNy5wdWJsaWMubWF0Y2htYWtpbmcudjEuU3Vic2'
+    'NyaWJlV2FpdGluZ1VzZXJDb3VudFJlcXVlc3QaOC5wdWJsaWMubWF0Y2htYWtpbmcudjEuU3Vi'
+    'c2NyaWJlV2FpdGluZ1VzZXJDb3VudFJlc3BvbnNlMAESZAoLQ3JlYXRlQnVkZHkSKS5wdWJsaW'
+    'MubWF0Y2htYWtpbmcudjEuQ3JlYXRlQnVkZHlSZXF1ZXN0GioucHVibGljLm1hdGNobWFraW5n'
+    'LnYxLkNyZWF0ZUJ1ZGR5UmVzcG9uc2USagoNRGVsZXRlTXlCdWRkeRIrLnB1YmxpYy5tYXRjaG'
+    '1ha2luZy52MS5EZWxldGVNeUJ1ZGR5UmVxdWVzdBosLnB1YmxpYy5tYXRjaG1ha2luZy52MS5E'
+    'ZWxldGVNeUJ1ZGR5UmVzcG9uc2U=');
