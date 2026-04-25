@@ -40,7 +40,7 @@ class _MatchStatusHeadline extends HookWidget {
     );
     final matchedStyle = searchingStyle?.copyWith(
       fontWeight: FontWeight.w900,
-      color: const Color(0xFF006B22),
+      color: colors.matchCtaDeep,
     );
     final headlineSwap = _MatchmakingMotion.intervalProgress(
       matchProgress,
@@ -66,39 +66,16 @@ class _MatchStatusHeadline extends HookWidget {
                   Opacity(
                     opacity: 1 - headlineSwap,
                     child: Transform.translate(
-                      offset: Offset(0, -12 * scale * headlineSwap),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            context.t.matchmaking.searching.headline,
-                            style: searchingStyle,
-                          ),
-                          SizedBox(width: 4 * scale),
-                          for (var index = 0; index < 3; index++)
-                            Builder(
-                              builder: (context) {
-                                final phase = (progress - (index * 0.14)).clamp(
-                                  0.0,
-                                  1.0,
-                                );
-                                final eased = Curves.easeInOut.transform(
-                                  math.sin(phase * math.pi).clamp(0.0, 1.0),
-                                );
-                                final lift = -4.5 * scale * eased;
-                                final opacity = 0.45 + (0.55 * eased);
-
-                                return Transform.translate(
-                                  offset: Offset(-(index * 0.5 * scale), lift),
-                                  child: Opacity(
-                                    opacity: opacity,
-                                    child: Text('.', style: searchingStyle),
-                                  ),
-                                );
-                              },
-                            ),
-                        ],
+                      offset: Offset(
+                        0,
+                        (-12 * scale * headlineSwap) - (2 * scale * progress),
+                      ),
+                      child: Opacity(
+                        opacity: 0.88 + (0.12 * math.sin(progress * math.pi)),
+                        child: Text(
+                          context.t.matchmaking.searching.semantics,
+                          style: searchingStyle,
+                        ),
                       ),
                     ),
                   ),

@@ -2,14 +2,19 @@ part of '../matchmaking_page.dart';
 
 /// 中央に表示する、自分自身のプロフィール画像スロットです。
 class _CurrentUserAvatar extends HookWidget {
-  const _CurrentUserAvatar({required this.scale, required this.matchProgress});
+  const _CurrentUserAvatar({
+    required this.scale,
+    required this.matchProgress,
+    required this.hasResolvedUser,
+    required this.imageUrl,
+  });
 
-  static const _imageUrl =
-      'https://lee.hpplus.jp/wp-content/uploads/2018/01/302b4-9.jpg';
   static const _rippleDuration = Duration(milliseconds: 2800);
 
   final double scale;
   final double matchProgress;
+  final bool hasResolvedUser;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -51,10 +56,12 @@ class _CurrentUserAvatar extends HookWidget {
         ),
         child: Padding(
           padding: EdgeInsets.all(4 * scale),
-          child: ProfileImageIcon(
-            size: size - (8 * scale),
-            imageUrl: _CurrentUserAvatar._imageUrl,
-          ),
+          child: hasResolvedUser
+              ? _ResolvedMatchProfileAvatar(
+                  size: size - (8 * scale),
+                  imageUrl: imageUrl,
+                )
+              : _EmptyProfileSlot(size: size - (8 * scale)),
         ),
       ),
       builder: (context, child) {

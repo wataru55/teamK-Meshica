@@ -11,7 +11,7 @@ AppException サブクラス一覧と Connect code 対応表は `../reference/ex
 - UseCase は必要な業務判断だけを行い、想定外例外は `rethrow` で上位に委ねる。
 - Controller は `AsyncValue.error` で State に表現するか、`ActionProvider` 経由で UI ハンドリングに委ねる。
 - View は例外を直接 `catch` しない。`AsyncValue` または `handleAsyncValue` 経由で扱う。
-- エラー UI の標準コンポーネントは `AlertDialogSheet.error` とする。
+- エラー UI の標準コンポーネントは `AlertDialogSheet.error` を基本とし、画面全体を占有する失敗表示では `ErrorStateView` を使ってよい。
 
 ## レイヤ別の責務
 
@@ -37,7 +37,7 @@ AppException サブクラス一覧と Connect code 対応表は `../reference/ex
 - `AsyncNotifier` で扱う場合は `AsyncValue.guard` を基本にする。
 - 一過性アクションは `<動詞>ActionProvider` + `ref.handleAsyncValue` で扱う（詳細は `../reference/riverpod_action_provider.md`）。
 - エラー表示の UI は、用途ごとにダイアログ / スナックバー / インライン表示を使い分ける。
-- ページ全体の読み込み失敗や再試行導線を伴う失敗は、`AlertDialogSheet.error` を標準とする。
+- ページ全体の読み込み失敗や再試行導線を伴う失敗は、ダイアログで十分なら `AlertDialogSheet.error`、full-screen の失敗状態を見せるなら `ErrorStateView` を使い分ける。
 - フォーム入力中の項目単位エラーや送信中の補助メッセージだけを、インライン表示にする。
 
 ## エラー文言の優先順位

@@ -18,7 +18,7 @@ AI エージェントおよび実装者の入口として、まずこのファ�
 | `rules/coding.md` | Dart / Widget / Riverpod / `freezed` / `AsyncValue.when` / private helper / コメント / l10n / catch 句 の書き方 |
 | `rules/architecture.md` | Presentation / Domain / Data の層責務と依存方向 |
 | `rules/layout.md` | `lib/` 配下のディレクトリ配置、`pages/<page>/` 構成、extension 配置 |
-| `rules/errors.md` | レイヤ別エラー責務、サーバー文言とクライアント文言の使い分け、`AlertDialogSheet.error` 標準 |
+| `rules/errors.md` | レイヤ別エラー責務、サーバー文言とクライアント文言の使い分け、`AlertDialogSheet.error` / `ErrorStateView` の使い分け |
 | `rules/testing.md` | テスト配置、`正常系` / `異常系` group、`@GenerateNiceMocks` |
 | `rules/review.md` | PR レビューの必須 / 条件付き / lint 委譲 の 3 階層チェックリスト |
 

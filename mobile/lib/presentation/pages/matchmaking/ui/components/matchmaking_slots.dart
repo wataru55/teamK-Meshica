@@ -5,12 +5,14 @@ class _AnimatedMatchProfileSlot extends StatelessWidget {
   const _AnimatedMatchProfileSlot({
     required this.size,
     required this.fillProgress,
+    required this.hasParticipant,
     required this.imageUrl,
   });
 
   final double size;
   final double fillProgress;
-  final String imageUrl;
+  final bool hasParticipant;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +35,72 @@ class _AnimatedMatchProfileSlot extends StatelessWidget {
             opacity: avatarOpacity,
             child: Transform.scale(
               scale: 0.86 + (fillProgress * 0.14),
-              child: ProfileImageIcon(size: size, imageUrl: imageUrl),
+              child: hasParticipant
+                  ? _ResolvedMatchProfileAvatar(
+                      size: size,
+                      imageUrl: imageUrl,
+                    )
+                  : _EmptyProfileSlot(size: size),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Matched 後の参加者アバターを、URL の有無に応じて切り替えて表示します。
+class _ResolvedMatchProfileAvatar extends StatelessWidget {
+  const _ResolvedMatchProfileAvatar({
+    required this.size,
+    required this.imageUrl,
+  });
+
+  final double size;
+  final String? imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolvedImageUrl = imageUrl?.trim();
+    if (resolvedImageUrl == null || resolvedImageUrl.isEmpty) {
+      return _FallbackProfileAvatar(size: size);
+    }
+
+    return ProfileImageIcon(size: size, imageUrl: resolvedImageUrl);
+  }
+}
+
+/// 参加者は確定しているが画像 URL がない場合に使う fallback avatar です。
+class _FallbackProfileAvatar extends StatelessWidget {
+  const _FallbackProfileAvatar({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final borderWidth = math.max(1.0, size * (4 / 120));
+
+    return SizedBox.square(
+      dimension: size,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surfaceMuted,
+          shape: BoxShape.circle,
+          border: Border.all(color: colors.backgroundTop, width: borderWidth),
+          boxShadow: [
+            BoxShadow(
+              color: colors.heading.withValues(alpha: 0.10),
+              blurRadius: size * 0.2,
+              offset: Offset(0, size * 0.12),
+            ),
+          ],
+        ),
+        child: Icon(
+          Icons.person_rounded,
+          size: size * 0.44,
+          color: colors.fieldIcon,
+        ),
       ),
     );
   }
@@ -87,13 +151,11 @@ class _MatchProfileSlotSpec {
     required this.vertexIndex,
     required this.fillStart,
     required this.fillEnd,
-    required this.imageUrl,
   });
 
   final int vertexIndex;
   final double fillStart;
   final double fillEnd;
-  final String imageUrl;
 }
 
 /// 空きスロットの円形点線ボーダーを描画する CustomPainter です。

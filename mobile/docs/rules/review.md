@@ -33,7 +33,7 @@ AI エージェントがプルリクエストをレビューする際の flutter
 - **画面 state を導入する場合** → 複数の描画値・送信中フラグ・インラインエラーなど、本当に必要な場面だけで導入されているか。単一の `AsyncValue<T>` で十分な画面に不要な state を増やしていないか → `coding.md`
 - **DomainModel の UI 整形を行う場合** → Presentation 層の extension に寄っているか、不要な `trim` や値の正規化を混ぜていないか → `coding.md` / `layout.md`
 - **中規模以上の画面要素を追加する場合** → `ui/components/` に分割され、page file に抱え込まれていないか → `coding.md` / `layout.md`
-- **エラー UI を追加する場合** → ページ全体の失敗表示に `AlertDialogSheet.error` を使っているか → `errors.md`
+- **エラー UI を追加する場合** → ページ全体の失敗表示に `AlertDialogSheet.error` または `ErrorStateView` を用途に応じて使い分けているか → `errors.md`
 - **エラー文言を扱う場合** → 例外種別に応じてサーバー文言 / クライアント文言を使い分けているか → `errors.md`
 - **新規 Provider を追加する場合** → `riverpod_generator`（`@riverpod` / `@Riverpod(keepAlive: true)`）で生成されているか → `coding.md`
 - **`await` を挟んだあとの `BuildContext` を使う場合** → `mounted` ガード済みか → `coding.md`

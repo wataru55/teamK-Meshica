@@ -16,6 +16,7 @@
 - `MatchmakingPage` の controller / state / UI 結線
 - `HomePage` 向け `GetMyMatchmakingStatus` の domain / data 追加
 - avatar preload、画面遷移、chat 側 repository の追加
+- 例外種別ごとに `MatchmakingPage` の復帰導線を出し分ける UI 仕様整理
 
 ## 前提
 
@@ -23,6 +24,8 @@
 - 後続 PR の UI 接続先は `mobile/lib/presentation/pages/matchmaking/ui/matchmaking_page.dart` とし、`mobile/lib/pages/matchmaking_page.dart` は触らない
 - `ListPartyParticipants` は matchmaking 専用に閉じず、chat でも再利用できる shared service として切り出す
 - 例外方針は既存 repository に合わせ、ApiService 例外は素通し、ローカル契約不整合のみ `StateError` に倒す
+- 現状の `MatchmakingPage` は例外種別を問わず error state に倒し、`ErrorStateView` 経由でホームへ戻す運用とする
+- `NetworkException` など待機継続を前提に再接続・再同期できる失敗を reconnect 導線へ寄せる分岐は後続タスクで扱う
 
 ## 実施ステップ
 

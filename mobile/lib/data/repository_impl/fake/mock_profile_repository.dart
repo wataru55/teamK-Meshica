@@ -13,6 +13,7 @@ final class MockProfileRepository implements ProfileRepository {
           organization: OrganizationModel(id: 'mock-org-1', name: 'Meshica'),
           isLoginUser: true,
           bio: '社内ランチで気軽に話せる人を増やしたいです。',
+          avatarUrl: MockAppData.currentUserAvatarUrl,
         ),
         MockAppData.otherUserId: const Profile(
           userId: MockAppData.otherUserId,
@@ -23,6 +24,7 @@ final class MockProfileRepository implements ProfileRepository {
           ),
           isLoginUser: false,
           bio: 'デザインとプロダクトの話が好きです。',
+          avatarUrl: MockAppData.otherUserAvatarUrl,
         ),
       };
 

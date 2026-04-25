@@ -27,7 +27,7 @@ void main() {
       final matchedParty = await repository.getMatchedParty(partyId: 'party-9');
 
       expect(matchedParty.partyId, 'party-9');
-      expect(matchedParty.participants, hasLength(3));
+      expect(matchedParty.participants, hasLength(4));
       expect(
         matchedParty.participants.first.userId,
         MockAppData.currentUserId,

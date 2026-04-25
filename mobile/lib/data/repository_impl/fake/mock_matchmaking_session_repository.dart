@@ -55,14 +55,18 @@ final class MockMatchmakingSessionRepository
         MatchedPartyParticipant(
           userId: MockAppData.currentUserId,
           name: 'Mock Taro',
-          avatarImageUrl: '/avatars/mock-taro.png',
+          avatarImageUrl: MockAppData.currentUserAvatarUrl,
         ),
         MatchedPartyParticipant(
           userId: MockAppData.otherUserId,
           name: 'Mock Hanako',
-          avatarImageUrl: '/avatars/mock-hanako.png',
+          avatarImageUrl: MockAppData.otherUserAvatarUrl,
         ),
         MatchedPartyParticipant(userId: 'mock-user-3', name: 'Mock Jiro'),
+        MatchedPartyParticipant(
+          userId: 'mock-user-4',
+          name: 'Mock Saburo',
+        ),
       ],
     );
   }

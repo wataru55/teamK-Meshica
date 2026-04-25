@@ -3,53 +3,45 @@ part of '../matchmaking_page.dart';
 /// 待機画面全体の固定レイアウトを、Figma 座標ベースで組み立てるキャンバスです。
 class _WaitingCanvas extends HookWidget {
   const _WaitingCanvas({
-    required this.searchingDuration,
-    required this.matchedMemberCount,
-    this.debugMatchProgress,
+    required this.state,
+    required this.onCancel,
+    required this.onOpenChat,
   });
 
   static const referenceWidth = 342.0;
   static const _referenceHeight = 720.0;
   static const _matchTransitionDuration = Duration(milliseconds: 2200);
-  static const _matchedGroupId = 'matched-demo-group';
   static const _defaultMatchSlotSize = 88.0;
-  static const maxMatchedMemberCount = 3;
+  static const maxMatchedMemberCount = 5;
   static const _currentUserAvatarLeft = 122.0;
   static const _currentUserAvatarTop = 386.0;
   static const _currentUserAvatarSize = 96.0;
   static const _matchSlotOrbitRadius = 128.0;
-  static const _matchedMemberImageUrl =
-      'https://assets.st-note.com/img/1760602521-BZbs2PqEFLzmhkyRno3UVXHg.jpg';
   static const _matchedSlots = <_MatchProfileSlotSpec>[
     _MatchProfileSlotSpec(
       vertexIndex: 0,
       fillStart: 0.08,
       fillEnd: 0.30,
-      imageUrl: _matchedMemberImageUrl,
     ),
     _MatchProfileSlotSpec(
       vertexIndex: 1,
       fillStart: 0.24,
       fillEnd: 0.46,
-      imageUrl: _matchedMemberImageUrl,
     ),
     _MatchProfileSlotSpec(
       vertexIndex: 4,
       fillStart: 0.24,
       fillEnd: 0.46,
-      imageUrl: _matchedMemberImageUrl,
     ),
     _MatchProfileSlotSpec(
       vertexIndex: 2,
       fillStart: 0.40,
       fillEnd: 0.62,
-      imageUrl: _matchedMemberImageUrl,
     ),
     _MatchProfileSlotSpec(
       vertexIndex: 3,
       fillStart: 0.40,
       fillEnd: 0.62,
-      imageUrl: _matchedMemberImageUrl,
     ),
   ];
 
@@ -58,30 +50,43 @@ class _WaitingCanvas extends HookWidget {
     _currentUserAvatarTop + (_currentUserAvatarSize / 2),
   );
 
-  final Duration searchingDuration;
-  final int matchedMemberCount;
-  final double? debugMatchProgress;
+  final MatchmakingPageState state;
+  final VoidCallback onCancel;
+  final VoidCallback onOpenChat;
 
   @override
   Widget build(BuildContext context) {
+    assert(_matchedSlots.length == maxMatchedMemberCount);
+
     final controller = useAnimationController(
       duration: _matchTransitionDuration,
-      initialValue: debugMatchProgress ?? 0,
+      initialValue: state.phase == MatchmakingPhase.matched ? 1 : 0,
     );
     final animatedProgress = useAnimation(controller);
+    final participantLayout = state.participantLayout;
+    final surroundingParticipants = participantLayout.surroundingParticipants;
+    final centerParticipant = participantLayout.centerParticipant;
+    final hasResolvedCurrentUser = switch (state.phase) {
+      MatchmakingPhase.matched => centerParticipant != null,
+      _ => state.currentUserId != null,
+    };
+    final centerAvatarImageUrl = state.phase == MatchmakingPhase.matched
+        ? centerParticipant?.avatarImageUrl
+        : state.currentUserAvatarUrl;
 
     useEffect(() {
-      if (debugMatchProgress case final value?) {
-        controller.value = value;
-        return null;
+      if (state.phase == MatchmakingPhase.matched) {
+        controller.forward(from: 0);
+      } else {
+        controller.value = 0;
       }
 
-      final timer = Timer(searchingDuration, controller.forward);
+      return null;
+    }, [controller, state.phase]);
 
-      return timer.cancel;
-    }, [controller, searchingDuration, debugMatchProgress]);
-
-    final progress = debugMatchProgress ?? animatedProgress;
+    final progress = state.phase == MatchmakingPhase.matched
+        ? animatedProgress
+        : 0.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -136,11 +141,17 @@ class _WaitingCanvas extends HookWidget {
                   builder: (context) {
                     final slotIndex = entry.key;
                     final slot = entry.value;
+                    final participant =
+                        slotIndex < surroundingParticipants.length
+                        ? surroundingParticipants[slotIndex]
+                        : null;
                     final slotTopLeft = _matchSlotTopLeftForVertex(
                       slot.vertexIndex,
                       _WaitingCanvas._defaultMatchSlotSize,
                     );
-                    final fillProgress = slotIndex < matchedMemberCount
+                    final fillProgress =
+                        state.phase == MatchmakingPhase.matched &&
+                            participant != null
                         ? Curves.easeOutBack
                               .transform(
                                 _MatchmakingMotion.intervalProgress(
@@ -158,7 +169,8 @@ class _WaitingCanvas extends HookWidget {
                       child: _AnimatedMatchProfileSlot(
                         size: _WaitingCanvas._defaultMatchSlotSize * scale,
                         fillProgress: fillProgress,
-                        imageUrl: slot.imageUrl,
+                        hasParticipant: participant != null,
+                        imageUrl: participant?.avatarImageUrl,
                       ),
                     );
                   },
@@ -169,6 +181,8 @@ class _WaitingCanvas extends HookWidget {
                 child: _CurrentUserAvatar(
                   scale: scale,
                   matchProgress: progress,
+                  hasResolvedUser: hasResolvedCurrentUser,
+                  imageUrl: centerAvatarImageUrl,
                 ),
               ),
               Positioned(
@@ -177,12 +191,11 @@ class _WaitingCanvas extends HookWidget {
                 top: 648 * scale,
                 child: _MatchActionArea(
                   scale: scale,
+                  phase: state.phase,
                   matchProgress: progress,
-                  onOpenChat: () {
-                    const GroupChatRoute(
-                      groupId: _matchedGroupId,
-                    ).push<void>(context);
-                  },
+                  isCancelling: state.isCancelling,
+                  onCancel: onCancel,
+                  onOpenChat: onOpenChat,
                 ),
               ),
             ],

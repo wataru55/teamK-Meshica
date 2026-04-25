@@ -6,6 +6,7 @@ import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
+import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_avatar_url_provider.dart';
 import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_id_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,13 +14,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final mockLastUpdatedAt = DateTime.utc(2026, 4, 23);
 
-  test('createMockOverrides で currentUserId と repository が差し替わる', () async {
+  test('createMockOverrides で currentUser 情報と repository が差し替わる', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final overrides = await createMockOverrides();
     final container = ProviderContainer(overrides: overrides);
     addTearDown(container.dispose);
 
     final currentUserId = container.read(currentUserIdProvider);
+    final currentUserAvatarUrl = container.read(currentUserAvatarUrlProvider);
     final historyRepository = container.read(historyRepositoryProvider);
     final matchmakingSessionRepository = container.read(
       matchmakingSessionRepositoryProvider,
@@ -51,6 +53,7 @@ void main() {
         .first;
 
     expect(currentUserId, MockAppData.currentUserId);
+    expect(currentUserAvatarUrl, MockAppData.currentUserAvatarUrl);
     expect(histories, isNotEmpty);
     expect(partyId, MockAppData.sampleGroupId);
     expect(matchedParty.participants, isNotEmpty);

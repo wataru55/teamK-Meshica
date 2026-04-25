@@ -115,7 +115,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
     - stream 購読中の通信失敗
     - `party_id` 受信後の `ListPartyParticipants`
     - avatar 読み込みに必要な初期化
-  - エラー UI は `AlertDialogSheet.error` を標準とする
+  - エラー UI は `ErrorStateView` を表示し、下部 CTA からホームへ戻れる状態にする
   - error 発生時は進行中の stream 購読を終了し、ユーザーがホームへ戻れる状態にする
   - stream 購読中の通信失敗でも `CancelMatchmaking` は自動発火しない。ユーザーが `HomePage` に戻った時点で `GetMyMatchmakingStatus` により backend 側の待機状態を再同期する
 - `empty`

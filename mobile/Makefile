@@ -39,6 +39,10 @@ guard-dart-define:
 run: guard-dart-define
 	$(FLUTTER) run $(DART_DEFINE_ARG)
 
+.PHONY: run-matchmaking-error
+run-matchmaking-error: guard-dart-define
+	$(FLUTTER) run $(DART_DEFINE_ARG) --dart-define=FORCE_MATCHMAKING_ERROR_UI=true
+
 
 .PHONY: analyze
 analyze:

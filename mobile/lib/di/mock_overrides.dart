@@ -11,6 +11,7 @@ import 'package:meshica_mobile_app/data/service/connect/generated/google/protobu
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart';
 import 'package:meshica_mobile_app/data/service/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
+import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_avatar_url_provider.dart';
 import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_id_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,6 +32,9 @@ Future<List<Override>> createMockOverrides() async {
   return [
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),
     currentUserIdProvider.overrideWithValue(MockAppData.currentUserId),
+    currentUserAvatarUrlProvider.overrideWithValue(
+      MockAppData.currentUserAvatarUrl,
+    ),
     historyRepositoryProvider.overrideWithValue(historyRepository),
     matchmakingSessionRepositoryProvider.overrideWithValue(
       matchmakingSessionRepository,

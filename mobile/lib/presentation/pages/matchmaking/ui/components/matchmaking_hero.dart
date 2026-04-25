@@ -47,7 +47,7 @@ class _WaitingHeroIcon extends StatelessWidget {
             right: -10 * scale,
             child: Transform.rotate(
               angle: 12 * math.pi / 180,
-              child: CircularIconButton(
+              child: CircularIconBadge(
                 icon: Icons.restaurant_rounded,
                 size: badgeSize,
                 color: colors.accent,
