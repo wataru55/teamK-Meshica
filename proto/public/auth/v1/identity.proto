@@ -24,6 +24,8 @@ message StartLoginRequest {
 
 message StartLoginResponse {
   string authorization_url = 1;
+  string token_endpoint = 2;
+  string client_id = 3;
 }
 
 message SyncIdentityRequest {}

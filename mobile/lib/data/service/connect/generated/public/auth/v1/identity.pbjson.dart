@@ -81,13 +81,16 @@ const StartLoginResponse$json = {
       '5': 9,
       '10': 'authorizationUrl'
     },
+    {'1': 'token_endpoint', '3': 2, '4': 1, '5': 9, '10': 'tokenEndpoint'},
+    {'1': 'client_id', '3': 3, '4': 1, '5': 9, '10': 'clientId'},
   ],
 };
 
 /// Descriptor for `StartLoginResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List startLoginResponseDescriptor = $convert.base64Decode(
     'ChJTdGFydExvZ2luUmVzcG9uc2USKwoRYXV0aG9yaXphdGlvbl91cmwYASABKAlSEGF1dGhvcm'
-    'l6YXRpb25Vcmw=');
+    'l6YXRpb25VcmwSJQoOdG9rZW5fZW5kcG9pbnQYAiABKAlSDXRva2VuRW5kcG9pbnQSGwoJY2xp'
+    'ZW50X2lkGAMgASgJUghjbGllbnRJZA==');
 
 @$core.Deprecated('Use syncIdentityRequestDescriptor instead')
 const SyncIdentityRequest$json = {

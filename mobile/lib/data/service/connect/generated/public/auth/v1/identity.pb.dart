@@ -165,9 +165,13 @@ class StartLoginRequest extends $pb.GeneratedMessage {
 class StartLoginResponse extends $pb.GeneratedMessage {
   factory StartLoginResponse({
     $core.String? authorizationUrl,
+    $core.String? tokenEndpoint,
+    $core.String? clientId,
   }) {
     final result = create();
     if (authorizationUrl != null) result.authorizationUrl = authorizationUrl;
+    if (tokenEndpoint != null) result.tokenEndpoint = tokenEndpoint;
+    if (clientId != null) result.clientId = clientId;
     return result;
   }
 
@@ -185,6 +189,8 @@ class StartLoginResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'public.auth.v1'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'authorizationUrl')
+    ..aOS(2, _omitFieldNames ? '' : 'tokenEndpoint')
+    ..aOS(3, _omitFieldNames ? '' : 'clientId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -216,6 +222,24 @@ class StartLoginResponse extends $pb.GeneratedMessage {
   $core.bool hasAuthorizationUrl() => $_has(0);
   @$pb.TagNumber(1)
   void clearAuthorizationUrl() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get tokenEndpoint => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set tokenEndpoint($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTokenEndpoint() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTokenEndpoint() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get clientId => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set clientId($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasClientId() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearClientId() => $_clearField(3);
 }
 
 class SyncIdentityRequest extends $pb.GeneratedMessage {

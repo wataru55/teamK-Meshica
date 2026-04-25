@@ -174,6 +174,8 @@ func (x *StartLoginRequest) GetPkceCodeChallengeMethod() PkceCodeChallengeMethod
 type StartLoginResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	AuthorizationUrl string                 `protobuf:"bytes,1,opt,name=authorization_url,json=authorizationUrl,proto3" json:"authorization_url,omitempty"`
+	TokenEndpoint    string                 `protobuf:"bytes,2,opt,name=token_endpoint,json=tokenEndpoint,proto3" json:"token_endpoint,omitempty"`
+	ClientId         string                 `protobuf:"bytes,3,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -211,6 +213,20 @@ func (*StartLoginResponse) Descriptor() ([]byte, []int) {
 func (x *StartLoginResponse) GetAuthorizationUrl() string {
 	if x != nil {
 		return x.AuthorizationUrl
+	}
+	return ""
+}
+
+func (x *StartLoginResponse) GetTokenEndpoint() string {
+	if x != nil {
+		return x.TokenEndpoint
+	}
+	return ""
+}
+
+func (x *StartLoginResponse) GetClientId() string {
+	if x != nil {
+		return x.ClientId
 	}
 	return ""
 }
@@ -313,9 +329,11 @@ const file_public_auth_v1_identity_proto_rawDesc = "" +
 	"\x11StartLoginRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12.\n" +
 	"\x13pkce_code_challenge\x18\x02 \x01(\tR\x11pkceCodeChallenge\x12d\n" +
-	"\x1apkce_code_challenge_method\x18\x03 \x01(\x0e2'.public.auth.v1.PkceCodeChallengeMethodR\x17pkceCodeChallengeMethod\"A\n" +
+	"\x1apkce_code_challenge_method\x18\x03 \x01(\x0e2'.public.auth.v1.PkceCodeChallengeMethodR\x17pkceCodeChallengeMethod\"\x85\x01\n" +
 	"\x12StartLoginResponse\x12+\n" +
-	"\x11authorization_url\x18\x01 \x01(\tR\x10authorizationUrl\"\x15\n" +
+	"\x11authorization_url\x18\x01 \x01(\tR\x10authorizationUrl\x12%\n" +
+	"\x0etoken_endpoint\x18\x02 \x01(\tR\rtokenEndpoint\x12\x1b\n" +
+	"\tclient_id\x18\x03 \x01(\tR\bclientId\"\x15\n" +
 	"\x13SyncIdentityRequest\"l\n" +
 	"\x14SyncIdentityResponse\x124\n" +
 	"\bidentity\x18\x01 \x01(\v2\x18.public.auth.v1.IdentityR\bidentity\x12\x1e\n" +
