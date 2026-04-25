@@ -5,7 +5,6 @@ import sentry_sdk
 from sentry_sdk.integrations.grpc import GRPCIntegration
 
 _DEFAULT_SENTRY_ENVIRONMENT = "development"
-# 本番では env で 0.1 程度への上書きを推奨。既定は 0.0（無効）でローカル/CIで追加コスト無し。
 _DEFAULT_TRACES_SAMPLE_RATE = 0.0
 _DEFAULT_PROFILES_SAMPLE_RATE = 0.0
 
@@ -83,4 +82,5 @@ def configure_sentry(env: dict[str, str] | None = None) -> bool:
         traces_sample_rate,
         profiles_sample_rate,
     )
+    sentry_sdk.capture_message("Sentry initialized")
     return True

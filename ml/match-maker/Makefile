@@ -3,6 +3,9 @@
 ROOT_DIR := ../..
 COMPOSE  := docker compose -f $(ROOT_DIR)/docker-compose.yaml
 
+-include .env
+export
+
 GRPC_PORT         ?= 50051
 GRPC_MAX_WORKERS  ?= 10
 MATCHMAKER_GROUPING ?= random
