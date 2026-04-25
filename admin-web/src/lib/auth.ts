@@ -1,3 +1,8 @@
+import {
+  clearAdminAuthSession,
+  readAdminAuthSession,
+} from "@/features/auth/utils";
+
 export type CurrentAdminUser = {
   id: string;
   name: string;
@@ -5,17 +10,20 @@ export type CurrentAdminUser = {
   role: "OrganizationAdmin";
 };
 
-const mockCurrentAdminUser: CurrentAdminUser = {
-  id: "admin_001",
-  name: "Meshica Admin",
-  email: "meshica.admin@cyberagent.local",
-  role: "OrganizationAdmin",
-};
+export function getCurrentAdminUser(): CurrentAdminUser | null {
+  const session = readAdminAuthSession();
+  if (!session?.identity) {
+    return null;
+  }
 
-export function getCurrentAdminUser(): CurrentAdminUser {
-  return mockCurrentAdminUser;
+  return {
+    id: session.identity.userId,
+    name: "Admin",
+    email: "",
+    role: "OrganizationAdmin",
+  };
 }
 
 export function logoutAdminUser() {
-  // Placeholder until PERMAN session handling is wired in.
+  clearAdminAuthSession();
 }
