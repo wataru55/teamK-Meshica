@@ -385,7 +385,7 @@ func mustNewCommunityUser(t *testing.T, userID string) *communitymodel.User {
 	}
 
 	return communitymodel.NewUser(
-		communitymodel.NewUserID(userID),
+		communitymodelUserID(t, userID),
 		communitymodel.NewOrganizationID("org-1"),
 		name,
 		email,

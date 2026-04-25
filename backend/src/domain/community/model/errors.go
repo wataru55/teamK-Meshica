@@ -6,4 +6,5 @@ var (
 	ErrUserProfileNotFound       = errors.New("user profile not found")
 	ErrUserNotFound              = errors.New("user not found")
 	ErrInactiveUserProfileUpdate = errors.New("inactive user cannot update profile")
+	ErrUserProfileForbidden      = errors.New("user profile access is forbidden")
 )

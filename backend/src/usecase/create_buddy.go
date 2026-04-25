@@ -40,7 +40,12 @@ func NewCreateBuddyUseCase(
 }
 
 func (u *createBuddyUseCase) Execute(ctx context.Context, input CreateBuddyInput) (*buddymodel.Buddy, error) {
-	buddyUser, err := u.userRepository.FindByID(ctx, communitymodel.NewUserID(input.BuddyUserID.Value()))
+	buddyUserID, err := communitymodel.NewUserID(input.BuddyUserID.Value())
+	if err != nil {
+		return nil, err
+	}
+
+	buddyUser, err := u.userRepository.FindByID(ctx, buddyUserID)
 	if err != nil {
 		return nil, err
 	}

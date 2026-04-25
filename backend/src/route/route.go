@@ -32,8 +32,8 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 
 	// User Service
 	userProfileQueryRepository := communityinfra.NewPostgresUserProfileQueryRepository(db)
-	getUserProfileUseCase := usecase.NewGetUserProfileUseCase(userProfileQueryRepository)
 	var userRepository communityrepository.UserRepository = communityinfra.NewPostgresUserRepository(db)
+	getUserProfileUseCase := usecase.NewGetUserProfileUseCase(userProfileQueryRepository, userRepository)
 	var organizationRepository communityrepository.OrganizationRepository = communityinfra.NewPostgresOrganizationRepository(db)
 	updateMyProfileUseCase := usecase.NewUpdateMyProfileUseCase(userRepository, organizationRepository)
 	var loginUserIDResolver handler.LoginUserIDResolver

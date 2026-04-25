@@ -5,7 +5,6 @@
 @user1Id = 33333333-3333-3333-3333-333333333331
 @user2Id = 33333333-3333-3333-3333-333333333332
 @user3Id = 33333333-3333-3333-3333-333333333333
-@party1Id = 22222222-2222-2222-2222-222222222221
 
 // signed with:
 // BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
@@ -15,51 +14,6 @@
 @user1BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333331
 // sub={{user2Id}}
 @user2BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333332
-
-### UpdateMyProfile Local user-1 name and bio
-POST {{baseUrl}}/public.community.v1.UserService/UpdateMyProfile
-Content-Type: application/json
-Authorization: Bearer {{user1BearerToken}}
-
-{
-  "name": "Updated Name",
-  "bio": "updated bio000"
-}
-
-### UpdateMyProfile Local user-1 bio only
-POST {{baseUrl}}/public.community.v1.UserService/UpdateMyProfile
-Content-Type: application/json
-Authorization: Bearer {{user1BearerToken}}
-
-{
-  "bio": "updated bio only"
-}
-
-### UpdateMyProfile Dev user-1 name and bio
-POST {{devBaseUrl}}/public.community.v1.UserService/UpdateMyProfile
-Content-Type: application/json
-Authorization: Bearer {{user1BearerToken}}
-
-{
-  "name": "Updated Name",
-  "bio": "updated bio"
-}
-
-### GetUserProfile Local seeded user-1
-POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
-Content-Type: application/json
-
-{
-  "user_id": "{{user1Id}}"
-}
-
-### GetUserProfile Local seeded user-2
-POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
-Content-Type: application/json
-
-{
-  "user_id": "{{user2Id}}"
-}
 
 ### GetUserProfile Local seeded user-1 as login user
 POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
@@ -79,9 +33,10 @@ Authorization: Bearer {{user1BearerToken}}
   "user_id": "{{user2Id}}"
 }
 
-### GetUserProfile Local seeded user-3 without bio
+### GetUserProfile Local seeded user-3 from different organization viewed by user-1
 POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
 
 {
   "user_id": "{{user3Id}}"
@@ -90,6 +45,7 @@ Content-Type: application/json
 ### GetUserProfile Local not found
 POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
 
 {
   "user_id": "99999999-9999-9999-9999-999999999999"
@@ -98,6 +54,7 @@ Content-Type: application/json
 ### GetUserProfile Dev seeded user-1
 POST {{devBaseUrl}}/public.community.v1.UserService/GetUserProfile
 Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
 
 {
   "user_id": "{{user1Id}}"

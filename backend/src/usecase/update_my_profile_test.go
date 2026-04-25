@@ -53,7 +53,7 @@ func TestUpdateMyProfileUseCaseExecute(t *testing.T) {
 		)
 
 		profile, err := useCase.Execute(context.Background(), UpdateMyProfileInput{
-			UserID: communitymodel.NewUserID("user-1"),
+			UserID: communitymodelUserID(t, "user-1"),
 			Name:   &name,
 			Bio:    &bio,
 		})
@@ -87,7 +87,7 @@ func TestUpdateMyProfileUseCaseExecute(t *testing.T) {
 		)
 
 		_, err := useCase.Execute(context.Background(), UpdateMyProfileInput{
-			UserID: communitymodel.NewUserID("user-404"),
+			UserID: communitymodelUserID(t, "user-404"),
 		})
 		if !errors.Is(err, communitymodel.ErrUserNotFound) {
 			t.Fatalf("unexpected error: %v", err)
@@ -100,7 +100,7 @@ func TestUpdateMyProfileUseCaseExecute(t *testing.T) {
 		useCase := NewUpdateMyProfileUseCase(nil, nil)
 
 		_, err := useCase.Execute(context.Background(), UpdateMyProfileInput{
-			UserID: communitymodel.NewUserID("user-1"),
+			UserID: communitymodelUserID(t, "user-1"),
 		})
 		if !errors.Is(err, ErrUserRepositoryNotConfigured) {
 			t.Fatalf("unexpected error: %v", err)
@@ -155,7 +155,7 @@ func newUsecaseTestUser(t *testing.T, userID, organizationID, name, bio string, 
 	}
 
 	return communitymodel.NewUser(
-		communitymodel.NewUserID(userID),
+		communitymodelUserID(t, userID),
 		communitymodel.NewOrganizationID(organizationID),
 		userName,
 		email,
@@ -163,6 +163,17 @@ func newUsecaseTestUser(t *testing.T, userID, organizationID, name, bio string, 
 		communitymodel.NewActiveStatus(isActive),
 		&userBio,
 	)
+}
+
+func communitymodelUserID(t *testing.T, value string) communitymodel.UserID {
+	t.Helper()
+
+	id, err := communitymodel.NewUserID(value)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	return id
 }
 
 func newUsecaseTestOrganization(t *testing.T, organizationID, name string) *communitymodel.Organization {

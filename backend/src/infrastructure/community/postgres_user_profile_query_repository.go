@@ -57,6 +57,11 @@ WHERE u.id = $1
 }
 
 func (r userProfileRow) toDomain() (*communitymodel.UserProfile, error) {
+	userID, err := communitymodel.NewUserID(r.UserID)
+	if err != nil {
+		return nil, err
+	}
+
 	userName, err := communitymodel.NewUserName(r.UserName)
 	if err != nil {
 		return nil, err
@@ -92,7 +97,7 @@ func (r userProfileRow) toDomain() (*communitymodel.UserProfile, error) {
 
 	return &communitymodel.UserProfile{
 		User: communitymodel.NewUser(
-			communitymodel.NewUserID(r.UserID),
+			userID,
 			communitymodel.NewOrganizationID(r.OrganizationID),
 			userName,
 			email,

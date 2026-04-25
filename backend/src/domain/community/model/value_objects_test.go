@@ -219,9 +219,16 @@ func TestNewUserBio(t *testing.T) {
 func TestNewUserIDAndOrganizationID(t *testing.T) {
 	t.Parallel()
 
-	userID := NewUserID("user-1")
+	userID, err := NewUserID("user-1")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 	if userID.Value() != "user-1" {
 		t.Fatalf("expected user id %q, got %q", "user-1", userID.Value())
+	}
+
+	if _, err := NewUserID("   "); err == nil || err.Error() != "user id is required" {
+		t.Fatalf("unexpected error: %v", err)
 	}
 
 	orgID := NewOrganizationID("org-1")

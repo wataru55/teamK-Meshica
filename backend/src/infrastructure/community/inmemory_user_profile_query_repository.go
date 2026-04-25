@@ -86,9 +86,14 @@ func newUserProfile(
 		userBio = &value
 	}
 
+	domainUserID, err := communitymodel.NewUserID(userID)
+	if err != nil {
+		panic(err)
+	}
+
 	return &communitymodel.UserProfile{
 		User: communitymodel.NewUser(
-			communitymodel.NewUserID(userID),
+			domainUserID,
 			communitymodel.NewOrganizationID(organizationID),
 			userName,
 			userEmail,

@@ -163,8 +163,13 @@ func newTestUser(t *testing.T, isActive bool) *User {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
+	userID, err := NewUserID("user-1")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
 	return NewUser(
-		NewUserID("user-1"),
+		userID,
 		NewOrganizationID("org-1"),
 		userName,
 		email,

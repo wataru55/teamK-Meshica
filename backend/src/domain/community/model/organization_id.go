@@ -11,3 +11,7 @@ func NewOrganizationID(value string) OrganizationID {
 func (id OrganizationID) Value() string {
 	return id.value
 }
+
+func (id OrganizationID) Equal(other OrganizationID) bool {
+	return id.value == other.value
+}

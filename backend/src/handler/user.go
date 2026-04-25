@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 	"errors"
-	"strings"
 
 	"connectrpc.com/connect"
 	communityv1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1"
@@ -42,23 +41,31 @@ func (h *UserHandler) GetUserProfile(
 	ctx context.Context,
 	req *connect.Request[communityv1.GetUserProfileRequest],
 ) (*connect.Response[communityv1.GetUserProfileResponse], error) {
-	if strings.TrimSpace(req.Msg.GetUserId()) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("user_id is required"))
-	}
-
-	profile, err := h.getUserProfileUseCase.Execute(ctx, communitymodel.NewUserID(req.Msg.GetUserId()))
+	requestUserID, err := communitymodel.NewUserID(req.Msg.GetUserId())
 	if err != nil {
-		return nil, mapGetUserProfileError(err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
 	loginUserID, err := h.loginUserIDResolver.Resolve(req.Header())
 	if err != nil {
 		return nil, connect.NewError(connect.CodeUnauthenticated, err)
 	}
+	loginUserVO, err := communitymodel.NewUserID(loginUserID)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, err)
+	}
+
+	profile, err := h.getUserProfileUseCase.Execute(ctx, usecase.GetUserProfileInput{
+		LoginUserID: loginUserVO,
+		UserID:      requestUserID,
+	})
+	if err != nil {
+		return nil, mapGetUserProfileError(err)
+	}
 
 	response := connect.NewResponse(&communityv1.GetUserProfileResponse{
 		User:        h.newUserResponse(profile),
-		IsLoginUser: loginUserID != "" && loginUserID == profile.User.ID().Value(),
+		IsLoginUser: loginUserVO.Equal(profile.User.ID()),
 	})
 
 	return response, nil
@@ -67,6 +74,12 @@ func (h *UserHandler) GetUserProfile(
 func mapGetUserProfileError(err error) error {
 	if errors.Is(err, communitymodel.ErrUserProfileNotFound) {
 		return connect.NewError(connect.CodeNotFound, err)
+	}
+	if errors.Is(err, communitymodel.ErrUserProfileForbidden) {
+		return connect.NewError(connect.CodePermissionDenied, err)
+	}
+	if errors.Is(err, communitymodel.ErrUserNotFound) {
+		return connect.NewError(connect.CodeUnauthenticated, err)
 	}
 
 	return connect.NewError(connect.CodeInternal, err)
@@ -80,8 +93,9 @@ func (h *UserHandler) UpdateMyProfile(
 	if err != nil {
 		return nil, connect.NewError(connect.CodeUnauthenticated, err)
 	}
-	if strings.TrimSpace(loginUserID) == "" {
-		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("login user id is required"))
+	loginUserVO, err := communitymodel.NewUserID(loginUserID)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, err)
 	}
 
 	name, err := newOptionalUserName(req.Msg.Name)
@@ -95,7 +109,7 @@ func (h *UserHandler) UpdateMyProfile(
 	}
 
 	profile, err := h.updateMyProfileUseCase.Execute(ctx, usecase.UpdateMyProfileInput{
-		UserID: communitymodel.NewUserID(loginUserID),
+		UserID: loginUserVO,
 		Name:   name,
 		Bio:    bio,
 	})
