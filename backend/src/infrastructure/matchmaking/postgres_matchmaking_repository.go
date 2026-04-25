@@ -42,6 +42,68 @@ func (r *PostgresMatchmakingRepository) UpdateMatchMakingStatusByUserID(ctx cont
 	return err
 }
 
+func (r *PostgresMatchmakingRepository) StartWaitingWithBuddyByUserID(ctx context.Context, userID matchmakingmodel.UserID) error {
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	var buddyID sql.NullString
+	if err := tx.GetContext(ctx, &buddyID, `
+		SELECT buddy_id
+		FROM buddy_memberships
+		WHERE user_id = $1
+		LIMIT 1
+	`, userID.Value()); err != nil && err != sql.ErrNoRows {
+		return err
+	}
+
+	waitingStatus, err := matchmakingmodel.NewMatchMakingStatus(matchmakingmodel.MatchMakingStatusWaiting)
+	if err != nil {
+		return err
+	}
+
+	// バディなし: リクエストしたユーザー1人だけがマッチングに参加する。
+	if !buddyID.Valid {
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE users
+			SET match_making_status = $2
+			WHERE id = $1
+			  AND match_making_status IN ('none', 'waiting')
+		`, userID.Value(), waitingStatus.Value()); err != nil {
+			return err
+		}
+		return tx.Commit()
+	}
+
+	// バディあり: 同じバディに所属する2人が一緒にマッチングに参加する。
+	var userIDs []string
+	if err := tx.SelectContext(ctx, &userIDs, `
+		SELECT user_id
+		FROM buddy_memberships
+		WHERE buddy_id = $1
+		ORDER BY user_id ASC
+		FOR UPDATE
+	`, buddyID.String); err != nil {
+		return err
+	}
+	if len(userIDs) == 0 {
+		return tx.Commit()
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE users
+		SET match_making_status = $2
+		WHERE id = ANY($1)
+		  AND match_making_status IN ('none', 'waiting')
+	`, pq.Array(userIDs), waitingStatus.Value()); err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}
+
 func (r *PostgresMatchmakingRepository) FindActivePartyByUserID(ctx context.Context, userID matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error) {
 	var partyID string
 	err := r.db.GetContext(ctx, &partyID, `
@@ -90,6 +152,40 @@ func (r *PostgresMatchWorkerRepository) FindWaitingUserIDs(ctx context.Context) 
 		return nil, err
 	}
 	return userIDs, nil
+}
+
+func (r *PostgresMatchWorkerRepository) FindWaitingCandidates(ctx context.Context) (*matchmakingrepository.WaitingCandidates, error) {
+	type waitingUserRow struct {
+		UserID  string         `db:"user_id"`
+		BuddyID sql.NullString `db:"buddy_id"`
+	}
+
+	rows := []waitingUserRow{}
+	if err := r.db.SelectContext(ctx, &rows, `
+		SELECT
+			u.id AS user_id,
+			bm.buddy_id
+		FROM users u
+		LEFT JOIN buddy_memberships bm ON u.id = bm.user_id
+		WHERE u.is_active = TRUE
+		  AND u.match_making_status = 'waiting'
+		ORDER BY u.created_at ASC
+	`); err != nil {
+		return nil, err
+	}
+
+	candidateRows := make([]matchmakingmodel.WaitingUserCandidate, 0, len(rows))
+	for _, row := range rows {
+		if !row.BuddyID.Valid {
+			candidateRows = append(candidateRows, matchmakingmodel.NewWaitingSingleUserCandidate(row.UserID))
+			continue
+		}
+
+		candidateRows = append(candidateRows, matchmakingmodel.NewWaitingBuddyUserCandidate(row.UserID, row.BuddyID.String))
+	}
+
+	candidates := matchmakingmodel.NewWaitingCandidates(candidateRows)
+	return &candidates, nil
 }
 
 func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, parties []matchmakingrepository.MatchedParty, unmatchedUserIDs []string) error {

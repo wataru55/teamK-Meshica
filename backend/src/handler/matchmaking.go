@@ -25,6 +25,7 @@ type MatchmakingHandler struct {
 	getStatusUseCase           usecase.GetMyMatchmakingStatusUseCase
 	getWaitingUserCountUseCase usecase.GetWaitingUserCountUseCase
 	startMatchmakingUseCase    usecase.StartMatchmakingUseCase
+	startMatchmakingV2UseCase  usecase.StartMatchmakingV2UseCase
 	cancelMatchmakingUseCase   usecase.CancelMatchmakingUseCase
 	createBuddyUseCase         usecase.CreateBuddyUseCase
 	deleteMyBuddyUseCase       usecase.DeleteMyBuddyUseCase
@@ -36,6 +37,7 @@ func NewMatchmakingHandler(
 	getStatusUseCase usecase.GetMyMatchmakingStatusUseCase,
 	getWaitingUserCountUseCase usecase.GetWaitingUserCountUseCase,
 	startMatchmakingUseCase usecase.StartMatchmakingUseCase,
+	startMatchmakingV2UseCase usecase.StartMatchmakingV2UseCase,
 	cancelMatchmakingUseCase usecase.CancelMatchmakingUseCase,
 	createBuddyUseCase usecase.CreateBuddyUseCase,
 	deleteMyBuddyUseCase usecase.DeleteMyBuddyUseCase,
@@ -46,6 +48,7 @@ func NewMatchmakingHandler(
 		getStatusUseCase:           getStatusUseCase,
 		getWaitingUserCountUseCase: getWaitingUserCountUseCase,
 		startMatchmakingUseCase:    startMatchmakingUseCase,
+		startMatchmakingV2UseCase:  startMatchmakingV2UseCase,
 		cancelMatchmakingUseCase:   cancelMatchmakingUseCase,
 		createBuddyUseCase:         createBuddyUseCase,
 		deleteMyBuddyUseCase:       deleteMyBuddyUseCase,
@@ -88,7 +91,7 @@ func (h *MatchmakingHandler) StartMatchmaking(
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if partyID != nil {
-		return stream.Send(&matchmakingv1.StartMatchmakingResponse{PartyId: partyID.Value()})
+		return stream.Send(newStartMatchmakingResponse(partyID))
 	}
 
 	ticker := time.NewTicker(matchmakingPollInterval)
@@ -106,7 +109,45 @@ func (h *MatchmakingHandler) StartMatchmaking(
 			if partyID == nil {
 				continue
 			}
-			return stream.Send(&matchmakingv1.StartMatchmakingResponse{PartyId: partyID.Value()})
+			return stream.Send(newStartMatchmakingResponse(partyID))
+		}
+	}
+}
+
+func (h *MatchmakingHandler) StartMatchmakingV2(
+	ctx context.Context,
+	req *connect.Request[matchmakingv1.StartMatchmakingRequest],
+	stream *connect.ServerStream[matchmakingv1.StartMatchmakingResponse],
+) error {
+	userID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return err
+	}
+
+	partyID, err := h.startMatchmakingV2UseCase.Execute(ctx, userID)
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	if partyID != nil {
+		return stream.Send(newStartMatchmakingResponse(partyID))
+	}
+
+	ticker := time.NewTicker(matchmakingPollInterval)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-ticker.C:
+			partyID, err := h.startMatchmakingV2UseCase.Execute(ctx, userID)
+			if err != nil {
+				return connect.NewError(connect.CodeInternal, err)
+			}
+			if partyID == nil {
+				continue
+			}
+			return stream.Send(newStartMatchmakingResponse(partyID))
 		}
 	}
 }
@@ -296,6 +337,15 @@ func newMatchmakingBuddyResponse(buddy *buddymodel.Buddy, buddyUserID *buddymode
 		res.BuddyUserId = buddyUserID.Value()
 	}
 	return res
+}
+
+func newStartMatchmakingResponse(partyID *matchmakingmodel.PartyID) *matchmakingv1.StartMatchmakingResponse {
+	if partyID == nil {
+		return &matchmakingv1.StartMatchmakingResponse{}
+	}
+	return &matchmakingv1.StartMatchmakingResponse{
+		PartyId: partyID.Value(),
+	}
 }
 
 func (h *MatchmakingHandler) resolveLoginUserID(header http.Header) (matchmakingmodel.UserID, error) {

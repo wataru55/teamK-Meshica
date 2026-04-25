@@ -47,6 +47,40 @@ func (c *Client) CreateMatches(ctx context.Context, userIDs []string) ([]matchma
 	return parties, append([]string(nil), resp.GetUnmatchedUserIds()...), nil
 }
 
+func (c *Client) CreateMatchesWithBuddyGroups(
+	ctx context.Context,
+	userIDs []string,
+	buddyGroups []matchmakingrepository.BuddyGroup,
+) ([]matchmakingrepository.MatchedParty, []string, []string, error) {
+	reqBuddyGroups := make([]*matchmakingv1.BuddyGroup, 0, len(buddyGroups))
+	for _, group := range buddyGroups {
+		reqBuddyGroups = append(reqBuddyGroups, &matchmakingv1.BuddyGroup{
+			BuddyId: group.BuddyID,
+			UserIds: append([]string(nil), group.UserIDs...),
+		})
+	}
+
+	resp, err := c.client.CreateMatches(ctx, &matchmakingv1.CreateMatchesRequest{
+		UserIds:     userIDs,
+		BuddyGroups: reqBuddyGroups,
+	})
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	parties := make([]matchmakingrepository.MatchedParty, 0, len(resp.GetParties()))
+	for _, party := range resp.GetParties() {
+		parties = append(parties, matchmakingrepository.MatchedParty{
+			UserIDs: append([]string(nil), party.GetUserIds()...),
+		})
+	}
+
+	return parties,
+		append([]string(nil), resp.GetUnmatchedUserIds()...),
+		append([]string(nil), resp.GetUnmatchedBuddyIds()...),
+		nil
+}
+
 func normalizeEndpoint(endpoint string) string {
 	if strings.Contains(endpoint, ":///") {
 		return endpoint

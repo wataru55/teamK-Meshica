@@ -8,17 +8,19 @@ import (
 )
 
 const (
-	defaultWorkerInterval       = 10 * time.Second
-	defaultMinPartySize         = 3
-	defaultLockKey        int64 = 260421
-	defaultMLEndpoint           = "python:50051"
+	defaultWorkerInterval           = 10 * time.Second
+	defaultMinPartySize             = 3
+	defaultLockKey            int64 = 260421
+	defaultMLEndpoint               = "python:50051"
+	enableBuddyMatchingWorker       = false
 )
 
 type WorkerConfig struct {
-	Interval     time.Duration
-	MinPartySize int
-	LockKey      int64
-	MLEndpoint   string
+	Interval            time.Duration
+	MinPartySize        int
+	LockKey             int64
+	MLEndpoint          string
+	EnableBuddyMatching bool
 }
 
 func LoadWorkerConfigFromEnv() (WorkerConfig, error) {
@@ -55,9 +57,10 @@ func LoadWorkerConfigFromEnv() (WorkerConfig, error) {
 	}
 
 	return WorkerConfig{
-		Interval:     interval,
-		MinPartySize: minPartySize,
-		LockKey:      lockKey,
-		MLEndpoint:   mlEndpoint,
+		Interval:            interval,
+		MinPartySize:        minPartySize,
+		LockKey:             lockKey,
+		MLEndpoint:          mlEndpoint,
+		EnableBuddyMatching: enableBuddyMatchingWorker,
 	}, nil
 }

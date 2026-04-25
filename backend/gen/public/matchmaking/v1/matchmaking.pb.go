@@ -740,10 +740,11 @@ const file_public_matchmaking_v1_matchmaking_proto_rawDesc = "" +
 	"\x11MatchmakingStatus\x12\"\n" +
 	"\x1eMATCHMAKING_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MATCHMAKING_STATUS_NONE\x10\x01\x12\x1e\n" +
-	"\x1aMATCHMAKING_STATUS_WAITING\x10\x022\x8c\a\n" +
+	"\x1aMATCHMAKING_STATUS_WAITING\x10\x022\x85\b\n" +
 	"\x12MatchmakingService\x12\x85\x01\n" +
 	"\x16GetMyMatchmakingStatus\x124.public.matchmaking.v1.GetMyMatchmakingStatusRequest\x1a5.public.matchmaking.v1.GetMyMatchmakingStatusResponse\x12u\n" +
-	"\x10StartMatchmaking\x12..public.matchmaking.v1.StartMatchmakingRequest\x1a/.public.matchmaking.v1.StartMatchmakingResponse0\x01\x12v\n" +
+	"\x10StartMatchmaking\x12..public.matchmaking.v1.StartMatchmakingRequest\x1a/.public.matchmaking.v1.StartMatchmakingResponse0\x01\x12w\n" +
+	"\x12StartMatchmakingV2\x12..public.matchmaking.v1.StartMatchmakingRequest\x1a/.public.matchmaking.v1.StartMatchmakingResponse0\x01\x12v\n" +
 	"\x11CancelMatchmaking\x12/.public.matchmaking.v1.CancelMatchmakingRequest\x1a0.public.matchmaking.v1.CancelMatchmakingResponse\x12\x99\x01\n" +
 	"\x1cSubscribeMyMatchmakingStatus\x12:.public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest\x1a;.public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse0\x01\x12\x90\x01\n" +
 	"\x19SubscribeWaitingUserCount\x127.public.matchmaking.v1.SubscribeWaitingUserCountRequest\x1a8.public.matchmaking.v1.SubscribeWaitingUserCountResponse0\x01\x12d\n" +
@@ -792,20 +793,22 @@ var file_public_matchmaking_v1_matchmaking_proto_depIdxs = []int32{
 	11, // 4: public.matchmaking.v1.CreateBuddyResponse.buddy:type_name -> public.matchmaking.v1.Buddy
 	1,  // 5: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:input_type -> public.matchmaking.v1.GetMyMatchmakingStatusRequest
 	5,  // 6: public.matchmaking.v1.MatchmakingService.StartMatchmaking:input_type -> public.matchmaking.v1.StartMatchmakingRequest
-	7,  // 7: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:input_type -> public.matchmaking.v1.CancelMatchmakingRequest
-	3,  // 8: public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus:input_type -> public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest
-	9,  // 9: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:input_type -> public.matchmaking.v1.SubscribeWaitingUserCountRequest
-	12, // 10: public.matchmaking.v1.MatchmakingService.CreateBuddy:input_type -> public.matchmaking.v1.CreateBuddyRequest
-	14, // 11: public.matchmaking.v1.MatchmakingService.DeleteMyBuddy:input_type -> public.matchmaking.v1.DeleteMyBuddyRequest
-	2,  // 12: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:output_type -> public.matchmaking.v1.GetMyMatchmakingStatusResponse
-	6,  // 13: public.matchmaking.v1.MatchmakingService.StartMatchmaking:output_type -> public.matchmaking.v1.StartMatchmakingResponse
-	8,  // 14: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:output_type -> public.matchmaking.v1.CancelMatchmakingResponse
-	4,  // 15: public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus:output_type -> public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse
-	10, // 16: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:output_type -> public.matchmaking.v1.SubscribeWaitingUserCountResponse
-	13, // 17: public.matchmaking.v1.MatchmakingService.CreateBuddy:output_type -> public.matchmaking.v1.CreateBuddyResponse
-	15, // 18: public.matchmaking.v1.MatchmakingService.DeleteMyBuddy:output_type -> public.matchmaking.v1.DeleteMyBuddyResponse
-	12, // [12:19] is the sub-list for method output_type
-	5,  // [5:12] is the sub-list for method input_type
+	5,  // 7: public.matchmaking.v1.MatchmakingService.StartMatchmakingV2:input_type -> public.matchmaking.v1.StartMatchmakingRequest
+	7,  // 8: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:input_type -> public.matchmaking.v1.CancelMatchmakingRequest
+	3,  // 9: public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus:input_type -> public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest
+	9,  // 10: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:input_type -> public.matchmaking.v1.SubscribeWaitingUserCountRequest
+	12, // 11: public.matchmaking.v1.MatchmakingService.CreateBuddy:input_type -> public.matchmaking.v1.CreateBuddyRequest
+	14, // 12: public.matchmaking.v1.MatchmakingService.DeleteMyBuddy:input_type -> public.matchmaking.v1.DeleteMyBuddyRequest
+	2,  // 13: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:output_type -> public.matchmaking.v1.GetMyMatchmakingStatusResponse
+	6,  // 14: public.matchmaking.v1.MatchmakingService.StartMatchmaking:output_type -> public.matchmaking.v1.StartMatchmakingResponse
+	6,  // 15: public.matchmaking.v1.MatchmakingService.StartMatchmakingV2:output_type -> public.matchmaking.v1.StartMatchmakingResponse
+	8,  // 16: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:output_type -> public.matchmaking.v1.CancelMatchmakingResponse
+	4,  // 17: public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus:output_type -> public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse
+	10, // 18: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:output_type -> public.matchmaking.v1.SubscribeWaitingUserCountResponse
+	13, // 19: public.matchmaking.v1.MatchmakingService.CreateBuddy:output_type -> public.matchmaking.v1.CreateBuddyResponse
+	15, // 20: public.matchmaking.v1.MatchmakingService.DeleteMyBuddy:output_type -> public.matchmaking.v1.DeleteMyBuddyResponse
+	13, // [13:21] is the sub-list for method output_type
+	5,  // [5:13] is the sub-list for method input_type
 	5,  // [5:5] is the sub-list for extension type_name
 	5,  // [5:5] is the sub-list for extension extendee
 	0,  // [0:5] is the sub-list for field type_name

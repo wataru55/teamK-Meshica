@@ -24,6 +24,13 @@ abstract final class MatchmakingService {
     publicmatchmakingv1matchmaking.StartMatchmakingResponse.new,
   );
 
+  static const startMatchmakingV2 = connect.Spec(
+    '/$name/StartMatchmakingV2',
+    connect.StreamType.server,
+    publicmatchmakingv1matchmaking.StartMatchmakingRequest.new,
+    publicmatchmakingv1matchmaking.StartMatchmakingResponse.new,
+  );
+
   static const cancelMatchmaking = connect.Spec(
     '/$name/CancelMatchmaking',
     connect.StreamType.unary,

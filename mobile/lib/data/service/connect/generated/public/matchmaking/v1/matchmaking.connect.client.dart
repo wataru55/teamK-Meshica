@@ -42,6 +42,23 @@ extension type MatchmakingServiceClient (connect.Transport _transport) {
     );
   }
 
+  Stream<publicmatchmakingv1matchmaking.StartMatchmakingResponse> startMatchmakingV2(
+    publicmatchmakingv1matchmaking.StartMatchmakingRequest input, {
+    connect.Headers? headers,
+    connect.AbortSignal? signal,
+    Function(connect.Headers)? onHeader,
+    Function(connect.Headers)? onTrailer,
+  }) {
+    return connect.Client(_transport).server(
+      specs.MatchmakingService.startMatchmakingV2,
+      input,
+      signal: signal,
+      headers: headers,
+      onHeader: onHeader,
+      onTrailer: onTrailer,
+    );
+  }
+
   Future<publicmatchmakingv1matchmaking.CancelMatchmakingResponse> cancelMatchmaking(
     publicmatchmakingv1matchmaking.CancelMatchmakingRequest input, {
     connect.Headers? headers,

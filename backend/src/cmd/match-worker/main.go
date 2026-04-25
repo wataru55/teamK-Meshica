@@ -43,12 +43,18 @@ func main() {
 		workerRepository,
 		algorithmRepository,
 		cfg.MinPartySize,
+		cfg.EnableBuddyMatching,
 		cfg.LockKey,
 		cfg.Interval,
 		slog.Default(),
 	)
 
-	slog.Info("starting match worker", "interval", cfg.Interval.String(), "ml_endpoint", cfg.MLEndpoint)
+	slog.Info(
+		"starting match worker",
+		"interval", cfg.Interval.String(),
+		"ml_endpoint", cfg.MLEndpoint,
+		"enable_buddy_matching", cfg.EnableBuddyMatching,
+	)
 
 	if err := workerUseCase.Execute(ctx); err != nil && err != context.Canceled {
 		slog.Error("match worker stopped with error", "err", err)

@@ -868,6 +868,10 @@ class MatchmakingServiceApi {
           $pb.ClientContext? ctx, StartMatchmakingRequest request) =>
       _client.invoke<StartMatchmakingResponse>(ctx, 'MatchmakingService',
           'StartMatchmaking', request, StartMatchmakingResponse());
+  $async.Future<StartMatchmakingResponse> startMatchmakingV2(
+          $pb.ClientContext? ctx, StartMatchmakingRequest request) =>
+      _client.invoke<StartMatchmakingResponse>(ctx, 'MatchmakingService',
+          'StartMatchmakingV2', request, StartMatchmakingResponse());
   $async.Future<CancelMatchmakingResponse> cancelMatchmaking(
           $pb.ClientContext? ctx, CancelMatchmakingRequest request) =>
       _client.invoke<CancelMatchmakingResponse>(ctx, 'MatchmakingService',

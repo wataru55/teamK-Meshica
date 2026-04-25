@@ -56,6 +56,7 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	getMyMatchmakingStatusUseCase := usecase.NewGetMyMatchmakingStatusUseCase(matchmakingRepository)
 	getWaitingUserCountUseCase := usecase.NewGetWaitingUserCountUseCase(matchmakingRepository)
 	startMatchmakingUseCase := usecase.NewStartMatchmakingUseCase(matchmakingRepository)
+	startMatchmakingV2UseCase := usecase.NewStartMatchmakingV2UseCase(matchmakingRepository)
 	cancelMatchmakingUseCase := usecase.NewCancelMatchmakingUseCase(matchmakingRepository)
 	buddyRepository := buddyinfra.NewPostgresBuddyRepository(db)
 	createBuddyUseCase := usecase.NewCreateBuddyUseCase(buddyRepository, userRepository, matchmakingRepository)
@@ -65,6 +66,7 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 		getMyMatchmakingStatusUseCase,
 		getWaitingUserCountUseCase,
 		startMatchmakingUseCase,
+		startMatchmakingV2UseCase,
 		cancelMatchmakingUseCase,
 		createBuddyUseCase,
 		deleteMyBuddyUseCase,
