@@ -8,6 +8,7 @@ import (
 	communityv1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1/communityv1connect"
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
+	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -21,14 +22,14 @@ type UserHandler struct {
 	communityv1connect.UnimplementedUserServiceHandler
 	getUserProfileUseCase  usecase.GetUserProfileUseCase
 	updateMyProfileUseCase usecase.UpdateMyProfileUseCase
-	loginUserIDResolver    LoginUserIDResolver
+	authenticatedUserResolver authhandler.AuthenticatedUserResolver
 	avatarURLBuilder       AvatarURLBuilder
 }
 
 func NewUserHandler(
 	getUserProfileUseCase usecase.GetUserProfileUseCase,
 	updateMyProfileUseCase usecase.UpdateMyProfileUseCase,
-	loginUserIDResolver LoginUserIDResolver,
+	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
 	avatarURLBuilder AvatarURLBuilder,
 ) *UserHandler {
 	if avatarURLBuilder == nil {
@@ -36,10 +37,10 @@ func NewUserHandler(
 	}
 
 	return &UserHandler{
-		getUserProfileUseCase:  getUserProfileUseCase,
-		updateMyProfileUseCase: updateMyProfileUseCase,
-		loginUserIDResolver:    loginUserIDResolver,
-		avatarURLBuilder:       avatarURLBuilder,
+		getUserProfileUseCase:    getUserProfileUseCase,
+		updateMyProfileUseCase:   updateMyProfileUseCase,
+		authenticatedUserResolver: authenticatedUserResolver,
+		avatarURLBuilder:         avatarURLBuilder,
 	}
 }
 
@@ -61,11 +62,7 @@ func (h *UserHandler) GetUserProfile(
 		return nil, recordConnectError(span, connect.CodeInvalidArgument, err)
 	}
 
-	loginUserID, err := h.loginUserIDResolver.Resolve(req.Header())
-	if err != nil {
-		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
-	}
-	loginUserVO, err := communitymodel.NewUserID(loginUserID)
+	loginUserVO, err := h.authenticatedUserResolver.Resolve(ctx, req.Header())
 	if err != nil {
 		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
 	}
@@ -129,11 +126,7 @@ func (h *UserHandler) UpdateMyProfile(
 		attribute.Bool("meshica.has_bio", req.Msg.Bio != nil),
 	)
 
-	loginUserID, err := h.loginUserIDResolver.Resolve(req.Header())
-	if err != nil {
-		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
-	}
-	loginUserVO, err := communitymodel.NewUserID(loginUserID)
+	loginUserVO, err := h.authenticatedUserResolver.Resolve(ctx, req.Header())
 	if err != nil {
 		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
 	}

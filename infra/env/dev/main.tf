@@ -273,6 +273,10 @@ locals {
           value = "${local.service_name}-go-${local.env}"
         },
         {
+          name  = "AUTH_API_AUTH_PROVIDER"
+          value = var.auth_api_auth_provider
+        },
+        {
           name  = "AUTH_START_LOGIN_COGNITO_AUTHORIZATION_ENDPOINT"
           value = "https://meshica-dev.auth.ap-northeast-1.amazoncognito.com/oauth2/authorize"
         },

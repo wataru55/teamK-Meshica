@@ -157,3 +157,7 @@ JWT 実装では次の順で処理する。
 - 認証基盤を別サービスへ切り出した場合の introspection / JWKS 利用
 - resolver の環境別切り替えを `route.go` から config 層へ整理
 - `GetUserProfile` 以外の handler でも同じ resolver を使う共通化
+
+## 関連ドキュメント
+
+- target architecture は `backend/docs/auth/authenticated-user-resolver-design.md` を参照する

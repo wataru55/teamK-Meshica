@@ -47,6 +47,10 @@
           "value": "meshica-go-dev"
         },
         {
+          "name": "AUTH_API_AUTH_PROVIDER",
+          "value": "cognito"
+        },
+        {
           "name": "AUTH_START_LOGIN_COGNITO_AUTHORIZATION_ENDPOINT",
           "value": "https://meshica-dev.auth.ap-northeast-1.amazoncognito.com/oauth2/authorize"
         },
