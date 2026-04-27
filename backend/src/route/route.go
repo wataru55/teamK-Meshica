@@ -4,6 +4,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/auth/v1/authv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1/communityv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/hello/v1/hellov1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1/interactionv1connect"
@@ -23,6 +24,25 @@ import (
 
 func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	avatarURLBuilder := handler.NewAvatarURLBuilder(os.Getenv("AVATAR_URL_BASE"))
+
+	// Auth Service
+	loginMethodResolver, err := authinfra.LoadLoginMethodResolverFromEnv()
+	if err != nil {
+		panic(err)
+	}
+	startLoginUseCase := usecase.NewStartLoginUseCase(
+		loginMethodResolver,
+		authinfra.NewCognitoAuthorizationURLBuilder(authinfra.LoadCognitoAuthorizationConfigFromEnv()),
+	)
+	syncIdentityRepository := communityinfra.NewSyncIdentityRepository(db)
+	syncIdentityUseCase := usecase.NewSyncIdentityUseCase(
+		authinfra.NewCognitoSyncIdentityVerifierFromEnv(),
+		syncIdentityRepository,
+		syncIdentityRepository,
+	)
+	identityHandler := handler.NewIdentityHandler(startLoginUseCase, syncIdentityUseCase)
+	identityPath, identityConnectHandler := authv1connect.NewIdentityServiceHandler(identityHandler)
+	e.Any(identityPath+"*", echo.WrapHandler(identityConnectHandler))
 
 	// Greet Service
 	greetUseCase := usecase.NewGreetUseCase()

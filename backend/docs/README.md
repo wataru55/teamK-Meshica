@@ -2,6 +2,8 @@
 
 このディレクトリには、backend 領域の永続的な知識を置きます。
 
+機能ごとの design doc は `design-doc/` 配下に置きます。
+
 ## 置くべき内容
 
 - API 契約
@@ -12,12 +14,18 @@
 - `matchmaking-mvp.md` のような機能別テンプレート
 - `start-matchmaking-realistic-plan.md` のような実装計画
 
+## 機能ごとの design doc
+
+| ファイル | 用途 |
+| --- | --- |
+| `design-doc/start-login.md` | `IdentityService.StartLogin` の backend 観点仕様 |
+
 ## MVP 機能に対する backend の責務
 
 ### ログイン
 
-- メールアドレスとパスワードの認証を行う
-- 成功時にセッションを発行する
+- `StartLogin` で認証方式を決定し、Cognito の認可 URL を返す
+- `SyncIdentity` で Cognito の Access Token を検証し、app user と紐づける
 - 失敗時は情報漏えいを防ぐメッセージ方針を取る
 
 ### マッチメイキング

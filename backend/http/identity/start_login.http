@@ -1,0 +1,50 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+// local で StartLogin を試すには少なくとも次の env が必要:
+// AUTH_START_LOGIN_COGNITO_AUTHORIZATION_ENDPOINT=https://example.auth.ap-northeast-1.amazoncognito.com/oauth2/authorize
+// AUTH_START_LOGIN_COGNITO_CLIENT_ID=your-client-id
+// AUTH_START_LOGIN_CALLBACK_URL_MOBILE=meshica://auth/callback
+// 必要なら:
+// AUTH_START_LOGIN_COGNITO_SCOPE=openid profile email
+// AUTH_START_LOGIN_COGNITO_IDENTITY_PROVIDER=Perman
+
+### StartLogin Local allowed domain
+POST {{baseUrl}}/public.auth.v1.IdentityService/StartLogin
+Content-Type: application/json
+
+{
+  "email": "user@cyberagent.co.jp",
+  "pkce_code_challenge": "test-code-challenge",
+  "pkce_code_challenge_method": "PKCE_CODE_CHALLENGE_METHOD_S256"
+}
+
+### StartLogin Local disallowed domain
+POST {{baseUrl}}/public.auth.v1.IdentityService/StartLogin
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "pkce_code_challenge": "test-code-challenge",
+  "pkce_code_challenge_method": "PKCE_CODE_CHALLENGE_METHOD_S256"
+}
+
+### StartLogin Local invalid challenge method
+POST {{baseUrl}}/public.auth.v1.IdentityService/StartLogin
+Content-Type: application/json
+
+{
+  "email": "user@cyberagent.co.jp",
+  "pkce_code_challenge": "test-code-challenge",
+  "pkce_code_challenge_method": "PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED"
+}
+
+### StartLogin Dev allowed domain
+POST {{devBaseUrl}}/public.auth.v1.IdentityService/StartLogin
+Content-Type: application/json
+
+{
+  "email": "user@cyberagent.co.jp",
+  "pkce_code_challenge": "test-code-challenge",
+  "pkce_code_challenge_method": "PKCE_CODE_CHALLENGE_METHOD_S256"
+}

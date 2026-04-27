@@ -1,0 +1,20 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+// SyncIdentity は Access Token を Authorization header に載せて呼ぶ。
+// 現時点では backend 未実装。
+@accessToken = REPLACE_WITH_COGNITO_ACCESS_TOKEN
+
+### SyncIdentity Local
+POST {{baseUrl}}/public.auth.v1.IdentityService/SyncIdentity
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{}
+
+### SyncIdentity Dev
+POST {{devBaseUrl}}/public.auth.v1.IdentityService/SyncIdentity
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{}
