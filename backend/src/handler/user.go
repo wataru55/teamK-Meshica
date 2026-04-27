@@ -9,7 +9,13 @@ import (
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1/communityv1connect"
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var userHandlerTracer = otel.Tracer("backend/src/handler/user")
 
 type UserHandler struct {
 	communityv1connect.UnimplementedUserServiceHandler
@@ -41,27 +47,44 @@ func (h *UserHandler) GetUserProfile(
 	ctx context.Context,
 	req *connect.Request[communityv1.GetUserProfileRequest],
 ) (*connect.Response[communityv1.GetUserProfileResponse], error) {
+	ctx, span := userHandlerTracer.Start(ctx, "UserHandler.GetUserProfile")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.community.v1.UserService"),
+		attribute.String("rpc.method", "GetUserProfile"),
+		attribute.String("meshica.request_user_id", req.Msg.GetUserId()),
+	)
+
 	requestUserID, err := communitymodel.NewUserID(req.Msg.GetUserId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, recordConnectError(span, connect.CodeInvalidArgument, err)
 	}
 
 	loginUserID, err := h.loginUserIDResolver.Resolve(req.Header())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnauthenticated, err)
+		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
 	}
 	loginUserVO, err := communitymodel.NewUserID(loginUserID)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnauthenticated, err)
+		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", loginUserVO.Value()))
 
 	profile, err := h.getUserProfileUseCase.Execute(ctx, usecase.GetUserProfileInput{
 		LoginUserID: loginUserVO,
 		UserID:      requestUserID,
 	})
 	if err != nil {
-		return nil, mapGetUserProfileError(err)
+		mappedErr := mapGetUserProfileError(err)
+		span.RecordError(mappedErr)
+		span.SetStatus(codes.Error, mappedErr.Error())
+		return nil, mappedErr
 	}
+	span.SetAttributes(
+		attribute.String("meshica.profile_user_id", profile.User.ID().Value()),
+		attribute.Bool("meshica.is_login_user", loginUserVO.Equal(profile.User.ID())),
+	)
 
 	response := connect.NewResponse(&communityv1.GetUserProfileResponse{
 		User:        h.newUserResponse(profile),
@@ -69,6 +92,13 @@ func (h *UserHandler) GetUserProfile(
 	})
 
 	return response, nil
+}
+
+func recordConnectError(span trace.Span, code connect.Code, err error) error {
+	connectErr := connect.NewError(code, err)
+	span.RecordError(connectErr)
+	span.SetStatus(codes.Error, connectErr.Error())
+	return connectErr
 }
 
 func mapGetUserProfileError(err error) error {

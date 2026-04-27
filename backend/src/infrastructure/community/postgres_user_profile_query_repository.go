@@ -8,7 +8,12 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 )
+
+var userProfileQueryRepositoryTracer = otel.Tracer("backend/src/infrastructure/community/user_profile_query_repository")
 
 type PostgresUserProfileQueryRepository struct {
 	db *sqlx.DB
@@ -30,6 +35,14 @@ func NewPostgresUserProfileQueryRepository(db *sqlx.DB) *PostgresUserProfileQuer
 }
 
 func (r *PostgresUserProfileQueryRepository) FindByUserID(ctx context.Context, userID communitymodel.UserID) (*communitymodel.UserProfile, error) {
+	ctx, span := userProfileQueryRepositoryTracer.Start(ctx, "PostgresUserProfileQueryRepository.FindByUserID")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("db.system", "postgresql"),
+		attribute.String("db.operation", "SELECT"),
+		attribute.String("meshica.user_id", userID.Value()),
+	)
+
 	const query = `
 SELECT
 	u.id AS user_id,
@@ -48,12 +61,24 @@ WHERE u.id = $1
 	var row userProfileRow
 	if err := r.db.GetContext(ctx, &row, query, userID.Value()); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
+			span.RecordError(communitymodel.ErrUserProfileNotFound)
+			span.SetStatus(codes.Error, communitymodel.ErrUserProfileNotFound.Error())
 			return nil, communitymodel.ErrUserProfileNotFound
 		}
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
 		return nil, err
 	}
 
-	return row.toDomain()
+	profile, err := row.toDomain()
+	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return nil, err
+	}
+	span.SetAttributes(attribute.String("meshica.organization_id", profile.User.OrganizationID().Value()))
+
+	return profile, nil
 }
 
 func (r userProfileRow) toDomain() (*communitymodel.UserProfile, error) {

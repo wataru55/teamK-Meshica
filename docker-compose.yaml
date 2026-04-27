@@ -32,6 +32,8 @@ services:
     environment:
       # Go cache inside container for faster rebuilds
       GOCACHE: /tmp/go-build
+      OTEL_EXPORTER_OTLP_ENDPOINT: aws-ot-collector:4317
+      OTEL_SERVICE_NAME: meshica-backend-local
     ports:
       - "8080:8080"    # HTTP port (if any)
     depends_on:
@@ -39,10 +41,32 @@ services:
         condition: service_healthy
       matchmaker:
         condition: service_started
+      aws-ot-collector:
+        condition: service_started
     networks:
       - meshica-network
     volumes:
       - ./backend:/app
+
+  # AWS OpenTelemetry Collector sidecar for local traces to X-Ray.
+  # Set AWS_PROFILE after authenticating in your terminal before compose up.
+  aws-ot-collector:
+    image: public.ecr.aws/aws-observability/aws-otel-collector:latest
+    container_name: meshica-aws-ot-collector
+    command: ["--config=/etc/otel-agent-config.yaml"]
+    environment:
+      AWS_REGION: ${AWS_REGION:-ap-northeast-1}
+      AWS_PROFILE: ${AWS_PROFILE:?Set AWS_PROFILE after authenticating with AWS in your terminal}
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "1777:1777"
+      - "13133:13133"
+    networks:
+      - meshica-network
+    volumes:
+      - ./backend/otel-agent-config.yaml:/etc/otel-agent-config.yaml:ro
+      - ${HOME}/.aws:/home/aoc/.aws:ro
 
   # Go Match Worker Service
   worker:
