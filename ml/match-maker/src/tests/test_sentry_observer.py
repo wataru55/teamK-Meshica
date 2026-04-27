@@ -1,7 +1,9 @@
 from unittest.mock import patch
 
+import grpc
 from sentry_sdk.integrations.grpc import GRPCIntegration
 
+from sentry_observer import _drop_noisy_grpc_errors
 from sentry_observer import configure_sentry
 from sentry_observer import resolve_profiles_sample_rate
 from sentry_observer import resolve_sentry_dsn
@@ -110,3 +112,79 @@ class TestConfigureSentry:
             configure_sentry(env)
             integrations = mock_init.call_args.kwargs["integrations"]
             assert any(isinstance(i, GRPCIntegration) for i in integrations)
+
+    def test_before_send_hook_is_registered(self) -> None:
+        env = {"SENTRY_DSN": "https://key@o0.ingest.sentry.io/1"}
+        with patch("sentry_observer.sentry_sdk.init") as mock_init:
+            configure_sentry(env)
+            assert mock_init.call_args.kwargs["before_send"] is _drop_noisy_grpc_errors
+
+    def test_service_tag_is_set_after_init(self) -> None:
+        env = {"SENTRY_DSN": "https://key@o0.ingest.sentry.io/1"}
+        with (
+            patch("sentry_observer.sentry_sdk.init"),
+            patch("sentry_observer.sentry_sdk.set_tag") as mock_set_tag,
+        ):
+            configure_sentry(env)
+            mock_set_tag.assert_any_call("service", "match-maker")
+
+    def test_does_not_emit_capture_message_on_init(self) -> None:
+        # 起動時の capture_message は quota 圧迫と alert noise の元になるため送らない。
+        env = {"SENTRY_DSN": "https://key@o0.ingest.sentry.io/1"}
+        with (
+            patch("sentry_observer.sentry_sdk.init"),
+            patch("sentry_observer.sentry_sdk.capture_message") as mock_capture,
+        ):
+            configure_sentry(env)
+            mock_capture.assert_not_called()
+
+
+class _StubRpcError(grpc.RpcError):
+    def __init__(self, code: grpc.StatusCode) -> None:
+        super().__init__()
+        self._code = code
+
+    def code(self) -> grpc.StatusCode:
+        return self._code
+
+
+class TestDropNoisyGrpcErrors:
+    def _hint_with(self, exc: BaseException) -> dict[str, object]:
+        return {"exc_info": (type(exc), exc, None)}
+
+    def test_drops_cancelled(self) -> None:
+        event: dict[str, object] = {"event_id": "x"}
+        result = _drop_noisy_grpc_errors(event, self._hint_with(_StubRpcError(grpc.StatusCode.CANCELLED)))
+        assert result is None
+
+    def test_drops_deadline_exceeded(self) -> None:
+        event: dict[str, object] = {"event_id": "x"}
+        result = _drop_noisy_grpc_errors(event, self._hint_with(_StubRpcError(grpc.StatusCode.DEADLINE_EXCEEDED)))
+        assert result is None
+
+    def test_keeps_other_grpc_errors(self) -> None:
+        event: dict[str, object] = {"event_id": "x"}
+        result = _drop_noisy_grpc_errors(event, self._hint_with(_StubRpcError(grpc.StatusCode.INTERNAL)))
+        assert result is event
+
+    def test_keeps_non_grpc_exceptions(self) -> None:
+        event: dict[str, object] = {"event_id": "x"}
+        result = _drop_noisy_grpc_errors(event, self._hint_with(RuntimeError("boom")))
+        assert result is event
+
+    def test_keeps_event_when_hint_is_none(self) -> None:
+        event: dict[str, object] = {"event_id": "x"}
+        assert _drop_noisy_grpc_errors(event, None) is event
+
+    def test_keeps_event_when_exc_info_missing(self) -> None:
+        event: dict[str, object] = {"event_id": "x"}
+        assert _drop_noisy_grpc_errors(event, {}) is event
+
+    def test_keeps_event_when_code_raises(self) -> None:
+        class BrokenRpcError(grpc.RpcError):
+            def code(self) -> grpc.StatusCode:
+                raise RuntimeError("code() failed")
+
+        event: dict[str, object] = {"event_id": "x"}
+        result = _drop_noisy_grpc_errors(event, self._hint_with(BrokenRpcError()))
+        assert result is event
