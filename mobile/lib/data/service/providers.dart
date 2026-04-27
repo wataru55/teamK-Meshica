@@ -42,6 +42,7 @@ export 'identity_api_service_connect.dart';
 export 'local_storage/auth_session_store.dart';
 export 'local_storage/flutter_secure_storage_adapter.dart';
 export 'local_storage/preferences_data_source.dart';
+export 'local_storage/secure_storage_install_guard.dart';
 export 'local_storage/shared_preferences_storage.dart';
 export 'matchmaking_api_service.dart';
 export 'matchmaking_api_service_connect.dart';

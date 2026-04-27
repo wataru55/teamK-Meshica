@@ -28,9 +28,18 @@
 - `SharedPreferences.getInstance()` のような起動時初期化は `di/prod_overrides.dart` で行う
 - `main.dart` は `ProviderScope(overrides: ...)` を組み立てるだけに留める
 
+## 再インストール時の SecureStorage 削除
+
+- iOS の Keychain はアプリをアンインストールしても残るため、`SecureStorage` の login session / token が再インストール後に復元されないようにする
+- `shared_preferences` はアンインストールで消えるため、`SecureStorageInstallGuard` が non-sensitive な install id を `PreferencesStorage` に保存する
+- 同じ install id を secure storage 側にも保存し、preferences 側だけが消えて secure storage 側の install id が残る状態を再インストールとして扱う
+- prod 起動時は `di/prod_overrides.dart` で `SharedPreferences.getInstance()` 後、ProviderScope を組み立てる前に `SecureStorageInstallGuard.ensureInitialized()` を実行する
+- legacy install id が両 storage に無い初回導入時は通常アップグレードと区別できないため削除せず、install id を作成して以後の再インストール検出に使う
+
 ## key ownership
 
 - feature ごとの key 定義は raw provider に散らさない
+- `PreferencesStorage` / `SecureStorage` の key は concern ごとの enum で所有し、文字列を直接 service 実装へ散らさない
 - 将来的な concern ごとの store / repository が所有する
 - feature が必要とする永続化は、concern ごとの store / repository を介して扱う
 

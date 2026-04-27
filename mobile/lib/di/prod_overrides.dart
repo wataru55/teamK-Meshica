@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/app_config.dart';
 import 'package:meshica_mobile_app/data/repository_impl/auth_repository_impl.dart';
@@ -15,6 +16,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 本番起動時の依存実装を Provider override として組み立てます。
 Future<List<Override>> createProdOverrides() async {
   final sharedPreferences = await SharedPreferences.getInstance();
+  final preferencesStorage = SharedPreferencesStorage(sharedPreferences);
+  final secureStorage = FlutterSecureStorageAdapter(
+    const FlutterSecureStorage(),
+  );
+
+  await SecureStorageInstallGuard(
+    preferencesStorage: preferencesStorage,
+    secureStorage: secureStorage,
+  ).ensureInitialized();
 
   return [
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),
