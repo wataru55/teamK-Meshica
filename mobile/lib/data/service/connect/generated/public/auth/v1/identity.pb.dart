@@ -15,11 +15,7 @@ import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
-import 'identity.pbenum.dart';
-
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
-
-export 'identity.pbenum.dart';
 
 class Identity extends $pb.GeneratedMessage {
   factory Identity({
@@ -78,14 +74,9 @@ class Identity extends $pb.GeneratedMessage {
 class StartLoginRequest extends $pb.GeneratedMessage {
   factory StartLoginRequest({
     $core.String? email,
-    $core.String? pkceCodeChallenge,
-    PkceCodeChallengeMethod? pkceCodeChallengeMethod,
   }) {
     final result = create();
     if (email != null) result.email = email;
-    if (pkceCodeChallenge != null) result.pkceCodeChallenge = pkceCodeChallenge;
-    if (pkceCodeChallengeMethod != null)
-      result.pkceCodeChallengeMethod = pkceCodeChallengeMethod;
     return result;
   }
 
@@ -103,13 +94,6 @@ class StartLoginRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'public.auth.v1'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'email')
-    ..aOS(2, _omitFieldNames ? '' : 'pkceCodeChallenge')
-    ..e<PkceCodeChallengeMethod>(
-        3, _omitFieldNames ? '' : 'pkceCodeChallengeMethod', $pb.PbFieldType.OE,
-        defaultOrMaker:
-            PkceCodeChallengeMethod.PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED,
-        valueOf: PkceCodeChallengeMethod.valueOf,
-        enumValues: PkceCodeChallengeMethod.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -141,25 +125,6 @@ class StartLoginRequest extends $pb.GeneratedMessage {
   $core.bool hasEmail() => $_has(0);
   @$pb.TagNumber(1)
   void clearEmail() => $_clearField(1);
-
-  @$pb.TagNumber(2)
-  $core.String get pkceCodeChallenge => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set pkceCodeChallenge($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasPkceCodeChallenge() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearPkceCodeChallenge() => $_clearField(2);
-
-  @$pb.TagNumber(3)
-  PkceCodeChallengeMethod get pkceCodeChallengeMethod => $_getN(2);
-  @$pb.TagNumber(3)
-  set pkceCodeChallengeMethod(PkceCodeChallengeMethod value) =>
-      $_setField(3, value);
-  @$pb.TagNumber(3)
-  $core.bool hasPkceCodeChallengeMethod() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearPkceCodeChallengeMethod() => $_clearField(3);
 }
 
 class StartLoginResponse extends $pb.GeneratedMessage {

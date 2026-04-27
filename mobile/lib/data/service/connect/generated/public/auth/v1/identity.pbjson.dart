@@ -14,20 +14,6 @@ import 'dart:convert' as $convert;
 import 'dart:core' as $core;
 import 'dart:typed_data' as $typed_data;
 
-@$core.Deprecated('Use pkceCodeChallengeMethodDescriptor instead')
-const PkceCodeChallengeMethod$json = {
-  '1': 'PkceCodeChallengeMethod',
-  '2': [
-    {'1': 'PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED', '2': 0},
-    {'1': 'PKCE_CODE_CHALLENGE_METHOD_S256', '2': 1},
-  ],
-};
-
-/// Descriptor for `PkceCodeChallengeMethod`. Decode as a `google.protobuf.EnumDescriptorProto`.
-final $typed_data.Uint8List pkceCodeChallengeMethodDescriptor = $convert.base64Decode(
-    'ChdQa2NlQ29kZUNoYWxsZW5nZU1ldGhvZBIqCiZQS0NFX0NPREVfQ0hBTExFTkdFX01FVEhPRF'
-    '9VTlNQRUNJRklFRBAAEiMKH1BLQ0VfQ09ERV9DSEFMTEVOR0VfTUVUSE9EX1MyNTYQAQ==');
-
 @$core.Deprecated('Use identityDescriptor instead')
 const Identity$json = {
   '1': 'Identity',
@@ -45,30 +31,12 @@ const StartLoginRequest$json = {
   '1': 'StartLoginRequest',
   '2': [
     {'1': 'email', '3': 1, '4': 1, '5': 9, '10': 'email'},
-    {
-      '1': 'pkce_code_challenge',
-      '3': 2,
-      '4': 1,
-      '5': 9,
-      '10': 'pkceCodeChallenge'
-    },
-    {
-      '1': 'pkce_code_challenge_method',
-      '3': 3,
-      '4': 1,
-      '5': 14,
-      '6': '.public.auth.v1.PkceCodeChallengeMethod',
-      '10': 'pkceCodeChallengeMethod'
-    },
   ],
 };
 
 /// Descriptor for `StartLoginRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List startLoginRequestDescriptor = $convert.base64Decode(
-    'ChFTdGFydExvZ2luUmVxdWVzdBIUCgVlbWFpbBgBIAEoCVIFZW1haWwSLgoTcGtjZV9jb2RlX2'
-    'NoYWxsZW5nZRgCIAEoCVIRcGtjZUNvZGVDaGFsbGVuZ2USZAoacGtjZV9jb2RlX2NoYWxsZW5n'
-    'ZV9tZXRob2QYAyABKA4yJy5wdWJsaWMuYXV0aC52MS5Qa2NlQ29kZUNoYWxsZW5nZU1ldGhvZF'
-    'IXcGtjZUNvZGVDaGFsbGVuZ2VNZXRob2Q=');
+final $typed_data.Uint8List startLoginRequestDescriptor = $convert
+    .base64Decode('ChFTdGFydExvZ2luUmVxdWVzdBIUCgVlbWFpbBgBIAEoCVIFZW1haWw=');
 
 @$core.Deprecated('Use startLoginResponseDescriptor instead')
 const StartLoginResponse$json = {

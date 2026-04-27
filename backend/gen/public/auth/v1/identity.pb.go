@@ -21,52 +21,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type PkceCodeChallengeMethod int32
-
-const (
-	PkceCodeChallengeMethod_PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED PkceCodeChallengeMethod = 0
-	PkceCodeChallengeMethod_PKCE_CODE_CHALLENGE_METHOD_S256        PkceCodeChallengeMethod = 1
-)
-
-// Enum value maps for PkceCodeChallengeMethod.
-var (
-	PkceCodeChallengeMethod_name = map[int32]string{
-		0: "PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED",
-		1: "PKCE_CODE_CHALLENGE_METHOD_S256",
-	}
-	PkceCodeChallengeMethod_value = map[string]int32{
-		"PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED": 0,
-		"PKCE_CODE_CHALLENGE_METHOD_S256":        1,
-	}
-)
-
-func (x PkceCodeChallengeMethod) Enum() *PkceCodeChallengeMethod {
-	p := new(PkceCodeChallengeMethod)
-	*p = x
-	return p
-}
-
-func (x PkceCodeChallengeMethod) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (PkceCodeChallengeMethod) Descriptor() protoreflect.EnumDescriptor {
-	return file_public_auth_v1_identity_proto_enumTypes[0].Descriptor()
-}
-
-func (PkceCodeChallengeMethod) Type() protoreflect.EnumType {
-	return &file_public_auth_v1_identity_proto_enumTypes[0]
-}
-
-func (x PkceCodeChallengeMethod) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use PkceCodeChallengeMethod.Descriptor instead.
-func (PkceCodeChallengeMethod) EnumDescriptor() ([]byte, []int) {
-	return file_public_auth_v1_identity_proto_rawDescGZIP(), []int{0}
-}
-
 type Identity struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -112,12 +66,10 @@ func (x *Identity) GetUserId() string {
 }
 
 type StartLoginRequest struct {
-	state                   protoimpl.MessageState  `protogen:"open.v1"`
-	Email                   string                  `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
-	PkceCodeChallenge       string                  `protobuf:"bytes,2,opt,name=pkce_code_challenge,json=pkceCodeChallenge,proto3" json:"pkce_code_challenge,omitempty"`
-	PkceCodeChallengeMethod PkceCodeChallengeMethod `protobuf:"varint,3,opt,name=pkce_code_challenge_method,json=pkceCodeChallengeMethod,proto3,enum=public.auth.v1.PkceCodeChallengeMethod" json:"pkce_code_challenge_method,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StartLoginRequest) Reset() {
@@ -155,20 +107,6 @@ func (x *StartLoginRequest) GetEmail() string {
 		return x.Email
 	}
 	return ""
-}
-
-func (x *StartLoginRequest) GetPkceCodeChallenge() string {
-	if x != nil {
-		return x.PkceCodeChallenge
-	}
-	return ""
-}
-
-func (x *StartLoginRequest) GetPkceCodeChallengeMethod() PkceCodeChallengeMethod {
-	if x != nil {
-		return x.PkceCodeChallengeMethod
-	}
-	return PkceCodeChallengeMethod_PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED
 }
 
 type StartLoginResponse struct {
@@ -325,11 +263,9 @@ const file_public_auth_v1_identity_proto_rawDesc = "" +
 	"\n" +
 	"\x1dpublic/auth/v1/identity.proto\x12\x0epublic.auth.v1\"#\n" +
 	"\bIdentity\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xbf\x01\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\")\n" +
 	"\x11StartLoginRequest\x12\x14\n" +
-	"\x05email\x18\x01 \x01(\tR\x05email\x12.\n" +
-	"\x13pkce_code_challenge\x18\x02 \x01(\tR\x11pkceCodeChallenge\x12d\n" +
-	"\x1apkce_code_challenge_method\x18\x03 \x01(\x0e2'.public.auth.v1.PkceCodeChallengeMethodR\x17pkceCodeChallengeMethod\"\x85\x01\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"\x85\x01\n" +
 	"\x12StartLoginResponse\x12+\n" +
 	"\x11authorization_url\x18\x01 \x01(\tR\x10authorizationUrl\x12%\n" +
 	"\x0etoken_endpoint\x18\x02 \x01(\tR\rtokenEndpoint\x12\x1b\n" +
@@ -337,10 +273,7 @@ const file_public_auth_v1_identity_proto_rawDesc = "" +
 	"\x13SyncIdentityRequest\"l\n" +
 	"\x14SyncIdentityResponse\x124\n" +
 	"\bidentity\x18\x01 \x01(\v2\x18.public.auth.v1.IdentityR\bidentity\x12\x1e\n" +
-	"\vis_new_user\x18\x02 \x01(\bR\tisNewUser*j\n" +
-	"\x17PkceCodeChallengeMethod\x12*\n" +
-	"&PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED\x10\x00\x12#\n" +
-	"\x1fPKCE_CODE_CHALLENGE_METHOD_S256\x10\x012\xc1\x01\n" +
+	"\vis_new_user\x18\x02 \x01(\bR\tisNewUser2\xc1\x01\n" +
 	"\x0fIdentityService\x12S\n" +
 	"\n" +
 	"StartLogin\x12!.public.auth.v1.StartLoginRequest\x1a\".public.auth.v1.StartLoginResponse\x12Y\n" +
@@ -359,28 +292,25 @@ func file_public_auth_v1_identity_proto_rawDescGZIP() []byte {
 	return file_public_auth_v1_identity_proto_rawDescData
 }
 
-var file_public_auth_v1_identity_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_public_auth_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_public_auth_v1_identity_proto_goTypes = []any{
-	(PkceCodeChallengeMethod)(0), // 0: public.auth.v1.PkceCodeChallengeMethod
-	(*Identity)(nil),             // 1: public.auth.v1.Identity
-	(*StartLoginRequest)(nil),    // 2: public.auth.v1.StartLoginRequest
-	(*StartLoginResponse)(nil),   // 3: public.auth.v1.StartLoginResponse
-	(*SyncIdentityRequest)(nil),  // 4: public.auth.v1.SyncIdentityRequest
-	(*SyncIdentityResponse)(nil), // 5: public.auth.v1.SyncIdentityResponse
+	(*Identity)(nil),             // 0: public.auth.v1.Identity
+	(*StartLoginRequest)(nil),    // 1: public.auth.v1.StartLoginRequest
+	(*StartLoginResponse)(nil),   // 2: public.auth.v1.StartLoginResponse
+	(*SyncIdentityRequest)(nil),  // 3: public.auth.v1.SyncIdentityRequest
+	(*SyncIdentityResponse)(nil), // 4: public.auth.v1.SyncIdentityResponse
 }
 var file_public_auth_v1_identity_proto_depIdxs = []int32{
-	0, // 0: public.auth.v1.StartLoginRequest.pkce_code_challenge_method:type_name -> public.auth.v1.PkceCodeChallengeMethod
-	1, // 1: public.auth.v1.SyncIdentityResponse.identity:type_name -> public.auth.v1.Identity
-	2, // 2: public.auth.v1.IdentityService.StartLogin:input_type -> public.auth.v1.StartLoginRequest
-	4, // 3: public.auth.v1.IdentityService.SyncIdentity:input_type -> public.auth.v1.SyncIdentityRequest
-	3, // 4: public.auth.v1.IdentityService.StartLogin:output_type -> public.auth.v1.StartLoginResponse
-	5, // 5: public.auth.v1.IdentityService.SyncIdentity:output_type -> public.auth.v1.SyncIdentityResponse
-	4, // [4:6] is the sub-list for method output_type
-	2, // [2:4] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0, // 0: public.auth.v1.SyncIdentityResponse.identity:type_name -> public.auth.v1.Identity
+	1, // 1: public.auth.v1.IdentityService.StartLogin:input_type -> public.auth.v1.StartLoginRequest
+	3, // 2: public.auth.v1.IdentityService.SyncIdentity:input_type -> public.auth.v1.SyncIdentityRequest
+	2, // 3: public.auth.v1.IdentityService.StartLogin:output_type -> public.auth.v1.StartLoginResponse
+	4, // 4: public.auth.v1.IdentityService.SyncIdentity:output_type -> public.auth.v1.SyncIdentityResponse
+	3, // [3:5] is the sub-list for method output_type
+	1, // [1:3] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_public_auth_v1_identity_proto_init() }
@@ -393,14 +323,13 @@ func file_public_auth_v1_identity_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_public_auth_v1_identity_proto_rawDesc), len(file_public_auth_v1_identity_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      0,
 			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_public_auth_v1_identity_proto_goTypes,
 		DependencyIndexes: file_public_auth_v1_identity_proto_depIdxs,
-		EnumInfos:         file_public_auth_v1_identity_proto_enumTypes,
 		MessageInfos:      file_public_auth_v1_identity_proto_msgTypes,
 	}.Build()
 	File_public_auth_v1_identity_proto = out.File

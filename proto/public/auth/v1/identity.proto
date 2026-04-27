@@ -7,19 +7,12 @@ service IdentityService {
   rpc SyncIdentity(SyncIdentityRequest) returns (SyncIdentityResponse);
 }
 
-enum PkceCodeChallengeMethod {
-  PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED = 0;
-  PKCE_CODE_CHALLENGE_METHOD_S256 = 1;
-}
-
 message Identity {
   string user_id = 1;
 }
 
 message StartLoginRequest {
   string email = 1;
-  string pkce_code_challenge = 2;
-  PkceCodeChallengeMethod pkce_code_challenge_method = 3;
 }
 
 message StartLoginResponse {
