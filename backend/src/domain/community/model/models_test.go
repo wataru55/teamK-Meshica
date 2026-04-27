@@ -120,6 +120,107 @@ func TestUserUpdateProfile(t *testing.T) {
 	})
 }
 
+func TestUserReplaceTags(t *testing.T) {
+	t.Parallel()
+
+	t.Run("replaces tags up to 5", func(t *testing.T) {
+		t.Parallel()
+
+		user := newTestUser(t, true)
+		ids := newTestTagIDs(t, "tag-1", "tag-2", "tag-3", "tag-4", "tag-5")
+
+		if err := user.ReplaceTags(ids); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		got := user.TagIDs()
+		if len(got) != 5 {
+			t.Fatalf("expected 5 tags, got %d", len(got))
+		}
+	})
+
+	t.Run("empty list clears tags", func(t *testing.T) {
+		t.Parallel()
+
+		user := newTestUser(t, true)
+		_ = user.ReplaceTags(newTestTagIDs(t, "tag-1"))
+
+		if err := user.ReplaceTags(nil); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		if got := user.TagIDs(); len(got) != 0 {
+			t.Fatalf("expected tags to be cleared, got %d", len(got))
+		}
+	})
+
+	t.Run("rejects more than 5 tags", func(t *testing.T) {
+		t.Parallel()
+
+		user := newTestUser(t, true)
+		ids := newTestTagIDs(t, "tag-1", "tag-2", "tag-3", "tag-4", "tag-5", "tag-6")
+
+		err := user.ReplaceTags(ids)
+		if !errors.Is(err, ErrTooManyUserTags) {
+			t.Fatalf("expected ErrTooManyUserTags, got %v", err)
+		}
+		if got := user.TagIDs(); len(got) != 0 {
+			t.Fatalf("expected tags to remain unchanged, got %d", len(got))
+		}
+	})
+
+	t.Run("rejects duplicate ids", func(t *testing.T) {
+		t.Parallel()
+
+		user := newTestUser(t, true)
+		ids := newTestTagIDs(t, "tag-1", "tag-1")
+
+		err := user.ReplaceTags(ids)
+		if !errors.Is(err, ErrDuplicateUserTag) {
+			t.Fatalf("expected ErrDuplicateUserTag, got %v", err)
+		}
+	})
+
+	t.Run("rejects update on inactive user", func(t *testing.T) {
+		t.Parallel()
+
+		user := newTestUser(t, false)
+
+		err := user.ReplaceTags(newTestTagIDs(t, "tag-1"))
+		if !errors.Is(err, ErrInactiveUserTagUpdate) {
+			t.Fatalf("expected ErrInactiveUserTagUpdate, got %v", err)
+		}
+	})
+
+	t.Run("returned slice is a defensive copy", func(t *testing.T) {
+		t.Parallel()
+
+		user := newTestUser(t, true)
+		_ = user.ReplaceTags(newTestTagIDs(t, "tag-1"))
+
+		got := user.TagIDs()
+		got[0], _ = NewTagID("mutated")
+
+		if user.TagIDs()[0].Value() != "tag-1" {
+			t.Fatal("expected internal state to be protected from external mutation")
+		}
+	})
+}
+
+func newTestTagIDs(t *testing.T, values ...string) []TagID {
+	t.Helper()
+
+	ids := make([]TagID, 0, len(values))
+	for _, v := range values {
+		id, err := NewTagID(v)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		ids = append(ids, id)
+	}
+	return ids
+}
+
 func TestUserProfile(t *testing.T) {
 	t.Parallel()
 

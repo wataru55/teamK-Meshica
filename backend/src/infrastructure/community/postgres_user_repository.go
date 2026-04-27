@@ -29,6 +29,10 @@ type userRow struct {
 	Bio            sql.NullString `db:"bio"`
 }
 
+type userTagRow struct {
+	TagID string `db:"tag_id"`
+}
+
 func NewPostgresUserRepository(db *sqlx.DB) *PostgresUserRepository {
 	return &PostgresUserRepository{db: db}
 }
@@ -42,7 +46,7 @@ func (r *PostgresUserRepository) FindByID(ctx context.Context, id communitymodel
 		attribute.String("meshica.user_id", id.Value()),
 	)
 
-	const query = `
+	const userQuery = `
 SELECT
 	id,
 	organization_id,
@@ -56,7 +60,7 @@ WHERE id = $1
 `
 
 	var row userRow
-	if err := r.db.GetContext(ctx, &row, query, id.Value()); err != nil {
+	if err := r.db.GetContext(ctx, &row, userQuery, id.Value()); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
@@ -65,7 +69,20 @@ WHERE id = $1
 		return nil, err
 	}
 
-	user, err := row.toDomain()
+	const tagQuery = `
+SELECT ut.tag_id AS tag_id
+FROM user_tags ut
+WHERE ut.user_id = $1
+`
+
+	var tagRows []userTagRow
+	if err := r.db.SelectContext(ctx, &tagRows, tagQuery, id.Value()); err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return nil, err
+	}
+
+	user, err := row.toDomain(tagRows)
 	if err != nil {
 		span.RecordError(err)
 		span.SetStatus(codes.Error, err.Error())
@@ -86,7 +103,17 @@ func (r *PostgresUserRepository) Save(ctx context.Context, user *communitymodel.
 		attribute.String("meshica.organization_id", user.OrganizationID().Value()),
 	)
 
-	const query = `
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+
+	const updateQuery = `
 UPDATE users
 SET
 	name = $2,
@@ -105,22 +132,58 @@ WHERE id = $1
 		bio = user.Bio().Value()
 	}
 
-	_, err := r.db.ExecContext(
+	if _, err := tx.ExecContext(
 		ctx,
-		query,
+		updateQuery,
 		user.ID().Value(),
 		user.Name().Value(),
 		avatarPath,
 		bio,
-	)
-	if err != nil {
+	); err != nil {
 		span.RecordError(err)
 		span.SetStatus(codes.Error, err.Error())
+		return err
 	}
-	return err
+
+	if _, err := tx.ExecContext(
+		ctx,
+		`DELETE FROM user_tags WHERE user_id = $1`,
+		user.ID().Value(),
+	); err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return err
+	}
+
+	if err := insertUserTags(ctx, tx, user.ID().Value(), user.TagIDs()); err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return err
+	}
+
+	if err := tx.Commit(); err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return err
+	}
+	return nil
 }
 
-func (r userRow) toDomain() (*communitymodel.User, error) {
+func insertUserTags(ctx context.Context, tx *sqlx.Tx, userID string, tagIDs []communitymodel.TagID) error {
+	for _, tagID := range tagIDs {
+		if _, err := tx.ExecContext(
+			ctx,
+			`INSERT INTO user_tags (user_id, tag_id) VALUES ($1, $2)`,
+			userID,
+			tagID.Value(),
+		); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r userRow) toDomain(tagRows []userTagRow) (*communitymodel.User, error) {
 	userID, err := communitymodel.NewUserID(r.ID)
 	if err != nil {
 		return nil, err
@@ -154,7 +217,16 @@ func (r userRow) toDomain() (*communitymodel.User, error) {
 		bio = &value
 	}
 
-	return communitymodel.NewUser(
+	tagIDs := make([]communitymodel.TagID, 0, len(tagRows))
+	for _, row := range tagRows {
+		id, err := communitymodel.NewTagID(row.TagID)
+		if err != nil {
+			return nil, err
+		}
+		tagIDs = append(tagIDs, id)
+	}
+
+	return communitymodel.NewUserWithTags(
 		userID,
 		communitymodel.NewOrganizationID(r.OrganizationID),
 		name,
@@ -162,5 +234,6 @@ func (r userRow) toDomain() (*communitymodel.User, error) {
 		avatarPath,
 		communitymodel.NewActiveStatus(r.IsActive),
 		bio,
+		tagIDs,
 	), nil
 }

@@ -66,7 +66,8 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	var userRepository communityrepository.UserRepository = postgresUserRepository
 	getUserProfileUseCase := usecase.NewGetUserProfileUseCase(userProfileQueryRepository, userRepository)
 	var organizationRepository communityrepository.OrganizationRepository = communityinfra.NewPostgresOrganizationRepository(db)
-	updateMyProfileUseCase := usecase.NewUpdateMyProfileUseCase(userRepository, organizationRepository)
+	var tagRepository communityrepository.TagRepository = communityinfra.NewPostgresTagRepository(db)
+	updateMyProfileUseCase := usecase.NewUpdateMyProfileUseCase(userRepository, organizationRepository, tagRepository)
 	var authenticatedUserResolver authhandler.AuthenticatedUserResolver
 	switch strings.TrimSpace(strings.ToLower(os.Getenv(authProviderEnvKey))) {
 	case authProviderStub:

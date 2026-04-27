@@ -329,6 +329,162 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 		_, err := handler.UpdateMyProfile(context.Background(), req)
 		assertConnectErrorCode(t, err, connect.CodeFailedPrecondition)
 	})
+
+	t.Run("passes nil tag ids when not provided", func(t *testing.T) {
+		t.Parallel()
+
+		handler := newTestUserHandler(
+			stubGetUserProfileUseCase{},
+			stubUpdateMyProfileUseCase{
+				execute: func(_ context.Context, input usecase.UpdateMyProfileInput) (*communitymodel.UserProfile, error) {
+					if input.TagIDs != nil {
+						t.Fatal("expected tag ids to be nil")
+					}
+					return newTestUserProfile(t, "user-1", "org-1", "Name", "/avatars/user-1.png", "新卒研修"), nil
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+		req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{})
+
+		if _, err := handler.UpdateMyProfile(context.Background(), req); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("passes empty slice when empty TagIdList is provided", func(t *testing.T) {
+		t.Parallel()
+
+		handler := newTestUserHandler(
+			stubGetUserProfileUseCase{},
+			stubUpdateMyProfileUseCase{
+				execute: func(_ context.Context, input usecase.UpdateMyProfileInput) (*communitymodel.UserProfile, error) {
+					if input.TagIDs == nil {
+						t.Fatal("expected tag ids to be non-nil")
+					}
+					if len(*input.TagIDs) != 0 {
+						t.Fatalf("expected empty tag ids, got %d", len(*input.TagIDs))
+					}
+					return newTestUserProfile(t, "user-1", "org-1", "Name", "/avatars/user-1.png", "新卒研修"), nil
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+		req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{
+			TagIds: &communityv1.TagIdList{TagIds: []string{}},
+		})
+
+		if _, err := handler.UpdateMyProfile(context.Background(), req); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("converts tag ids and forwards to usecase", func(t *testing.T) {
+		t.Parallel()
+
+		handler := newTestUserHandler(
+			stubGetUserProfileUseCase{},
+			stubUpdateMyProfileUseCase{
+				execute: func(_ context.Context, input usecase.UpdateMyProfileInput) (*communitymodel.UserProfile, error) {
+					if input.TagIDs == nil || len(*input.TagIDs) != 2 {
+						t.Fatalf("expected 2 tag ids, got %+v", input.TagIDs)
+					}
+					if (*input.TagIDs)[0].Value() != "tag-1" {
+						t.Fatalf("unexpected first tag id: %s", (*input.TagIDs)[0].Value())
+					}
+					return newTestUserProfile(t, "user-1", "org-1", "Name", "/avatars/user-1.png", "新卒研修"), nil
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+		req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{
+			TagIds: &communityv1.TagIdList{TagIds: []string{"tag-1", "tag-2"}},
+		})
+
+		if _, err := handler.UpdateMyProfile(context.Background(), req); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("returns invalid argument when tag id is empty string", func(t *testing.T) {
+		t.Parallel()
+
+		handler := newTestUserHandler(
+			stubGetUserProfileUseCase{},
+			stubUpdateMyProfileUseCase{},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+		req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{
+			TagIds: &communityv1.TagIdList{TagIds: []string{""}},
+		})
+
+		_, err := handler.UpdateMyProfile(context.Background(), req)
+		assertConnectErrorCode(t, err, connect.CodeInvalidArgument)
+	})
+
+	t.Run("maps tag domain errors to invalid argument", func(t *testing.T) {
+		t.Parallel()
+
+		cases := []struct {
+			name string
+			err  error
+		}{
+			{name: "tag not found", err: communitymodel.ErrTagNotFound},
+			{name: "too many tags", err: communitymodel.ErrTooManyUserTags},
+			{name: "duplicate", err: communitymodel.ErrDuplicateUserTag},
+		}
+
+		for _, tc := range cases {
+			tc := tc
+			t.Run(tc.name, func(t *testing.T) {
+				t.Parallel()
+
+				handler := newTestUserHandler(
+					stubGetUserProfileUseCase{},
+					stubUpdateMyProfileUseCase{
+						execute: func(_ context.Context, _ usecase.UpdateMyProfileInput) (*communitymodel.UserProfile, error) {
+							return nil, tc.err
+						},
+					},
+					stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+						return newCommunityUserIDForTest(t, "user-1"), nil
+					}},
+				)
+				req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{})
+
+				_, err := handler.UpdateMyProfile(context.Background(), req)
+				assertConnectErrorCode(t, err, connect.CodeInvalidArgument)
+			})
+		}
+	})
+
+	t.Run("maps inactive user tag update to failed precondition", func(t *testing.T) {
+		t.Parallel()
+
+		handler := newTestUserHandler(
+			stubGetUserProfileUseCase{},
+			stubUpdateMyProfileUseCase{
+				execute: func(_ context.Context, _ usecase.UpdateMyProfileInput) (*communitymodel.UserProfile, error) {
+					return nil, communitymodel.ErrInactiveUserTagUpdate
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+		req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{})
+
+		_, err := handler.UpdateMyProfile(context.Background(), req)
+		assertConnectErrorCode(t, err, connect.CodeFailedPrecondition)
+	})
 }
 
 type stubGetUserProfileUseCase struct {

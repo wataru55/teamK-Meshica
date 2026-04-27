@@ -13,6 +13,12 @@ service UserService {
 message UpdateMyProfileRequest {
   optional string name = 1;
   optional string bio = 2;
+  // 未送信 = 更新しない / 空 list = 全削除 / 値あり = 置き換え。
+  optional TagIdList tag_ids = 3;
+}
+
+message TagIdList {
+  repeated string tag_ids = 1;
 }
 
 message UpdateMyProfileResponse {

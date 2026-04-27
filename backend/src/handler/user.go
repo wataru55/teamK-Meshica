@@ -142,10 +142,16 @@ func (h *UserHandler) UpdateMyProfile(
 		return nil, recordConnectError(span, connect.CodeInvalidArgument, err)
 	}
 
+	tagIDs, err := newOptionalTagIDs(req.Msg.TagIds)
+	if err != nil {
+		return nil, recordConnectError(span, connect.CodeInvalidArgument, err)
+	}
+
 	profile, err := h.updateMyProfileUseCase.Execute(ctx, usecase.UpdateMyProfileInput{
 		UserID: loginUserVO,
 		Name:   name,
 		Bio:    bio,
+		TagIDs: tagIDs,
 	})
 	if err != nil {
 		mappedErr := mapUpdateMyProfileError(err)
@@ -167,8 +173,13 @@ func mapUpdateMyProfileError(err error) error {
 	switch {
 	case errors.Is(err, communitymodel.ErrUserNotFound):
 		return connect.NewError(connect.CodeNotFound, err)
-	case errors.Is(err, communitymodel.ErrInactiveUserProfileUpdate):
+	case errors.Is(err, communitymodel.ErrInactiveUserProfileUpdate),
+		errors.Is(err, communitymodel.ErrInactiveUserTagUpdate):
 		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, communitymodel.ErrTagNotFound),
+		errors.Is(err, communitymodel.ErrTooManyUserTags),
+		errors.Is(err, communitymodel.ErrDuplicateUserTag):
+		return connect.NewError(connect.CodeInvalidArgument, err)
 	default:
 		return connect.NewError(connect.CodeInternal, err)
 	}
@@ -198,6 +209,23 @@ func newOptionalUserBio(value *string) (*communitymodel.UserBio, error) {
 	}
 
 	return &userBio, nil
+}
+
+func newOptionalTagIDs(list *communityv1.TagIdList) (*[]communitymodel.TagID, error) {
+	if list == nil {
+		return nil, nil
+	}
+
+	ids := make([]communitymodel.TagID, 0, len(list.GetTagIds()))
+	for _, raw := range list.GetTagIds() {
+		id, err := communitymodel.NewTagID(raw)
+		if err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+
+	return &ids, nil
 }
 
 func (h *UserHandler) newUserResponse(profile *communitymodel.UserProfile) *communityv1.User {

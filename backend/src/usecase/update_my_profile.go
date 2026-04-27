@@ -19,6 +19,7 @@ type UpdateMyProfileInput struct {
 	UserID communitymodel.UserID
 	Name   *communitymodel.UserName
 	Bio    *communitymodel.UserBio
+	TagIDs *[]communitymodel.TagID
 }
 
 type UpdateMyProfileUseCase interface {
@@ -28,15 +29,18 @@ type UpdateMyProfileUseCase interface {
 type updateMyProfileUseCase struct {
 	userRepository         communityrepository.UserRepository
 	organizationRepository communityrepository.OrganizationRepository
+	tagRepository          communityrepository.TagRepository
 }
 
 func NewUpdateMyProfileUseCase(
 	userRepository communityrepository.UserRepository,
 	organizationRepository communityrepository.OrganizationRepository,
+	tagRepository communityrepository.TagRepository,
 ) UpdateMyProfileUseCase {
 	return &updateMyProfileUseCase{
 		userRepository:         userRepository,
 		organizationRepository: organizationRepository,
+		tagRepository:          tagRepository,
 	}
 }
 
@@ -47,6 +51,7 @@ func (u *updateMyProfileUseCase) Execute(ctx context.Context, input UpdateMyProf
 		attribute.String("meshica.user_id", input.UserID.Value()),
 		attribute.Bool("meshica.has_name", input.Name != nil),
 		attribute.Bool("meshica.has_bio", input.Bio != nil),
+		attribute.Bool("meshica.has_tag_ids", input.TagIDs != nil),
 	)
 
 	if u.userRepository == nil {
@@ -71,6 +76,13 @@ func (u *updateMyProfileUseCase) Execute(ctx context.Context, input UpdateMyProf
 		return nil, err
 	}
 
+	if input.TagIDs != nil {
+		if err := u.applyTagReplacement(ctx, user, *input.TagIDs); err != nil {
+			recordUpdateMyProfileUseCaseError(span, err)
+			return nil, err
+		}
+	}
+
 	if err := u.userRepository.Save(ctx, user); err != nil {
 		recordUpdateMyProfileUseCaseError(span, err)
 		return nil, err
@@ -89,6 +101,51 @@ func (u *updateMyProfileUseCase) Execute(ctx context.Context, input UpdateMyProf
 		User:         user,
 		Organization: organization,
 	}, nil
+}
+
+// applyTagReplacement validates that all requested tag IDs exist in the master,
+// then replaces the user's tags with them.
+func (u *updateMyProfileUseCase) applyTagReplacement(
+	ctx context.Context,
+	user *communitymodel.User,
+	tagIDs []communitymodel.TagID,
+) error {
+	if len(tagIDs) > 0 {
+		if u.tagRepository == nil {
+			return ErrUserRepositoryNotConfigured
+		}
+		tags, err := u.tagRepository.FindByIDs(ctx, tagIDs)
+		if err != nil {
+			return err
+		}
+		if err := assertAllTagsExist(tagIDs, tags); err != nil {
+			return err
+		}
+	}
+
+	return user.ReplaceTags(tagIDs)
+}
+
+func assertAllTagsExist(
+	requested []communitymodel.TagID,
+	resolved []*communitymodel.Tag,
+) error {
+	if len(resolved) != len(requested) {
+		return communitymodel.ErrTagNotFound
+	}
+
+	byID := make(map[string]*communitymodel.Tag, len(resolved))
+	for _, tag := range resolved {
+		byID[tag.ID().Value()] = tag
+	}
+
+	for _, id := range requested {
+		if _, ok := byID[id.Value()]; !ok {
+			return communitymodel.ErrTagNotFound
+		}
+	}
+
+	return nil
 }
 
 func recordUpdateMyProfileUseCaseError(span trace.Span, err error) {

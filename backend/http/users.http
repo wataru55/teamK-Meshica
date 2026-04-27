@@ -1,0 +1,89 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+@user1Id = 33333333-3333-3333-3333-333333333331
+
+// signed with:
+// BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
+// BEARER_TOKEN_ISSUER=meshica-backend
+// BEARER_TOKEN_AUDIENCE=meshica-mobile
+// sub={{user1Id}}
+@user1BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333331
+
+### GetUserProfile self
+POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "user_id": "{{user1Id}}"
+}
+
+### UpdateMyProfile name and bio only (tags untouched)
+POST {{baseUrl}}/public.community.v1.UserService/UpdateMyProfile
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "name": "Updated Name",
+  "bio": "updated bio"
+}
+
+### UpdateMyProfile set tags
+POST {{baseUrl}}/public.community.v1.UserService/UpdateMyProfile
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "tag_ids": {
+    "tag_ids": [
+      "44444444-4444-4444-4444-444444440001",
+      "44444444-4444-4444-4444-444444440002",
+      "44444444-4444-4444-4444-444444440009"
+    ]
+  }
+}
+
+### UpdateMyProfile clear all tags
+POST {{baseUrl}}/public.community.v1.UserService/UpdateMyProfile
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "tag_ids": { "tag_ids": [] }
+}
+
+### UpdateMyProfile too many tags (expect InvalidArgument)
+POST {{baseUrl}}/public.community.v1.UserService/UpdateMyProfile
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "tag_ids": {
+    "tag_ids": [
+      "44444444-4444-4444-4444-444444440001",
+      "44444444-4444-4444-4444-444444440002",
+      "44444444-4444-4444-4444-444444440003",
+      "44444444-4444-4444-4444-444444440004",
+      "44444444-4444-4444-4444-444444440005",
+      "44444444-4444-4444-4444-444444440006"
+    ]
+  }
+}
+
+### UpdateMyProfile unknown tag id (expect InvalidArgument)
+POST {{baseUrl}}/public.community.v1.UserService/UpdateMyProfile
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "tag_ids": {
+    "tag_ids": ["00000000-0000-0000-0000-000000000000"]
+  }
+}
