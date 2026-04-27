@@ -1,9 +1,9 @@
-import { UserManagementPresenter } from "@/features/users";
+import { UserManagementContainer } from "@/features/users";
 
 export const metadata = {
   title: "Users",
 };
 
 export default function UsersPage() {
-  return <UserManagementPresenter />;
+  return <UserManagementContainer />;
 }
