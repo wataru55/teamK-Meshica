@@ -1,22 +1,21 @@
+from datetime import datetime
 from typing import Protocol
 
 from destination_recommender.domain.entities import Destination
 from destination_recommender.domain.entities import User
 
 
-class ISearchNearbyDestinationService(Protocol):
-    def search_nearby(self, latitude: float, longitude: float, radius: float, **kwargs) -> list[Destination]:
-        """Search nearby destinations."""
-        raise NotImplementedError
-
-
-class ILLMService(Protocol):
-    def generate(self, prompt: str, **kwargs) -> str:
-        """Generate text using LLM."""
-        raise NotImplementedError
-
-
 class IDestinationRecommendService(Protocol):
-    def recommend(self, users: list[User]) -> list[Destination]:
-        """Recommend destinations."""
+    """目的地レコメンドのオーケストレーションを定義するインターフェース"""
+
+    def recommend(
+        self,
+        party_id: str,
+        users: list[User],
+        start_at: datetime | None = None,
+        end_at: datetime | None = None,
+        price_level: int | None = None,
+        max_destination_count: int | None = None,
+    ) -> list[Destination]:
+        """与えられたユーザー群と検索条件に対する目的地をレコメンドする"""
         raise NotImplementedError

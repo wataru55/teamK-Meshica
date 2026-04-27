@@ -1,0 +1,179 @@
+from __future__ import annotations
+
+from datetime import datetime
+
+from langgraph.graph import END
+from langgraph.graph import START
+from langgraph.graph import StateGraph
+from langgraph.types import Send
+
+from destination_recommender.domain.entities import Destination
+from destination_recommender.domain.entities import User
+from destination_recommender.domain.service import IDestinationRecommendService
+from destination_recommender.infra.service.destination_recommender.nodes import DestinationCandidatesDedupeNode
+from destination_recommender.infra.service.destination_recommender.nodes import DestinationCenterNode
+from destination_recommender.infra.service.destination_recommender.nodes import DestinationRankerNode
+from destination_recommender.infra.service.destination_recommender.nodes import DestinationTypeSelectorNode
+from destination_recommender.infra.service.destination_recommender.nodes import SearchNearbyNode
+from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
+from destination_recommender.infra.service.destination_recommender.tools.llm import ILLM
+from destination_recommender.infra.service.destination_recommender.tools.search_nearby import ISearchNearby
+from destination_recommender.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+
+def build_search_nearby_destination_graph(
+    *,
+    center_node: DestinationCenterNode,
+    type_selector_node: DestinationTypeSelectorNode,
+    search_nearby_node: SearchNearbyNode,
+    dedupe_node: DestinationCandidatesDedupeNode,
+    ranker_node: DestinationRankerNode,
+):
+    """近傍目的地推薦のグラフを構築する
+
+    Parameters
+    ----------
+    center_node: DestinationCenterNode
+        パーティメンバーの座標の中心点を計算するノード
+    type_selector_node: DestinationTypeSelectorNode
+        LLMを使い、ユーザー情報から検索に使うキーワード（food type）を選択するノード
+        出力は使用するSearch Nearby APIのプロバイダーに対応したfood type（のリスト）
+    search_nearby_node: SearchNearbyNode
+        Search Nearby APIを使い、特定座標の目的地を検索するノード
+    dedupe_node: DestinationCandidatesDedupeNode
+        検索結果の重複排除を担当するノード
+    ranker_node: DestinationRankerNode
+        LLMを使い、目的地の候補一覧を順位付けするノード
+        出力は順位付けされた目的地のリスト
+
+    Returns
+    -------
+    StateGraph
+        目的地レコメンドエージェントの実行グラフ
+    """
+
+    def parallel_search_nearby(state: SearchNearbyDestinationState) -> list[Send]:
+        return [
+            Send(
+                "search_nearby",
+                {
+                    "party_id": state["party_id"],
+                    "start_at": state["start_at"],
+                    "end_at": state["end_at"],
+                    "price_level": state["price_level"],
+                    "center_latitude": state["center_latitude"],
+                    "center_longitude": state["center_longitude"],
+                    "food_type": food_type,
+                },
+            )
+            for food_type in state["include_food_types"]
+        ]
+
+    builder = StateGraph(SearchNearbyDestinationState)
+    builder.add_node("center", center_node.run)
+    builder.add_node("type_selector", type_selector_node.run)
+    builder.add_node("search_nearby", search_nearby_node.run)
+    builder.add_node("dedupe", dedupe_node.run)
+    builder.add_node("ranker", ranker_node.run)
+
+    builder.add_edge(START, "center")
+    builder.add_edge("center", "type_selector")
+    builder.add_conditional_edges("type_selector", parallel_search_nearby, ["search_nearby"])
+    builder.add_edge(["search_nearby"], "dedupe")
+    builder.add_edge("dedupe", "ranker")
+    builder.add_edge("ranker", END)
+
+    return builder.compile()
+
+
+class DestinationRecommenderService(IDestinationRecommendService):
+    """目的地のレコメンドを行うService"""
+
+    _DEFAULT_RADIUS: float = 800
+
+    def __init__(
+        self,
+        search_nearby_destination_tool: ISearchNearby,
+        llm: ILLM,
+        radius: float = _DEFAULT_RADIUS,
+    ) -> None:
+        """目的地レコメンドServiceに必要な依存を初期化する
+
+        Parameters
+        ----------
+        search_nearby_destination_tool: ISearchNearby
+            Google Places API Nearby Searchを利用して近傍の目的地を検索するtool
+        llm: ILLM
+            Claude LLMを利用して目的地のレコメンドを行うtool
+        radius: float
+            Google Places API Nearby Searchの半径(メートル)
+        """
+        self._graph = build_search_nearby_destination_graph(
+            center_node=DestinationCenterNode(),
+            type_selector_node=DestinationTypeSelectorNode(llm=llm),
+            search_nearby_node=SearchNearbyNode(
+                search_nearby=search_nearby_destination_tool,
+                radius=radius,
+            ),
+            dedupe_node=DestinationCandidatesDedupeNode(),
+            ranker_node=DestinationRankerNode(llm=llm),
+        )
+
+    def recommend(
+        self,
+        party_id: str,
+        users: list[User],
+        start_at: datetime | None = None,
+        end_at: datetime | None = None,
+        price_level: int | None = None,
+        max_destination_count: int | None = None,
+    ) -> list[Destination]:
+        """エージェントを実行して目的地のレコメンドを行う
+
+        Parameters
+        ----------
+        users: list[User]
+            パーティのユーザー一覧
+        start_at: datetime | None
+            目的地を訪れる開始時刻
+        end_at: datetime | None
+            目的地を出る終了時刻
+        price_level: int | None
+            パーティが支払う価格帯
+            Google Places APIの場合は0: 無料, 1: 安い, 2: 普通, 3: 高い, 4: 最上級となる
+        max_destination_count: int | None
+            レコメンドする目的地の最大数
+            検索対象となる目的地の数が少なかった場合は、この数を下回る可能性がある
+        Returns
+        -------
+        list[Destination]
+            Destinationオブジェクトのリスト
+        """
+        logger.info(
+            f"DestinationRecommenderService.recommend: party_id={party_id}, len(users)={len(users)}, "
+            f"start_at={start_at}, end_at={end_at}, price_level={price_level}, "
+            f"max_destination_count={max_destination_count}",
+        )
+        result = self._graph.invoke(
+            {
+                "party_id": party_id,
+                "users": users,
+                "start_at": start_at,
+                "end_at": end_at,
+                "price_level": price_level,
+                "max_destination_count": max_destination_count,
+                "center_latitude": None,
+                "center_longitude": None,
+                "include_food_types": [],
+                "food_type": None,
+                "candidates": [],
+                "destinations": [],
+            }
+        )
+        logger.info(
+            f"DestinationRecommenderService.recommend completed: party_id={party_id}, "
+            f"len(destinations)={len(result['destinations'])}",
+        )
+        return result["destinations"]

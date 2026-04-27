@@ -1,0 +1,105 @@
+from __future__ import annotations
+
+import random
+
+from pydantic import BaseModel
+from pydantic import Field
+
+from destination_recommender.domain.entities import User
+from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
+from destination_recommender.infra.service.destination_recommender.tools.llm import ILLM
+from destination_recommender.infra.service.destination_recommender.tools.search_nearby import (
+    GooglePlacesNearbyDestination,
+)
+from destination_recommender.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+
+class DestinationTypeSelection(BaseModel):
+    """選択された food type 群を表す"""
+
+    include_food_types: list[str] = Field(min_length=3, max_length=3)
+    reason: str = ""
+
+
+class DestinationTypeSelectorNode:
+    """LLM を使って food type を選択する node を表す"""
+
+    _DEFAULT_TYPE_SELECTOR_PROMPT_TEMPLATE = (
+        "You are helping choose lunch destinations for a group.\n"
+        "Based on the following user bios, infer the three best food types for group lunch.\n"
+        "Return JSON with keys include_food_types (list[str]) and reason (str).\n"
+        "include_food_types must contain exactly three {filter_name} IDs.\n"
+        "Do not return localized names, free-text cuisine names, or IDs outside this list.\n"
+        "Choose three IDs that are each likely to return nearby restaurants for the whole group.\n"
+        "Avoid near-duplicates when possible so the three searches cover broader options.\n"
+        "Allowed IncludeFoodTypes IDs:\n{include_food_types}\n"
+        "Users:\n{bios}"
+    )
+
+    def __init__(
+        self,
+        llm: ILLM,
+    ) -> None:
+        """type selector に必要な依存を初期化する"""
+        self._llm = llm
+
+    def _build_type_selector_prompt(self, users: list[User]) -> str:
+        """type selector 用のプロンプトを組み立てる"""
+        bios = "\n".join(f"- {user.id}: {user.bio}" for user in users)
+        include_food_types = "\n".join(
+            f"- {food_type}" for food_type in GooglePlacesNearbyDestination.SUPPORTED_FOOD_TYPES
+        )
+        return self._DEFAULT_TYPE_SELECTOR_PROMPT_TEMPLATE.format(
+            filter_name=GooglePlacesNearbyDestination.FILTER_NAME,
+            include_food_types=include_food_types,
+            bios=bios,
+        )
+
+    def _validate_type_selection(self, type_selection: DestinationTypeSelection) -> None:
+        """選択結果が許可された food type のみか検証する"""
+        supported_food_types = set(GooglePlacesNearbyDestination.SUPPORTED_FOOD_TYPES)
+        invalid_food_types = [
+            food_type for food_type in type_selection.include_food_types if food_type not in supported_food_types
+        ]
+        if invalid_food_types:
+            raise ValueError(f"unsupported food types: {invalid_food_types}")
+
+    def generate(self, users: list[User]) -> DestinationTypeSelection:
+        """ユーザー情報から food type を生成する"""
+        prompt = self._build_type_selector_prompt(users)
+        type_selection = self._llm.invoke_structured(
+            prompt=prompt,
+            schema=DestinationTypeSelection,
+            allowed_food_types=GooglePlacesNearbyDestination.SUPPORTED_FOOD_TYPES,
+            users=users,
+        )
+        self._validate_type_selection(type_selection)
+        return type_selection
+
+    def _build_fallback_type_selection(self) -> DestinationTypeSelection:
+        """LLM 失敗時の fallback food type を生成する"""
+        return DestinationTypeSelection(
+            include_food_types=random.sample(GooglePlacesNearbyDestination.SUPPORTED_FOOD_TYPES, k=3),
+            reason="fallback due to llm failure",
+        )
+
+    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationState:
+        """検索に使う food type 一覧を選択する"""
+        try:
+            type_selection = self.generate(state["users"])
+        except Exception as exc:
+            type_selection = self._build_fallback_type_selection()
+            logger.warning(
+                f"DestinationTypeSelectorNode fallback triggered party_id={state['party_id']}, "
+                f"include_food_types={type_selection.include_food_types}, error={exc}",
+            )
+        logger.info(
+            f"DestinationTypeSelectorNode completed: party_id={state['party_id']}, "
+            f"include_food_types={type_selection.include_food_types}",
+        )
+        return {
+            **state,
+            "include_food_types": type_selection.include_food_types,
+        }

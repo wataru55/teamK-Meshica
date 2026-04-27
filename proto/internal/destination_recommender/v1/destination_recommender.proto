@@ -3,14 +3,16 @@ package internal.destination_recommender.v1;
 
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/destination_recommender/v1;destination_recommenderv1";
-
 service DestinationRecommenderService {
   rpc GetDestinationRecommendation(GetDestinationRecommendationRequest) returns (GetDestinationRecommendationResponse);
 }
 
 message GetDestinationRecommendationRequest {
   string party_id = 1;
+  google.protobuf.Timestamp start_at = 2; // 希望出発時刻 (UTC)
+  google.protobuf.Timestamp end_at = 3; // 希望終了時刻 (UTC)
+  int32 price_level = 4; // 希望価格レベル (1: 安い, 2: 普通, 3: 高い, 4: 最上級)
+  int32 max_destination_count = 5; // 最大の推薦目的地数
 }
 
 message GetDestinationRecommendationResponse {
@@ -23,5 +25,5 @@ message Destination {
   string name = 2;
   float latitude = 3;
   float longitude = 4;
-  string url = 5;
+  string url = 5; // Google MapsのURL (https://www.google.com/maps/place/...)
 }

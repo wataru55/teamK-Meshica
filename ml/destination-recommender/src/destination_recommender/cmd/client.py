@@ -1,54 +1,97 @@
 import argparse
 import json
-import os
+from datetime import UTC
+from datetime import datetime
 
 import grpc
 from dotenv import load_dotenv
 from google.protobuf.json_format import MessageToDict
+from google.protobuf.timestamp_pb2 import Timestamp
 
-from destination_recommender.infra.proto.internal.destination_recommender.v1 import destination_recommender_pb2
-from destination_recommender.infra.proto.internal.destination_recommender.v1 import destination_recommender_pb2_grpc
+from internal.destination_recommender.v1 import destination_recommender_pb2
+from internal.destination_recommender.v1 import destination_recommender_pb2_grpc
 
 load_dotenv()
 
-# Environment variables used in this file.
-HOST = os.getenv("HOST", "127.0.0.1")
-PORT = int(os.getenv("PORT", "50051"))
-PARTY_ID = os.getenv("PARTY_ID", "debug-party")
+
+def _parse_datetime(value: str) -> datetime:
+    """ISO 8601 文字列を UTC の日時へ変換する"""
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("datetime must include timezone offset")
+    return parsed.astimezone(UTC)
 
 
 def parse_args() -> argparse.Namespace:
+    """デバッグ用 gRPC クライアントの引数を解釈する"""
     parser = argparse.ArgumentParser(description="Debug client for destination recommender gRPC server.")
     parser.add_argument(
         "--host",
-        default=HOST,
+        default="127.0.0.1",
         help="gRPC server host. Defaults to HOST env or 127.0.0.1.",
     )
     parser.add_argument(
         "--port",
         type=int,
-        default=PORT,
+        default=50051,
         help="gRPC server port. Defaults to PORT env or 50051.",
     )
     parser.add_argument(
         "--party-id",
-        default=PARTY_ID,
+        default="debug-party",
         help="party_id to send. Defaults to PARTY_ID env or debug-party.",
+    )
+    parser.add_argument(
+        "--start-at",
+        default="2026-04-21T12:00:00+09:00",
+        help="Desired visit start time in ISO 8601, e.g. 2026-04-21T12:00:00+09:00.",
+    )
+    parser.add_argument(
+        "--end-at",
+        default="2026-04-21T13:30:00+09:00",
+        help="Desired visit end time in ISO 8601, e.g. 2026-04-21T13:30:00+09:00.",
+    )
+    parser.add_argument(
+        "--price-level",
+        type=int,
+        default=2,
+        help="Maximum Google Places price level to allow. Use 1-4, or 0 to omit.",
+    )
+    parser.add_argument(
+        "--max-destination-count",
+        type=int,
+        default=20,
+        help="Maximum number of destinations to return. Use 0 to omit.",
     )
     return parser.parse_args()
 
 
 def main() -> None:
+    """gRPC サーバーへデバッグ用のリクエストを送信する"""
     args = parse_args()
     target = f"{args.host}:{args.port}"
+    if bool(args.start_at) != bool(args.end_at):
+        raise ValueError("start-at and end-at must be set together")
+    if args.price_level < 0 or args.price_level > 4:
+        raise ValueError("price-level must be between 1 and 4, or 0 to omit")
+    if args.max_destination_count < 0:
+        raise ValueError("max-destination-count must be greater than 0, or 0 to omit")
+    request = destination_recommender_pb2.GetDestinationRecommendationRequest(
+        party_id=args.party_id,
+        price_level=args.price_level,
+        max_destination_count=args.max_destination_count,
+    )
+    if args.start_at and args.end_at:
+        start_at = Timestamp()
+        start_at.FromDatetime(_parse_datetime(args.start_at))
+        end_at = Timestamp()
+        end_at.FromDatetime(_parse_datetime(args.end_at))
+        request.start_at.CopyFrom(start_at)
+        request.end_at.CopyFrom(end_at)
 
     with grpc.insecure_channel(target) as channel:
         stub = destination_recommender_pb2_grpc.DestinationRecommenderServiceStub(channel)
-        response = stub.GetDestinationRecommendation(
-            destination_recommender_pb2.GetDestinationRecommendationRequest(
-                party_id=args.party_id,
-            )
-        )
+        response = stub.GetDestinationRecommendation(request)
 
     print(
         json.dumps(
