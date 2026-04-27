@@ -2,26 +2,44 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
-import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
-import 'package:meshica_mobile_app/presentation/components/app_alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/app_text_field.dart';
 import 'package:meshica_mobile_app/presentation/components/circular_icon_badge.dart';
 import 'package:meshica_mobile_app/presentation/components/primary_button.dart';
+import 'package:meshica_mobile_app/presentation/pages/login/extension/login_page_phase_ui_ex.dart';
+import 'package:meshica_mobile_app/presentation/pages/login/state/login_page_controller.dart';
+import 'package:meshica_mobile_app/presentation/pages/login/state/login_page_state.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
 import 'package:meshica_mobile_app/presentation/shared/validation/login_email_validator.dart';
 
 /// ログイン導線の初期画面を構成し、入力欄と CTA を表示するページです。
-class LoginPage extends HookWidget {
+class LoginPage extends HookConsumerWidget {
   const LoginPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = context.appColors;
+    final pageState = ref.watch(loginPageControllerProvider);
     final emailController = useTextEditingController();
+    useListenable(emailController);
+    final canSubmit =
+        emailController.text.trim().isNotEmpty && !pageState.isBusy;
+
+    ref.listen(loginPageControllerProvider, (previous, next) {
+      if (previous?.phase == LoginPagePhase.success ||
+          next.phase != LoginPagePhase.success) {
+        return;
+      }
+      if (!context.mounted) {
+        return;
+      }
+
+      const HomeTabRoute().go(context);
+    });
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -56,45 +74,82 @@ class LoginPage extends HookWidget {
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 420),
-                        child: SizedBox(
-                          height: constraints.maxHeight,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              SizedBox(height: metrics.edgePadding),
-                              const Spacer(),
-                              const _Logo(),
-                              if (metrics.showHero) ...[
-                                SizedBox(height: metrics.logoToHeroSpacing),
-                                _HeroSection(
-                                  artworkSize: metrics.heroSize,
-                                  artworkBorderWidth: metrics.heroBorderWidth,
-                                  badgeSize: metrics.badgeSize,
-                                  badgeRightInset: metrics.badgeRightInset,
-                                  badgeBottomInset: metrics.badgeBottomInset,
-                                ),
-                                SizedBox(height: metrics.heroToHeadingSpacing),
-                              ] else ...[
-                                SizedBox(height: metrics.logoToHeadingSpacing),
-                              ],
-                              _Heading(fontSize: metrics.headingFontSize),
-                              SizedBox(height: metrics.headingToFieldSpacing),
-                              _EmailField(
-                                controller: emailController,
-                                height: metrics.fieldHeight,
+                        child: SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: IntrinsicHeight(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  SizedBox(height: metrics.edgePadding),
+                                  const Spacer(),
+                                  const _Logo(),
+                                  if (metrics.showHero) ...[
+                                    SizedBox(height: metrics.logoToHeroSpacing),
+                                    _HeroSection(
+                                      artworkSize: metrics.heroSize,
+                                      artworkBorderWidth:
+                                          metrics.heroBorderWidth,
+                                      badgeSize: metrics.badgeSize,
+                                      badgeRightInset: metrics.badgeRightInset,
+                                      badgeBottomInset:
+                                          metrics.badgeBottomInset,
+                                    ),
+                                    SizedBox(
+                                      height: metrics.heroToHeadingSpacing,
+                                    ),
+                                  ] else ...[
+                                    SizedBox(
+                                      height: metrics.logoToHeadingSpacing,
+                                    ),
+                                  ],
+                                  _Heading(fontSize: metrics.headingFontSize),
+                                  SizedBox(
+                                    height: metrics.headingToFieldSpacing,
+                                  ),
+                                  _EmailField(
+                                    controller: emailController,
+                                    pageState: pageState,
+                                    height: metrics.fieldHeight,
+                                    onChanged: ref
+                                        .read(
+                                          loginPageControllerProvider.notifier,
+                                        )
+                                        .updateEmail,
+                                    onSubmitted: (_) => _submitLogin(
+                                      ref,
+                                      emailController.text,
+                                    ),
+                                  ),
+                                  if (pageState.hasAuthenticationFailure) ...[
+                                    const SizedBox(height: 16),
+                                    const _LoginFailureMessage(),
+                                  ],
+                                  SizedBox(
+                                    height: metrics.fieldToButtonSpacing,
+                                  ),
+                                  PrimaryButton(
+                                    label: context.t.login.cta,
+                                    height: metrics.buttonHeight,
+                                    enabled: canSubmit,
+                                    isLoading: pageState.isBusy,
+                                    onPressed: () => _submitLogin(
+                                      ref,
+                                      emailController.text,
+                                    ),
+                                  ),
+                                  if (pageState.phase.statusMessage(context)
+                                      case final statusMessage?) ...[
+                                    const SizedBox(height: 14),
+                                    _LoginStatusMessage(message: statusMessage),
+                                  ],
+                                  const Spacer(),
+                                  SizedBox(height: metrics.edgePadding),
+                                ],
                               ),
-                              SizedBox(height: metrics.fieldToButtonSpacing),
-                              PrimaryButton(
-                                label: context.t.common.next,
-                                height: metrics.buttonHeight,
-                                onPressed: () => _handlePrimaryAction(
-                                  context,
-                                  emailController.text,
-                                ),
-                              ),
-                              const Spacer(),
-                              SizedBox(height: metrics.edgePadding),
-                            ],
+                            ),
                           ),
                         ),
                       ),
@@ -110,29 +165,117 @@ class LoginPage extends HookWidget {
   }
 }
 
-Future<void> _handlePrimaryAction(BuildContext context, String rawEmail) async {
-  final validationResult = LoginEmailValidator.validate(rawEmail);
+Future<void> _submitLogin(WidgetRef ref, String email) async {
+  final controller = ref.read(loginPageControllerProvider.notifier);
+  controller.updateEmail(email);
+  await controller.submit();
+}
 
-  if (validationResult != null) {
-    await showAlertDialog<void>(
-      context: context,
-      dialog: AlertDialogSheet.error(
-        title: context.t.login.validationTitle,
-        message: resolveLoginEmailValidationMessage(validationResult),
-        actionLabel: context.t.common.close,
-        onActionPressed: () {
-          Navigator.of(context).pop();
-        },
+class _LoginFailureMessage extends StatelessWidget {
+  const _LoginFailureMessage();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.errorPlateSurface.withValues(alpha: 0.86),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colors.statusDangerForeground.withValues(alpha: 0.16),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.error_outline_rounded,
+              color: colors.statusDangerForeground,
+              size: 22,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                context.t.login.failureMessage,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colors.heading,
+                  fontWeight: FontWeight.w600,
+                  height: 1.45,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
-    return;
+  }
+}
+
+class _LoginStatusMessage extends StatelessWidget {
+  const _LoginStatusMessage({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Text(
+      message,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: colors.heading.withValues(alpha: 0.72),
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+      ),
+    );
+  }
+}
+
+String? _resolveValidationError(LoginPageState pageState) {
+  final validationResult = pageState.validationResult;
+  if (validationResult == null) {
+    return null;
   }
 
-  if (!context.mounted) {
-    return;
-  }
+  return resolveLoginEmailValidationMessage(validationResult);
+}
 
-  const HomeTabRoute().go(context);
+/// メールアドレス入力欄の見た目と入力設定をまとめたフィールドです。
+class _EmailField extends StatelessWidget {
+  const _EmailField({
+    required this.controller,
+    required this.pageState,
+    required this.height,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final LoginPageState pageState;
+  final double height;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppTextField(
+      controller: controller,
+      height: height,
+      hintText: context.t.login.emailHint,
+      prefixIcon: const Icon(Icons.mail_outline_rounded),
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.done,
+      autofillHints: const [AutofillHints.email],
+      enabled: !pageState.isBusy,
+      errorText: _resolveValidationError(pageState),
+      onChanged: onChanged,
+      onSubmitted: pageState.canSubmit ? onSubmitted : null,
+    );
+  }
 }
 
 /// ブランド名を画面上部に表示するロゴテキストです。
@@ -254,27 +397,6 @@ class _Heading extends StatelessWidget {
       style: Theme.of(
         context,
       ).textTheme.headlineLarge?.copyWith(fontSize: fontSize),
-    );
-  }
-}
-
-/// メールアドレス入力欄の見た目と入力設定をまとめたフィールドです。
-class _EmailField extends StatelessWidget {
-  const _EmailField({required this.controller, required this.height});
-
-  final TextEditingController controller;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppTextField(
-      controller: controller,
-      height: height,
-      hintText: context.t.login.emailHint,
-      prefixIcon: const Icon(Icons.mail_outline_rounded),
-      keyboardType: TextInputType.emailAddress,
-      textInputAction: TextInputAction.done,
-      autofillHints: const [AutofillHints.email],
     );
   }
 }

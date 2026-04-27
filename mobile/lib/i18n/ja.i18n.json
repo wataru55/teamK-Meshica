@@ -30,11 +30,28 @@
   "login": {
     "heading": "もう、飯か",
     "emailHint": "メールアドレスを入力",
+    "cta": "ログインする",
+    "failureMessage": "ログインに失敗しました。入力内容を確認して、もう一度お試しください。",
     "validationTitle": "入力内容を確認してください",
     "validation": {
       "emptyEmail": "メールアドレスを入力してください。",
       "invalidFormat": "社員番号@cyberagent.email の形式で入力してください。"
+    },
+    "status": {
+      "starting": "ログインを開始しています",
+      "redirecting": "認証画面を開いています",
+      "completing": "ログイン情報を確認しています",
+      "success": "ログインが完了しました"
     }
+  },
+  "authGate": {
+    "checkingSession": "ログイン状態を確認しています",
+    "refreshing": "ログイン状態を更新しています",
+    "authenticated": "ホームへ移動しています",
+    "unauthenticated": "ログイン画面へ移動しています",
+    "failureTitle": "ログイン状態を確認できませんでした",
+    "failureMessage": "ネットワーク接続を確認して、もう一度お試しください。",
+    "loginAgain": "再ログインする"
   },
   "home": {
     "heroTitle": "素敵なランチの出会いを",

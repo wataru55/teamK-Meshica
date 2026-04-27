@@ -48,19 +48,31 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
   late final Translations _root = this; // ignore: unused_field
 
-  Translations $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) =>
-      Translations(meta: meta ?? this.$meta);
+  Translations $copyWith({
+    TranslationMetadata<AppLocale, Translations>? meta,
+  }) => Translations(meta: meta ?? this.$meta);
 
   // Translations
   late final TranslationsCommonJa common = TranslationsCommonJa.internal(_root);
   late final TranslationsTabsJa tabs = TranslationsTabsJa.internal(_root);
   late final TranslationsLoginJa login = TranslationsLoginJa.internal(_root);
+  late final TranslationsAuthGateJa authGate = TranslationsAuthGateJa.internal(
+    _root,
+  );
   late final TranslationsHomeJa home = TranslationsHomeJa.internal(_root);
-  late final TranslationsMatchmakingJa matchmaking = TranslationsMatchmakingJa.internal(_root);
-  late final TranslationsProfileJa profile = TranslationsProfileJa.internal(_root);
-  late final TranslationsHistoryJa history = TranslationsHistoryJa.internal(_root);
-  late final TranslationsProfileEditJa profileEdit = TranslationsProfileEditJa.internal(_root);
-  late final TranslationsPreviewJa preview = TranslationsPreviewJa.internal(_root);
+  late final TranslationsMatchmakingJa matchmaking =
+      TranslationsMatchmakingJa.internal(_root);
+  late final TranslationsProfileJa profile = TranslationsProfileJa.internal(
+    _root,
+  );
+  late final TranslationsHistoryJa history = TranslationsHistoryJa.internal(
+    _root,
+  );
+  late final TranslationsProfileEditJa profileEdit =
+      TranslationsProfileEditJa.internal(_root);
+  late final TranslationsPreviewJa preview = TranslationsPreviewJa.internal(
+    _root,
+  );
 }
 
 // Path: common
@@ -140,12 +152,51 @@ class TranslationsLoginJa {
   /// ja: 'メールアドレスを入力'
   String get emailHint => 'メールアドレスを入力';
 
+  /// ja: 'ログインする'
+  String get cta => 'ログインする';
+
+  /// ja: 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。'
+  String get failureMessage => 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。';
+
   /// ja: '入力内容を確認してください'
   String get validationTitle => '入力内容を確認してください';
 
-  late final TranslationsLoginValidationJa validation = TranslationsLoginValidationJa.internal(
-    _root,
-  );
+  late final TranslationsLoginValidationJa validation =
+      TranslationsLoginValidationJa.internal(
+        _root,
+      );
+  late final TranslationsLoginStatusJa status =
+      TranslationsLoginStatusJa.internal(_root);
+}
+
+// Path: authGate
+class TranslationsAuthGateJa {
+  TranslationsAuthGateJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'ログイン状態を確認しています'
+  String get checkingSession => 'ログイン状態を確認しています';
+
+  /// ja: 'ログイン状態を更新しています'
+  String get refreshing => 'ログイン状態を更新しています';
+
+  /// ja: 'ホームへ移動しています'
+  String get authenticated => 'ホームへ移動しています';
+
+  /// ja: 'ログイン画面へ移動しています'
+  String get unauthenticated => 'ログイン画面へ移動しています';
+
+  /// ja: 'ログイン状態を確認できませんでした'
+  String get failureTitle => 'ログイン状態を確認できませんでした';
+
+  /// ja: 'ネットワーク接続を確認して、もう一度お試しください。'
+  String get failureMessage => 'ネットワーク接続を確認して、もう一度お試しください。';
+
+  /// ja: '再ログインする'
+  String get loginAgain => '再ログインする';
 }
 
 // Path: home
@@ -177,8 +228,11 @@ class TranslationsHomeJa {
   /// ja: '待機画面へ移動しています'
   String get redirecting => '待機画面へ移動しています';
 
-  late final TranslationsHomeBuddyJa buddy = TranslationsHomeBuddyJa.internal(_root);
-  late final TranslationsHomeMatchStartJa matchStart = TranslationsHomeMatchStartJa.internal(_root);
+  late final TranslationsHomeBuddyJa buddy = TranslationsHomeBuddyJa.internal(
+    _root,
+  );
+  late final TranslationsHomeMatchStartJa matchStart =
+      TranslationsHomeMatchStartJa.internal(_root);
 }
 
 // Path: matchmaking
@@ -194,9 +248,10 @@ class TranslationsMatchmakingJa {
 
   late final TranslationsMatchmakingSearchingJa searching =
       TranslationsMatchmakingSearchingJa.internal(_root);
-  late final TranslationsMatchmakingMatchedJa matched = TranslationsMatchmakingMatchedJa.internal(
-    _root,
-  );
+  late final TranslationsMatchmakingMatchedJa matched =
+      TranslationsMatchmakingMatchedJa.internal(
+        _root,
+      );
 }
 
 // Path: profile
@@ -245,7 +300,8 @@ class TranslationsHistoryJa {
   /// ja: '昨日'
   String get yesterday => '昨日';
 
-  late final TranslationsHistoryFiltersJa filters = TranslationsHistoryFiltersJa.internal(_root);
+  late final TranslationsHistoryFiltersJa filters =
+      TranslationsHistoryFiltersJa.internal(_root);
 }
 
 // Path: profileEdit
@@ -270,9 +326,10 @@ class TranslationsProfileEditJa {
 
   late final TranslationsProfileEditSectionsJa sections =
       TranslationsProfileEditSectionsJa.internal(_root);
-  late final TranslationsProfileEditFieldsJa fields = TranslationsProfileEditFieldsJa.internal(
-    _root,
-  );
+  late final TranslationsProfileEditFieldsJa fields =
+      TranslationsProfileEditFieldsJa.internal(
+        _root,
+      );
 }
 
 // Path: preview
@@ -344,6 +401,27 @@ class TranslationsLoginValidationJa {
 
   /// ja: '社員番号@cyberagent.email の形式で入力してください。'
   String get invalidFormat => '社員番号@cyberagent.email の形式で入力してください。';
+}
+
+// Path: login.status
+class TranslationsLoginStatusJa {
+  TranslationsLoginStatusJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'ログインを開始しています'
+  String get starting => 'ログインを開始しています';
+
+  /// ja: '認証画面を開いています'
+  String get redirecting => '認証画面を開いています';
+
+  /// ja: 'ログイン情報を確認しています'
+  String get completing => 'ログイン情報を確認しています';
+
+  /// ja: 'ログインが完了しました'
+  String get success => 'ログインが完了しました';
 }
 
 // Path: home.buddy
@@ -424,7 +502,8 @@ class TranslationsProfileMissingCurrentUserJa {
   String get title => 'プロフィールを表示できません';
 
   /// ja: 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。'
-  String get description => 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。';
+  String get description =>
+      'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。';
 }
 
 // Path: history.filters
@@ -609,9 +688,22 @@ extension on Translations {
       'tabs.profile' => 'プロフィール',
       'login.heading' => 'もう、飯か',
       'login.emailHint' => 'メールアドレスを入力',
+      'login.cta' => 'ログインする',
+      'login.failureMessage' => 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。',
       'login.validationTitle' => '入力内容を確認してください',
       'login.validation.emptyEmail' => 'メールアドレスを入力してください。',
       'login.validation.invalidFormat' => '社員番号@cyberagent.email の形式で入力してください。',
+      'login.status.starting' => 'ログインを開始しています',
+      'login.status.redirecting' => '認証画面を開いています',
+      'login.status.completing' => 'ログイン情報を確認しています',
+      'login.status.success' => 'ログインが完了しました',
+      'authGate.checkingSession' => 'ログイン状態を確認しています',
+      'authGate.refreshing' => 'ログイン状態を更新しています',
+      'authGate.authenticated' => 'ホームへ移動しています',
+      'authGate.unauthenticated' => 'ログイン画面へ移動しています',
+      'authGate.failureTitle' => 'ログイン状態を確認できませんでした',
+      'authGate.failureMessage' => 'ネットワーク接続を確認して、もう一度お試しください。',
+      'authGate.loginAgain' => '再ログインする',
       'home.heroTitle' => '素敵なランチの出会いを',
       'home.waitingCount' => ({required Object count}) => '現在 ${count} 名が待機中',
       'home.loadingCount' => '待機人数を確認中',
@@ -662,10 +754,13 @@ extension on Translations {
       'preview.appTextField.emailHint' => 'メールアドレスを入力',
       'preview.appTextField.emailHelper' => '社用メールアドレスを入力してください',
       'preview.loadingOverlay.headline' => '今日のランチ候補を探しています',
-      'preview.loadingOverlay.description' => '通信中は操作を止めて、結果が揃うまでそのまま待てる状態を想定しています。',
+      'preview.loadingOverlay.description' =>
+        '通信中は操作を止めて、結果が揃うまでそのまま待てる状態を想定しています。',
       'preview.primaryButton.continueLabel' => '続ける',
-      'preview.profileImageIcon.largeDescription' => 'Figma で選択した画像アイコンを共通コンポーネント化した状態です。',
-      'preview.profileImageIcon.smallDescription' => '一覧やカード内でも使いやすいように小さいサイズでも確認できます。',
+      'preview.profileImageIcon.largeDescription' =>
+        'Figma で選択した画像アイコンを共通コンポーネント化した状態です。',
+      'preview.profileImageIcon.smallDescription' =>
+        '一覧やカード内でも使いやすいように小さいサイズでも確認できます。',
       _ => null,
     };
   }

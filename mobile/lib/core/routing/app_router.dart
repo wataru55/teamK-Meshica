@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:meshica_mobile_app/core/routing/app_route_paths.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/presentation/components/main_tab_scaffold.dart';
+import 'package:meshica_mobile_app/presentation/pages/auth_gate/ui/auth_gate_page.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/page/chat_page.dart';
 import 'package:meshica_mobile_app/presentation/pages/history/ui/history_page.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/ui/home_page.dart';
@@ -20,5 +21,5 @@ part 'app_router_top_level_routes.dart';
 // 実際のRoute定義は階層と役割ごとのpartファイルに分割して可読性を保つ。
 final GoRouter appRouter = GoRouter(
   routes: $appRoutes,
-  initialLocation: AppRoutePaths.login,
+  initialLocation: AppRoutePaths.authGate,
 );

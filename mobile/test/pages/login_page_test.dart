@@ -29,11 +29,15 @@ void main() {
       find.byType(TextField).first,
       'test@cyberagent.email',
     );
-    await tester.tap(find.text(t.common.next));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text(t.login.cta));
+    await tester.pump();
+    for (var i = 0; i < 4; i += 1) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byType(BottomNavigationBar), findsOneWidget);
-    expect(find.text(t.home.heroTitle), findsOneWidget);
+    expect(find.text(t.tabs.home), findsOneWidget);
   });
 }

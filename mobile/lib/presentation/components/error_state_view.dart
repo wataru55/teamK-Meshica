@@ -16,6 +16,9 @@ class ErrorStateView extends StatelessWidget {
     required this.onPressed,
     this.titleOverride,
     this.contentOverride,
+    this.secondaryLabel,
+    this.secondaryIcon,
+    this.onSecondaryPressed,
     super.key,
   });
 
@@ -23,6 +26,9 @@ class ErrorStateView extends StatelessWidget {
   final AsyncCallback onPressed;
   final String? titleOverride;
   final String? contentOverride;
+  final String? secondaryLabel;
+  final IconData? secondaryIcon;
+  final AsyncCallback? onSecondaryPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +101,17 @@ class ErrorStateView extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (secondaryLabel != null &&
+                            onSecondaryPressed != null) ...[
+                          const SizedBox(height: 12),
+                          Align(
+                            child: TextButton.icon(
+                              onPressed: onSecondaryPressed,
+                              icon: Icon(secondaryIcon),
+                              label: Text(secondaryLabel!),
+                            ),
+                          ),
+                        ],
                         SizedBox(height: isCompactHeight ? 12 : 18),
                       ],
                     );

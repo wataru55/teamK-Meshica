@@ -8,6 +8,7 @@ class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     required this.label,
     required this.onPressed,
+    this.enabled = true,
     this.isLoading = false,
     this.height = 64,
     super.key,
@@ -17,6 +18,7 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     required IconData this.icon,
     required this.onPressed,
+    this.enabled = true,
     this.isLoading = false,
     this.height = 64,
     super.key,
@@ -25,6 +27,7 @@ class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
   final IconData? icon;
+  final bool enabled;
   final bool isLoading;
   final double height;
 
@@ -34,7 +37,7 @@ class PrimaryButton extends StatelessWidget {
       height: height,
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
+        onPressed: isLoading || !enabled ? null : onPressed,
         style: ElevatedButton.styleFrom(
           minimumSize: Size(double.infinity, height),
           maximumSize: Size(double.infinity, height),
