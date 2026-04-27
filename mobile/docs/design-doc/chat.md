@@ -36,7 +36,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
 
 - `ChatPage` 表示時の `ListPartyMessages` 実行
 - `ChatPage` 表示時の `ListPartyParticipants` 実行
-- `ChatPage` 表示時の `SubscribePartyMessages` 開始
+- `ChatPage` 表示時の `SubscribeMyMessageEvents` 開始
 - マッチング画面からチャット画面へ遷移する導線
 - 会話履歴の loading / success / empty / error 状態
 - 参加メンバー情報の表示
@@ -49,7 +49,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
 
 - `ChatPage`
   - route から受け取る `partyId` を、チャット対象の `party_id` として扱う
-  - 画面 Appear 時に `listPartyMessages`、`listPartyParticipants`、`subscribePartyMessages` を発火する
+  - 画面 Appear 時に `listPartyMessages`、`listPartyParticipants`、`subscribeMyMessageEvents` を発火する
   - `ListPartyMessagesResponse.messages` を会話一覧として表示する
   - `ListPartyParticipantsResponse.users` を参加メンバー情報として表示する
   - `Message.sender_id` とログイン中ユーザー ID の比較で、自分が送信したメッセージかどうかを判定する
@@ -62,10 +62,10 @@ mobile 観点でチャット画面を定義するドキュメントです。
 
 1. ユーザーが履歴画面やマッチ結果画面からチャット画面を開く
 2. マッチング画面から遷移する場合は、グループチャットへボタン押下時に `party_id` を route 引数としてチャット画面へ渡す
-3. `ChatPage` の Appear を契機に、対象 `party_id` に対して `InteractionServiceClient.listPartyMessages(...)`、`InteractionServiceClient.listPartyParticipants(...)`、`InteractionServiceClient.subscribePartyMessages(...)` を開始する
+3. `ChatPage` の Appear を契機に、対象 `party_id` に対して `InteractionServiceClient.listPartyMessages(...)` と `InteractionServiceClient.listPartyParticipants(...)` を開始し、あわせて `InteractionServiceClient.subscribeMyMessageEvents(...)` を開始する
 4. 初回データ取得中はチャット画面の loading 状態を表示する
 5. 取得成功時は参加メンバーのプロフィールアイコンと会話履歴を表示する
-6. `subscribePartyMessages` で新規 `PartyMessageEvent.message` を受信したら、会話一覧へ反映する
+6. `subscribeMyMessageEvents` で新規 `PartyMessageEvent.message` を受信したら、現在表示中の `partyId` に一致するものだけ会話一覧へ反映する
 7. ユーザーがメッセージを入力して送信ボタンを押す
 8. `SendPartyMessageRequest(party_id, content)` を使って `sendPartyMessage` を実行する
 9. 送信成功時は入力欄を空にし、チャット継続状態へ戻る
@@ -80,14 +80,14 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - `loading`
   - 初回表示で会話履歴と参加メンバー情報を取得中であることが分かる状態を表示する
   - 会話一覧や参加メンバー一覧はまだ描画しない
-  - `subscribePartyMessages` も同じ初期化フローの中で開始する
+  - `subscribeMyMessageEvents` も同じ初期化フローの中で開始する
 - `success`
   - backend から返る `ListPartyMessagesResponse.messages` は最新メッセージ順だが、mobile では時系列順に並べ替えて描画する
   - 各メッセージは `Message.sender_id` によって自分送信 / 他ユーザー送信を描き分ける
   - 参加メンバー一覧は `ListPartyParticipantsResponse.users` をそのまま表示対象にする
   - 参加メンバーのプロフィールアイコンは `User.avatar_url` を契約上の参照先として扱う
   - ただし MVP では `avatar_url` の実データは返らない前提とし、`listPartyParticipants` を発火したうえで stub avatar を表示する
-  - `subscribePartyMessages` で受信した `PartyMessageEvent.message` は既存一覧の末尾へ追記する
+  - `subscribeMyMessageEvents` で受信した `PartyMessageEvent.message` は、現在表示中の `partyId` に一致する場合だけ既存一覧の末尾へ追記する
   - 一覧先頭までスクロールした場合は、現在最古の `message.id` を `before_message_id` に入れて過去メッセージを追加取得する
   - 追加取得したメッセージは既存一覧の先頭へ追記する
   - stream 切断時も既存の会話履歴と参加メンバー表示は維持し、チャット画面全体は `success` のまま扱う
@@ -98,7 +98,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - 送信操作は可能とする
 - `error`
   - `listPartyMessages` または `listPartyParticipants` の初回取得に失敗した場合は、チャット本文の代わりに error 表示を出す
-  - 再試行 CTA から `listPartyMessages`、`listPartyParticipants`、`subscribePartyMessages` をまとめて再実行できるようにする
+  - 再試行 CTA から `listPartyMessages`、`listPartyParticipants`、`subscribeMyMessageEvents` をまとめて再実行できるようにする
 - `sending`
   - `sendPartyMessage` 実行中は送信ボタンの二重押下を防ぐ
   - 入力中テキストは保持する
@@ -128,12 +128,12 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - `InteractionService.SendPartyMessage(SendPartyMessageRequest)`
   - `InteractionService.ListPartyMessages(ListPartyMessagesRequest)`
   - `InteractionService.ListPartyParticipants(ListPartyParticipantsRequest)`
-  - `InteractionService.SubscribePartyMessages(SubscribePartyMessagesRequest)`
+  - `InteractionService.SubscribeMyMessageEvents(SubscribeMyMessageEventsRequest)`
 - 生成 client 上の呼び出し
   - `InteractionServiceClient.sendPartyMessage(SendPartyMessageRequest input)`
   - `InteractionServiceClient.listPartyMessages(ListPartyMessagesRequest input)`
   - `InteractionServiceClient.listPartyParticipants(ListPartyParticipantsRequest input)`
-  - `InteractionServiceClient.subscribePartyMessages(SubscribePartyMessagesRequest input)`
+  - `InteractionServiceClient.subscribeMyMessageEvents(SubscribeMyMessageEventsRequest input)`
 - 必要な request / response
   - `SendPartyMessageRequest.party_id`
   - `SendPartyMessageRequest.content`
@@ -158,8 +158,8 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - mobile 側の扱い
   - route から受け取る `partyId` は RPC request の `party_id` としてそのまま使う
   - マッチング画面からの遷移時は、route へ渡す `partyId` をチャット画面側で `party_id` として扱う
-  - `listPartyMessages`、`listPartyParticipants`、`subscribePartyMessages` の初期化は `ChatPage` 表示後に開始する
-  - `subscribePartyMessages` の開始は画面遷移をブロックしない
+  - `listPartyMessages`、`listPartyParticipants`、`subscribeMyMessageEvents` の初期化は `ChatPage` 表示後に開始する
+  - `subscribeMyMessageEvents` の開始は画面遷移をブロックしない
   - 初回 `ListPartyMessagesRequest.limit` は `50` とする
   - 初回 `ListPartyMessagesRequest.before_message_id` は未指定とする
   - 過去メッセージの追加取得時も `ListPartyMessagesRequest.limit` は `50` とする
@@ -170,7 +170,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - `listPartyParticipants` は MVP でも発火する
   - `User.avatar_url` は将来の実データ受け取り用の契約として扱う
   - MVP では `avatar_url` の実データは返らない前提のため、プロフィールアイコン表示は stub avatar を使う
-  - stream で受信した `PartyMessageEvent.message` も会話一覧の描画対象に含める
+  - `subscribeMyMessageEvents` は `party_id` を受け取らないため、stream で受信した `PartyMessageEvent.message` は mobile 側で現在表示中の `partyId` に絞り込んで会話一覧の描画対象に含める
 
 ## 11. 実装方針
 
@@ -181,7 +181,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - 会話履歴の取得
   - 参加者情報の取得
   - 新着メッセージ購読の開始
-- UseCase は `listPartyMessages` と `listPartyParticipants` の成功待ちを束ねつつ、`subscribePartyMessages` の開始そのものは画面遷移や初回描画完了の条件にしない
+- UseCase は `listPartyMessages` と `listPartyParticipants` の成功待ちを束ねつつ、`subscribeMyMessageEvents` の開始そのものは画面遷移や初回描画完了の条件にしない
 - Repository は Connect / Protobuf の生成型を DomainModel へ変換し、Presentation には API 契約モデルを直接持ち込まない
 - Repository は unary RPC と stream の I/O 詳細を吸収し、Controller / UseCase からは `partyId` を受け取って chat 用の model / event を返す境界に寄せる
 - 会話メッセージ表示用モデルには少なくとも次の情報を持たせる
@@ -189,8 +189,8 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - `partyId`
   - `senderId`
   - `content`
-  - `createdAt`
-  - `updatedAt`
+  - `sentAt`
+  - `lastUpdatedAt`
   - `isMine`
 - 画面 state は「会話履歴」「参加メンバー」「送信中状態」「追加取得中状態」「購読状態」を別々の一時変数として散らさず、1 つの `ChatPageState` に集約して描画判断できる形を優先する
 - 参加メンバー情報は `user.id` を key に引ける形へ変換し、`sender_id` から送信者情報を参照できるようにする
@@ -198,34 +198,35 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - 初回描画に必要な会話履歴と参加者情報は別々に取得しても、UI state では 1 つのチャット画面状態として統合して扱う
 - 初期化完了判定は「会話履歴と参加者情報の取得結果がそろった時点」で行い、stream の購読開始可否とは切り分ける
 - `ListPartyMessages` のレスポンス順は backend の最新メッセージ順を前提とし、Repository / UseCase で UI 表示用の時系列順へ正規化する
+- `Message.created_at_unix_ms` は mobile domain では `sentAt`、`Message.updated_at_unix_ms` は `lastUpdatedAt` として正規化する
 - 過去メッセージの追加取得は、一覧先頭到達を契機に 1 回ずつ発火させ、追加取得中の重複リクエストを防ぐ
 - 追加取得時は現在保持している一覧から最古メッセージを特定し、その `messageId` を `before_message_id` に変換して Repository へ渡す
 - stream で受信した新着メッセージは既存一覧の末尾へ反映し、追加取得で取得した過去メッセージは既存一覧の先頭へ反映する
 - `sendPartyMessage` 成功レスポンスの `message` は会話一覧へ即時反映する
-- `subscribePartyMessages` で受信した `message` は `messageId` を使って既存一覧と重複排除したうえで反映する
-- `sendPartyMessage` の成功レスポンスと `subscribePartyMessages` の受信イベントが同一 `messageId` を持つ場合、会話一覧には 1 件だけ保持する
+- `subscribeMyMessageEvents` で受信した `message` は、現在表示中の `partyId` に一致するものだけ `messageId` を使って既存一覧と重複排除したうえで反映する
+- `sendPartyMessage` の成功レスポンスと `subscribeMyMessageEvents` の受信イベントが同一 `messageId` を持つ場合、会話一覧には 1 件だけ保持する
 - stream 切断時も既存 state は破棄せず、自動再接続を試みる
 - 再接続成功後は必要に応じて最新メッセージを再取得し、stream 切断中の取りこぼしを補完する
-- 初回取得失敗時の retry は `listPartyMessages`、`listPartyParticipants`、`subscribePartyMessages` を個別に UI から叩き直すのではなく、初期化 UseCase を再実行する形に寄せる
+- 初回取得失敗時の retry は `listPartyMessages`、`listPartyParticipants`、`subscribeMyMessageEvents` を個別に UI から叩き直すのではなく、初期化 UseCase を再実行する形に寄せる
 - `sendPartyMessage` 成功後に入力欄を clear する
 - 過去メッセージの追加取得は、現在最古の `message.id` を `before_message_id` に渡して実行する
 - 追加取得結果は既存メッセージ一覧の先頭へマージする
 
 ## 12. テスト観点
 
-- `ChatPage` 表示時に `listPartyMessages`、`listPartyParticipants`、`subscribePartyMessages` がそれぞれ 1 回だけ呼ばれる
+- `ChatPage` 表示時に `listPartyMessages`、`listPartyParticipants`、`subscribeMyMessageEvents` がそれぞれ 1 回だけ呼ばれる
 - マッチング画面のグループチャットへボタン押下時に `party_id` を使ったチャット遷移が発火する
-- マッチング画面のグループチャットへボタン押下時点では `listPartyMessages`、`listPartyParticipants`、`subscribePartyMessages` が発火しない
-- 3 つの request が同じ `party_id` を使っている
+- マッチング画面のグループチャットへボタン押下時点では `listPartyMessages`、`listPartyParticipants`、`subscribeMyMessageEvents` が発火しない
+- `listPartyMessages` と `listPartyParticipants` は同じ `party_id` を使い、`subscribeMyMessageEvents` は request body なしで呼ばれる
 - 初回 `listPartyMessages` が `limit = 50` で呼ばれる
 - 初回 `listPartyMessages` は `before_message_id` 未指定で呼ばれる
 - `loading` 中は会話履歴の代わりにローディング表示が出る
 - `success` 時に `ListPartyMessagesResponse.messages` を時系列順へ正規化した本文が描画される
 - `Message.sender_id` に応じて自分メッセージと他ユーザーメッセージの UI が切り替わる
 - `listPartyParticipants` が発火し、MVP では参加メンバーアイコンに stub avatar が使われる
-- `subscribePartyMessages` で受信した `PartyMessageEvent.message` が会話一覧へ反映される
+- `subscribeMyMessageEvents` で受信した `PartyMessageEvent.message` のうち、現在表示中の `partyId` に一致するものが会話一覧へ反映される
 - `sendPartyMessage` 成功レスポンスの `message` が会話一覧へ即時反映される
-- `sendPartyMessage` の成功レスポンスと `subscribePartyMessages` の受信イベントが同一 `messageId` を持つ場合でも、会話一覧には 1 件だけ表示される
+- `sendPartyMessage` の成功レスポンスと `subscribeMyMessageEvents` の受信イベントが同一 `messageId` を持つ場合でも、会話一覧には 1 件だけ表示される
 - stream 切断時も既存の会話履歴表示が維持される
 - stream 再接続中に画面上部のインライン表示が出る
 - 再接続成功後に必要な最新メッセージ再取得が発火する
@@ -264,7 +265,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
 
 やってほしいこと:
 1. ChatPage の仕様を本ドキュメントに合わせる
-2. ListPartyMessages / ListPartyParticipants / SubscribePartyMessages を使って初期表示とリアルタイム更新を実装する
+2. ListPartyMessages / ListPartyParticipants / SubscribeMyMessageEvents を使って初期表示とリアルタイム更新を実装する
 3. Message.sender_id と参加者情報を使って会話表示を組み立てる
 4. 送信ボタンから SendPartyMessage を配線する
 5. backend 依存や未確定事項を prompt ではなく docs に残す
