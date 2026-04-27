@@ -1,6 +1,7 @@
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/app_config.dart';
 import 'package:meshica_mobile_app/data/repository_impl/auth_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/chat_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_session_repository_impl.dart';
@@ -17,6 +18,11 @@ Future<List<Override>> createProdOverrides() async {
 
   return [
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+    chatRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(chatApiServiceProvider);
+
+      return ChatRepositoryImpl(apiService);
+    }),
     connectAuthTokenResolverProvider.overrideWith((ref) {
       final resolver = ref.watch(authAccessTokenResolverProvider);
 
