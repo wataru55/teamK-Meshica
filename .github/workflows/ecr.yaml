@@ -58,6 +58,12 @@ jobs:
           short_commit_id="$(git rev-parse --short HEAD)"
           ref="$(echo "${{ inputs.build_target }}" | sed -e 's/\//-/g')"
           echo "image-tag=${ref}-${short_commit_id}" >> "$GITHUB_OUTPUT"
+          echo "short-sha=${short_commit_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Compute Sentry release name
+        id: sentry-release
+        run: |
+          echo "name=match-maker@${{ steps.get-image-tag.outputs.short-sha }}" >> "$GITHUB_OUTPUT"
 
       - name: Assume role
         uses: aws-actions/configure-aws-credentials@v4
@@ -76,6 +82,8 @@ jobs:
           file: ./deploy/python/Dockerfile
           push: false
           load: true
+          build-args: |
+            SENTRY_RELEASE=${{ steps.sentry-release.outputs.name }}
           tags: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}
 
       - name: Run Dockle security scan
@@ -107,6 +115,7 @@ jobs:
         run: |
           sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:latest|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
+              -e "s|SENTRY_ENVIRONMENT_VALUE|${{ inputs.environment }}|g" \
               .github/task-definitions/python-task-def.json > python-task-def-final.json
           cat python-task-def-final.json
 
@@ -132,6 +141,26 @@ jobs:
           aws ecs wait services-stable \
             --cluster meshica-${{ inputs.environment }}-cluster \
             --services meshica-python-${{ inputs.environment }}-service
+
+      # Register the Sentry release after the new ECS task is stable so that
+      # Suspect Commits / Regression / Release Health line up with what is
+      # actually serving traffic. Requires the following GitHub Secrets:
+      #   SENTRY_ORG, SENTRY_PROJECT, SENTRY_AUTH_TOKEN
+      # continue-on-error keeps the deploy green even if the secrets are not
+      # configured yet (initial rollout) — image is already live, so failing
+      # the workflow here would be misleading.
+      - name: Register Sentry release (match-maker)
+        continue-on-error: true
+        uses: getsentry/action-release@v3
+        env:
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        with:
+          version: ${{ steps.sentry-release.outputs.name }}
+          environment: ${{ inputs.environment }}
+          set_commits: auto
+          finalize: true
 
   go-image:
     name: Build And Push Go Image

@@ -21,6 +21,17 @@
           "appProtocol": "grpc"
         }
       ],
+      "environment": [
+        { "name": "SENTRY_ENVIRONMENT", "value": "SENTRY_ENVIRONMENT_VALUE" },
+        { "name": "SENTRY_TRACES_SAMPLE_RATE", "value": "0.0" },
+        { "name": "SENTRY_PROFILES_SAMPLE_RATE", "value": "0.0" }
+      ],
+      "secrets": [
+        {
+          "name": "SENTRY_DSN",
+          "valueFrom": "arn:aws:secretsmanager:ap-northeast-1:ACCOUNT_ID:secret:meshica-SENTRY_ENVIRONMENT_VALUE-sentry-dsn"
+        }
+      ],
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {

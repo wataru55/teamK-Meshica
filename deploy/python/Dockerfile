@@ -45,11 +45,16 @@ WORKDIR /app
 COPY --from=builder /build/.venv /app/.venv
 COPY --from=builder /build/src /app/src
 
+# Build-time release identifier consumed by sentry_observer at startup.
+# CD は `match-maker@<git short sha>` を渡す。ローカル build の既定値は "unknown"。
+ARG SENTRY_RELEASE=unknown
+
 # Set environment variables
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONPATH="/app/src:/app/src/generated" \
     PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    SENTRY_RELEASE=${SENTRY_RELEASE}
 
 # Change ownership to non-root user
 RUN chown -R appuser:appuser /app
