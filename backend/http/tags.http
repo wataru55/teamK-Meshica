@@ -1,0 +1,54 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+@user1Id = 33333333-3333-3333-3333-333333333331
+
+// signed with:
+// BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
+// BEARER_TOKEN_ISSUER=meshica-backend
+// BEARER_TOKEN_AUDIENCE=meshica-mobile
+// sub={{user1Id}}
+@user1BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333331
+
+### ListTags Local all categories
+POST {{baseUrl}}/public.community.v1.TagService/ListTags
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{}
+
+### ListTags Local food only
+POST {{baseUrl}}/public.community.v1.TagService/ListTags
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "category": "TAG_CATEGORY_FOOD"
+}
+
+### ListTags Local topic only
+POST {{baseUrl}}/public.community.v1.TagService/ListTags
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "category": "TAG_CATEGORY_TOPIC"
+}
+
+### ListTags Local without auth header (expect Unauthenticated)
+POST {{baseUrl}}/public.community.v1.TagService/ListTags
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+
+{}
+
+### ListTags Dev all categories
+POST {{devBaseUrl}}/public.community.v1.TagService/ListTags
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{}

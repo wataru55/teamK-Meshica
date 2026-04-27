@@ -71,6 +71,13 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	userPath, userConnectHandler := communityv1connect.NewUserServiceHandler(userHandler)
 	e.Any(userPath+"*", echo.WrapHandler(userConnectHandler))
 
+	// Tag Service
+	var tagRepository communityrepository.TagRepository = communityinfra.NewPostgresTagRepository(db)
+	listTagsUseCase := usecase.NewListTagsUseCase(tagRepository)
+	tagHandler := handler.NewTagHandler(listTagsUseCase, loginUserIDResolver)
+	tagPath, tagConnectHandler := communityv1connect.NewTagServiceHandler(tagHandler)
+	e.Any(tagPath+"*", echo.WrapHandler(tagConnectHandler))
+
 	// Matchmaking Service
 	matchmakingRepository := matchmakinginfra.NewPostgresMatchmakingRepository(db)
 	getMyMatchmakingStatusUseCase := usecase.NewGetMyMatchmakingStatusUseCase(matchmakingRepository)
