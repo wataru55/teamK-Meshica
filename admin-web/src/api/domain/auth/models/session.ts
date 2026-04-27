@@ -5,6 +5,8 @@ const TRANSACTION_MAX_AGE_SECONDS = 5 * 60;
 
 const adminAuthIdentitySchema = z
   .object({
+    email: z.string().trim().email(),
+    name: z.string().trim().min(1),
     userId: z.string().min(1),
   })
   .strict();
@@ -13,7 +15,7 @@ export const serverAdminAuthSessionSchema = z
   .object({
     accessToken: z.string().min(1),
     expiresAt: z.number().int().positive(),
-    identity: adminAuthIdentitySchema.optional(),
+    identity: adminAuthIdentitySchema,
   })
   .strict();
 
@@ -70,7 +72,7 @@ export function getTransactionCookieMaxAge(): number {
 
 export function toClientAdminAuthSession(session: ServerAdminAuthSession): {
   expiresAt: number;
-  identity?: { userId: string };
+  identity: { email: string; name: string; userId: string };
 } {
   return {
     expiresAt: session.expiresAt,

@@ -14,6 +14,10 @@ export const usersListItemSchema = z.object({
 
 export const userSearchInputSchema = z.discriminatedUnion("searchBy", [
   z.object({
+    query: nonEmptyTextSchema,
+    searchBy: z.literal("userId"),
+  }),
+  z.object({
     query: z
       .string()
       .trim()
