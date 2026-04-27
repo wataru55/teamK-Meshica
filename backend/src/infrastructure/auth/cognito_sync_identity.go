@@ -51,26 +51,26 @@ type cognitoUserInfo struct {
 }
 
 type CognitoSyncIdentityVerifier struct {
-	httpClient            *http.Client
-	authorizationEndpoint string
-	clientID              string
+	httpClient *http.Client
+	userPoolID string
+	clientID   string
 }
 
-func NewCognitoSyncIdentityVerifier(httpClient *http.Client, authorizationEndpoint, clientID string) *CognitoSyncIdentityVerifier {
+func NewCognitoSyncIdentityVerifier(httpClient *http.Client, userPoolID, clientID string) *CognitoSyncIdentityVerifier {
 	if httpClient == nil {
 		httpClient = http.DefaultClient
 	}
 	return &CognitoSyncIdentityVerifier{
-		httpClient:            httpClient,
-		authorizationEndpoint: strings.TrimSpace(authorizationEndpoint),
-		clientID:              strings.TrimSpace(clientID),
+		httpClient: httpClient,
+		userPoolID: strings.TrimSpace(userPoolID),
+		clientID:   strings.TrimSpace(clientID),
 	}
 }
 
 func NewCognitoSyncIdentityVerifierFromEnv() *CognitoSyncIdentityVerifier {
 	return NewCognitoSyncIdentityVerifier(
 		http.DefaultClient,
-		os.Getenv("AUTH_START_LOGIN_COGNITO_AUTHORIZATION_ENDPOINT"),
+		os.Getenv("AUTH_SYNC_IDENTITY_COGNITO_USER_POOL_ID"),
 		os.Getenv("AUTH_START_LOGIN_COGNITO_CLIENT_ID"),
 	)
 }
@@ -109,7 +109,7 @@ func (v *CognitoSyncIdentityVerifier) VerifyAndFetchProfile(ctx context.Context,
 }
 
 func (v *CognitoSyncIdentityVerifier) loadOIDCConfiguration(ctx context.Context) (*cognitoOIDCConfiguration, error) {
-	discoveryURL, err := deriveOIDCConfigurationURL(v.authorizationEndpoint)
+	discoveryURL, err := deriveOIDCConfigurationURL(v.userPoolID)
 	if err != nil {
 		return nil, err
 	}
@@ -257,13 +257,17 @@ func (s *cognitoJWKSet) publicKey(kid string) (*rsa.PublicKey, error) {
 	return nil, errors.New("jwk key not found")
 }
 
-func deriveOIDCConfigurationURL(authorizationEndpoint string) (string, error) {
-	parsedURL, err := url.Parse(strings.TrimSpace(authorizationEndpoint))
-	if err != nil {
-		return "", err
+func deriveOIDCConfigurationURL(userPoolID string) (string, error) {
+	normalizedUserPoolID := strings.TrimSpace(userPoolID)
+	region, _, found := strings.Cut(normalizedUserPoolID, "_")
+	if !found || region == "" || normalizedUserPoolID == "" {
+		return "", errors.New("cognito user pool id is invalid")
 	}
-	parsedURL.Path = "/.well-known/openid-configuration"
-	parsedURL.RawQuery = ""
-	parsedURL.Fragment = ""
-	return parsedURL.String(), nil
+
+	discoveryURL := &url.URL{
+		Scheme: "https",
+		Host:   fmt.Sprintf("cognito-idp.%s.amazonaws.com", region),
+		Path:   fmt.Sprintf("/%s/.well-known/openid-configuration", normalizedUserPoolID),
+	}
+	return discoveryURL.String(), nil
 }
