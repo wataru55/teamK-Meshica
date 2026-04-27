@@ -16,7 +16,7 @@ func TestCognitoAuthorizationURLBuilderBuildAuthorizationURL(t *testing.T) {
 		Scope:                 "openid profile email",
 	})
 
-	builtURL, err := builder.BuildAuthorizationURL("challenge", "Perman")
+	builtURL, err := builder.BuildAuthorizationURL("Perman")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -35,20 +35,41 @@ func TestCognitoAuthorizationURLBuilderBuildAuthorizationURL(t *testing.T) {
 	if got := query.Get("scope"); got != "openid profile email" {
 		t.Fatalf("unexpected scope: %q", got)
 	}
-	if got := query.Get("redirect_uri"); got != "meshica://auth/callback" {
-		t.Fatalf("unexpected redirect_uri: %q", got)
+	if got := query.Get("redirect_uri"); got != "" {
+		t.Fatalf("expected redirect_uri to be absent, got %q", got)
 	}
-	if got := query.Get("code_challenge"); got != "challenge" {
-		t.Fatalf("unexpected code_challenge: %q", got)
+	if got := query.Get("code_challenge"); got != "" {
+		t.Fatalf("expected code_challenge to be absent, got %q", got)
 	}
-	if got := query.Get("code_challenge_method"); got != "S256" {
-		t.Fatalf("unexpected code_challenge_method: %q", got)
+	if got := query.Get("code_challenge_method"); got != "" {
+		t.Fatalf("expected code_challenge_method to be absent, got %q", got)
 	}
 	if got := query.Get("state"); got != "" {
 		t.Fatalf("expected state to be absent, got %q", got)
 	}
 	if got := query.Get("identity_provider"); got != "Perman" {
 		t.Fatalf("unexpected identity_provider: %q", got)
+	}
+}
+
+func TestCognitoAuthorizationURLBuilderTokenEndpoint(t *testing.T) {
+	t.Parallel()
+
+	builder := NewCognitoAuthorizationURLBuilder(CognitoAuthorizationConfig{
+		AuthorizationEndpoint: "https://example.auth.ap-northeast-1.amazoncognito.com/oauth2/authorize",
+		ClientID:              "client-id",
+		Scope:                 "openid profile email",
+	})
+
+	tokenEndpoint, err := builder.TokenEndpoint()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if tokenEndpoint != "https://example.auth.ap-northeast-1.amazoncognito.com/oauth2/token" {
+		t.Fatalf("unexpected token endpoint: %q", tokenEndpoint)
+	}
+	if builder.ClientID() != "client-id" {
+		t.Fatalf("unexpected client id: %q", builder.ClientID())
 	}
 }
 

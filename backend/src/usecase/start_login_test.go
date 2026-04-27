@@ -22,27 +22,33 @@ func TestStartLoginUseCaseExecute(t *testing.T) {
 				},
 			},
 			stubStartLoginAuthorizationURLBuilder{
-				buildAuthorizationURL: func(pkceCodeChallenge, identityProvider string) (string, error) {
-					if pkceCodeChallenge != "challenge" {
-						t.Fatalf("unexpected challenge: %q", pkceCodeChallenge)
-					}
+				buildAuthorizationURL: func(identityProvider string) (string, error) {
 					if identityProvider != "Perman" {
 						t.Fatalf("unexpected provider: %q", identityProvider)
 					}
 					return "https://example.com/oauth2/authorize", nil
 				},
+				tokenEndpoint: func() (string, error) {
+					return "https://example.com/oauth2/token", nil
+				},
+				clientID: "client-id",
 			},
 		)
 
 		output, err := useCase.Execute(context.Background(), StartLoginInput{
-			Email:             " user@cyberagent.co.jp ",
-			PKCECodeChallenge: " challenge ",
+			Email: " user@cyberagent.co.jp ",
 		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if output.AuthorizationURL != "https://example.com/oauth2/authorize" {
 			t.Fatalf("unexpected authorization url: %q", output.AuthorizationURL)
+		}
+		if output.TokenEndpoint != "https://example.com/oauth2/token" {
+			t.Fatalf("unexpected token endpoint: %q", output.TokenEndpoint)
+		}
+		if output.ClientID != "client-id" {
+			t.Fatalf("unexpected client id: %q", output.ClientID)
 		}
 	})
 
@@ -59,10 +65,9 @@ func TestStartLoginUseCaseExecute(t *testing.T) {
 			input StartLoginInput
 			want  error
 		}{
-			{name: "empty email", input: StartLoginInput{PKCECodeChallenge: "challenge"}, want: ErrStartLoginEmailRequired},
-			{name: "invalid email", input: StartLoginInput{Email: "invalid", PKCECodeChallenge: "challenge"}, want: ErrStartLoginEmailInvalid},
-			{name: "disallowed domain", input: StartLoginInput{Email: "user@example.com", PKCECodeChallenge: "challenge"}, want: ErrStartLoginEmailDomainNotAllowed},
-			{name: "empty challenge", input: StartLoginInput{Email: "user@cyberagent.co.jp"}, want: ErrStartLoginPKCECodeChallengeRequired},
+			{name: "empty email", input: StartLoginInput{}, want: ErrStartLoginEmailRequired},
+			{name: "invalid email", input: StartLoginInput{Email: "invalid"}, want: ErrStartLoginEmailInvalid},
+			{name: "disallowed domain", input: StartLoginInput{Email: "user@example.com"}, want: ErrStartLoginEmailDomainNotAllowed},
 		}
 
 		for _, tt := range testCases {
@@ -91,12 +96,25 @@ func (s stubStartLoginMethodResolver) ResolveIdentityProvider(ctx context.Contex
 }
 
 type stubStartLoginAuthorizationURLBuilder struct {
-	buildAuthorizationURL func(pkceCodeChallenge, identityProvider string) (string, error)
+	buildAuthorizationURL func(identityProvider string) (string, error)
+	tokenEndpoint         func() (string, error)
+	clientID              string
 }
 
-func (s stubStartLoginAuthorizationURLBuilder) BuildAuthorizationURL(pkceCodeChallenge, identityProvider string) (string, error) {
+func (s stubStartLoginAuthorizationURLBuilder) BuildAuthorizationURL(identityProvider string) (string, error) {
 	if s.buildAuthorizationURL == nil {
 		return "", nil
 	}
-	return s.buildAuthorizationURL(pkceCodeChallenge, identityProvider)
+	return s.buildAuthorizationURL(identityProvider)
+}
+
+func (s stubStartLoginAuthorizationURLBuilder) TokenEndpoint() (string, error) {
+	if s.tokenEndpoint == nil {
+		return "", nil
+	}
+	return s.tokenEndpoint()
+}
+
+func (s stubStartLoginAuthorizationURLBuilder) ClientID() string {
+	return s.clientID
 }

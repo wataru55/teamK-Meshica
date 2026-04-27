@@ -31,16 +31,9 @@ func (h *IdentityHandler) StartLogin(
 	if strings.TrimSpace(req.Msg.GetEmail()) == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("email is required"))
 	}
-	if strings.TrimSpace(req.Msg.GetPkceCodeChallenge()) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("pkce_code_challenge is required"))
-	}
-	if req.Msg.GetPkceCodeChallengeMethod() != authv1.PkceCodeChallengeMethod_PKCE_CODE_CHALLENGE_METHOD_S256 {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("pkce_code_challenge_method must be S256"))
-	}
 
 	output, err := h.startLoginUseCase.Execute(ctx, usecase.StartLoginInput{
-		Email:             req.Msg.GetEmail(),
-		PKCECodeChallenge: req.Msg.GetPkceCodeChallenge(),
+		Email: req.Msg.GetEmail(),
 	})
 	if err != nil {
 		return nil, mapStartLoginError(err)
@@ -48,6 +41,8 @@ func (h *IdentityHandler) StartLogin(
 
 	return connect.NewResponse(&authv1.StartLoginResponse{
 		AuthorizationUrl: output.AuthorizationURL,
+		TokenEndpoint:    output.TokenEndpoint,
+		ClientId:         output.ClientID,
 	}), nil
 }
 
@@ -55,8 +50,7 @@ func mapStartLoginError(err error) error {
 	switch {
 	case errors.Is(err, usecase.ErrStartLoginEmailRequired),
 		errors.Is(err, usecase.ErrStartLoginEmailInvalid),
-		errors.Is(err, usecase.ErrStartLoginEmailDomainNotAllowed),
-		errors.Is(err, usecase.ErrStartLoginPKCECodeChallengeRequired):
+		errors.Is(err, usecase.ErrStartLoginEmailDomainNotAllowed):
 		return connect.NewError(connect.CodeInvalidArgument, err)
 	default:
 		return connect.NewError(connect.CodeInternal, err)

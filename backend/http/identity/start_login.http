@@ -14,9 +14,7 @@ POST {{baseUrl}}/public.auth.v1.IdentityService/StartLogin
 Content-Type: application/json
 
 {
-  "email": "user@cyberagent.co.jp",
-  "pkce_code_challenge": "test-code-challenge",
-  "pkce_code_challenge_method": "PKCE_CODE_CHALLENGE_METHOD_S256"
+  "email": "user@cyberagent.co.jp"
 }
 
 ### StartLogin Local disallowed domain
@@ -24,19 +22,15 @@ POST {{baseUrl}}/public.auth.v1.IdentityService/StartLogin
 Content-Type: application/json
 
 {
-  "email": "user@example.com",
-  "pkce_code_challenge": "test-code-challenge",
-  "pkce_code_challenge_method": "PKCE_CODE_CHALLENGE_METHOD_S256"
+  "email": "user@example.com"
 }
 
-### StartLogin Local invalid challenge method
+### StartLogin Local invalid email
 POST {{baseUrl}}/public.auth.v1.IdentityService/StartLogin
 Content-Type: application/json
 
 {
-  "email": "user@cyberagent.co.jp",
-  "pkce_code_challenge": "test-code-challenge",
-  "pkce_code_challenge_method": "PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED"
+  "email": "invalid"
 }
 
 ### StartLogin Dev allowed domain
@@ -44,7 +38,5 @@ POST {{devBaseUrl}}/public.auth.v1.IdentityService/StartLogin
 Content-Type: application/json
 
 {
-  "email": "user@cyberagent.co.jp",
-  "pkce_code_challenge": "test-code-challenge",
-  "pkce_code_challenge_method": "PKCE_CODE_CHALLENGE_METHOD_S256"
+  "email": "user@cyberagent.co.jp"
 }

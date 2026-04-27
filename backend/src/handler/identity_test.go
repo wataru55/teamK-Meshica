@@ -21,25 +21,28 @@ func TestIdentityHandlerStartLogin(t *testing.T) {
 				if input.Email != "user@example.com" {
 					t.Fatalf("unexpected email: %q", input.Email)
 				}
-				if input.PKCECodeChallenge != "challenge" {
-					t.Fatalf("unexpected challenge: %q", input.PKCECodeChallenge)
-				}
 				return &usecase.StartLoginOutput{
 					AuthorizationURL: "https://example.com/oauth2/authorize",
+					TokenEndpoint:    "https://example.com/oauth2/token",
+					ClientID:         "client-id",
 				}, nil
 			},
 		}, stubSyncIdentityUseCase{})
 
 		res, err := handler.StartLogin(context.Background(), connect.NewRequest(&authv1.StartLoginRequest{
-			Email:                   "user@example.com",
-			PkceCodeChallenge:       "challenge",
-			PkceCodeChallengeMethod: authv1.PkceCodeChallengeMethod_PKCE_CODE_CHALLENGE_METHOD_S256,
+			Email: "user@example.com",
 		}))
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if got := res.Msg.GetAuthorizationUrl(); got != "https://example.com/oauth2/authorize" {
 			t.Fatalf("unexpected authorization url: %q", got)
+		}
+		if got := res.Msg.GetTokenEndpoint(); got != "https://example.com/oauth2/token" {
+			t.Fatalf("unexpected token endpoint: %q", got)
+		}
+		if got := res.Msg.GetClientId(); got != "client-id" {
+			t.Fatalf("unexpected client id: %q", got)
 		}
 	})
 
@@ -52,9 +55,7 @@ func TestIdentityHandlerStartLogin(t *testing.T) {
 			name string
 			req  *authv1.StartLoginRequest
 		}{
-			{name: "empty email", req: &authv1.StartLoginRequest{PkceCodeChallenge: "challenge", PkceCodeChallengeMethod: authv1.PkceCodeChallengeMethod_PKCE_CODE_CHALLENGE_METHOD_S256}},
-			{name: "empty challenge", req: &authv1.StartLoginRequest{Email: "user@example.com", PkceCodeChallengeMethod: authv1.PkceCodeChallengeMethod_PKCE_CODE_CHALLENGE_METHOD_S256}},
-			{name: "unsupported method", req: &authv1.StartLoginRequest{Email: "user@example.com", PkceCodeChallenge: "challenge"}},
+			{name: "empty email", req: &authv1.StartLoginRequest{}},
 		}
 
 		for _, tt := range testCases {
@@ -78,9 +79,7 @@ func TestIdentityHandlerStartLogin(t *testing.T) {
 		}, stubSyncIdentityUseCase{})
 
 		_, err := handler.StartLogin(context.Background(), connect.NewRequest(&authv1.StartLoginRequest{
-			Email:                   "user@example.com",
-			PkceCodeChallenge:       "challenge",
-			PkceCodeChallengeMethod: authv1.PkceCodeChallengeMethod_PKCE_CODE_CHALLENGE_METHOD_S256,
+			Email: "user@example.com",
 		}))
 		assertConnectErrorCode(t, err, connect.CodeInvalidArgument)
 	})
@@ -95,9 +94,7 @@ func TestIdentityHandlerStartLogin(t *testing.T) {
 		}, stubSyncIdentityUseCase{})
 
 		_, err := handler.StartLogin(context.Background(), connect.NewRequest(&authv1.StartLoginRequest{
-			Email:                   "user@example.com",
-			PkceCodeChallenge:       "challenge",
-			PkceCodeChallengeMethod: authv1.PkceCodeChallengeMethod_PKCE_CODE_CHALLENGE_METHOD_S256,
+			Email: "user@example.com",
 		}))
 		assertConnectErrorCode(t, err, connect.CodeInternal)
 	})

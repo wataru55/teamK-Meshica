@@ -48,10 +48,9 @@ func NewCognitoAuthorizationURLBuilder(config CognitoAuthorizationConfig) *Cogni
 	return &CognitoAuthorizationURLBuilder{config: config}
 }
 
-func (b *CognitoAuthorizationURLBuilder) BuildAuthorizationURL(pkceCodeChallenge, identityProvider string) (string, error) {
+func (b *CognitoAuthorizationURLBuilder) BuildAuthorizationURL(identityProvider string) (string, error) {
 	if strings.TrimSpace(b.config.AuthorizationEndpoint) == "" ||
 		strings.TrimSpace(b.config.ClientID) == "" ||
-		strings.TrimSpace(b.config.RedirectURI) == "" ||
 		strings.TrimSpace(b.config.Scope) == "" {
 		return "", ErrCognitoAuthorizationConfigInvalid
 	}
@@ -65,15 +64,31 @@ func (b *CognitoAuthorizationURLBuilder) BuildAuthorizationURL(pkceCodeChallenge
 	query.Set("client_id", b.config.ClientID)
 	query.Set("response_type", "code")
 	query.Set("scope", b.config.Scope)
-	query.Set("redirect_uri", b.config.RedirectURI)
-	query.Set("code_challenge", pkceCodeChallenge)
-	query.Set("code_challenge_method", "S256")
 	if strings.TrimSpace(identityProvider) != "" {
 		query.Set("identity_provider", identityProvider)
 	}
 	parsedURL.RawQuery = query.Encode()
 
 	return parsedURL.String(), nil
+}
+
+func (b *CognitoAuthorizationURLBuilder) TokenEndpoint() (string, error) {
+	if strings.TrimSpace(b.config.AuthorizationEndpoint) == "" {
+		return "", ErrCognitoAuthorizationConfigInvalid
+	}
+
+	parsedURL, err := url.Parse(strings.TrimSpace(b.config.AuthorizationEndpoint))
+	if err != nil {
+		return "", fmt.Errorf("parse cognito authorization url: %w", err)
+	}
+	parsedURL.Path = "/oauth2/token"
+	parsedURL.RawQuery = ""
+	parsedURL.Fragment = ""
+	return parsedURL.String(), nil
+}
+
+func (b *CognitoAuthorizationURLBuilder) ClientID() string {
+	return b.config.ClientID
 }
 
 type LoginMethodResolver struct {
