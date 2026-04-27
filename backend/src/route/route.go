@@ -80,6 +80,12 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	cancelMatchmakingUseCase := usecase.NewCancelMatchmakingUseCase(matchmakingRepository)
 	buddyRepository := buddyinfra.NewPostgresBuddyRepository(db)
 	createBuddyUseCase := usecase.NewCreateBuddyUseCase(buddyRepository, userRepository, matchmakingRepository)
+	buddyInviteRepository := buddyinfra.NewPostgresBuddyInviteRepository(db)
+	getMyBuddyInviteCodeUseCase := usecase.NewGetMyBuddyInviteCodeUseCase(buddyInviteRepository)
+	createBuddyByInviteCodeUseCase := usecase.NewCreateBuddyByInviteCodeUseCase(
+		buddyInviteRepository,
+		createBuddyUseCase,
+	)
 	deleteMyBuddyUseCase := usecase.NewDeleteMyBuddyUseCase(buddyRepository, matchmakingRepository)
 	getMyBuddyUseCase := usecase.NewGetMyBuddyUseCase(buddyRepository)
 	matchmakingHandler := handler.NewMatchmakingHandler(
@@ -88,7 +94,8 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 		startMatchmakingUseCase,
 		startMatchmakingV2UseCase,
 		cancelMatchmakingUseCase,
-		createBuddyUseCase,
+		getMyBuddyInviteCodeUseCase,
+		createBuddyByInviteCodeUseCase,
 		deleteMyBuddyUseCase,
 		getMyBuddyUseCase,
 		loginUserIDResolver,

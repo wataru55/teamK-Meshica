@@ -4,6 +4,7 @@
 @user1Id = 33333333-3333-3333-3333-333333333331
 @user2Id = 33333333-3333-3333-3333-333333333332
 @user3Id = 33333333-3333-3333-3333-333333333333
+@inviteCode = 3393A
 
 // signed with:
 // BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
@@ -14,14 +15,28 @@
 // sub={{user2Id}}
 @user2BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333332
 
-### CreateBuddy Local user-1 with user-2
-POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddy
+### GetMyBuddyInviteCode Local user-1 first call
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/GetMyBuddyInviteCode
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{}
+
+### GetMyBuddyInviteCode Local user-1 second call returns same active code
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/GetMyBuddyInviteCode
 Content-Type: application/connect+json
 Connect-Protocol-Version: 1
 Authorization: Bearer {{user1BearerToken}}
 
+{}
+
+### CreateBuddyByInviteCode Local user-2 uses user-1 code
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddyByInviteCode
+Content-Type: application/json
+Authorization: Bearer {{user2BearerToken}}
+
 {
-  "buddy_user_id": "{{user2Id}}"
+  "code": "{{inviteCode}}"
 }
 
 ### SubscribeMyMatchmakingStatus Local user-1
@@ -47,23 +62,40 @@ Authorization: Bearer {{user1BearerToken}}
 
 {}
 
-### CreateBuddy Local invalid self buddy
-POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddy
-Content-Type: application/json
-Authorization: Bearer {{user1BearerToken}}
-
-{
-  "buddy_user_id": "{{user1Id}}"
-}
-
-### CreateBuddy Dev user-1 with user-2
-POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddy
+### CreateBuddyByInviteCode Local invalid self invite
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddyByInviteCode
 Content-Type: application/connect+json
 Connect-Protocol-Version: 1
 Authorization: Bearer {{user1BearerToken}}
 
 {
-  "buddy_user_id": "{{user2Id}}"
+  "code": "{{inviteCode}}"
+}
+
+### GetMyBuddyInviteCode Dev user-1 first call
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/GetMyBuddyInviteCode
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{}
+
+### GetMyBuddyInviteCode Dev user-1 second call returns same active code
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/GetMyBuddyInviteCode
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{}
+
+### CreateBuddyByInviteCode Dev user-2 uses user-1 code
+POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddyByInviteCode
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user2BearerToken}}
+
+{
+  "code": "{{inviteCode}}"
 }
 
 ### SubscribeMyMatchmakingStatus Dev user-1

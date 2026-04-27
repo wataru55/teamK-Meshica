@@ -14,6 +14,7 @@ import (
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -21,15 +22,16 @@ const matchmakingPollInterval = 5 * time.Second
 
 type MatchmakingHandler struct {
 	matchmakingv1connect.UnimplementedMatchmakingServiceHandler
-	getStatusUseCase           usecase.GetMyMatchmakingStatusUseCase
-	getWaitingUserCountUseCase usecase.GetWaitingUserCountUseCase
-	startMatchmakingUseCase    usecase.StartMatchmakingUseCase
-	startMatchmakingV2UseCase  usecase.StartMatchmakingV2UseCase
-	cancelMatchmakingUseCase   usecase.CancelMatchmakingUseCase
-	createBuddyUseCase         usecase.CreateBuddyUseCase
-	deleteMyBuddyUseCase       usecase.DeleteMyBuddyUseCase
-	getMyBuddyUseCase          usecase.GetMyBuddyUseCase
-	loginUserIDResolver        LoginUserIDResolver
+	getStatusUseCase               usecase.GetMyMatchmakingStatusUseCase
+	getWaitingUserCountUseCase     usecase.GetWaitingUserCountUseCase
+	startMatchmakingUseCase        usecase.StartMatchmakingUseCase
+	startMatchmakingV2UseCase      usecase.StartMatchmakingV2UseCase
+	cancelMatchmakingUseCase       usecase.CancelMatchmakingUseCase
+	getMyBuddyInviteCodeUseCase    usecase.GetMyBuddyInviteCodeUseCase
+	createBuddyByInviteCodeUseCase usecase.CreateBuddyByInviteCodeUseCase
+	deleteMyBuddyUseCase           usecase.DeleteMyBuddyUseCase
+	getMyBuddyUseCase              usecase.GetMyBuddyUseCase
+	loginUserIDResolver            LoginUserIDResolver
 }
 
 func NewMatchmakingHandler(
@@ -38,21 +40,23 @@ func NewMatchmakingHandler(
 	startMatchmakingUseCase usecase.StartMatchmakingUseCase,
 	startMatchmakingV2UseCase usecase.StartMatchmakingV2UseCase,
 	cancelMatchmakingUseCase usecase.CancelMatchmakingUseCase,
-	createBuddyUseCase usecase.CreateBuddyUseCase,
+	getMyBuddyInviteCodeUseCase usecase.GetMyBuddyInviteCodeUseCase,
+	createBuddyByInviteCodeUseCase usecase.CreateBuddyByInviteCodeUseCase,
 	deleteMyBuddyUseCase usecase.DeleteMyBuddyUseCase,
 	getMyBuddyUseCase usecase.GetMyBuddyUseCase,
 	loginUserIDResolver LoginUserIDResolver,
 ) *MatchmakingHandler {
 	return &MatchmakingHandler{
-		getStatusUseCase:           getStatusUseCase,
-		getWaitingUserCountUseCase: getWaitingUserCountUseCase,
-		startMatchmakingUseCase:    startMatchmakingUseCase,
-		startMatchmakingV2UseCase:  startMatchmakingV2UseCase,
-		cancelMatchmakingUseCase:   cancelMatchmakingUseCase,
-		createBuddyUseCase:         createBuddyUseCase,
-		deleteMyBuddyUseCase:       deleteMyBuddyUseCase,
-		getMyBuddyUseCase:          getMyBuddyUseCase,
-		loginUserIDResolver:        loginUserIDResolver,
+		getStatusUseCase:               getStatusUseCase,
+		getWaitingUserCountUseCase:     getWaitingUserCountUseCase,
+		startMatchmakingUseCase:        startMatchmakingUseCase,
+		startMatchmakingV2UseCase:      startMatchmakingV2UseCase,
+		cancelMatchmakingUseCase:       cancelMatchmakingUseCase,
+		getMyBuddyInviteCodeUseCase:    getMyBuddyInviteCodeUseCase,
+		createBuddyByInviteCodeUseCase: createBuddyByInviteCodeUseCase,
+		deleteMyBuddyUseCase:           deleteMyBuddyUseCase,
+		getMyBuddyUseCase:              getMyBuddyUseCase,
+		loginUserIDResolver:            loginUserIDResolver,
 	}
 }
 
@@ -238,16 +242,48 @@ func (h *MatchmakingHandler) GetMyBuddyInviteCode(
 	ctx context.Context,
 	req *connect.Request[matchmakingv1.GetMyBuddyInviteCodeRequest],
 ) (*connect.Response[matchmakingv1.GetMyBuddyInviteCodeResponse], error) {
-	// TODO: 招待コード発行 repository/usecase を追加し、login user 用の code と expires_at を返す。
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("GetMyBuddyInviteCode is not implemented"))
+	loginUserID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return nil, err
+	}
+
+	output, err := h.getMyBuddyInviteCodeUseCase.Execute(ctx, buddymodel.NewUserID(loginUserID.Value()))
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	return connect.NewResponse(&matchmakingv1.GetMyBuddyInviteCodeResponse{
+		Code:      output.Code,
+		ExpiresAt: timestamppb.New(output.ExpiresAt),
+	}), nil
 }
 
 func (h *MatchmakingHandler) CreateBuddyByInviteCode(
 	ctx context.Context,
 	req *connect.Request[matchmakingv1.CreateBuddyByInviteCodeRequest],
 ) (*connect.Response[matchmakingv1.CreateBuddyByInviteCodeResponse], error) {
-	// TODO: code から招待元 user_id を解決し、既存 CreateBuddyUseCase でバディ登録する。
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("CreateBuddyByInviteCode is not implemented"))
+	loginUserID, err := h.resolveLoginUserID(req.Header())
+	if err != nil {
+		return nil, err
+	}
+
+	buddy, err := h.createBuddyByInviteCodeUseCase.Execute(ctx, usecase.CreateBuddyByInviteCodeInput{
+		Code:     req.Msg.GetCode(),
+		MyUserID: buddymodel.NewUserID(loginUserID.Value()),
+		BuddyID:  buddymodel.NewBuddyID(uuid.NewString()),
+	})
+	if err != nil {
+		return nil, mapBuddyError(err)
+	}
+
+	buddyUserID, err := buddy.BuddyUserIDOf(buddymodel.NewUserID(loginUserID.Value()))
+	if err != nil {
+		return nil, mapBuddyError(err)
+	}
+
+	return connect.NewResponse(&matchmakingv1.CreateBuddyByInviteCodeResponse{
+		Buddy: newMatchmakingBuddyResponse(buddy, &buddyUserID),
+	}), nil
 }
 
 // TODO: CreateBuddy RPC は招待コード方式への proto 変更で削除済み。
@@ -338,6 +374,16 @@ func mapBuddyError(err error) error {
 	case errors.Is(err, usecase.ErrBuddyAlreadyExists):
 		return connect.NewError(connect.CodeAlreadyExists, err)
 	case errors.Is(err, usecase.ErrBuddyOperationNotAllowedWhileWaiting):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, usecase.ErrBuddyInviteCodeRequired):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, usecase.ErrInvalidBuddyInviteCode):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, usecase.ErrSelfBuddyInviteCode):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, usecase.ErrExpiredBuddyInviteCode):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, usecase.ErrConsumedBuddyInviteCode):
 		return connect.NewError(connect.CodeFailedPrecondition, err)
 	case errors.Is(err, buddymodel.ErrUserNotInBuddy):
 		return connect.NewError(connect.CodeInternal, err)
