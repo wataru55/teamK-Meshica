@@ -109,9 +109,10 @@ String _formatHeaders(connect.Headers headers) {
 connect.Interceptor createDefaultHeadersInterceptor({
   Map<String, String> defaultHeaders = const <String, String>{},
   String? bearerToken,
+  Future<String?> Function()? bearerTokenResolver,
 }) {
   return <I extends Object, O extends Object>(next) {
-    return (request) {
+    return (request) async {
       for (final entry in defaultHeaders.entries) {
         if (request.headers.get(entry.key) != null) {
           continue;
@@ -119,10 +120,12 @@ connect.Interceptor createDefaultHeadersInterceptor({
         request.headers.set(entry.key, [entry.value]);
       }
 
-      if (bearerToken != null &&
-          bearerToken.isNotEmpty &&
-          request.headers.get('authorization') == null) {
-        request.headers.set('authorization', ['Bearer $bearerToken']);
+      if (request.headers.get('authorization') == null) {
+        final resolvedBearerToken =
+            bearerToken ?? await bearerTokenResolver?.call();
+        if (resolvedBearerToken != null && resolvedBearerToken.isNotEmpty) {
+          request.headers.set('authorization', ['Bearer $resolvedBearerToken']);
+        }
       }
 
       return next(request);

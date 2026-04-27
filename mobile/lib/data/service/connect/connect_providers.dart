@@ -8,10 +8,12 @@ import 'package:meshica_mobile_app/data/service/connect/transport.dart';
 
 const _meshicaClientTypeHeaderName = 'x-meshica-client-type';
 
-// TODO(miura): tokenの仕様が決まってないのでここに仮置き
-final connectAuthTokenProvider = Provider<String?>((ref) {
-  return null;
-});
+/// request 直前に bearer token を解決する関数です。
+///
+/// 認証前や mock build では `null` のままにし、認証付き build では DI で差し替えます。
+final connectAuthTokenResolverProvider = Provider<Future<String?> Function()?>(
+  (ref) => null,
+);
 
 /// Unary RPC 向けの HTTP/2 クライアント。
 ///
@@ -34,14 +36,14 @@ final _connectStreamingHttpClientProvider = Provider<connect.HttpClient>((ref) {
 /// CONNECT_ERROR などで terminate されても unary は巻き添えにならない。
 final connectUnaryTransportProvider = Provider<connect.Transport>((ref) {
   final httpClient = ref.watch(_connectUnaryHttpClientProvider);
-  final bearerToken = ref.watch(connectAuthTokenProvider);
+  final bearerTokenResolver = ref.watch(connectAuthTokenResolverProvider);
 
   return createConnectTransport(
     baseUrl: AppConfig.apiBaseUrl,
     httpClient: httpClient,
     codec: const JsonCodec(),
     interceptors: _createConnectInterceptors(
-      bearerToken: bearerToken,
+      bearerTokenResolver: bearerTokenResolver,
       clientType: resolveConnectClientType(defaultTargetPlatform),
     ),
   );
@@ -52,14 +54,14 @@ final connectUnaryTransportProvider = Provider<connect.Transport>((ref) {
 /// keepalive PING で接続活性を維持する。
 final connectStreamingTransportProvider = Provider<connect.Transport>((ref) {
   final httpClient = ref.watch(_connectStreamingHttpClientProvider);
-  final bearerToken = ref.watch(connectAuthTokenProvider);
+  final bearerTokenResolver = ref.watch(connectAuthTokenResolverProvider);
 
   return createConnectTransport(
     baseUrl: AppConfig.apiBaseUrl,
     httpClient: httpClient,
     codec: const JsonCodec(),
     interceptors: _createConnectInterceptors(
-      bearerToken: bearerToken,
+      bearerTokenResolver: bearerTokenResolver,
       clientType: resolveConnectClientType(defaultTargetPlatform),
     ),
   );
@@ -84,14 +86,14 @@ Map<String, String> createConnectDefaultHeaders({required String? clientType}) {
 }
 
 List<connect.Interceptor> _createConnectInterceptors({
-  required String? bearerToken,
+  required Future<String?> Function()? bearerTokenResolver,
   required String? clientType,
 }) {
   return [
     createLoggingInterceptor(),
     createDefaultHeadersInterceptor(
       defaultHeaders: createConnectDefaultHeaders(clientType: clientType),
-      bearerToken: bearerToken,
+      bearerTokenResolver: bearerTokenResolver,
     ),
     createConnectDebugLoggingInterceptor(),
   ];

@@ -1,4 +1,6 @@
 import 'package:hooks_riverpod/misc.dart';
+import 'package:meshica_mobile_app/core/config/app_config.dart';
+import 'package:meshica_mobile_app/data/repository_impl/auth_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_session_repository_impl.dart';
@@ -15,6 +17,27 @@ Future<List<Override>> createProdOverrides() async {
 
   return [
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+    connectAuthTokenResolverProvider.overrideWith((ref) {
+      final resolver = ref.watch(authAccessTokenResolverProvider);
+
+      return resolver.resolveAccessToken;
+    }),
+    authRepositoryProvider.overrideWith((ref) {
+      final identityApiService = ref.watch(identityApiServiceProvider);
+      final tokenService = ref.watch(authTokenServiceProvider);
+      final browserService = ref.watch(authBrowserServiceProvider);
+      final sessionStore = ref.watch(authSessionStoreProvider);
+      final accessTokenResolver = ref.watch(authAccessTokenResolverProvider);
+
+      return AuthRepositoryImpl(
+        identityApiService: identityApiService,
+        tokenService: tokenService,
+        browserService: browserService,
+        sessionStore: sessionStore,
+        accessTokenResolver: accessTokenResolver,
+        redirectUri: Uri.parse(AppConfig.authRedirectUri),
+      );
+    }),
     historyRepositoryProvider.overrideWith((ref) {
       final apiService = ref.watch(historyApiServiceProvider);
 

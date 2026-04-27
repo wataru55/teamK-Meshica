@@ -22,6 +22,7 @@ void main() {
 
     final currentUserId = container.read(currentUserIdProvider);
     final currentUserAvatarUrl = container.read(currentUserAvatarUrlProvider);
+    final authRepository = container.read(authRepositoryProvider);
     final historyRepository = container.read(historyRepositoryProvider);
     final matchmakingSessionRepository = container.read(
       matchmakingSessionRepositoryProvider,
@@ -44,6 +45,14 @@ void main() {
     final profile = await profileRepository.getUserProfile(
       userId: MockAppData.currentUserId,
     );
+    final loginRequest = await authRepository.startLogin(
+      email: 'mock@cyberagent.co.jp',
+    );
+    final callbackUrl = await authRepository.requestAuthorization(loginRequest);
+    final loginResult = await authRepository.completeAuthorizationCallback(
+      callbackUrl,
+    );
+    final accessToken = await authRepository.ensureValidAccessToken();
     final matchmakingStatus = await matchmakingRepository
         .getMyMatchmakingStatus();
     final userActivityStatus = await userActivityStatusRepository
@@ -57,6 +66,8 @@ void main() {
     expect(histories, isNotEmpty);
     expect(partyId, MockAppData.sampleGroupId);
     expect(matchedParty.participants, isNotEmpty);
+    expect(loginResult.session.userId, MockAppData.currentUserId);
+    expect(accessToken, 'mock-access-token');
     expect(profile.isLoginUser, isTrue);
     expect(matchmakingStatus, MatchmakingStatus.waiting);
     expect(

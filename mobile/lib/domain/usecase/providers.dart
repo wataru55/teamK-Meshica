@@ -1,13 +1,75 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/usecase/cancel_matchmaking_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/complete_login_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/ensure_valid_access_token_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_my_activity_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_overall_matching_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/get_matched_party_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/get_user_profile_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/list_history_summaries_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/logout_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/refresh_access_token_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/request_login_authorization_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/restore_login_session_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/start_login_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/start_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/update_my_profile_use_case.dart';
+
+/// ログイン開始 use case の provider です。
+final startLoginUseCaseProvider = Provider<StartLoginUseCase>((ref) {
+  final repository = ref.watch(authRepositoryProvider);
+
+  return StartLoginUseCase(repository);
+});
+
+/// システムブラウザ認可 use case の provider です。
+final requestLoginAuthorizationUseCaseProvider =
+    Provider<RequestLoginAuthorizationUseCase>((ref) {
+      final repository = ref.watch(authRepositoryProvider);
+
+      return RequestLoginAuthorizationUseCase(repository);
+    });
+
+/// ログイン完了 use case の provider です。
+final completeLoginUseCaseProvider = Provider<CompleteLoginUseCase>((ref) {
+  final repository = ref.watch(authRepositoryProvider);
+
+  return CompleteLoginUseCase(repository);
+});
+
+/// 保存済み session 復元 use case の provider です。
+final restoreLoginSessionUseCaseProvider = Provider<RestoreLoginSessionUseCase>(
+  (ref) {
+    final repository = ref.watch(authRepositoryProvider);
+
+    return RestoreLoginSessionUseCase(repository);
+  },
+);
+
+/// Access Token 解決 use case の provider です。
+final ensureValidAccessTokenUseCaseProvider =
+    Provider<EnsureValidAccessTokenUseCase>((ref) {
+      final repository = ref.watch(authRepositoryProvider);
+
+      return EnsureValidAccessTokenUseCase(repository);
+    });
+
+/// Access Token 更新 use case の provider です。
+final refreshAccessTokenUseCaseProvider = Provider<RefreshAccessTokenUseCase>((
+  ref,
+) {
+  final repository = ref.watch(authRepositoryProvider);
+
+  return RefreshAccessTokenUseCase(repository);
+});
+
+/// ログアウト use case の provider です。
+final logoutUseCaseProvider = Provider<LogoutUseCase>((ref) {
+  final repository = ref.watch(authRepositoryProvider);
+
+  return LogoutUseCase(repository);
+});
 
 /// 履歴一覧取得 use case の provider です。
 final listHistorySummariesUseCaseProvider =

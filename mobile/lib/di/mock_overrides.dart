@@ -1,5 +1,6 @@
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_auth_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_history_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_session_repository.dart';
@@ -25,17 +26,22 @@ Future<List<Override>> createMockOverrides() async {
   final historyRepository = MockHistoryRepository();
   final matchmakingSessionRepository = MockMatchmakingSessionRepository();
   final profileRepository = MockProfileRepository();
+  final authRepository = MockAuthRepository();
   final matchmakingRepository = MockMatchmakingRepository();
   final userActivityStatusRepository = MockUserActivityStatusRepository();
   final overallMatchingStatusRepository = MockOverallMatchingStatusRepository();
 
   return [
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+    connectAuthTokenResolverProvider.overrideWithValue(
+      authRepository.ensureValidAccessToken,
+    ),
     currentUserIdProvider.overrideWithValue(MockAppData.currentUserId),
     currentUserAvatarUrlProvider.overrideWithValue(
       MockAppData.currentUserAvatarUrl,
     ),
     historyRepositoryProvider.overrideWithValue(historyRepository),
+    authRepositoryProvider.overrideWithValue(authRepository),
     matchmakingSessionRepositoryProvider.overrideWithValue(
       matchmakingSessionRepository,
     ),

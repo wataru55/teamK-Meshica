@@ -69,5 +69,88 @@ void main() {
         expect(capturedRequest?.headers['x-meshica-client-type'], 'ios');
       },
     );
+
+    test('default headers interceptorがrequest直前にbearer tokenを解決する', () async {
+      connect.Request<String, String>? capturedRequest;
+      var resolverCallCount = 0;
+      final interceptor = createDefaultHeadersInterceptor(
+        bearerTokenResolver: () async {
+          resolverCallCount++;
+          return 'access-token';
+        },
+      );
+      final handler = interceptor<String, String>((request) async {
+        capturedRequest = request;
+
+        return connect.UnaryResponse<String, String>(
+          request.spec,
+          connect.Headers(),
+          'response',
+          connect.Headers(),
+        );
+      });
+
+      await handler(
+        connect.UnaryRequest<String, String>(
+          connect.Spec<String, String>(
+            '/test.Service/Test',
+            connect.StreamType.unary,
+            () => '',
+            () => '',
+          ),
+          'https://example.test/test.Service/Test',
+          connect.Headers(),
+          'request',
+          connect.CancelableSignal(),
+        ),
+      );
+
+      expect(resolverCallCount, 1);
+      expect(capturedRequest?.headers['authorization'], 'Bearer access-token');
+    });
+
+    test('authorization header設定済みならbearer token resolverを呼ばない', () async {
+      connect.Request<String, String>? capturedRequest;
+      var resolverCallCount = 0;
+      final headers = connect.Headers();
+      headers.set('authorization', ['Bearer explicit-token']);
+      final interceptor = createDefaultHeadersInterceptor(
+        bearerTokenResolver: () async {
+          resolverCallCount++;
+          return 'session-token';
+        },
+      );
+      final handler = interceptor<String, String>((request) async {
+        capturedRequest = request;
+
+        return connect.UnaryResponse<String, String>(
+          request.spec,
+          connect.Headers(),
+          'response',
+          connect.Headers(),
+        );
+      });
+
+      await handler(
+        connect.UnaryRequest<String, String>(
+          connect.Spec<String, String>(
+            '/test.Service/Test',
+            connect.StreamType.unary,
+            () => '',
+            () => '',
+          ),
+          'https://example.test/test.Service/Test',
+          headers,
+          'request',
+          connect.CancelableSignal(),
+        ),
+      );
+
+      expect(resolverCallCount, 0);
+      expect(
+        capturedRequest?.headers['authorization'],
+        'Bearer explicit-token',
+      );
+    });
   });
 }

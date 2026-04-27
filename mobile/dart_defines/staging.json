@@ -1,4 +1,5 @@
 {
   "APP_MODE": "staging",
-  "API_BASE_URL": "https://api-dev.tech11-handson.ca26.ca-developers.io"
+  "API_BASE_URL": "https://api-dev.tech11-handson.ca26.ca-developers.io",
+  "AUTH_REDIRECT_URI": "meshica-dev://auth/callback"
 }

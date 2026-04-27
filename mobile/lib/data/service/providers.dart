@@ -1,10 +1,19 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:meshica_mobile_app/data/service/auth_access_token_resolver.dart';
+import 'package:meshica_mobile_app/data/service/auth_browser_service.dart';
+import 'package:meshica_mobile_app/data/service/auth_browser_service_flutter_web_auth.dart';
+import 'package:meshica_mobile_app/data/service/auth_token_service.dart';
+import 'package:meshica_mobile_app/data/service/auth_token_service_oauth2.dart';
 import 'package:meshica_mobile_app/data/service/connect/connect_providers.dart';
+import 'package:meshica_mobile_app/data/service/connect/generated/public/auth/v1/identity.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/community/v1/user.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/history_api_service.dart';
 import 'package:meshica_mobile_app/data/service/history_api_service_connect.dart';
+import 'package:meshica_mobile_app/data/service/identity_api_service.dart';
+import 'package:meshica_mobile_app/data/service/identity_api_service_connect.dart';
+import 'package:meshica_mobile_app/data/service/local_storage/auth_session_store.dart';
 import 'package:meshica_mobile_app/data/service/matchmaking_api_service.dart';
 import 'package:meshica_mobile_app/data/service/matchmaking_api_service_connect.dart';
 import 'package:meshica_mobile_app/data/service/matchmaking_session_api_service.dart';
@@ -16,9 +25,17 @@ import 'package:meshica_mobile_app/data/service/party_participants_api_service_c
 import 'package:meshica_mobile_app/data/service/profile_api_service.dart';
 import 'package:meshica_mobile_app/data/service/profile_api_service_connect.dart';
 
+export 'auth_access_token_resolver.dart';
+export 'auth_browser_service.dart';
+export 'auth_browser_service_flutter_web_auth.dart';
+export 'auth_token_service.dart';
+export 'auth_token_service_oauth2.dart';
 export 'connect/connect_providers.dart';
 export 'history_api_service.dart';
 export 'history_api_service_connect.dart';
+export 'identity_api_service.dart';
+export 'identity_api_service_connect.dart';
+export 'local_storage/auth_session_store.dart';
 export 'local_storage/flutter_secure_storage_adapter.dart';
 export 'local_storage/preferences_data_source.dart';
 export 'local_storage/shared_preferences_storage.dart';
@@ -32,6 +49,32 @@ export 'party_participants_api_service.dart';
 export 'party_participants_api_service_connect.dart';
 export 'profile_api_service.dart';
 export 'profile_api_service_connect.dart';
+
+/// 認証 API service の実装を返します（Unary transport を使います）。
+final identityApiServiceProvider = Provider<IdentityApiService>((ref) {
+  final transport = ref.watch(connectUnaryTransportProvider);
+  return ConnectIdentityApiService(IdentityServiceClient(transport));
+});
+
+/// システムブラウザ認可 service の実装を返します。
+final authBrowserServiceProvider = Provider<AuthBrowserService>((ref) {
+  return const FlutterWebAuth2AuthBrowserService();
+});
+
+/// Cognito token service の実装を返します。
+final authTokenServiceProvider = Provider<AuthTokenService>((ref) {
+  return OAuth2AuthTokenService();
+});
+
+/// Connect transport から使う bearer token resolver を返します。
+final authAccessTokenResolverProvider = Provider<AuthAccessTokenResolver>((
+  ref,
+) {
+  final sessionStore = ref.watch(authSessionStoreProvider);
+  final tokenService = ref.watch(authTokenServiceProvider);
+
+  return AuthAccessTokenResolver(sessionStore, tokenService);
+});
 
 /// 履歴 API service の実装を返します（Unary transport を使います）。
 final historyApiServiceProvider = Provider<HistoryApiService>((ref) {
