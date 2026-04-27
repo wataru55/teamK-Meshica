@@ -153,7 +153,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - `User.id`
   - `User.name`
   - `User.avatar_url`
-  - `SubscribePartyMessagesRequest.party_id`
+  - `SubscribeMyMessageEventsRequest`（request body なし）
   - `PartyMessageEvent.message`
 - mobile 側の扱い
   - route から受け取る `partyId` は RPC request の `party_id` としてそのまま使う

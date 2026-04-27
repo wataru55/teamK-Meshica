@@ -4,6 +4,8 @@ import 'package:meshica_mobile_app/data/service/auth_browser_service.dart';
 import 'package:meshica_mobile_app/data/service/auth_browser_service_flutter_web_auth.dart';
 import 'package:meshica_mobile_app/data/service/auth_token_service.dart';
 import 'package:meshica_mobile_app/data/service/auth_token_service_oauth2.dart';
+import 'package:meshica_mobile_app/data/service/chat_api_service.dart';
+import 'package:meshica_mobile_app/data/service/chat_api_service_connect.dart';
 import 'package:meshica_mobile_app/data/service/connect/connect_providers.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/auth/v1/identity.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/community/v1/user.connect.client.dart';
@@ -30,6 +32,8 @@ export 'auth_browser_service.dart';
 export 'auth_browser_service_flutter_web_auth.dart';
 export 'auth_token_service.dart';
 export 'auth_token_service_oauth2.dart';
+export 'chat_api_service.dart';
+export 'chat_api_service_connect.dart';
 export 'connect/connect_providers.dart';
 export 'history_api_service.dart';
 export 'history_api_service_connect.dart';
@@ -49,6 +53,20 @@ export 'party_participants_api_service.dart';
 export 'party_participants_api_service_connect.dart';
 export 'profile_api_service.dart';
 export 'profile_api_service_connect.dart';
+
+/// チャット API service の実装を返します。
+///
+/// unary RPC と server streaming RPC で HTTP/2 connection を共有しないよう、
+/// それぞれ専用の transport から `InteractionServiceClient` を作ります。
+final chatApiServiceProvider = Provider<ChatApiService>((ref) {
+  final unaryTransport = ref.watch(connectUnaryTransportProvider);
+  final streamingTransport = ref.watch(connectStreamingTransportProvider);
+
+  return ConnectChatApiService(
+    unaryClient: InteractionServiceClient(unaryTransport),
+    streamingClient: InteractionServiceClient(streamingTransport),
+  );
+});
 
 /// 認証 API service の実装を返します（Unary transport を使います）。
 final identityApiServiceProvider = Provider<IdentityApiService>((ref) {
@@ -111,14 +129,12 @@ final overallMatchingStatusApiServiceProvider =
 
 /// パーティ参加者 API service の実装を返します。
 final partyParticipantsApiServiceProvider =
-    Provider<PartyParticipantsApiService>(
-      (ref) {
-        final transport = ref.watch(connectUnaryTransportProvider);
-        return ConnectPartyParticipantsApiService(
-          InteractionServiceClient(transport),
-        );
-      },
-    );
+    Provider<PartyParticipantsApiService>((ref) {
+      final transport = ref.watch(connectUnaryTransportProvider);
+      return ConnectPartyParticipantsApiService(
+        InteractionServiceClient(transport),
+      );
+    });
 
 /// プロフィール API service の実装を返します（Unary transport を使います）。
 final profileApiServiceProvider = Provider<ProfileApiService>((ref) {
