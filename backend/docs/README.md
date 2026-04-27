@@ -19,6 +19,7 @@
 | ファイル | 用途 |
 | --- | --- |
 | `design-doc/start-login.md` | `IdentityService.StartLogin` の backend 観点仕様 |
+| `design-doc/buddy-invite.md` | 招待コード / QR によるバディ登録の backend 観点仕様 |
 
 ## MVP 機能に対する backend の責務
 

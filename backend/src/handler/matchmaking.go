@@ -14,7 +14,6 @@ import (
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
-	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -235,36 +234,55 @@ func (h *MatchmakingHandler) SubscribeMyMatchmakingStatus(
 	}
 }
 
-func (h *MatchmakingHandler) CreateBuddy(
+func (h *MatchmakingHandler) GetMyBuddyInviteCode(
 	ctx context.Context,
-	req *connect.Request[matchmakingv1.CreateBuddyRequest],
-) (*connect.Response[matchmakingv1.CreateBuddyResponse], error) {
-	loginUserID, err := h.resolveLoginUserID(req.Header())
-	if err != nil {
-		return nil, err
-	}
-	if strings.TrimSpace(req.Msg.GetBuddyUserId()) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("buddy_user_id is required"))
-	}
-
-	buddy, err := h.createBuddyUseCase.Execute(ctx, usecase.CreateBuddyInput{
-		BuddyID:     buddymodel.NewBuddyID(uuid.NewString()),
-		MyUserID:    buddymodel.NewUserID(loginUserID.Value()),
-		BuddyUserID: buddymodel.NewUserID(req.Msg.GetBuddyUserId()),
-	})
-	if err != nil {
-		return nil, mapBuddyError(err)
-	}
-
-	buddyUserID, err := buddy.BuddyUserIDOf(buddymodel.NewUserID(loginUserID.Value()))
-	if err != nil {
-		return nil, mapBuddyError(err)
-	}
-
-	return connect.NewResponse(&matchmakingv1.CreateBuddyResponse{
-		Buddy: newMatchmakingBuddyResponse(buddy, &buddyUserID),
-	}), nil
+	req *connect.Request[matchmakingv1.GetMyBuddyInviteCodeRequest],
+) (*connect.Response[matchmakingv1.GetMyBuddyInviteCodeResponse], error) {
+	// TODO: 招待コード発行 repository/usecase を追加し、login user 用の code と expires_at を返す。
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("GetMyBuddyInviteCode is not implemented"))
 }
+
+func (h *MatchmakingHandler) CreateBuddyByInviteCode(
+	ctx context.Context,
+	req *connect.Request[matchmakingv1.CreateBuddyByInviteCodeRequest],
+) (*connect.Response[matchmakingv1.CreateBuddyByInviteCodeResponse], error) {
+	// TODO: code から招待元 user_id を解決し、既存 CreateBuddyUseCase でバディ登録する。
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("CreateBuddyByInviteCode is not implemented"))
+}
+
+// TODO: CreateBuddy RPC は招待コード方式への proto 変更で削除済み。
+// 必要なら開発用 API として proto に戻すか、CreateBuddyByInviteCode 実装へ統合する。
+//
+// func (h *MatchmakingHandler) CreateBuddy(
+// 	ctx context.Context,
+// 	req *connect.Request[matchmakingv1.CreateBuddyRequest],
+// ) (*connect.Response[matchmakingv1.CreateBuddyResponse], error) {
+// 	loginUserID, err := h.resolveLoginUserID(req.Header())
+// 	if err != nil {
+// 		return nil, err
+// 	}
+// 	if strings.TrimSpace(req.Msg.GetBuddyUserId()) == "" {
+// 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("buddy_user_id is required"))
+// 	}
+//
+// 	buddy, err := h.createBuddyUseCase.Execute(ctx, usecase.CreateBuddyInput{
+// 		BuddyID:     buddymodel.NewBuddyID(uuid.NewString()),
+// 		MyUserID:    buddymodel.NewUserID(loginUserID.Value()),
+// 		BuddyUserID: buddymodel.NewUserID(req.Msg.GetBuddyUserId()),
+// 	})
+// 	if err != nil {
+// 		return nil, mapBuddyError(err)
+// 	}
+//
+// 	buddyUserID, err := buddy.BuddyUserIDOf(buddymodel.NewUserID(loginUserID.Value()))
+// 	if err != nil {
+// 		return nil, mapBuddyError(err)
+// 	}
+//
+// 	return connect.NewResponse(&matchmakingv1.CreateBuddyResponse{
+// 		Buddy: newMatchmakingBuddyResponse(buddy, &buddyUserID),
+// 	}), nil
+// }
 
 func (h *MatchmakingHandler) DeleteMyBuddy(
 	ctx context.Context,

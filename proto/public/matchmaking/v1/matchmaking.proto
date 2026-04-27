@@ -13,7 +13,8 @@ service MatchmakingService {
   rpc SubscribeWaitingUserCount(SubscribeWaitingUserCountRequest) returns (stream SubscribeWaitingUserCountResponse);
 
   // buddy機能
-  rpc CreateBuddy(CreateBuddyRequest) returns (CreateBuddyResponse);
+  rpc GetMyBuddyInviteCode(GetMyBuddyInviteCodeRequest) returns (GetMyBuddyInviteCodeResponse);
+  rpc CreateBuddyByInviteCode(CreateBuddyByInviteCodeRequest) returns (CreateBuddyByInviteCodeResponse);
   rpc DeleteMyBuddy(DeleteMyBuddyRequest) returns (DeleteMyBuddyResponse);
 }
 
@@ -64,11 +65,20 @@ message Buddy {
   string buddy_user_id = 2;
 }
 
-message CreateBuddyRequest {
-  string buddy_user_id = 1;
+message GetMyBuddyInviteCodeRequest {}
+
+message GetMyBuddyInviteCodeResponse {
+  // 6桁のコード、QRにも使用
+  string code = 1;
+  // この招待コードが利用可能な期限。
+  google.protobuf.Timestamp expires_at = 2;
 }
 
-message CreateBuddyResponse {
+message CreateBuddyByInviteCodeRequest {
+  string code = 1;
+}
+
+message CreateBuddyByInviteCodeResponse {
   Buddy buddy = 1;
 }
 

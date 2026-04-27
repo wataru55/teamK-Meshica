@@ -111,15 +111,32 @@ extension type MatchmakingServiceClient (connect.Transport _transport) {
   }
 
   /// buddy機能
-  Future<publicmatchmakingv1matchmaking.CreateBuddyResponse> createBuddy(
-    publicmatchmakingv1matchmaking.CreateBuddyRequest input, {
+  Future<publicmatchmakingv1matchmaking.GetMyBuddyInviteCodeResponse> getMyBuddyInviteCode(
+    publicmatchmakingv1matchmaking.GetMyBuddyInviteCodeRequest input, {
     connect.Headers? headers,
     connect.AbortSignal? signal,
     Function(connect.Headers)? onHeader,
     Function(connect.Headers)? onTrailer,
   }) {
     return connect.Client(_transport).unary(
-      specs.MatchmakingService.createBuddy,
+      specs.MatchmakingService.getMyBuddyInviteCode,
+      input,
+      signal: signal,
+      headers: headers,
+      onHeader: onHeader,
+      onTrailer: onTrailer,
+    );
+  }
+
+  Future<publicmatchmakingv1matchmaking.CreateBuddyByInviteCodeResponse> createBuddyByInviteCode(
+    publicmatchmakingv1matchmaking.CreateBuddyByInviteCodeRequest input, {
+    connect.Headers? headers,
+    connect.AbortSignal? signal,
+    Function(connect.Headers)? onHeader,
+    Function(connect.Headers)? onTrailer,
+  }) {
+    return connect.Client(_transport).unary(
+      specs.MatchmakingService.createBuddyByInviteCode,
       input,
       signal: signal,
       headers: headers,

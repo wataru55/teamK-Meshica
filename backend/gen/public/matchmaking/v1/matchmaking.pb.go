@@ -544,27 +544,26 @@ func (x *Buddy) GetBuddyUserId() string {
 	return ""
 }
 
-type CreateBuddyRequest struct {
+type GetMyBuddyInviteCodeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	BuddyUserId   string                 `protobuf:"bytes,1,opt,name=buddy_user_id,json=buddyUserId,proto3" json:"buddy_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateBuddyRequest) Reset() {
-	*x = CreateBuddyRequest{}
+func (x *GetMyBuddyInviteCodeRequest) Reset() {
+	*x = GetMyBuddyInviteCodeRequest{}
 	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateBuddyRequest) String() string {
+func (x *GetMyBuddyInviteCodeRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateBuddyRequest) ProtoMessage() {}
+func (*GetMyBuddyInviteCodeRequest) ProtoMessage() {}
 
-func (x *CreateBuddyRequest) ProtoReflect() protoreflect.Message {
+func (x *GetMyBuddyInviteCodeRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -576,40 +575,131 @@ func (x *CreateBuddyRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateBuddyRequest.ProtoReflect.Descriptor instead.
-func (*CreateBuddyRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetMyBuddyInviteCodeRequest.ProtoReflect.Descriptor instead.
+func (*GetMyBuddyInviteCodeRequest) Descriptor() ([]byte, []int) {
 	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *CreateBuddyRequest) GetBuddyUserId() string {
+type GetMyBuddyInviteCodeResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 6桁のコード、QRにも使用
+	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	// この招待コードが利用可能な期限。
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMyBuddyInviteCodeResponse) Reset() {
+	*x = GetMyBuddyInviteCodeResponse{}
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMyBuddyInviteCodeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMyBuddyInviteCodeResponse) ProtoMessage() {}
+
+func (x *GetMyBuddyInviteCodeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[12]
 	if x != nil {
-		return x.BuddyUserId
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMyBuddyInviteCodeResponse.ProtoReflect.Descriptor instead.
+func (*GetMyBuddyInviteCodeResponse) Descriptor() ([]byte, []int) {
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *GetMyBuddyInviteCodeResponse) GetCode() string {
+	if x != nil {
+		return x.Code
 	}
 	return ""
 }
 
-type CreateBuddyResponse struct {
+func (x *GetMyBuddyInviteCodeResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+type CreateBuddyByInviteCodeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBuddyByInviteCodeRequest) Reset() {
+	*x = CreateBuddyByInviteCodeRequest{}
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBuddyByInviteCodeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBuddyByInviteCodeRequest) ProtoMessage() {}
+
+func (x *CreateBuddyByInviteCodeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBuddyByInviteCodeRequest.ProtoReflect.Descriptor instead.
+func (*CreateBuddyByInviteCodeRequest) Descriptor() ([]byte, []int) {
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CreateBuddyByInviteCodeRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type CreateBuddyByInviteCodeResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Buddy         *Buddy                 `protobuf:"bytes,1,opt,name=buddy,proto3" json:"buddy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateBuddyResponse) Reset() {
-	*x = CreateBuddyResponse{}
-	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[12]
+func (x *CreateBuddyByInviteCodeResponse) Reset() {
+	*x = CreateBuddyByInviteCodeResponse{}
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateBuddyResponse) String() string {
+func (x *CreateBuddyByInviteCodeResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateBuddyResponse) ProtoMessage() {}
+func (*CreateBuddyByInviteCodeResponse) ProtoMessage() {}
 
-func (x *CreateBuddyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[12]
+func (x *CreateBuddyByInviteCodeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -620,12 +710,12 @@ func (x *CreateBuddyResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateBuddyResponse.ProtoReflect.Descriptor instead.
-func (*CreateBuddyResponse) Descriptor() ([]byte, []int) {
-	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{12}
+// Deprecated: Use CreateBuddyByInviteCodeResponse.ProtoReflect.Descriptor instead.
+func (*CreateBuddyByInviteCodeResponse) Descriptor() ([]byte, []int) {
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *CreateBuddyResponse) GetBuddy() *Buddy {
+func (x *CreateBuddyByInviteCodeResponse) GetBuddy() *Buddy {
 	if x != nil {
 		return x.Buddy
 	}
@@ -640,7 +730,7 @@ type DeleteMyBuddyRequest struct {
 
 func (x *DeleteMyBuddyRequest) Reset() {
 	*x = DeleteMyBuddyRequest{}
-	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[13]
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -652,7 +742,7 @@ func (x *DeleteMyBuddyRequest) String() string {
 func (*DeleteMyBuddyRequest) ProtoMessage() {}
 
 func (x *DeleteMyBuddyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[13]
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -665,7 +755,7 @@ func (x *DeleteMyBuddyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMyBuddyRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMyBuddyRequest) Descriptor() ([]byte, []int) {
-	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{13}
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{15}
 }
 
 type DeleteMyBuddyResponse struct {
@@ -676,7 +766,7 @@ type DeleteMyBuddyResponse struct {
 
 func (x *DeleteMyBuddyResponse) Reset() {
 	*x = DeleteMyBuddyResponse{}
-	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[14]
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -688,7 +778,7 @@ func (x *DeleteMyBuddyResponse) String() string {
 func (*DeleteMyBuddyResponse) ProtoMessage() {}
 
 func (x *DeleteMyBuddyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[14]
+	mi := &file_public_matchmaking_v1_matchmaking_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -701,7 +791,7 @@ func (x *DeleteMyBuddyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMyBuddyResponse.ProtoReflect.Descriptor instead.
 func (*DeleteMyBuddyResponse) Descriptor() ([]byte, []int) {
-	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{14}
+	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{16}
 }
 
 var File_public_matchmaking_v1_matchmaking_proto protoreflect.FileDescriptor
@@ -730,25 +820,31 @@ const file_public_matchmaking_v1_matchmaking_proto_rawDesc = "" +
 	"counted_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tcountedAt\"F\n" +
 	"\x05Buddy\x12\x19\n" +
 	"\bbuddy_id\x18\x01 \x01(\tR\abuddyId\x12\"\n" +
-	"\rbuddy_user_id\x18\x02 \x01(\tR\vbuddyUserId\"8\n" +
-	"\x12CreateBuddyRequest\x12\"\n" +
-	"\rbuddy_user_id\x18\x01 \x01(\tR\vbuddyUserId\"I\n" +
-	"\x13CreateBuddyResponse\x122\n" +
+	"\rbuddy_user_id\x18\x02 \x01(\tR\vbuddyUserId\"\x1d\n" +
+	"\x1bGetMyBuddyInviteCodeRequest\"m\n" +
+	"\x1cGetMyBuddyInviteCodeResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x129\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"4\n" +
+	"\x1eCreateBuddyByInviteCodeRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"U\n" +
+	"\x1fCreateBuddyByInviteCodeResponse\x122\n" +
 	"\x05buddy\x18\x01 \x01(\v2\x1c.public.matchmaking.v1.BuddyR\x05buddy\"\x16\n" +
 	"\x14DeleteMyBuddyRequest\"\x17\n" +
 	"\x15DeleteMyBuddyResponse*t\n" +
 	"\x11MatchmakingStatus\x12\"\n" +
 	"\x1eMATCHMAKING_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MATCHMAKING_STATUS_NONE\x10\x01\x12\x1e\n" +
-	"\x1aMATCHMAKING_STATUS_WAITING\x10\x022\x85\b\n" +
+	"\x1aMATCHMAKING_STATUS_WAITING\x10\x022\xab\t\n" +
 	"\x12MatchmakingService\x12\x85\x01\n" +
 	"\x16GetMyMatchmakingStatus\x124.public.matchmaking.v1.GetMyMatchmakingStatusRequest\x1a5.public.matchmaking.v1.GetMyMatchmakingStatusResponse\x12u\n" +
 	"\x10StartMatchmaking\x12..public.matchmaking.v1.StartMatchmakingRequest\x1a/.public.matchmaking.v1.StartMatchmakingResponse0\x01\x12w\n" +
 	"\x12StartMatchmakingV2\x12..public.matchmaking.v1.StartMatchmakingRequest\x1a/.public.matchmaking.v1.StartMatchmakingResponse0\x01\x12v\n" +
 	"\x11CancelMatchmaking\x12/.public.matchmaking.v1.CancelMatchmakingRequest\x1a0.public.matchmaking.v1.CancelMatchmakingResponse\x12\x99\x01\n" +
 	"\x1cSubscribeMyMatchmakingStatus\x12:.public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest\x1a;.public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse0\x01\x12\x90\x01\n" +
-	"\x19SubscribeWaitingUserCount\x127.public.matchmaking.v1.SubscribeWaitingUserCountRequest\x1a8.public.matchmaking.v1.SubscribeWaitingUserCountResponse0\x01\x12d\n" +
-	"\vCreateBuddy\x12).public.matchmaking.v1.CreateBuddyRequest\x1a*.public.matchmaking.v1.CreateBuddyResponse\x12j\n" +
+	"\x19SubscribeWaitingUserCount\x127.public.matchmaking.v1.SubscribeWaitingUserCountRequest\x1a8.public.matchmaking.v1.SubscribeWaitingUserCountResponse0\x01\x12\x7f\n" +
+	"\x14GetMyBuddyInviteCode\x122.public.matchmaking.v1.GetMyBuddyInviteCodeRequest\x1a3.public.matchmaking.v1.GetMyBuddyInviteCodeResponse\x12\x88\x01\n" +
+	"\x17CreateBuddyByInviteCode\x125.public.matchmaking.v1.CreateBuddyByInviteCodeRequest\x1a6.public.matchmaking.v1.CreateBuddyByInviteCodeResponse\x12j\n" +
 	"\rDeleteMyBuddy\x12+.public.matchmaking.v1.DeleteMyBuddyRequest\x1a,.public.matchmaking.v1.DeleteMyBuddyResponseB\x86\x02\n" +
 	"\x19com.public.matchmaking.v1B\x10MatchmakingProtoP\x01Z_github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1;matchmakingv1\xa2\x02\x03PMX\xaa\x02\x15Public.Matchmaking.V1\xca\x02\x16Public_\\Matchmaking\\V1\xe2\x02\"Public_\\Matchmaking\\V1\\GPBMetadata\xea\x02\x17Public::Matchmaking::V1b\x06proto3"
 
@@ -765,7 +861,7 @@ func file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP() []byte {
 }
 
 var file_public_matchmaking_v1_matchmaking_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_public_matchmaking_v1_matchmaking_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_public_matchmaking_v1_matchmaking_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_public_matchmaking_v1_matchmaking_proto_goTypes = []any{
 	(MatchmakingStatus)(0),                       // 0: public.matchmaking.v1.MatchmakingStatus
 	(*GetMyMatchmakingStatusRequest)(nil),        // 1: public.matchmaking.v1.GetMyMatchmakingStatusRequest
@@ -778,40 +874,45 @@ var file_public_matchmaking_v1_matchmaking_proto_goTypes = []any{
 	(*CancelMatchmakingResponse)(nil),            // 8: public.matchmaking.v1.CancelMatchmakingResponse
 	(*SubscribeWaitingUserCountRequest)(nil),     // 9: public.matchmaking.v1.SubscribeWaitingUserCountRequest
 	(*SubscribeWaitingUserCountResponse)(nil),    // 10: public.matchmaking.v1.SubscribeWaitingUserCountResponse
-	(*Buddy)(nil),                 // 11: public.matchmaking.v1.Buddy
-	(*CreateBuddyRequest)(nil),    // 12: public.matchmaking.v1.CreateBuddyRequest
-	(*CreateBuddyResponse)(nil),   // 13: public.matchmaking.v1.CreateBuddyResponse
-	(*DeleteMyBuddyRequest)(nil),  // 14: public.matchmaking.v1.DeleteMyBuddyRequest
-	(*DeleteMyBuddyResponse)(nil), // 15: public.matchmaking.v1.DeleteMyBuddyResponse
-	(*timestamppb.Timestamp)(nil), // 16: google.protobuf.Timestamp
+	(*Buddy)(nil),                           // 11: public.matchmaking.v1.Buddy
+	(*GetMyBuddyInviteCodeRequest)(nil),     // 12: public.matchmaking.v1.GetMyBuddyInviteCodeRequest
+	(*GetMyBuddyInviteCodeResponse)(nil),    // 13: public.matchmaking.v1.GetMyBuddyInviteCodeResponse
+	(*CreateBuddyByInviteCodeRequest)(nil),  // 14: public.matchmaking.v1.CreateBuddyByInviteCodeRequest
+	(*CreateBuddyByInviteCodeResponse)(nil), // 15: public.matchmaking.v1.CreateBuddyByInviteCodeResponse
+	(*DeleteMyBuddyRequest)(nil),            // 16: public.matchmaking.v1.DeleteMyBuddyRequest
+	(*DeleteMyBuddyResponse)(nil),           // 17: public.matchmaking.v1.DeleteMyBuddyResponse
+	(*timestamppb.Timestamp)(nil),           // 18: google.protobuf.Timestamp
 }
 var file_public_matchmaking_v1_matchmaking_proto_depIdxs = []int32{
 	0,  // 0: public.matchmaking.v1.GetMyMatchmakingStatusResponse.status:type_name -> public.matchmaking.v1.MatchmakingStatus
 	0,  // 1: public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse.status:type_name -> public.matchmaking.v1.MatchmakingStatus
 	11, // 2: public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse.buddy:type_name -> public.matchmaking.v1.Buddy
-	16, // 3: public.matchmaking.v1.SubscribeWaitingUserCountResponse.counted_at:type_name -> google.protobuf.Timestamp
-	11, // 4: public.matchmaking.v1.CreateBuddyResponse.buddy:type_name -> public.matchmaking.v1.Buddy
-	1,  // 5: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:input_type -> public.matchmaking.v1.GetMyMatchmakingStatusRequest
-	5,  // 6: public.matchmaking.v1.MatchmakingService.StartMatchmaking:input_type -> public.matchmaking.v1.StartMatchmakingRequest
-	5,  // 7: public.matchmaking.v1.MatchmakingService.StartMatchmakingV2:input_type -> public.matchmaking.v1.StartMatchmakingRequest
-	7,  // 8: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:input_type -> public.matchmaking.v1.CancelMatchmakingRequest
-	3,  // 9: public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus:input_type -> public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest
-	9,  // 10: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:input_type -> public.matchmaking.v1.SubscribeWaitingUserCountRequest
-	12, // 11: public.matchmaking.v1.MatchmakingService.CreateBuddy:input_type -> public.matchmaking.v1.CreateBuddyRequest
-	14, // 12: public.matchmaking.v1.MatchmakingService.DeleteMyBuddy:input_type -> public.matchmaking.v1.DeleteMyBuddyRequest
-	2,  // 13: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:output_type -> public.matchmaking.v1.GetMyMatchmakingStatusResponse
-	6,  // 14: public.matchmaking.v1.MatchmakingService.StartMatchmaking:output_type -> public.matchmaking.v1.StartMatchmakingResponse
-	6,  // 15: public.matchmaking.v1.MatchmakingService.StartMatchmakingV2:output_type -> public.matchmaking.v1.StartMatchmakingResponse
-	8,  // 16: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:output_type -> public.matchmaking.v1.CancelMatchmakingResponse
-	4,  // 17: public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus:output_type -> public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse
-	10, // 18: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:output_type -> public.matchmaking.v1.SubscribeWaitingUserCountResponse
-	13, // 19: public.matchmaking.v1.MatchmakingService.CreateBuddy:output_type -> public.matchmaking.v1.CreateBuddyResponse
-	15, // 20: public.matchmaking.v1.MatchmakingService.DeleteMyBuddy:output_type -> public.matchmaking.v1.DeleteMyBuddyResponse
-	13, // [13:21] is the sub-list for method output_type
-	5,  // [5:13] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	18, // 3: public.matchmaking.v1.SubscribeWaitingUserCountResponse.counted_at:type_name -> google.protobuf.Timestamp
+	18, // 4: public.matchmaking.v1.GetMyBuddyInviteCodeResponse.expires_at:type_name -> google.protobuf.Timestamp
+	11, // 5: public.matchmaking.v1.CreateBuddyByInviteCodeResponse.buddy:type_name -> public.matchmaking.v1.Buddy
+	1,  // 6: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:input_type -> public.matchmaking.v1.GetMyMatchmakingStatusRequest
+	5,  // 7: public.matchmaking.v1.MatchmakingService.StartMatchmaking:input_type -> public.matchmaking.v1.StartMatchmakingRequest
+	5,  // 8: public.matchmaking.v1.MatchmakingService.StartMatchmakingV2:input_type -> public.matchmaking.v1.StartMatchmakingRequest
+	7,  // 9: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:input_type -> public.matchmaking.v1.CancelMatchmakingRequest
+	3,  // 10: public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus:input_type -> public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest
+	9,  // 11: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:input_type -> public.matchmaking.v1.SubscribeWaitingUserCountRequest
+	12, // 12: public.matchmaking.v1.MatchmakingService.GetMyBuddyInviteCode:input_type -> public.matchmaking.v1.GetMyBuddyInviteCodeRequest
+	14, // 13: public.matchmaking.v1.MatchmakingService.CreateBuddyByInviteCode:input_type -> public.matchmaking.v1.CreateBuddyByInviteCodeRequest
+	16, // 14: public.matchmaking.v1.MatchmakingService.DeleteMyBuddy:input_type -> public.matchmaking.v1.DeleteMyBuddyRequest
+	2,  // 15: public.matchmaking.v1.MatchmakingService.GetMyMatchmakingStatus:output_type -> public.matchmaking.v1.GetMyMatchmakingStatusResponse
+	6,  // 16: public.matchmaking.v1.MatchmakingService.StartMatchmaking:output_type -> public.matchmaking.v1.StartMatchmakingResponse
+	6,  // 17: public.matchmaking.v1.MatchmakingService.StartMatchmakingV2:output_type -> public.matchmaking.v1.StartMatchmakingResponse
+	8,  // 18: public.matchmaking.v1.MatchmakingService.CancelMatchmaking:output_type -> public.matchmaking.v1.CancelMatchmakingResponse
+	4,  // 19: public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus:output_type -> public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse
+	10, // 20: public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount:output_type -> public.matchmaking.v1.SubscribeWaitingUserCountResponse
+	13, // 21: public.matchmaking.v1.MatchmakingService.GetMyBuddyInviteCode:output_type -> public.matchmaking.v1.GetMyBuddyInviteCodeResponse
+	15, // 22: public.matchmaking.v1.MatchmakingService.CreateBuddyByInviteCode:output_type -> public.matchmaking.v1.CreateBuddyByInviteCodeResponse
+	17, // 23: public.matchmaking.v1.MatchmakingService.DeleteMyBuddy:output_type -> public.matchmaking.v1.DeleteMyBuddyResponse
+	15, // [15:24] is the sub-list for method output_type
+	6,  // [6:15] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_public_matchmaking_v1_matchmaking_proto_init() }
@@ -826,7 +927,7 @@ func file_public_matchmaking_v1_matchmaking_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_public_matchmaking_v1_matchmaking_proto_rawDesc), len(file_public_matchmaking_v1_matchmaking_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   15,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

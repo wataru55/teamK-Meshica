@@ -34,8 +34,10 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
           $1.SubscribeMyMatchmakingStatusRequest request);
   $async.Future<$1.SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
       $pb.ServerContext ctx, $1.SubscribeWaitingUserCountRequest request);
-  $async.Future<$1.CreateBuddyResponse> createBuddy(
-      $pb.ServerContext ctx, $1.CreateBuddyRequest request);
+  $async.Future<$1.GetMyBuddyInviteCodeResponse> getMyBuddyInviteCode(
+      $pb.ServerContext ctx, $1.GetMyBuddyInviteCodeRequest request);
+  $async.Future<$1.CreateBuddyByInviteCodeResponse> createBuddyByInviteCode(
+      $pb.ServerContext ctx, $1.CreateBuddyByInviteCodeRequest request);
   $async.Future<$1.DeleteMyBuddyResponse> deleteMyBuddy(
       $pb.ServerContext ctx, $1.DeleteMyBuddyRequest request);
 
@@ -53,8 +55,10 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
         return $1.SubscribeMyMatchmakingStatusRequest();
       case 'SubscribeWaitingUserCount':
         return $1.SubscribeWaitingUserCountRequest();
-      case 'CreateBuddy':
-        return $1.CreateBuddyRequest();
+      case 'GetMyBuddyInviteCode':
+        return $1.GetMyBuddyInviteCodeRequest();
+      case 'CreateBuddyByInviteCode':
+        return $1.CreateBuddyByInviteCodeRequest();
       case 'DeleteMyBuddy':
         return $1.DeleteMyBuddyRequest();
       default:
@@ -80,8 +84,12 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
       case 'SubscribeWaitingUserCount':
         return subscribeWaitingUserCount(
             ctx, request as $1.SubscribeWaitingUserCountRequest);
-      case 'CreateBuddy':
-        return createBuddy(ctx, request as $1.CreateBuddyRequest);
+      case 'GetMyBuddyInviteCode':
+        return getMyBuddyInviteCode(
+            ctx, request as $1.GetMyBuddyInviteCodeRequest);
+      case 'CreateBuddyByInviteCode':
+        return createBuddyByInviteCode(
+            ctx, request as $1.CreateBuddyByInviteCodeRequest);
       case 'DeleteMyBuddy':
         return deleteMyBuddy(ctx, request as $1.DeleteMyBuddyRequest);
       default:

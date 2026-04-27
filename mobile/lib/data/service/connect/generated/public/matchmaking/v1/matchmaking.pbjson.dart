@@ -201,22 +201,53 @@ final $typed_data.Uint8List buddyDescriptor = $convert.base64Decode(
     'CgVCdWRkeRIZCghidWRkeV9pZBgBIAEoCVIHYnVkZHlJZBIiCg1idWRkeV91c2VyX2lkGAIgAS'
     'gJUgtidWRkeVVzZXJJZA==');
 
-@$core.Deprecated('Use createBuddyRequestDescriptor instead')
-const CreateBuddyRequest$json = {
-  '1': 'CreateBuddyRequest',
+@$core.Deprecated('Use getMyBuddyInviteCodeRequestDescriptor instead')
+const GetMyBuddyInviteCodeRequest$json = {
+  '1': 'GetMyBuddyInviteCodeRequest',
+};
+
+/// Descriptor for `GetMyBuddyInviteCodeRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getMyBuddyInviteCodeRequestDescriptor =
+    $convert.base64Decode('ChtHZXRNeUJ1ZGR5SW52aXRlQ29kZVJlcXVlc3Q=');
+
+@$core.Deprecated('Use getMyBuddyInviteCodeResponseDescriptor instead')
+const GetMyBuddyInviteCodeResponse$json = {
+  '1': 'GetMyBuddyInviteCodeResponse',
   '2': [
-    {'1': 'buddy_user_id', '3': 1, '4': 1, '5': 9, '10': 'buddyUserId'},
+    {'1': 'code', '3': 1, '4': 1, '5': 9, '10': 'code'},
+    {
+      '1': 'expires_at',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'expiresAt'
+    },
   ],
 };
 
-/// Descriptor for `CreateBuddyRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List createBuddyRequestDescriptor = $convert.base64Decode(
-    'ChJDcmVhdGVCdWRkeVJlcXVlc3QSIgoNYnVkZHlfdXNlcl9pZBgBIAEoCVILYnVkZHlVc2VySW'
-    'Q=');
+/// Descriptor for `GetMyBuddyInviteCodeResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getMyBuddyInviteCodeResponseDescriptor =
+    $convert.base64Decode(
+        'ChxHZXRNeUJ1ZGR5SW52aXRlQ29kZVJlc3BvbnNlEhIKBGNvZGUYASABKAlSBGNvZGUSOQoKZX'
+        'hwaXJlc19hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCWV4cGlyZXNBdA==');
 
-@$core.Deprecated('Use createBuddyResponseDescriptor instead')
-const CreateBuddyResponse$json = {
-  '1': 'CreateBuddyResponse',
+@$core.Deprecated('Use createBuddyByInviteCodeRequestDescriptor instead')
+const CreateBuddyByInviteCodeRequest$json = {
+  '1': 'CreateBuddyByInviteCodeRequest',
+  '2': [
+    {'1': 'code', '3': 1, '4': 1, '5': 9, '10': 'code'},
+  ],
+};
+
+/// Descriptor for `CreateBuddyByInviteCodeRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createBuddyByInviteCodeRequestDescriptor =
+    $convert.base64Decode(
+        'Ch5DcmVhdGVCdWRkeUJ5SW52aXRlQ29kZVJlcXVlc3QSEgoEY29kZRgBIAEoCVIEY29kZQ==');
+
+@$core.Deprecated('Use createBuddyByInviteCodeResponseDescriptor instead')
+const CreateBuddyByInviteCodeResponse$json = {
+  '1': 'CreateBuddyByInviteCodeResponse',
   '2': [
     {
       '1': 'buddy',
@@ -229,10 +260,11 @@ const CreateBuddyResponse$json = {
   ],
 };
 
-/// Descriptor for `CreateBuddyResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List createBuddyResponseDescriptor = $convert.base64Decode(
-    'ChNDcmVhdGVCdWRkeVJlc3BvbnNlEjIKBWJ1ZGR5GAEgASgLMhwucHVibGljLm1hdGNobWFraW'
-    '5nLnYxLkJ1ZGR5UgVidWRkeQ==');
+/// Descriptor for `CreateBuddyByInviteCodeResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createBuddyByInviteCodeResponseDescriptor =
+    $convert.base64Decode(
+        'Ch9DcmVhdGVCdWRkeUJ5SW52aXRlQ29kZVJlc3BvbnNlEjIKBWJ1ZGR5GAEgASgLMhwucHVibG'
+        'ljLm1hdGNobWFraW5nLnYxLkJ1ZGR5UgVidWRkeQ==');
 
 @$core.Deprecated('Use deleteMyBuddyRequestDescriptor instead')
 const DeleteMyBuddyRequest$json = {
@@ -290,9 +322,14 @@ const $core.Map<$core.String, $core.dynamic> MatchmakingServiceBase$json = {
       '6': true
     },
     {
-      '1': 'CreateBuddy',
-      '2': '.public.matchmaking.v1.CreateBuddyRequest',
-      '3': '.public.matchmaking.v1.CreateBuddyResponse'
+      '1': 'GetMyBuddyInviteCode',
+      '2': '.public.matchmaking.v1.GetMyBuddyInviteCodeRequest',
+      '3': '.public.matchmaking.v1.GetMyBuddyInviteCodeResponse'
+    },
+    {
+      '1': 'CreateBuddyByInviteCode',
+      '2': '.public.matchmaking.v1.CreateBuddyByInviteCodeRequest',
+      '3': '.public.matchmaking.v1.CreateBuddyByInviteCodeResponse'
     },
     {
       '1': 'DeleteMyBuddy',
@@ -327,8 +364,14 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
   '.public.matchmaking.v1.SubscribeWaitingUserCountResponse':
       SubscribeWaitingUserCountResponse$json,
   '.google.protobuf.Timestamp': $0.Timestamp$json,
-  '.public.matchmaking.v1.CreateBuddyRequest': CreateBuddyRequest$json,
-  '.public.matchmaking.v1.CreateBuddyResponse': CreateBuddyResponse$json,
+  '.public.matchmaking.v1.GetMyBuddyInviteCodeRequest':
+      GetMyBuddyInviteCodeRequest$json,
+  '.public.matchmaking.v1.GetMyBuddyInviteCodeResponse':
+      GetMyBuddyInviteCodeResponse$json,
+  '.public.matchmaking.v1.CreateBuddyByInviteCodeRequest':
+      CreateBuddyByInviteCodeRequest$json,
+  '.public.matchmaking.v1.CreateBuddyByInviteCodeResponse':
+      CreateBuddyByInviteCodeResponse$json,
   '.public.matchmaking.v1.DeleteMyBuddyRequest': DeleteMyBuddyRequest$json,
   '.public.matchmaking.v1.DeleteMyBuddyResponse': DeleteMyBuddyResponse$json,
 };
@@ -349,8 +392,11 @@ final $typed_data.Uint8List matchmakingServiceDescriptor = $convert.base64Decode
     'sucHVibGljLm1hdGNobWFraW5nLnYxLlN1YnNjcmliZU15TWF0Y2htYWtpbmdTdGF0dXNSZXNw'
     'b25zZTABEpABChlTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50EjcucHVibGljLm1hdGNobWFraW'
     '5nLnYxLlN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnRSZXF1ZXN0GjgucHVibGljLm1hdGNobWFr'
-    'aW5nLnYxLlN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnRSZXNwb25zZTABEmQKC0NyZWF0ZUJ1ZG'
-    'R5EikucHVibGljLm1hdGNobWFraW5nLnYxLkNyZWF0ZUJ1ZGR5UmVxdWVzdBoqLnB1YmxpYy5t'
-    'YXRjaG1ha2luZy52MS5DcmVhdGVCdWRkeVJlc3BvbnNlEmoKDURlbGV0ZU15QnVkZHkSKy5wdW'
-    'JsaWMubWF0Y2htYWtpbmcudjEuRGVsZXRlTXlCdWRkeVJlcXVlc3QaLC5wdWJsaWMubWF0Y2ht'
-    'YWtpbmcudjEuRGVsZXRlTXlCdWRkeVJlc3BvbnNl');
+    'aW5nLnYxLlN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnRSZXNwb25zZTABEn8KFEdldE15QnVkZH'
+    'lJbnZpdGVDb2RlEjIucHVibGljLm1hdGNobWFraW5nLnYxLkdldE15QnVkZHlJbnZpdGVDb2Rl'
+    'UmVxdWVzdBozLnB1YmxpYy5tYXRjaG1ha2luZy52MS5HZXRNeUJ1ZGR5SW52aXRlQ29kZVJlc3'
+    'BvbnNlEogBChdDcmVhdGVCdWRkeUJ5SW52aXRlQ29kZRI1LnB1YmxpYy5tYXRjaG1ha2luZy52'
+    'MS5DcmVhdGVCdWRkeUJ5SW52aXRlQ29kZVJlcXVlc3QaNi5wdWJsaWMubWF0Y2htYWtpbmcudj'
+    'EuQ3JlYXRlQnVkZHlCeUludml0ZUNvZGVSZXNwb25zZRJqCg1EZWxldGVNeUJ1ZGR5EisucHVi'
+    'bGljLm1hdGNobWFraW5nLnYxLkRlbGV0ZU15QnVkZHlSZXF1ZXN0GiwucHVibGljLm1hdGNobW'
+    'FraW5nLnYxLkRlbGV0ZU15QnVkZHlSZXNwb25zZQ==');
