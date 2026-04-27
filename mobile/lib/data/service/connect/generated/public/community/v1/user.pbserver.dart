@@ -15,23 +15,27 @@ import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
-import 'user.pb.dart' as $1;
+import 'user.pb.dart' as $2;
 import 'user.pbjson.dart';
 
 export 'user.pb.dart';
 
 abstract class UserServiceBase extends $pb.GeneratedService {
-  $async.Future<$1.UpdateMyProfileResponse> updateMyProfile(
-      $pb.ServerContext ctx, $1.UpdateMyProfileRequest request);
-  $async.Future<$1.GetUserProfileResponse> getUserProfile(
-      $pb.ServerContext ctx, $1.GetUserProfileRequest request);
+  $async.Future<$2.UpdateMyProfileResponse> updateMyProfile(
+      $pb.ServerContext ctx, $2.UpdateMyProfileRequest request);
+  $async.Future<$2.GetUserProfileResponse> getUserProfile(
+      $pb.ServerContext ctx, $2.GetUserProfileRequest request);
+  $async.Future<$2.CreateMyAvatarUploadResponse> createMyAvatarUpload(
+      $pb.ServerContext ctx, $2.CreateMyAvatarUploadRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
       case 'UpdateMyProfile':
-        return $1.UpdateMyProfileRequest();
+        return $2.UpdateMyProfileRequest();
       case 'GetUserProfile':
-        return $1.GetUserProfileRequest();
+        return $2.GetUserProfileRequest();
+      case 'CreateMyAvatarUpload':
+        return $2.CreateMyAvatarUploadRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -41,9 +45,12 @@ abstract class UserServiceBase extends $pb.GeneratedService {
       $core.String methodName, $pb.GeneratedMessage request) {
     switch (methodName) {
       case 'UpdateMyProfile':
-        return updateMyProfile(ctx, request as $1.UpdateMyProfileRequest);
+        return updateMyProfile(ctx, request as $2.UpdateMyProfileRequest);
       case 'GetUserProfile':
-        return getUserProfile(ctx, request as $1.GetUserProfileRequest);
+        return getUserProfile(ctx, request as $2.GetUserProfileRequest);
+      case 'CreateMyAvatarUpload':
+        return createMyAvatarUpload(
+            ctx, request as $2.CreateMyAvatarUploadRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }

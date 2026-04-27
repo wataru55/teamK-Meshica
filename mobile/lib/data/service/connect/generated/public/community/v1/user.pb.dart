@@ -13,9 +13,11 @@
 import 'dart:async' as $async;
 import 'dart:core' as $core;
 
+import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
-import 'organization.pb.dart' as $0;
+import '../../../google/protobuf/timestamp.pb.dart' as $0;
+import 'organization.pb.dart' as $1;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
@@ -284,13 +286,225 @@ class GetUserProfileResponse extends $pb.GeneratedMessage {
   void clearIsLoginUser() => $_clearField(2);
 }
 
+class CreateMyAvatarUploadRequest extends $pb.GeneratedMessage {
+  factory CreateMyAvatarUploadRequest({
+    $core.String? filename,
+    $core.String? contentType,
+    $fixnum.Int64? sizeBytes,
+  }) {
+    final result = create();
+    if (filename != null) result.filename = filename;
+    if (contentType != null) result.contentType = contentType;
+    if (sizeBytes != null) result.sizeBytes = sizeBytes;
+    return result;
+  }
+
+  CreateMyAvatarUploadRequest._();
+
+  factory CreateMyAvatarUploadRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory CreateMyAvatarUploadRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CreateMyAvatarUploadRequest',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'filename')
+    ..aOS(2, _omitFieldNames ? '' : 'contentType')
+    ..a<$fixnum.Int64>(
+        3, _omitFieldNames ? '' : 'sizeBytes', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateMyAvatarUploadRequest clone() =>
+      CreateMyAvatarUploadRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateMyAvatarUploadRequest copyWith(
+          void Function(CreateMyAvatarUploadRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as CreateMyAvatarUploadRequest))
+          as CreateMyAvatarUploadRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static CreateMyAvatarUploadRequest create() =>
+      CreateMyAvatarUploadRequest._();
+  @$core.override
+  CreateMyAvatarUploadRequest createEmptyInstance() => create();
+  static $pb.PbList<CreateMyAvatarUploadRequest> createRepeated() =>
+      $pb.PbList<CreateMyAvatarUploadRequest>();
+  @$core.pragma('dart2js:noInline')
+  static CreateMyAvatarUploadRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CreateMyAvatarUploadRequest>(create);
+  static CreateMyAvatarUploadRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get filename => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set filename($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFilename() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFilename() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get contentType => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set contentType($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasContentType() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearContentType() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get sizeBytes => $_getI64(2);
+  @$pb.TagNumber(3)
+  set sizeBytes($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSizeBytes() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSizeBytes() => $_clearField(3);
+}
+
+class CreateMyAvatarUploadResponse extends $pb.GeneratedMessage {
+  factory CreateMyAvatarUploadResponse({
+    $core.String? presignedPostUrl,
+    $core.Iterable<$core.MapEntry<$core.String, $core.String>>? formFields,
+    $core.String? objectKey,
+    $0.Timestamp? expiresAt,
+    $fixnum.Int64? maxSizeBytes,
+    $core.String? allowedContentType,
+  }) {
+    final result = create();
+    if (presignedPostUrl != null) result.presignedPostUrl = presignedPostUrl;
+    if (formFields != null) result.formFields.addEntries(formFields);
+    if (objectKey != null) result.objectKey = objectKey;
+    if (expiresAt != null) result.expiresAt = expiresAt;
+    if (maxSizeBytes != null) result.maxSizeBytes = maxSizeBytes;
+    if (allowedContentType != null)
+      result.allowedContentType = allowedContentType;
+    return result;
+  }
+
+  CreateMyAvatarUploadResponse._();
+
+  factory CreateMyAvatarUploadResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory CreateMyAvatarUploadResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CreateMyAvatarUploadResponse',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'presignedPostUrl')
+    ..m<$core.String, $core.String>(2, _omitFieldNames ? '' : 'formFields',
+        entryClassName: 'CreateMyAvatarUploadResponse.FormFieldsEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OS,
+        packageName: const $pb.PackageName('public.community.v1'))
+    ..aOS(3, _omitFieldNames ? '' : 'objectKey')
+    ..aOM<$0.Timestamp>(4, _omitFieldNames ? '' : 'expiresAt',
+        subBuilder: $0.Timestamp.create)
+    ..a<$fixnum.Int64>(
+        5, _omitFieldNames ? '' : 'maxSizeBytes', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aOS(6, _omitFieldNames ? '' : 'allowedContentType')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateMyAvatarUploadResponse clone() =>
+      CreateMyAvatarUploadResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateMyAvatarUploadResponse copyWith(
+          void Function(CreateMyAvatarUploadResponse) updates) =>
+      super.copyWith(
+              (message) => updates(message as CreateMyAvatarUploadResponse))
+          as CreateMyAvatarUploadResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static CreateMyAvatarUploadResponse create() =>
+      CreateMyAvatarUploadResponse._();
+  @$core.override
+  CreateMyAvatarUploadResponse createEmptyInstance() => create();
+  static $pb.PbList<CreateMyAvatarUploadResponse> createRepeated() =>
+      $pb.PbList<CreateMyAvatarUploadResponse>();
+  @$core.pragma('dart2js:noInline')
+  static CreateMyAvatarUploadResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CreateMyAvatarUploadResponse>(create);
+  static CreateMyAvatarUploadResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get presignedPostUrl => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set presignedPostUrl($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPresignedPostUrl() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPresignedPostUrl() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbMap<$core.String, $core.String> get formFields => $_getMap(1);
+
+  @$pb.TagNumber(3)
+  $core.String get objectKey => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set objectKey($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasObjectKey() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearObjectKey() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $0.Timestamp get expiresAt => $_getN(3);
+  @$pb.TagNumber(4)
+  set expiresAt($0.Timestamp value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasExpiresAt() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearExpiresAt() => $_clearField(4);
+  @$pb.TagNumber(4)
+  $0.Timestamp ensureExpiresAt() => $_ensure(3);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get maxSizeBytes => $_getI64(4);
+  @$pb.TagNumber(5)
+  set maxSizeBytes($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasMaxSizeBytes() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearMaxSizeBytes() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get allowedContentType => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set allowedContentType($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasAllowedContentType() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearAllowedContentType() => $_clearField(6);
+}
+
 class User extends $pb.GeneratedMessage {
   factory User({
     $core.String? userId,
     $core.String? name,
     $core.String? bio,
     $core.String? avatarUrl,
-    $0.Organization? organization,
+    $1.Organization? organization,
   }) {
     final result = create();
     if (userId != null) result.userId = userId;
@@ -319,8 +533,8 @@ class User extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'name')
     ..aOS(3, _omitFieldNames ? '' : 'bio')
     ..aOS(4, _omitFieldNames ? '' : 'avatarUrl')
-    ..aOM<$0.Organization>(5, _omitFieldNames ? '' : 'organization',
-        subBuilder: $0.Organization.create)
+    ..aOM<$1.Organization>(5, _omitFieldNames ? '' : 'organization',
+        subBuilder: $1.Organization.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -379,15 +593,15 @@ class User extends $pb.GeneratedMessage {
   void clearAvatarUrl() => $_clearField(4);
 
   @$pb.TagNumber(5)
-  $0.Organization get organization => $_getN(4);
+  $1.Organization get organization => $_getN(4);
   @$pb.TagNumber(5)
-  set organization($0.Organization value) => $_setField(5, value);
+  set organization($1.Organization value) => $_setField(5, value);
   @$pb.TagNumber(5)
   $core.bool hasOrganization() => $_has(4);
   @$pb.TagNumber(5)
   void clearOrganization() => $_clearField(5);
   @$pb.TagNumber(5)
-  $0.Organization ensureOrganization() => $_ensure(4);
+  $1.Organization ensureOrganization() => $_ensure(4);
 }
 
 class UserServiceApi {
@@ -403,6 +617,10 @@ class UserServiceApi {
           $pb.ClientContext? ctx, GetUserProfileRequest request) =>
       _client.invoke<GetUserProfileResponse>(ctx, 'UserService',
           'GetUserProfile', request, GetUserProfileResponse());
+  $async.Future<CreateMyAvatarUploadResponse> createMyAvatarUpload(
+          $pb.ClientContext? ctx, CreateMyAvatarUploadRequest request) =>
+      _client.invoke<CreateMyAvatarUploadResponse>(ctx, 'UserService',
+          'CreateMyAvatarUpload', request, CreateMyAvatarUploadResponse());
 }
 
 const $core.bool _omitFieldNames =

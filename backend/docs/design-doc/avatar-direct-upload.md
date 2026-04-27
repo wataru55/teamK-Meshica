@@ -42,6 +42,7 @@ MVP では avatar のみを対象にし、汎用 upload API は作らない。
 
 - client は認証済みで backend API を呼べる。
 - backend は AWS credential を使って S3 presigned POST を発行できる。
+- backend は `AVATAR_UPLOAD_BUCKET` で avatar upload 先 S3 bucket 名を受け取る。
 - 画像実体は S3 に保存し、backend DB には object key を保存する。
 - `users.avatar_path` は S3 object key またはそれに準じる path を保存する。
 - 表示時は既存の `AvatarURLBuilder` が `avatar_path` を `avatar_url` に変換する。
@@ -247,7 +248,8 @@ mobile は次を行わない。
 
 ## 未解決事項
 
-- S3 bucket 名、region、public/CloudFront 配信 URL の env 名。
+- dev / prod の ECS task definition に `AVATAR_UPLOAD_BUCKET` を注入する作業。
+- CloudFront 経由の画像表示 URL に使う `AVATAR_URL_BASE` の最終値。
 - AWS SDK v2 の導入タイミング。
 - `avatar_path` に leading slash を含めるかどうか。新規 upload では object key 形式を優先し、leading slash は付けない想定。
 - 古い avatar object の cleanup 方針。

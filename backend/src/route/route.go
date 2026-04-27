@@ -1,6 +1,7 @@
 package route
 
 import (
+	"context"
 	"os"
 	"strings"
 	"time"
@@ -19,6 +20,7 @@ import (
 	communityinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/community"
 	interactioninfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/interaction"
 	matchmakinginfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/matchmaking"
+	storageinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/storage"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 	"github.com/jmoiron/sqlx"
 	"github.com/labstack/echo/v4"
@@ -67,6 +69,11 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	getUserProfileUseCase := usecase.NewGetUserProfileUseCase(userProfileQueryRepository, userRepository)
 	var organizationRepository communityrepository.OrganizationRepository = communityinfra.NewPostgresOrganizationRepository(db)
 	updateMyProfileUseCase := usecase.NewUpdateMyProfileUseCase(userRepository, organizationRepository)
+	avatarObjectStorage, err := storageinfra.NewS3AvatarObjectStorageFromEnv(context.Background())
+	if err != nil {
+		panic(err)
+	}
+	createMyAvatarUploadUseCase := usecase.NewCreateMyAvatarUploadUseCase(avatarObjectStorage)
 	var authenticatedUserResolver authhandler.AuthenticatedUserResolver
 	switch strings.TrimSpace(strings.ToLower(os.Getenv(authProviderEnvKey))) {
 	case authProviderStub:
@@ -89,7 +96,13 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	default:
 		panic("AUTH_API_AUTH_PROVIDER must be one of: cognito, stub")
 	}
-	userHandler := handler.NewUserHandler(getUserProfileUseCase, updateMyProfileUseCase, authenticatedUserResolver, avatarURLBuilder)
+	userHandler := handler.NewUserHandler(
+		getUserProfileUseCase,
+		updateMyProfileUseCase,
+		createMyAvatarUploadUseCase,
+		authenticatedUserResolver,
+		avatarURLBuilder,
+	)
 	userPath, userConnectHandler := communityv1connect.NewUserServiceHandler(userHandler)
 	e.Any(userPath+"*", echo.WrapHandler(userConnectHandler))
 

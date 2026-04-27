@@ -39,12 +39,16 @@ const (
 	// UserServiceGetUserProfileProcedure is the fully-qualified name of the UserService's
 	// GetUserProfile RPC.
 	UserServiceGetUserProfileProcedure = "/public.community.v1.UserService/GetUserProfile"
+	// UserServiceCreateMyAvatarUploadProcedure is the fully-qualified name of the UserService's
+	// CreateMyAvatarUpload RPC.
+	UserServiceCreateMyAvatarUploadProcedure = "/public.community.v1.UserService/CreateMyAvatarUpload"
 )
 
 // UserServiceClient is a client for the public.community.v1.UserService service.
 type UserServiceClient interface {
 	UpdateMyProfile(context.Context, *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[v1.UpdateMyProfileResponse], error)
 	GetUserProfile(context.Context, *connect.Request[v1.GetUserProfileRequest]) (*connect.Response[v1.GetUserProfileResponse], error)
+	CreateMyAvatarUpload(context.Context, *connect.Request[v1.CreateMyAvatarUploadRequest]) (*connect.Response[v1.CreateMyAvatarUploadResponse], error)
 }
 
 // NewUserServiceClient constructs a client for the public.community.v1.UserService service. By
@@ -70,13 +74,20 @@ func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(userServiceMethods.ByName("GetUserProfile")),
 			connect.WithClientOptions(opts...),
 		),
+		createMyAvatarUpload: connect.NewClient[v1.CreateMyAvatarUploadRequest, v1.CreateMyAvatarUploadResponse](
+			httpClient,
+			baseURL+UserServiceCreateMyAvatarUploadProcedure,
+			connect.WithSchema(userServiceMethods.ByName("CreateMyAvatarUpload")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // userServiceClient implements UserServiceClient.
 type userServiceClient struct {
-	updateMyProfile *connect.Client[v1.UpdateMyProfileRequest, v1.UpdateMyProfileResponse]
-	getUserProfile  *connect.Client[v1.GetUserProfileRequest, v1.GetUserProfileResponse]
+	updateMyProfile      *connect.Client[v1.UpdateMyProfileRequest, v1.UpdateMyProfileResponse]
+	getUserProfile       *connect.Client[v1.GetUserProfileRequest, v1.GetUserProfileResponse]
+	createMyAvatarUpload *connect.Client[v1.CreateMyAvatarUploadRequest, v1.CreateMyAvatarUploadResponse]
 }
 
 // UpdateMyProfile calls public.community.v1.UserService.UpdateMyProfile.
@@ -89,10 +100,16 @@ func (c *userServiceClient) GetUserProfile(ctx context.Context, req *connect.Req
 	return c.getUserProfile.CallUnary(ctx, req)
 }
 
+// CreateMyAvatarUpload calls public.community.v1.UserService.CreateMyAvatarUpload.
+func (c *userServiceClient) CreateMyAvatarUpload(ctx context.Context, req *connect.Request[v1.CreateMyAvatarUploadRequest]) (*connect.Response[v1.CreateMyAvatarUploadResponse], error) {
+	return c.createMyAvatarUpload.CallUnary(ctx, req)
+}
+
 // UserServiceHandler is an implementation of the public.community.v1.UserService service.
 type UserServiceHandler interface {
 	UpdateMyProfile(context.Context, *connect.Request[v1.UpdateMyProfileRequest]) (*connect.Response[v1.UpdateMyProfileResponse], error)
 	GetUserProfile(context.Context, *connect.Request[v1.GetUserProfileRequest]) (*connect.Response[v1.GetUserProfileResponse], error)
+	CreateMyAvatarUpload(context.Context, *connect.Request[v1.CreateMyAvatarUploadRequest]) (*connect.Response[v1.CreateMyAvatarUploadResponse], error)
 }
 
 // NewUserServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -114,12 +131,20 @@ func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(userServiceMethods.ByName("GetUserProfile")),
 		connect.WithHandlerOptions(opts...),
 	)
+	userServiceCreateMyAvatarUploadHandler := connect.NewUnaryHandler(
+		UserServiceCreateMyAvatarUploadProcedure,
+		svc.CreateMyAvatarUpload,
+		connect.WithSchema(userServiceMethods.ByName("CreateMyAvatarUpload")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/public.community.v1.UserService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case UserServiceUpdateMyProfileProcedure:
 			userServiceUpdateMyProfileHandler.ServeHTTP(w, r)
 		case UserServiceGetUserProfileProcedure:
 			userServiceGetUserProfileHandler.ServeHTTP(w, r)
+		case UserServiceCreateMyAvatarUploadProcedure:
+			userServiceCreateMyAvatarUploadHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -135,4 +160,8 @@ func (UnimplementedUserServiceHandler) UpdateMyProfile(context.Context, *connect
 
 func (UnimplementedUserServiceHandler) GetUserProfile(context.Context, *connect.Request[v1.GetUserProfileRequest]) (*connect.Response[v1.GetUserProfileResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.community.v1.UserService.GetUserProfile is not implemented"))
+}
+
+func (UnimplementedUserServiceHandler) CreateMyAvatarUpload(context.Context, *connect.Request[v1.CreateMyAvatarUploadRequest]) (*connect.Response[v1.CreateMyAvatarUploadResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.community.v1.UserService.CreateMyAvatarUpload is not implemented"))
 }
