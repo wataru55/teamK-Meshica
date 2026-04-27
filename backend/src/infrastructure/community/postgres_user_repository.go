@@ -8,7 +8,12 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 )
+
+var userRepositoryTracer = otel.Tracer("backend/src/infrastructure/community/user_repository")
 
 type PostgresUserRepository struct {
 	db *sqlx.DB
@@ -29,6 +34,14 @@ func NewPostgresUserRepository(db *sqlx.DB) *PostgresUserRepository {
 }
 
 func (r *PostgresUserRepository) FindByID(ctx context.Context, id communitymodel.UserID) (*communitymodel.User, error) {
+	ctx, span := userRepositoryTracer.Start(ctx, "PostgresUserRepository.FindByID")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("db.system", "postgresql"),
+		attribute.String("db.operation", "SELECT"),
+		attribute.String("meshica.user_id", id.Value()),
+	)
+
 	const query = `
 SELECT
 	id,
@@ -47,13 +60,32 @@ WHERE id = $1
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
 		return nil, err
 	}
 
-	return row.toDomain()
+	user, err := row.toDomain()
+	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return nil, err
+	}
+	span.SetAttributes(attribute.String("meshica.organization_id", user.OrganizationID().Value()))
+
+	return user, nil
 }
 
 func (r *PostgresUserRepository) Save(ctx context.Context, user *communitymodel.User) error {
+	ctx, span := userRepositoryTracer.Start(ctx, "PostgresUserRepository.Save")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("db.system", "postgresql"),
+		attribute.String("db.operation", "UPDATE"),
+		attribute.String("meshica.user_id", user.ID().Value()),
+		attribute.String("meshica.organization_id", user.OrganizationID().Value()),
+	)
+
 	const query = `
 UPDATE users
 SET
@@ -81,6 +113,10 @@ WHERE id = $1
 		avatarPath,
 		bio,
 	)
+	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+	}
 	return err
 }
 

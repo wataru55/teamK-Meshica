@@ -8,7 +8,12 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 )
+
+var organizationRepositoryTracer = otel.Tracer("backend/src/infrastructure/community/organization_repository")
 
 type PostgresOrganizationRepository struct {
 	db *sqlx.DB
@@ -24,6 +29,14 @@ func NewPostgresOrganizationRepository(db *sqlx.DB) *PostgresOrganizationReposit
 }
 
 func (r *PostgresOrganizationRepository) FindByID(ctx context.Context, id communitymodel.OrganizationID) (*communitymodel.Organization, error) {
+	ctx, span := organizationRepositoryTracer.Start(ctx, "PostgresOrganizationRepository.FindByID")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("db.system", "postgresql"),
+		attribute.String("db.operation", "SELECT"),
+		attribute.String("meshica.organization_id", id.Value()),
+	)
+
 	const query = `
 SELECT
 	id,
@@ -37,10 +50,19 @@ WHERE id = $1
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
 		return nil, err
 	}
 
-	return row.toDomain()
+	organization, err := row.toDomain()
+	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return nil, err
+	}
+
+	return organization, nil
 }
 
 func (r organizationRow) toDomain() (*communitymodel.Organization, error) {

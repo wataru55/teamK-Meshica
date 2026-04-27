@@ -119,23 +119,34 @@ func (h *UserHandler) UpdateMyProfile(
 	ctx context.Context,
 	req *connect.Request[communityv1.UpdateMyProfileRequest],
 ) (*connect.Response[communityv1.UpdateMyProfileResponse], error) {
+	ctx, span := userHandlerTracer.Start(ctx, "UserHandler.UpdateMyProfile")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.community.v1.UserService"),
+		attribute.String("rpc.method", "UpdateMyProfile"),
+		attribute.Bool("meshica.has_name", req.Msg.Name != nil),
+		attribute.Bool("meshica.has_bio", req.Msg.Bio != nil),
+	)
+
 	loginUserID, err := h.loginUserIDResolver.Resolve(req.Header())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnauthenticated, err)
+		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
 	}
 	loginUserVO, err := communitymodel.NewUserID(loginUserID)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnauthenticated, err)
+		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", loginUserVO.Value()))
 
 	name, err := newOptionalUserName(req.Msg.Name)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, recordConnectError(span, connect.CodeInvalidArgument, err)
 	}
 
 	bio, err := newOptionalUserBio(req.Msg.Bio)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, recordConnectError(span, connect.CodeInvalidArgument, err)
 	}
 
 	profile, err := h.updateMyProfileUseCase.Execute(ctx, usecase.UpdateMyProfileInput{
@@ -144,8 +155,15 @@ func (h *UserHandler) UpdateMyProfile(
 		Bio:    bio,
 	})
 	if err != nil {
-		return nil, mapUpdateMyProfileError(err)
+		mappedErr := mapUpdateMyProfileError(err)
+		span.RecordError(mappedErr)
+		span.SetStatus(codes.Error, mappedErr.Error())
+		return nil, mappedErr
 	}
+	span.SetAttributes(
+		attribute.String("meshica.profile_user_id", profile.User.ID().Value()),
+		attribute.String("meshica.organization_id", profile.User.OrganizationID().Value()),
+	)
 
 	return connect.NewResponse(&communityv1.UpdateMyProfileResponse{
 		User: h.newUserResponse(profile),
