@@ -69,84 +69,112 @@ design doc: `../../../mobile/docs/design-doc/login.md`
 ## issue 対応範囲
 
 - 親 issue: `#147 [TASK] ログイン画面`（MVP milestone, label `Native`）
-- 今回の subissue: `#202 [DESIGN] ログイン画面デザインドック作成`
-- 後続 subissue（本 exec の対象外、design doc を前提に進む）
+- 完了済み subissue:
+  - `#202 [DESIGN] ログイン画面デザインドック作成`（PR #258 merged）
+  - `#151 [FEATURE] ログイン画面UI実装`（PR #173 merged。現状は見た目優先の既存 UI として扱い、今回の実装 DAG には含めない）
+- 後続 subissue（design doc を前提に実装する）:
   - `#203 [FEATURE] ログイン画面ドメインモデルの作成`
   - `#204 [FEATURE] ログイン画面リポジトリクラス実装`
   - `#205 [FEATURE] ログイン画面UI繋ぎ込み`
+- 既存 broad subissue:
+  - `#104 [TASK] 認証周りの実装` は独立した実装 branch を切らず、`#204` と `#205` で満たす上位 tracker として扱う。本文の `Perman認証` は現在の Cognito + PKCE 方針とずれており、`BE 連携 / token 周り` は `#204`、ログイン完了導線は `#205` に含める
 
-## 子 task 分解（2026-04-27 更新）
+## 実装 task 再分解（2026-04-27）
 
-親 issue `#147` の目的は、MVP のログイン画面を mobile 側で実装し、未ログインユーザーが認証導線へ入り、認証成功後にアプリ内の認証後導線へ進める状態にすること。
-画面仕様と mobile 側の責務境界は `mobile/docs/design-doc/login.md` を正とし、認証フロー本体は wiki「モバイルアプリ認証仕様書 (AWS Cognito PKCE フロー)」を正本とする。
+### `#203 [FEATURE] ログイン画面ドメインモデルの作成`
 
-### 子 task 一覧
+- 主 scope: `mobile/domain/model`
+- 目的: `LoginSession`、`PendingLoginTransaction`、`LoginResult`、`AuthIdentity` など、UI と Data 層が共有する認証 DomainModel を作る
+- 対象範囲:
+  - access token / refresh token / access token expiry / token endpoint / client id / user id を表現する session model
+  - pending login transaction として `state` / `code_verifier` を表現する model
+  - `SyncIdentity` 後の `identity` と `is_new_user` を表す login 完了結果
+- スコープ外:
+  - `IdentityService` 呼び出し、Cognito `/oauth2/token` 呼び出し、SecureStorage、PKCE / `state` 生成、UI state
+- 依存先: `#202`
+- 対応する既存 subissue: `#203`
+- 想定 branch: `203-feature-mobile-login-domain-model`
+- 想定検証コマンド: `make build-runner`、`make verify ENV=mock`
+- 完了条件:
+  - `mobile/docs/design-doc/login.md` の DomainModel 方針と整合する immutable model が揃う
+  - 生成物が必要な model は source と同じ PR に含める
+  - Data / Presentation が API 契約型を直接扱わずに済む最低限の domain 境界ができている
 
-| 子 task | 対応 issue | 主 scope | 背景と目的 | 対象範囲 | スコープ外 | 完了条件 | 想定 branch | 想定検証 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Design doc | `#202`（closed） | `mobile` docs | 後続実装が同じ画面状態、backend 依存、実装境界を参照できるようにする | `mobile/docs/design-doc/login.md`、`mobile/docs/README.md`、本 exec plan | code 実装、subissue 追加、PR 作成 | design doc に必須章、backend 依存、テスト観点、未確定事項が揃う | `202-mobile-login-design-doc` | docs review |
-| Visual UI base | `#151`（closed） | `mobile` UI | Figma に近いログイン画面の見た目を先行実装する | `mobile/lib/presentation/pages/login/ui/login_page.dart` など既存 UI | 認証 repository / session / AuthGate 接続 | ログイン画面の表示と mock navigation が成立する | `151-mobile-login-ui` | `make test ENV=mock` |
-| Domain / contract | `#203`（open） | `mobile` domain | Data / Presentation が共有する login domain model と repository / usecase contract を先に固定する | `mobile/lib/domain/model/`、`mobile/lib/domain/repository_interface/`、`mobile/lib/domain/usecase/`、必要な generated source | Connect 実装、secure storage 実装、native callback 設定、UI 接続 | `LoginSession`、login 完了 result、`AuthRepository` interface、必要な usecase provider が定義される | `203-mobile-login-domain-models` | `make build-runner`、`make format-check`、`make analyze`、domain/usecase test |
-| Auth foundation | `#104`（open、要再スコープ） | `mobile` foundation | Cognito + PKCE の mobile 実装前提となる環境設定、web auth dependency、native callback 受け口を用意する | `mobile/pubspec.yaml`、`mobile/pubspec.lock`、`mobile/docs/reference/packages.md`、`mobile/lib/core/config/app_config.dart`、`mobile/dart_defines/*.json`、iOS / Android callback 設定 | AuthRepository 本体、token exchange、UI state 接続、backend 実装 | non-mock の `AUTH_REDIRECT_URI` validation、mock 除外、`flutter_web_auth_2` 追加、callback scheme 設定が揃う | `104-mobile-login-auth-foundation` | `make format-check`、`make analyze`、`make test ENV=mock` |
-| Data / repository | `#204`（open） | `mobile` data | `IdentityService.StartLogin` / `SyncIdentity`、Cognito `/oauth2/token`、secure session を Domain contract の背後に閉じ込める | `mobile/lib/data/service/`、`mobile/lib/data/repository_impl/`、`mobile/lib/data/service/local_storage/`、`mobile/lib/data/service/connect/`、`mobile/lib/di/`、repository impl / fake / tests | UI state、router 初期 route 差し替え、backend / proto 編集 | `IdentityApiService`、`AuthRepository` impl、secure session store、pending login transaction、token refresh、bearer token 解決が揃う | `204-mobile-login-auth-repository` | `make build-runner`、`make format-check`、`make analyze`、`make test ENV=mock`、repository / service test |
-| UI state wiring | `#205`（open） | `mobile` presentation | design doc の `AuthGate` / `LoginPage` 状態を repository / usecase と接続し、実ログイン導線へ差し替える | `mobile/lib/presentation/pages/login/`、`mobile/lib/presentation/pages/auth_gate/`、`mobile/lib/core/routing/`、`mobile/lib/presentation/shared/login_account_info/`、widget / controller tests | Data 層 contract 変更、native callback 基盤追加、backend 実装 | `AuthGate` が初期 route になり、session restore / refresh / login / failure が UI 状態として表現される。成功時に認証後導線へ遷移する | `205-mobile-login-ui-wiring` | `make build-runner`、`make format-check`、`make analyze`、`make test ENV=mock`、widget / controller test |
+### `#204 [FEATURE] ログイン画面リポジトリクラス実装`
 
-### 既存 subissue との対応関係と不足分
+- 主 scope: `mobile/domain/repository_interface`、`mobile/domain/usecase`、`mobile/data`、`mobile/di`、必要な `transport.dart`
+- 目的: 認証のベース周りを `#204` に集約し、UI が依存できる repository / usecase / data 実装を作る
+- 対象範囲:
+  - `AuthRepository` interface と実装
+  - login / callback completion / session restore / token refresh / logout 相当の UseCase
+  - `IdentityApiService` による `StartLogin` / `SyncIdentity` 呼び出し
+  - `StartLoginRequest.email` のみを送り、PKCE / redirect / `state` を request body に含めない実装
+  - Cognito `/oauth2/token` への authorization code grant と refresh token grant
+  - `authorization_url` からの token endpoint / client id 導出
+  - PKCE `code_verifier`、OAuth `state` の生成・保持・照合、callback URL parse
+  - `StartLoginResponse.authorization_url` への `code_challenge` / `code_challenge_method` / `redirect_uri` / `state` merge
+  - Access Token / Refresh Token / session metadata / pending login transaction の SecureStorage store
+  - `ensureValidAccessToken()` を通じた bearer token 解決と `mobile/lib/data/service/connect/transport.dart` への接続
+  - fake repository と `di/mock_overrides.dart` / production override の更新
+  - 必要なら `flutter_web_auth_2` の direct dependency 追加と `mobile/docs/reference/packages.md` 同期
+- スコープ外:
+  - `LoginPage` の画面状態、`AuthGate` UI、routing、認証後画面の分岐確定
+- 依存先: `#203`
+- 対応する既存 subissue: `#204`。`#104` の `BE 連携 / token 周り` も本 task で満たす
+- 想定 branch: `204-feature-mobile-login-auth-repository`
+- 想定検証コマンド: `make build-runner`、`make verify ENV=mock`
+- 完了条件:
+  - `StartLogin` / `SyncIdentity` / Cognito token exchange / refresh / session restore が repository 境界で扱える
+  - pending login transaction が login 完了 / キャンセル / `state` 不一致 / token exchange 失敗 / `SyncIdentity` 失敗で削除される
+  - UI 層が PKCE / `state` / token storage / generated API 型を直接扱わない
+  - fake repository により mock build でログイン導線の確認ができる
 
-| 分解結果 | 既存 subissue | 判断 |
-| --- | --- | --- |
-| Design doc | `#202` | 対応済み。closed のため新規作成しない |
-| Visual UI base | `#151` | 対応済み。closed だが実認証接続は `#205` で扱う |
-| Domain / contract | `#203` | 対応あり。新規作成しない |
-| Auth foundation | `#104` | 対応あり。ただし本文は Perman 認証前提のため、Cognito + PKCE mobile foundation として再スコープして扱う |
-| Data / repository | `#204` | 対応あり。新規作成しない |
-| UI state wiring | `#205` | 対応あり。新規作成しない |
+### `#205 [FEATURE] ログイン画面UI繋ぎ込み`
 
-不足 subissue は現時点では作らない。
-ただし `#104` を再スコープせずに使えない場合だけ、`[mobile] ログイン認証 callback / AppConfig / native setup` の新規 subissue が必要。
+- 主 scope: `mobile/presentation`、`mobile/core/routing`
+- 目的: `#204` の認証基盤を `LoginPage` / `AuthGate` / routing に接続する
+- 対象範囲:
+  - `LoginPage` state / controller / action provider
+  - `idle` / `validating` / `starting` / `redirecting` / `completing` / `success` / `failure` の UI 表現
+  - email validation、CTA 二重押下防止、入力値保持、統一 failure 表示
+  - `AuthGate` による session restore / refresh / unauthenticated 分岐
+  - typed route への接続と認証後導線への遷移
+  - 既存 `mobile/lib/presentation/pages/login/ui/login_page.dart` の再設計
+  - 旧 `mobile/lib/pages/login_page.dart` の撤去または撤去判断の明示
+- スコープ外:
+  - Repository / Data 層の実装、Cognito token exchange の詳細、backend / ml の変更
+- 依存先: `#203`、`#204`
+- 対応する既存 subissue: `#205`。`#104` の「ログインができる」完了条件の UI 側を本 task で満たす
+- 想定 branch: `205-feature-mobile-login-ui-connect`
+- 想定検証コマンド: `make build-runner`、`make verify ENV=mock`
+- 完了条件:
+  - design doc の `LoginPage` / `AuthGate` 状態が UI と controller で表現されている
+  - View が repository / generated API 型を直接扱わず、UseCase / Controller 経由で操作する
+  - 失敗理由を詳細に出し分けず、再試行可能な統一 failure として表示する
+  - 認証成功後に `LoginPage` を back stack に残さない導線になっている
 
-### 依存 DAG
+### `#104 [TASK] 認証周りの実装` の扱い
 
-```text
-#202 design doc [done]
-├─ #203 domain / repository contract
-└─ #104 auth foundation / native callback setup
+- `#104` は既存の broad subissue として残すが、独立した実装 branch / PR は作らない
+- `#104` 本文の `Perman認証` は現在の design doc の Cognito + PKCE 方針とずれているため、実装正本にはしない
+- `#204` と `#205` が merge され、ログイン導線が成立した時点で `#104` を close するか、本文を tracker として更新するかを判断する
 
-#203 + #104 + proto 契約差分の解消または明示
-└─ #204 data / repository / session implementation
-   └─ #205 UI state wiring / AuthGate / router
+## 依存 DAG / 並列化 / merge 順
 
-#151 visual UI [done] は #205 の再利用元
-```
-
-### 並列実装できる組み合わせ
-
-- `#203` と `#104` は並列実装できる。`#203` は domain contract、`#104` は config / dependency / native callback が主対象で、同じ source file を継続編集しない。
-- `#204` は `#203` と `#104` の後に行う。repository interface、redirect config、`flutter_web_auth_2`、native callback scheme に依存する。
-- `#205` は `#204` の後に行う。UI state と router は `AuthRepository` / usecase / session state の contract に依存する。
-
-### merge 順
-
-1. `#202` Design doc（完了済み）
-2. `#203` Domain / contract と `#104` Auth foundation（任意順、または並列）
-3. proto / design doc / backend plan の契約差分を解消、または mobile 実装上の前提として明示
-4. `#204` Data / repository
-5. `#205` UI state wiring
-6. `#147` の close 判定
-
-### 子 task ごとの検証観点
-
-- `#203`: API 契約モデルを Domain / Presentation に漏らしていないこと。`LoginSession` が `accessToken`、`refreshToken`、`accessTokenExpiresAt`、`tokenEndpoint`、`clientId`、`userId` を表現できること。`isNewUser` を永続 session ではなく login 完了 result として扱うこと。
-- `#104`: non-mock で `AUTH_REDIRECT_URI` 未設定時に `AppConfig.validate()` が失敗すること。mock では `AUTH_REDIRECT_URI` が不要であること。production は `meshica://auth/callback`、dev / staging は `meshica-dev://auth/callback` を使うこと。iOS / Android の callback scheme が一致すること。
-- `#204`: `StartLogin` request に `email` のみを渡し、PKCE / redirect / state を request body に含めないこと。`state` と `code_verifier` を pending login transaction として `SecureStorage` に保存し、完了 / キャンセル / 失敗時に削除すること。Cognito token response と `SyncIdentityResponse` から `LoginSession` と login 完了 result を組み立てること。期限切れ access token を bearer header に付けないこと。
-- `#205`: `AuthGate` が session restore / refresh / unauthenticated / failure を表現できること。`LoginPage` が `idle` / `validating` / `starting` / `redirecting` / `completing` / `success` / `failure` を表現できること。失敗理由を UI に詳細出し分けしないこと。成功後に `LoginPage` / `AuthGate` を back stack に残さないこと。
-
-### 未確定事項と他領域依存
-
-- ローカル `wiki/` が見つからない場合、認証フロー正本を repository 内で直接検証できない。wiki が利用できない環境ではユーザー確認が必要。
-- `mobile/docs/design-doc/login.md` は `StartLoginResponse.authorization_url` のみを前提にしているが、現時点の `proto/public/auth/v1/identity.proto` と mobile generated code は `token_endpoint` / `client_id` も持つ。この差分は `#204` 着手前に proto / backend plan / design doc のいずれを正とするか明示する。
-- `docs/MVP_SCOPE.md` と `docs/product-specs/mvp-core-flows.md` の「メールアドレスとパスワードでログイン」は、Cognito Hosted UI 方針と表現がずれている。shared docs 更新は本分解では新規 subissue 化せず、必要なら別 repo task として扱う。
-- `backend/docs/design-doc/start-login.md` と backend exec plan には、PKCE challenge を `StartLogin` request に含める古い前提が残っている箇所がある。mobile 単一領域 task では backend を編集せず、`#204` 前に契約差分として確認する。
+- 依存 DAG: `#202` -> `#203` -> `#204` -> `#205`
+- `#104` は `#204/#205` の tracker 扱いであり、実装 DAG の node にはしない
+- 並列実装: 不可。`#203` の model が `#204` の repository contract の前提になり、`#204` が `#205` の UI state / routing の前提になる
+- merge 順:
+  1. `#203`
+  2. `#204`
+  3. `#205`
+  4. `#104` は `#204/#205` 完了後に tracker として close / 更新判断
+  5. `#147` は全体完了後に close 判断
+- stacked PR にする場合:
+  - `#203` は `develop` base
+  - `#204` は `#203` branch base（`#203` merge 後に着手するなら `develop` base）
+  - `#205` は `#204` branch base（`#204` merge 後に着手するなら `develop` base）
+- 不足 subissue: なし。新規 issue 作成は不要
 
 ## 実施ステップ
 
@@ -212,4 +240,4 @@ design doc: `../../../mobile/docs/design-doc/login.md`
 - 2026-04-27: 新しい proto / wiki 方針に合わせ、`StartLoginRequest` は `email` のみ、`code_challenge` / `code_challenge_method` / `redirect_uri` / `state` は mobile が `authorization_url` に後付けする設計へ更新した。`scope` は mobile では付与しない。`redirect_uri` は dart-define の `AUTH_REDIRECT_URI` で管理し、dev / staging は `meshica-dev://auth/callback`、production は `meshica://auth/callback` を使う
 - 2026-04-27: 生成した `state` は `code_verifier` と同じ pending login transaction として `SecureStorage` に保存し、login 完了や失敗時に削除する方針を design doc に明記した
 - 2026-04-27: `AUTH_REDIRECT_URI` は `AppConfig.authRedirectUri` から `String` で公開し、利用側で `Uri` に変換する方針に確定した。`flutter_web_auth_2.callbackUrlScheme` は `AUTH_REDIRECT_URI` の scheme から導出し、mock は認証 skip のため `AUTH_REDIRECT_URI` 不要、non-mock は未設定を validate error にする
-- 2026-04-27: 親 issue `#147` の既存 subissue を前提に、`#202` / `#151` / `#203` / `#104` / `#204` / `#205` の対応関係、依存 DAG、並列実装可否、merge 順、branch 案、検証観点を本 exec plan に追記した。新規 subissue は現時点では作らず、`#104` を Cognito + PKCE mobile foundation として再スコープする前提にした
+- 2026-04-27: 実装 task を再分解し、認証ベース周りは `#204` に集約、UI 接続は `#205`、`#104` は独立実装 branch を持たない tracker 扱いとする方針を記録した
