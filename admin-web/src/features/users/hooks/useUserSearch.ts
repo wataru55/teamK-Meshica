@@ -84,7 +84,7 @@ function parseSearchByValue(value: string): SearchBy | null {
   return parsedSearchBy.data;
 }
 
-export type UseUserSearchResult = {
+type UseUserSearchResult = {
   isFetching: boolean;
   onQueryChange: (value: string) => void;
   onSearchByChange: (value: string) => void;

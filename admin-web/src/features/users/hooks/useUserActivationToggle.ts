@@ -76,7 +76,7 @@ async function runUserActivationToggle(
   await deactivateAdminUser(pendingActivation.userId);
 }
 
-export type UseUserActivationToggleResult = {
+type UseUserActivationToggleResult = {
   activationActionLabel: "Activate" | "Deactivate";
   activationErrorMessage: string | null;
   getActivationStatus: (userId: string) => UserStatus;

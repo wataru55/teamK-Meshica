@@ -1,4 +1,5 @@
 import { Search, UserCheck, UserMinus, Users } from "lucide-react";
+import type * as React from "react";
 
 import {
   AlertDialog,
@@ -47,7 +48,7 @@ type UserManagementResultsRow = {
   status: UserStatus;
 };
 
-export type UserManagementSearchSectionProps = {
+type UserManagementSearchSectionProps = {
   isFetching: boolean;
   onQueryChange: (value: string) => void;
   onSearchByChange: (value: string) => void;
@@ -58,7 +59,7 @@ export type UserManagementSearchSectionProps = {
   searchBy: SearchBy;
 };
 
-export type UserManagementResultsSectionProps = {
+type UserManagementResultsSectionProps = {
   errorMessage: string | null;
   isFetching: boolean;
   togglingActivationUserId: string | null;
@@ -72,7 +73,7 @@ export type UserManagementResultsSectionProps = {
   searchState: UserSearchState;
 };
 
-export type UserManagementActivationToggleDialogProps = {
+type UserManagementActivationToggleDialogProps = {
   activationActionLabel: "Activate" | "Deactivate";
   isActivationPending: boolean;
   onActivationDialogOpenChange: (open: boolean) => void;
@@ -80,7 +81,7 @@ export type UserManagementActivationToggleDialogProps = {
   pendingActivation: PendingUserActivation | null;
 };
 
-export type UserManagementPresenterProps = {
+type UserManagementPresenterProps = {
   activationToggleDialog: UserManagementActivationToggleDialogProps;
   resultsSection: UserManagementResultsSectionProps;
   searchSection: UserManagementSearchSectionProps;
