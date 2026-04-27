@@ -11,24 +11,21 @@ import (
 func TestListTagsUseCaseExecute(t *testing.T) {
 	t.Parallel()
 
-	t.Run("returns all active tags when category is nil", func(t *testing.T) {
+	t.Run("returns all active tags", func(t *testing.T) {
 		t.Parallel()
 
 		expected := []*communitymodel.Tag{
-			newUsecaseTestTag(t, "tag-1", "food", "ラーメン"),
-			newUsecaseTestTag(t, "tag-2", "topic", "ゲーム"),
+			newUsecaseTestTag(t, "tag-1", "ラーメン"),
+			newUsecaseTestTag(t, "tag-2", "ゲーム"),
 		}
 
 		useCase := NewListTagsUseCase(stubTagRepository{
-			findActive: func(_ context.Context, category *communitymodel.TagCategory) ([]*communitymodel.Tag, error) {
-				if category != nil {
-					t.Fatalf("expected nil category, got %v", category)
-				}
+			findActive: func(_ context.Context) ([]*communitymodel.Tag, error) {
 				return expected, nil
 			},
 		})
 
-		output, err := useCase.Execute(context.Background(), ListTagsInput{Category: nil})
+		output, err := useCase.Execute(context.Background(), ListTagsInput{})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -37,41 +34,16 @@ func TestListTagsUseCaseExecute(t *testing.T) {
 		}
 	})
 
-	t.Run("forwards category filter to repository", func(t *testing.T) {
-		t.Parallel()
-
-		category := communitymodel.TagCategoryFood()
-		useCase := NewListTagsUseCase(stubTagRepository{
-			findActive: func(_ context.Context, got *communitymodel.TagCategory) ([]*communitymodel.Tag, error) {
-				if got == nil {
-					t.Fatal("expected non-nil category")
-				}
-				if !got.Equal(category) {
-					t.Fatalf("expected category %v, got %v", category, got)
-				}
-				return []*communitymodel.Tag{newUsecaseTestTag(t, "tag-1", "food", "ラーメン")}, nil
-			},
-		})
-
-		output, err := useCase.Execute(context.Background(), ListTagsInput{Category: &category})
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		if len(output.Tags) != 1 {
-			t.Fatalf("expected 1 tag, got %d", len(output.Tags))
-		}
-	})
-
 	t.Run("returns empty slice when repository returns nil", func(t *testing.T) {
 		t.Parallel()
 
 		useCase := NewListTagsUseCase(stubTagRepository{
-			findActive: func(_ context.Context, _ *communitymodel.TagCategory) ([]*communitymodel.Tag, error) {
+			findActive: func(_ context.Context) ([]*communitymodel.Tag, error) {
 				return nil, nil
 			},
 		})
 
-		output, err := useCase.Execute(context.Background(), ListTagsInput{Category: nil})
+		output, err := useCase.Execute(context.Background(), ListTagsInput{})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -88,12 +60,12 @@ func TestListTagsUseCaseExecute(t *testing.T) {
 
 		repoErr := errors.New("db down")
 		useCase := NewListTagsUseCase(stubTagRepository{
-			findActive: func(_ context.Context, _ *communitymodel.TagCategory) ([]*communitymodel.Tag, error) {
+			findActive: func(_ context.Context) ([]*communitymodel.Tag, error) {
 				return nil, repoErr
 			},
 		})
 
-		_, err := useCase.Execute(context.Background(), ListTagsInput{Category: nil})
+		_, err := useCase.Execute(context.Background(), ListTagsInput{})
 		if !errors.Is(err, repoErr) {
 			t.Fatalf("expected repo error, got %v", err)
 		}
@@ -101,15 +73,15 @@ func TestListTagsUseCaseExecute(t *testing.T) {
 }
 
 type stubTagRepository struct {
-	findActive func(ctx context.Context, category *communitymodel.TagCategory) ([]*communitymodel.Tag, error)
+	findActive func(ctx context.Context) ([]*communitymodel.Tag, error)
 	findByIDs  func(ctx context.Context, ids []communitymodel.TagID) ([]*communitymodel.Tag, error)
 }
 
-func (s stubTagRepository) FindActive(ctx context.Context, category *communitymodel.TagCategory) ([]*communitymodel.Tag, error) {
+func (s stubTagRepository) FindActive(ctx context.Context) ([]*communitymodel.Tag, error) {
 	if s.findActive == nil {
 		return nil, nil
 	}
-	return s.findActive(ctx, category)
+	return s.findActive(ctx)
 }
 
 func (s stubTagRepository) FindByIDs(ctx context.Context, ids []communitymodel.TagID) ([]*communitymodel.Tag, error) {
@@ -119,14 +91,10 @@ func (s stubTagRepository) FindByIDs(ctx context.Context, ids []communitymodel.T
 	return s.findByIDs(ctx, ids)
 }
 
-func newUsecaseTestTag(t *testing.T, id, category, name string) *communitymodel.Tag {
+func newUsecaseTestTag(t *testing.T, id, name string) *communitymodel.Tag {
 	t.Helper()
 
 	tagID, err := communitymodel.NewTagID(id)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	tagCategory, err := communitymodel.NewTagCategory(category)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -135,5 +103,5 @@ func newUsecaseTestTag(t *testing.T, id, category, name string) *communitymodel.
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	return communitymodel.NewTag(tagID, tagCategory, tagName, communitymodel.NewActiveStatus(true))
+	return communitymodel.NewTag(tagID, tagName, communitymodel.NewActiveStatus(true))
 }

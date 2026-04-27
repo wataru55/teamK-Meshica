@@ -7,9 +7,7 @@ import (
 	communityrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/repository"
 )
 
-type ListTagsInput struct {
-	Category *communitymodel.TagCategory
-}
+type ListTagsInput struct{}
 
 type ListTagsOutput struct {
 	Tags []*communitymodel.Tag
@@ -29,8 +27,8 @@ func NewListTagsUseCase(tagRepository communityrepository.TagRepository) ListTag
 	}
 }
 
-func (u *listTagsUseCase) Execute(ctx context.Context, input ListTagsInput) (*ListTagsOutput, error) {
-	tags, err := u.tagRepository.FindActive(ctx, input.Category)
+func (u *listTagsUseCase) Execute(ctx context.Context, _ ListTagsInput) (*ListTagsOutput, error) {
+	tags, err := u.tagRepository.FindActive(ctx)
 	if err != nil {
 		return nil, err
 	}

@@ -6,21 +6,12 @@ service TagService {
   rpc ListTags(ListTagsRequest) returns (ListTagsResponse);
 }
 
-enum TagCategory {
-  TAG_CATEGORY_UNSPECIFIED = 0;
-  TAG_CATEGORY_FOOD = 1;
-  TAG_CATEGORY_TOPIC = 2;
-}
-
 message Tag {
   string id = 1;
-  TagCategory category = 2;
-  string name = 3;
+  string name = 2;
 }
 
-message ListTagsRequest {
-  optional TagCategory category = 1;
-}
+message ListTagsRequest {}
 
 message ListTagsResponse {
   repeated Tag tags = 1;

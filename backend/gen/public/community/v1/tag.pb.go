@@ -21,60 +21,10 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type TagCategory int32
-
-const (
-	TagCategory_TAG_CATEGORY_UNSPECIFIED TagCategory = 0
-	TagCategory_TAG_CATEGORY_FOOD        TagCategory = 1
-	TagCategory_TAG_CATEGORY_TOPIC       TagCategory = 2
-)
-
-// Enum value maps for TagCategory.
-var (
-	TagCategory_name = map[int32]string{
-		0: "TAG_CATEGORY_UNSPECIFIED",
-		1: "TAG_CATEGORY_FOOD",
-		2: "TAG_CATEGORY_TOPIC",
-	}
-	TagCategory_value = map[string]int32{
-		"TAG_CATEGORY_UNSPECIFIED": 0,
-		"TAG_CATEGORY_FOOD":        1,
-		"TAG_CATEGORY_TOPIC":       2,
-	}
-)
-
-func (x TagCategory) Enum() *TagCategory {
-	p := new(TagCategory)
-	*p = x
-	return p
-}
-
-func (x TagCategory) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (TagCategory) Descriptor() protoreflect.EnumDescriptor {
-	return file_public_community_v1_tag_proto_enumTypes[0].Descriptor()
-}
-
-func (TagCategory) Type() protoreflect.EnumType {
-	return &file_public_community_v1_tag_proto_enumTypes[0]
-}
-
-func (x TagCategory) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use TagCategory.Descriptor instead.
-func (TagCategory) EnumDescriptor() ([]byte, []int) {
-	return file_public_community_v1_tag_proto_rawDescGZIP(), []int{0}
-}
-
 type Tag struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Category      TagCategory            `protobuf:"varint,2,opt,name=category,proto3,enum=public.community.v1.TagCategory" json:"category,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -116,13 +66,6 @@ func (x *Tag) GetId() string {
 	return ""
 }
 
-func (x *Tag) GetCategory() TagCategory {
-	if x != nil {
-		return x.Category
-	}
-	return TagCategory_TAG_CATEGORY_UNSPECIFIED
-}
-
 func (x *Tag) GetName() string {
 	if x != nil {
 		return x.Name
@@ -132,7 +75,6 @@ func (x *Tag) GetName() string {
 
 type ListTagsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Category      *TagCategory           `protobuf:"varint,1,opt,name=category,proto3,enum=public.community.v1.TagCategory,oneof" json:"category,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -165,13 +107,6 @@ func (x *ListTagsRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ListTagsRequest.ProtoReflect.Descriptor instead.
 func (*ListTagsRequest) Descriptor() ([]byte, []int) {
 	return file_public_community_v1_tag_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *ListTagsRequest) GetCategory() TagCategory {
-	if x != nil && x.Category != nil {
-		return *x.Category
-	}
-	return TagCategory_TAG_CATEGORY_UNSPECIFIED
 }
 
 type ListTagsResponse struct {
@@ -222,20 +157,13 @@ var File_public_community_v1_tag_proto protoreflect.FileDescriptor
 
 const file_public_community_v1_tag_proto_rawDesc = "" +
 	"\n" +
-	"\x1dpublic/community/v1/tag.proto\x12\x13public.community.v1\"g\n" +
+	"\x1dpublic/community/v1/tag.proto\x12\x13public.community.v1\")\n" +
 	"\x03Tag\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12<\n" +
-	"\bcategory\x18\x02 \x01(\x0e2 .public.community.v1.TagCategoryR\bcategory\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\"a\n" +
-	"\x0fListTagsRequest\x12A\n" +
-	"\bcategory\x18\x01 \x01(\x0e2 .public.community.v1.TagCategoryH\x00R\bcategory\x88\x01\x01B\v\n" +
-	"\t_category\"@\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\x11\n" +
+	"\x0fListTagsRequest\"@\n" +
 	"\x10ListTagsResponse\x12,\n" +
-	"\x04tags\x18\x01 \x03(\v2\x18.public.community.v1.TagR\x04tags*Z\n" +
-	"\vTagCategory\x12\x1c\n" +
-	"\x18TAG_CATEGORY_UNSPECIFIED\x10\x00\x12\x15\n" +
-	"\x11TAG_CATEGORY_FOOD\x10\x01\x12\x16\n" +
-	"\x12TAG_CATEGORY_TOPIC\x10\x022e\n" +
+	"\x04tags\x18\x01 \x03(\v2\x18.public.community.v1.TagR\x04tags2e\n" +
 	"\n" +
 	"TagService\x12W\n" +
 	"\bListTags\x12$.public.community.v1.ListTagsRequest\x1a%.public.community.v1.ListTagsResponseB\xf0\x01\n" +
@@ -253,25 +181,21 @@ func file_public_community_v1_tag_proto_rawDescGZIP() []byte {
 	return file_public_community_v1_tag_proto_rawDescData
 }
 
-var file_public_community_v1_tag_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_public_community_v1_tag_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_public_community_v1_tag_proto_goTypes = []any{
-	(TagCategory)(0),         // 0: public.community.v1.TagCategory
-	(*Tag)(nil),              // 1: public.community.v1.Tag
-	(*ListTagsRequest)(nil),  // 2: public.community.v1.ListTagsRequest
-	(*ListTagsResponse)(nil), // 3: public.community.v1.ListTagsResponse
+	(*Tag)(nil),              // 0: public.community.v1.Tag
+	(*ListTagsRequest)(nil),  // 1: public.community.v1.ListTagsRequest
+	(*ListTagsResponse)(nil), // 2: public.community.v1.ListTagsResponse
 }
 var file_public_community_v1_tag_proto_depIdxs = []int32{
-	0, // 0: public.community.v1.Tag.category:type_name -> public.community.v1.TagCategory
-	0, // 1: public.community.v1.ListTagsRequest.category:type_name -> public.community.v1.TagCategory
-	1, // 2: public.community.v1.ListTagsResponse.tags:type_name -> public.community.v1.Tag
-	2, // 3: public.community.v1.TagService.ListTags:input_type -> public.community.v1.ListTagsRequest
-	3, // 4: public.community.v1.TagService.ListTags:output_type -> public.community.v1.ListTagsResponse
-	4, // [4:5] is the sub-list for method output_type
-	3, // [3:4] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	0, // 0: public.community.v1.ListTagsResponse.tags:type_name -> public.community.v1.Tag
+	1, // 1: public.community.v1.TagService.ListTags:input_type -> public.community.v1.ListTagsRequest
+	2, // 2: public.community.v1.TagService.ListTags:output_type -> public.community.v1.ListTagsResponse
+	2, // [2:3] is the sub-list for method output_type
+	1, // [1:2] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_public_community_v1_tag_proto_init() }
@@ -279,20 +203,18 @@ func file_public_community_v1_tag_proto_init() {
 	if File_public_community_v1_tag_proto != nil {
 		return
 	}
-	file_public_community_v1_tag_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_public_community_v1_tag_proto_rawDesc), len(file_public_community_v1_tag_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      0,
 			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_public_community_v1_tag_proto_goTypes,
 		DependencyIndexes: file_public_community_v1_tag_proto_depIdxs,
-		EnumInfos:         file_public_community_v1_tag_proto_enumTypes,
 		MessageInfos:      file_public_community_v1_tag_proto_msgTypes,
 	}.Build()
 	File_public_community_v1_tag_proto = out.File
