@@ -55,6 +55,10 @@
           "value": "3db93ap6g3vlrplqb4opd60h9p"
         },
         {
+          "name": "AUTH_SYNC_IDENTITY_COGNITO_USER_POOL_ID",
+          "value": "ap-northeast-1_Kve5rL6Xm"
+        },
+        {
           "name": "AUTH_START_LOGIN_COGNITO_SCOPE",
           "value": "openid email profile"
         },
