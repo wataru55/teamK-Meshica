@@ -30,4 +30,11 @@ abstract final class UserService {
     publiccommunityv1user.CreateMyAvatarUploadRequest.new,
     publiccommunityv1user.CreateMyAvatarUploadResponse.new,
   );
+
+  static const finalizeMyAvatarUpload = connect.Spec(
+    '/$name/FinalizeMyAvatarUpload',
+    connect.StreamType.unary,
+    publiccommunityv1user.FinalizeMyAvatarUploadRequest.new,
+    publiccommunityv1user.FinalizeMyAvatarUploadResponse.new,
+  );
 }

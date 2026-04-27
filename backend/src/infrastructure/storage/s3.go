@@ -15,19 +15,20 @@ func NewS3AvatarObjectStorageFromEnv(ctx context.Context) (*S3AvatarObjectStorag
 		return nil, nil
 	}
 
-	presignClient, err := newS3PresignClient(ctx)
+	client, presignClient, err := newS3Clients(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return NewS3AvatarObjectStorage(bucket, presignClient), nil
+	return NewS3AvatarObjectStorage(bucket, client, presignClient), nil
 }
 
-func newS3PresignClient(ctx context.Context) (*s3.PresignClient, error) {
+func newS3Clients(ctx context.Context) (*s3.Client, *s3.PresignClient, error) {
 	cfg, err := config.LoadDefaultConfig(ctx)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
-	return s3.NewPresignClient(s3.NewFromConfig(cfg)), nil
+	client := s3.NewFromConfig(cfg)
+	return client, s3.NewPresignClient(client), nil
 }

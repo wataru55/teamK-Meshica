@@ -2,12 +2,14 @@ package storage
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/aws/transport/http"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/google/uuid"
 )
@@ -20,13 +22,15 @@ const (
 
 type S3AvatarObjectStorage struct {
 	bucket        string
+	client        *s3.Client
 	presignClient *s3.PresignClient
 	now           func() time.Time
 }
 
-func NewS3AvatarObjectStorage(bucket string, presignClient *s3.PresignClient) *S3AvatarObjectStorage {
+func NewS3AvatarObjectStorage(bucket string, client *s3.Client, presignClient *s3.PresignClient) *S3AvatarObjectStorage {
 	return &S3AvatarObjectStorage{
 		bucket:        strings.TrimSpace(bucket),
+		client:        client,
 		presignClient: presignClient,
 		now:           time.Now,
 	}
@@ -79,6 +83,46 @@ func (s *S3AvatarObjectStorage) CreateAvatarUpload(ctx context.Context, input us
 	}, nil
 }
 
+func (s *S3AvatarObjectStorage) HeadAvatarObject(ctx context.Context, objectKey string) (*usecase.AvatarObjectMetadata, error) {
+	if s == nil || s.client == nil || s.bucket == "" {
+		return nil, usecase.ErrAvatarUploadStorageNotConfigured
+	}
+
+	key := strings.TrimSpace(objectKey)
+	if key == "" {
+		return nil, usecase.ErrAvatarUploadObjectKeyRequired
+	}
+
+	object, err := s.client.HeadObject(ctx, &s3.HeadObjectInput{
+		Bucket: aws.String(s.bucket),
+		Key:    aws.String(key),
+	})
+	if err != nil {
+		if isS3ObjectNotFoundError(err) {
+			return nil, usecase.ErrAvatarUploadObjectNotFound
+		}
+		return nil, err
+	}
+
+	contentType, err := normalizeAvatarUploadContentType(aws.ToString(object.ContentType))
+	if err != nil {
+		return nil, usecase.ErrAvatarUploadObjectInvalid
+	}
+	if object.ContentLength == nil || *object.ContentLength < 1 {
+		return nil, usecase.ErrAvatarUploadObjectInvalid
+	}
+	sizeBytes := uint64(*object.ContentLength)
+	if err := validateAvatarUploadSize(sizeBytes); err != nil {
+		return nil, usecase.ErrAvatarUploadObjectInvalid
+	}
+
+	return &usecase.AvatarObjectMetadata{
+		ObjectKey:   key,
+		ContentType: contentType,
+		SizeBytes:   sizeBytes,
+	}, nil
+}
+
 func normalizeAvatarUploadContentType(contentType string) (string, error) {
 	normalized := strings.ToLower(strings.TrimSpace(contentType))
 	if normalized == "" {
@@ -101,6 +145,17 @@ func validateAvatarUploadSize(sizeBytes uint64) error {
 		return usecase.ErrAvatarUploadSizeTooLarge
 	}
 	return nil
+}
+
+func isS3ObjectNotFoundError(err error) bool {
+	var responseErr *http.ResponseError
+	if errors.As(err, &responseErr) {
+		switch responseErr.Response.StatusCode {
+		case 403, 404:
+			return true
+		}
+	}
+	return false
 }
 
 func newAvatarObjectKey(userID string, filename string, contentType string) string {

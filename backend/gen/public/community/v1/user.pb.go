@@ -359,6 +359,94 @@ func (x *CreateMyAvatarUploadResponse) GetAllowedContentType() string {
 	return ""
 }
 
+type FinalizeMyAvatarUploadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ObjectKey     string                 `protobuf:"bytes,1,opt,name=object_key,json=objectKey,proto3" json:"object_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FinalizeMyAvatarUploadRequest) Reset() {
+	*x = FinalizeMyAvatarUploadRequest{}
+	mi := &file_public_community_v1_user_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinalizeMyAvatarUploadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinalizeMyAvatarUploadRequest) ProtoMessage() {}
+
+func (x *FinalizeMyAvatarUploadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_public_community_v1_user_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinalizeMyAvatarUploadRequest.ProtoReflect.Descriptor instead.
+func (*FinalizeMyAvatarUploadRequest) Descriptor() ([]byte, []int) {
+	return file_public_community_v1_user_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *FinalizeMyAvatarUploadRequest) GetObjectKey() string {
+	if x != nil {
+		return x.ObjectKey
+	}
+	return ""
+}
+
+type FinalizeMyAvatarUploadResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FinalizeMyAvatarUploadResponse) Reset() {
+	*x = FinalizeMyAvatarUploadResponse{}
+	mi := &file_public_community_v1_user_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinalizeMyAvatarUploadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinalizeMyAvatarUploadResponse) ProtoMessage() {}
+
+func (x *FinalizeMyAvatarUploadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_public_community_v1_user_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinalizeMyAvatarUploadResponse.ProtoReflect.Descriptor instead.
+func (*FinalizeMyAvatarUploadResponse) Descriptor() ([]byte, []int) {
+	return file_public_community_v1_user_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *FinalizeMyAvatarUploadResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -372,7 +460,7 @@ type User struct {
 
 func (x *User) Reset() {
 	*x = User{}
-	mi := &file_public_community_v1_user_proto_msgTypes[6]
+	mi := &file_public_community_v1_user_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -384,7 +472,7 @@ func (x *User) String() string {
 func (*User) ProtoMessage() {}
 
 func (x *User) ProtoReflect() protoreflect.Message {
-	mi := &file_public_community_v1_user_proto_msgTypes[6]
+	mi := &file_public_community_v1_user_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -397,7 +485,7 @@ func (x *User) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
-	return file_public_community_v1_user_proto_rawDescGZIP(), []int{6}
+	return file_public_community_v1_user_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *User) GetUserId() string {
@@ -469,7 +557,12 @@ const file_public_community_v1_user_proto_rawDesc = "" +
 	"\x14allowed_content_type\x18\x06 \x01(\tR\x12allowedContentType\x1a=\n" +
 	"\x0fFormFieldsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcc\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\">\n" +
+	"\x1dFinalizeMyAvatarUploadRequest\x12\x1d\n" +
+	"\n" +
+	"object_key\x18\x01 \x01(\tR\tobjectKey\"O\n" +
+	"\x1eFinalizeMyAvatarUploadResponse\x12-\n" +
+	"\x04user\x18\x01 \x01(\v2\x19.public.community.v1.UserR\x04user\"\xcc\x01\n" +
 	"\x04User\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x15\n" +
@@ -478,11 +571,12 @@ const file_public_community_v1_user_proto_rawDesc = "" +
 	"avatar_url\x18\x04 \x01(\tH\x01R\tavatarUrl\x88\x01\x01\x12E\n" +
 	"\forganization\x18\x05 \x01(\v2!.public.community.v1.OrganizationR\forganizationB\x06\n" +
 	"\x04_bioB\r\n" +
-	"\v_avatar_url2\xe3\x02\n" +
+	"\v_avatar_url2\xe7\x03\n" +
 	"\vUserService\x12l\n" +
 	"\x0fUpdateMyProfile\x12+.public.community.v1.UpdateMyProfileRequest\x1a,.public.community.v1.UpdateMyProfileResponse\x12i\n" +
 	"\x0eGetUserProfile\x12*.public.community.v1.GetUserProfileRequest\x1a+.public.community.v1.GetUserProfileResponse\x12{\n" +
-	"\x14CreateMyAvatarUpload\x120.public.community.v1.CreateMyAvatarUploadRequest\x1a1.public.community.v1.CreateMyAvatarUploadResponseB\xf1\x01\n" +
+	"\x14CreateMyAvatarUpload\x120.public.community.v1.CreateMyAvatarUploadRequest\x1a1.public.community.v1.CreateMyAvatarUploadResponse\x12\x81\x01\n" +
+	"\x16FinalizeMyAvatarUpload\x122.public.community.v1.FinalizeMyAvatarUploadRequest\x1a3.public.community.v1.FinalizeMyAvatarUploadResponseB\xf1\x01\n" +
 	"\x17com.public.community.v1B\tUserProtoP\x01Z[github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1;communityv1\xa2\x02\x03PCX\xaa\x02\x13Public.Community.V1\xca\x02\x14Public_\\Community\\V1\xe2\x02 Public_\\Community\\V1\\GPBMetadata\xea\x02\x15Public::Community::V1b\x06proto3"
 
 var (
@@ -497,36 +591,41 @@ func file_public_community_v1_user_proto_rawDescGZIP() []byte {
 	return file_public_community_v1_user_proto_rawDescData
 }
 
-var file_public_community_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_public_community_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_public_community_v1_user_proto_goTypes = []any{
-	(*UpdateMyProfileRequest)(nil),       // 0: public.community.v1.UpdateMyProfileRequest
-	(*UpdateMyProfileResponse)(nil),      // 1: public.community.v1.UpdateMyProfileResponse
-	(*GetUserProfileRequest)(nil),        // 2: public.community.v1.GetUserProfileRequest
-	(*GetUserProfileResponse)(nil),       // 3: public.community.v1.GetUserProfileResponse
-	(*CreateMyAvatarUploadRequest)(nil),  // 4: public.community.v1.CreateMyAvatarUploadRequest
-	(*CreateMyAvatarUploadResponse)(nil), // 5: public.community.v1.CreateMyAvatarUploadResponse
-	(*User)(nil),                         // 6: public.community.v1.User
-	nil,                                  // 7: public.community.v1.CreateMyAvatarUploadResponse.FormFieldsEntry
-	(*timestamppb.Timestamp)(nil),        // 8: google.protobuf.Timestamp
-	(*Organization)(nil),                 // 9: public.community.v1.Organization
+	(*UpdateMyProfileRequest)(nil),         // 0: public.community.v1.UpdateMyProfileRequest
+	(*UpdateMyProfileResponse)(nil),        // 1: public.community.v1.UpdateMyProfileResponse
+	(*GetUserProfileRequest)(nil),          // 2: public.community.v1.GetUserProfileRequest
+	(*GetUserProfileResponse)(nil),         // 3: public.community.v1.GetUserProfileResponse
+	(*CreateMyAvatarUploadRequest)(nil),    // 4: public.community.v1.CreateMyAvatarUploadRequest
+	(*CreateMyAvatarUploadResponse)(nil),   // 5: public.community.v1.CreateMyAvatarUploadResponse
+	(*FinalizeMyAvatarUploadRequest)(nil),  // 6: public.community.v1.FinalizeMyAvatarUploadRequest
+	(*FinalizeMyAvatarUploadResponse)(nil), // 7: public.community.v1.FinalizeMyAvatarUploadResponse
+	(*User)(nil),                           // 8: public.community.v1.User
+	nil,                                    // 9: public.community.v1.CreateMyAvatarUploadResponse.FormFieldsEntry
+	(*timestamppb.Timestamp)(nil),          // 10: google.protobuf.Timestamp
+	(*Organization)(nil),                   // 11: public.community.v1.Organization
 }
 var file_public_community_v1_user_proto_depIdxs = []int32{
-	6, // 0: public.community.v1.UpdateMyProfileResponse.user:type_name -> public.community.v1.User
-	6, // 1: public.community.v1.GetUserProfileResponse.user:type_name -> public.community.v1.User
-	7, // 2: public.community.v1.CreateMyAvatarUploadResponse.form_fields:type_name -> public.community.v1.CreateMyAvatarUploadResponse.FormFieldsEntry
-	8, // 3: public.community.v1.CreateMyAvatarUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
-	9, // 4: public.community.v1.User.organization:type_name -> public.community.v1.Organization
-	0, // 5: public.community.v1.UserService.UpdateMyProfile:input_type -> public.community.v1.UpdateMyProfileRequest
-	2, // 6: public.community.v1.UserService.GetUserProfile:input_type -> public.community.v1.GetUserProfileRequest
-	4, // 7: public.community.v1.UserService.CreateMyAvatarUpload:input_type -> public.community.v1.CreateMyAvatarUploadRequest
-	1, // 8: public.community.v1.UserService.UpdateMyProfile:output_type -> public.community.v1.UpdateMyProfileResponse
-	3, // 9: public.community.v1.UserService.GetUserProfile:output_type -> public.community.v1.GetUserProfileResponse
-	5, // 10: public.community.v1.UserService.CreateMyAvatarUpload:output_type -> public.community.v1.CreateMyAvatarUploadResponse
-	8, // [8:11] is the sub-list for method output_type
-	5, // [5:8] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	8,  // 0: public.community.v1.UpdateMyProfileResponse.user:type_name -> public.community.v1.User
+	8,  // 1: public.community.v1.GetUserProfileResponse.user:type_name -> public.community.v1.User
+	9,  // 2: public.community.v1.CreateMyAvatarUploadResponse.form_fields:type_name -> public.community.v1.CreateMyAvatarUploadResponse.FormFieldsEntry
+	10, // 3: public.community.v1.CreateMyAvatarUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
+	8,  // 4: public.community.v1.FinalizeMyAvatarUploadResponse.user:type_name -> public.community.v1.User
+	11, // 5: public.community.v1.User.organization:type_name -> public.community.v1.Organization
+	0,  // 6: public.community.v1.UserService.UpdateMyProfile:input_type -> public.community.v1.UpdateMyProfileRequest
+	2,  // 7: public.community.v1.UserService.GetUserProfile:input_type -> public.community.v1.GetUserProfileRequest
+	4,  // 8: public.community.v1.UserService.CreateMyAvatarUpload:input_type -> public.community.v1.CreateMyAvatarUploadRequest
+	6,  // 9: public.community.v1.UserService.FinalizeMyAvatarUpload:input_type -> public.community.v1.FinalizeMyAvatarUploadRequest
+	1,  // 10: public.community.v1.UserService.UpdateMyProfile:output_type -> public.community.v1.UpdateMyProfileResponse
+	3,  // 11: public.community.v1.UserService.GetUserProfile:output_type -> public.community.v1.GetUserProfileResponse
+	5,  // 12: public.community.v1.UserService.CreateMyAvatarUpload:output_type -> public.community.v1.CreateMyAvatarUploadResponse
+	7,  // 13: public.community.v1.UserService.FinalizeMyAvatarUpload:output_type -> public.community.v1.FinalizeMyAvatarUploadResponse
+	10, // [10:14] is the sub-list for method output_type
+	6,  // [6:10] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_public_community_v1_user_proto_init() }
@@ -536,14 +635,14 @@ func file_public_community_v1_user_proto_init() {
 	}
 	file_public_community_v1_organization_proto_init()
 	file_public_community_v1_user_proto_msgTypes[0].OneofWrappers = []any{}
-	file_public_community_v1_user_proto_msgTypes[6].OneofWrappers = []any{}
+	file_public_community_v1_user_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_public_community_v1_user_proto_rawDesc), len(file_public_community_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -22,5 +22,9 @@ func NewAvatarURLBuilder(baseURL string) AvatarURLBuilder {
 }
 
 func (b *avatarURLBuilder) Build(path string) string {
-	return b.baseURL + path
+	trimmedPath := strings.TrimSpace(path)
+	if strings.HasPrefix(trimmedPath, "/") {
+		return b.baseURL + trimmedPath
+	}
+	return b.baseURL + "/" + trimmedPath
 }

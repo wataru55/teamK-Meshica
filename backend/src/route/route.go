@@ -74,6 +74,11 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 		panic(err)
 	}
 	createMyAvatarUploadUseCase := usecase.NewCreateMyAvatarUploadUseCase(avatarObjectStorage)
+	finalizeMyAvatarUploadUseCase := usecase.NewFinalizeMyAvatarUploadUseCase(
+		avatarObjectStorage,
+		userRepository,
+		organizationRepository,
+	)
 	var authenticatedUserResolver authhandler.AuthenticatedUserResolver
 	switch strings.TrimSpace(strings.ToLower(os.Getenv(authProviderEnvKey))) {
 	case authProviderStub:
@@ -100,6 +105,7 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 		getUserProfileUseCase,
 		updateMyProfileUseCase,
 		createMyAvatarUploadUseCase,
+		finalizeMyAvatarUploadUseCase,
 		authenticatedUserResolver,
 		avatarURLBuilder,
 	)

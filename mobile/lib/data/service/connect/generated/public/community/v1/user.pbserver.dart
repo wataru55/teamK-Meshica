@@ -27,6 +27,8 @@ abstract class UserServiceBase extends $pb.GeneratedService {
       $pb.ServerContext ctx, $2.GetUserProfileRequest request);
   $async.Future<$2.CreateMyAvatarUploadResponse> createMyAvatarUpload(
       $pb.ServerContext ctx, $2.CreateMyAvatarUploadRequest request);
+  $async.Future<$2.FinalizeMyAvatarUploadResponse> finalizeMyAvatarUpload(
+      $pb.ServerContext ctx, $2.FinalizeMyAvatarUploadRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
@@ -36,6 +38,8 @@ abstract class UserServiceBase extends $pb.GeneratedService {
         return $2.GetUserProfileRequest();
       case 'CreateMyAvatarUpload':
         return $2.CreateMyAvatarUploadRequest();
+      case 'FinalizeMyAvatarUpload':
+        return $2.FinalizeMyAvatarUploadRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -51,6 +55,9 @@ abstract class UserServiceBase extends $pb.GeneratedService {
       case 'CreateMyAvatarUpload':
         return createMyAvatarUpload(
             ctx, request as $2.CreateMyAvatarUploadRequest);
+      case 'FinalizeMyAvatarUpload':
+        return finalizeMyAvatarUpload(
+            ctx, request as $2.FinalizeMyAvatarUploadRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }

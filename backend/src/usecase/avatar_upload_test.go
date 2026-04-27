@@ -101,8 +101,123 @@ func TestCreateMyAvatarUploadUseCaseExecute(t *testing.T) {
 	})
 }
 
+func TestFinalizeMyAvatarUploadUseCaseExecute(t *testing.T) {
+	t.Parallel()
+
+	t.Run("updates avatar path after head object succeeds", func(t *testing.T) {
+		t.Parallel()
+
+		user := newAvatarUploadUser(t)
+		organization := communitymodel.NewOrganization(
+			communitymodel.NewOrganizationID("org-1"),
+			mustAvatarUploadOrganizationName(t, "新卒研修"),
+		)
+		useCase := NewFinalizeMyAvatarUploadUseCase(
+			stubAvatarObjectStorage{
+				headAvatarObject: func(_ context.Context, objectKey string) (*AvatarObjectMetadata, error) {
+					if objectKey != "users/33333333-3333-3333-3333-333333333331/avatars/avatar.png" {
+						t.Fatalf("unexpected object key: %s", objectKey)
+					}
+					return &AvatarObjectMetadata{
+						ObjectKey:   objectKey,
+						ContentType: "image/png",
+						SizeBytes:   1024,
+					}, nil
+				},
+			},
+			stubAvatarUploadUserRepository{
+				findByID: func(_ context.Context, id communitymodel.UserID) (*communitymodel.User, error) {
+					if id != newAvatarUploadUserID(t) {
+						t.Fatalf("expected user id %q, got %q", newAvatarUploadUserID(t), id)
+					}
+					return user, nil
+				},
+				save: func(_ context.Context, savedUser *communitymodel.User) error {
+					if savedUser.AvatarPath() == nil {
+						t.Fatal("expected avatar path")
+					}
+					if savedUser.AvatarPath().Value() != "users/33333333-3333-3333-3333-333333333331/avatars/avatar.png" {
+						t.Fatalf("unexpected avatar path: %s", savedUser.AvatarPath().Value())
+					}
+					return nil
+				},
+			},
+			stubAvatarUploadOrganizationRepository{
+				findByID: func(_ context.Context, id communitymodel.OrganizationID) (*communitymodel.Organization, error) {
+					if id.Value() != "org-1" {
+						t.Fatalf("expected organization id %q, got %q", "org-1", id.Value())
+					}
+					return organization, nil
+				},
+			},
+		)
+
+		output, err := useCase.Execute(context.Background(), FinalizeMyAvatarUploadInput{
+			UserID:    newAvatarUploadUserID(t),
+			ObjectKey: "users/33333333-3333-3333-3333-333333333331/avatars/avatar.png",
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if output.User.AvatarPath() == nil {
+			t.Fatal("expected avatar path")
+		}
+		if output.Organization == nil || output.Organization.Name().Value() != "新卒研修" {
+			t.Fatalf("unexpected organization: %+v", output.Organization)
+		}
+	})
+
+	t.Run("returns object key required", func(t *testing.T) {
+		t.Parallel()
+
+		useCase := NewFinalizeMyAvatarUploadUseCase(stubAvatarObjectStorage{}, stubAvatarUploadUserRepository{}, nil)
+		_, err := useCase.Execute(context.Background(), FinalizeMyAvatarUploadInput{
+			UserID:    newAvatarUploadUserID(t),
+			ObjectKey: " ",
+		})
+		if !errors.Is(err, ErrAvatarUploadObjectKeyRequired) {
+			t.Fatalf("expected error %v, got %v", ErrAvatarUploadObjectKeyRequired, err)
+		}
+	})
+
+	t.Run("returns forbidden for other user's object key", func(t *testing.T) {
+		t.Parallel()
+
+		useCase := NewFinalizeMyAvatarUploadUseCase(stubAvatarObjectStorage{}, stubAvatarUploadUserRepository{}, nil)
+		_, err := useCase.Execute(context.Background(), FinalizeMyAvatarUploadInput{
+			UserID:    newAvatarUploadUserID(t),
+			ObjectKey: "users/99999999-9999-9999-9999-999999999999/avatars/avatar.png",
+		})
+		if !errors.Is(err, ErrAvatarUploadObjectKeyForbidden) {
+			t.Fatalf("expected error %v, got %v", ErrAvatarUploadObjectKeyForbidden, err)
+		}
+	})
+
+	t.Run("returns object not found from storage", func(t *testing.T) {
+		t.Parallel()
+
+		useCase := NewFinalizeMyAvatarUploadUseCase(
+			stubAvatarObjectStorage{
+				headAvatarObject: func(context.Context, string) (*AvatarObjectMetadata, error) {
+					return nil, ErrAvatarUploadObjectNotFound
+				},
+			},
+			stubAvatarUploadUserRepository{},
+			nil,
+		)
+		_, err := useCase.Execute(context.Background(), FinalizeMyAvatarUploadInput{
+			UserID:    newAvatarUploadUserID(t),
+			ObjectKey: "users/33333333-3333-3333-3333-333333333331/avatars/avatar.png",
+		})
+		if !errors.Is(err, ErrAvatarUploadObjectNotFound) {
+			t.Fatalf("expected error %v, got %v", ErrAvatarUploadObjectNotFound, err)
+		}
+	})
+}
+
 type stubAvatarObjectStorage struct {
 	createAvatarUpload func(context.Context, CreateAvatarUploadStorageInput) (*PresignedPost, error)
+	headAvatarObject   func(context.Context, string) (*AvatarObjectMetadata, error)
 }
 
 func (s stubAvatarObjectStorage) CreateAvatarUpload(ctx context.Context, input CreateAvatarUploadStorageInput) (*PresignedPost, error) {
@@ -110,6 +225,43 @@ func (s stubAvatarObjectStorage) CreateAvatarUpload(ctx context.Context, input C
 		return &PresignedPost{}, nil
 	}
 	return s.createAvatarUpload(ctx, input)
+}
+
+func (s stubAvatarObjectStorage) HeadAvatarObject(ctx context.Context, objectKey string) (*AvatarObjectMetadata, error) {
+	if s.headAvatarObject == nil {
+		return &AvatarObjectMetadata{}, nil
+	}
+	return s.headAvatarObject(ctx, objectKey)
+}
+
+type stubAvatarUploadUserRepository struct {
+	findByID func(context.Context, communitymodel.UserID) (*communitymodel.User, error)
+	save     func(context.Context, *communitymodel.User) error
+}
+
+func (r stubAvatarUploadUserRepository) FindByID(ctx context.Context, id communitymodel.UserID) (*communitymodel.User, error) {
+	if r.findByID == nil {
+		return nil, nil
+	}
+	return r.findByID(ctx, id)
+}
+
+func (r stubAvatarUploadUserRepository) Save(ctx context.Context, user *communitymodel.User) error {
+	if r.save == nil {
+		return nil
+	}
+	return r.save(ctx, user)
+}
+
+type stubAvatarUploadOrganizationRepository struct {
+	findByID func(context.Context, communitymodel.OrganizationID) (*communitymodel.Organization, error)
+}
+
+func (r stubAvatarUploadOrganizationRepository) FindByID(ctx context.Context, id communitymodel.OrganizationID) (*communitymodel.Organization, error) {
+	if r.findByID == nil {
+		return nil, nil
+	}
+	return r.findByID(ctx, id)
 }
 
 func newAvatarUploadUserID(t *testing.T) communitymodel.UserID {
@@ -120,4 +272,41 @@ func newAvatarUploadUserID(t *testing.T) communitymodel.UserID {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	return userID
+}
+
+func newAvatarUploadUser(t *testing.T) *communitymodel.User {
+	t.Helper()
+
+	name, err := communitymodel.NewUserName("Meshica Taro")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	email, err := communitymodel.NewEmail("taro@example.com")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	bio, err := communitymodel.NewUserBio("よろしくお願いします")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	return communitymodel.NewUser(
+		newAvatarUploadUserID(t),
+		communitymodel.NewOrganizationID("org-1"),
+		name,
+		email,
+		nil,
+		communitymodel.NewActiveStatus(true),
+		&bio,
+	)
+}
+
+func mustAvatarUploadOrganizationName(t *testing.T, value string) communitymodel.OrganizationName {
+	t.Helper()
+
+	name, err := communitymodel.NewOrganizationName(value)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	return name
 }

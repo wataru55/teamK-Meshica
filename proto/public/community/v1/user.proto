@@ -9,6 +9,7 @@ service UserService {
   rpc UpdateMyProfile(UpdateMyProfileRequest) returns (UpdateMyProfileResponse);
   rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
   rpc CreateMyAvatarUpload(CreateMyAvatarUploadRequest) returns (CreateMyAvatarUploadResponse);
+  rpc FinalizeMyAvatarUpload(FinalizeMyAvatarUploadRequest) returns (FinalizeMyAvatarUploadResponse);
 }
 
 // nullの時は、更新しない。
@@ -43,6 +44,14 @@ message CreateMyAvatarUploadResponse {
   google.protobuf.Timestamp expires_at = 4;
   uint64 max_size_bytes = 5;
   string allowed_content_type = 6;
+}
+
+message FinalizeMyAvatarUploadRequest {
+  string object_key = 1;
+}
+
+message FinalizeMyAvatarUploadResponse {
+  User user = 1;
 }
 
 message User {

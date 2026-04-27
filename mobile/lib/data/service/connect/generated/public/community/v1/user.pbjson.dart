@@ -169,6 +169,41 @@ final $typed_data.Uint8List createMyAvatarUploadResponseDescriptor = $convert.ba
     'CVISYWxsb3dlZENvbnRlbnRUeXBlGj0KD0Zvcm1GaWVsZHNFbnRyeRIQCgNrZXkYASABKAlSA2'
     'tleRIUCgV2YWx1ZRgCIAEoCVIFdmFsdWU6AjgB');
 
+@$core.Deprecated('Use finalizeMyAvatarUploadRequestDescriptor instead')
+const FinalizeMyAvatarUploadRequest$json = {
+  '1': 'FinalizeMyAvatarUploadRequest',
+  '2': [
+    {'1': 'object_key', '3': 1, '4': 1, '5': 9, '10': 'objectKey'},
+  ],
+};
+
+/// Descriptor for `FinalizeMyAvatarUploadRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List finalizeMyAvatarUploadRequestDescriptor =
+    $convert.base64Decode(
+        'Ch1GaW5hbGl6ZU15QXZhdGFyVXBsb2FkUmVxdWVzdBIdCgpvYmplY3Rfa2V5GAEgASgJUglvYm'
+        'plY3RLZXk=');
+
+@$core.Deprecated('Use finalizeMyAvatarUploadResponseDescriptor instead')
+const FinalizeMyAvatarUploadResponse$json = {
+  '1': 'FinalizeMyAvatarUploadResponse',
+  '2': [
+    {
+      '1': 'user',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.public.community.v1.User',
+      '10': 'user'
+    },
+  ],
+};
+
+/// Descriptor for `FinalizeMyAvatarUploadResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List finalizeMyAvatarUploadResponseDescriptor =
+    $convert.base64Decode(
+        'Ch5GaW5hbGl6ZU15QXZhdGFyVXBsb2FkUmVzcG9uc2USLQoEdXNlchgBIAEoCzIZLnB1YmxpYy'
+        '5jb21tdW5pdHkudjEuVXNlclIEdXNlcg==');
+
 @$core.Deprecated('Use userDescriptor instead')
 const User$json = {
   '1': 'User',
@@ -225,6 +260,11 @@ const $core.Map<$core.String, $core.dynamic> UserServiceBase$json = {
       '2': '.public.community.v1.CreateMyAvatarUploadRequest',
       '3': '.public.community.v1.CreateMyAvatarUploadResponse'
     },
+    {
+      '1': 'FinalizeMyAvatarUpload',
+      '2': '.public.community.v1.FinalizeMyAvatarUploadRequest',
+      '3': '.public.community.v1.FinalizeMyAvatarUploadResponse'
+    },
   ],
 };
 
@@ -244,6 +284,10 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
   '.public.community.v1.CreateMyAvatarUploadResponse.FormFieldsEntry':
       CreateMyAvatarUploadResponse_FormFieldsEntry$json,
   '.google.protobuf.Timestamp': $0.Timestamp$json,
+  '.public.community.v1.FinalizeMyAvatarUploadRequest':
+      FinalizeMyAvatarUploadRequest$json,
+  '.public.community.v1.FinalizeMyAvatarUploadResponse':
+      FinalizeMyAvatarUploadResponse$json,
 };
 
 /// Descriptor for `UserService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
@@ -254,4 +298,6 @@ final $typed_data.Uint8List userServiceDescriptor = $convert.base64Decode(
     'RVc2VyUHJvZmlsZVJlcXVlc3QaKy5wdWJsaWMuY29tbXVuaXR5LnYxLkdldFVzZXJQcm9maWxl'
     'UmVzcG9uc2USewoUQ3JlYXRlTXlBdmF0YXJVcGxvYWQSMC5wdWJsaWMuY29tbXVuaXR5LnYxLk'
     'NyZWF0ZU15QXZhdGFyVXBsb2FkUmVxdWVzdBoxLnB1YmxpYy5jb21tdW5pdHkudjEuQ3JlYXRl'
-    'TXlBdmF0YXJVcGxvYWRSZXNwb25zZQ==');
+    'TXlBdmF0YXJVcGxvYWRSZXNwb25zZRKBAQoWRmluYWxpemVNeUF2YXRhclVwbG9hZBIyLnB1Ym'
+    'xpYy5jb21tdW5pdHkudjEuRmluYWxpemVNeUF2YXRhclVwbG9hZFJlcXVlc3QaMy5wdWJsaWMu'
+    'Y29tbXVuaXR5LnYxLkZpbmFsaXplTXlBdmF0YXJVcGxvYWRSZXNwb25zZQ==');

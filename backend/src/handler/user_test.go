@@ -422,6 +422,64 @@ func TestUserHandlerCreateMyAvatarUpload(t *testing.T) {
 	})
 }
 
+func TestUserHandlerFinalizeMyAvatarUpload(t *testing.T) {
+	t.Parallel()
+
+	t.Run("returns updated user", func(t *testing.T) {
+		t.Parallel()
+
+		profile := newTestUserProfile(t, "user-1", "org-1", "Meshica Taro", "users/user-1/avatars/avatar.png", "新卒研修")
+		handler := newTestUserHandlerWithFinalize(
+			stubFinalizeMyAvatarUploadUseCase{
+				execute: func(_ context.Context, input usecase.FinalizeMyAvatarUploadInput) (*communitymodel.UserProfile, error) {
+					if input.UserID.Value() != "user-1" {
+						t.Fatalf("expected user id %q, got %q", "user-1", input.UserID.Value())
+					}
+					if input.ObjectKey != "users/user-1/avatars/avatar.png" {
+						t.Fatalf("expected object key %q, got %q", "users/user-1/avatars/avatar.png", input.ObjectKey)
+					}
+					return profile, nil
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+
+		req := connect.NewRequest(&communityv1.FinalizeMyAvatarUploadRequest{
+			ObjectKey: "users/user-1/avatars/avatar.png",
+		})
+		res, err := handler.FinalizeMyAvatarUpload(context.Background(), req)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got := res.Msg.GetUser().GetAvatarUrl(); got != "https://example.jp/users/user-1/avatars/avatar.png" {
+			t.Fatalf("expected avatar url, got %q", got)
+		}
+	})
+
+	t.Run("returns permission denied for other user object key", func(t *testing.T) {
+		t.Parallel()
+
+		handler := newTestUserHandlerWithFinalize(
+			stubFinalizeMyAvatarUploadUseCase{
+				execute: func(context.Context, usecase.FinalizeMyAvatarUploadInput) (*communitymodel.UserProfile, error) {
+					return nil, usecase.ErrAvatarUploadObjectKeyForbidden
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+		req := connect.NewRequest(&communityv1.FinalizeMyAvatarUploadRequest{
+			ObjectKey: "users/user-2/avatars/avatar.png",
+		})
+
+		_, err := handler.FinalizeMyAvatarUpload(context.Background(), req)
+		assertConnectErrorCode(t, err, connect.CodePermissionDenied)
+	})
+}
+
 type stubGetUserProfileUseCase struct {
 	execute func(ctx context.Context, input usecase.GetUserProfileInput) (*communitymodel.UserProfile, error)
 }
@@ -455,6 +513,17 @@ func (s stubCreateMyAvatarUploadUseCase) Execute(ctx context.Context, input usec
 	return s.execute(ctx, input)
 }
 
+type stubFinalizeMyAvatarUploadUseCase struct {
+	execute func(ctx context.Context, input usecase.FinalizeMyAvatarUploadInput) (*communitymodel.UserProfile, error)
+}
+
+func (s stubFinalizeMyAvatarUploadUseCase) Execute(ctx context.Context, input usecase.FinalizeMyAvatarUploadInput) (*communitymodel.UserProfile, error) {
+	if s.execute == nil {
+		return nil, nil
+	}
+	return s.execute(ctx, input)
+}
+
 func newTestUserHandler(
 	getUserProfileUseCase usecase.GetUserProfileUseCase,
 	updateMyProfileUseCase usecase.UpdateMyProfileUseCase,
@@ -465,6 +534,21 @@ func newTestUserHandler(
 		getUserProfileUseCase,
 		updateMyProfileUseCase,
 		createMyAvatarUploadUseCase,
+		stubFinalizeMyAvatarUploadUseCase{},
+		authenticatedUserResolver,
+		NewAvatarURLBuilder("https://example.jp"),
+	)
+}
+
+func newTestUserHandlerWithFinalize(
+	finalizeMyAvatarUploadUseCase usecase.FinalizeMyAvatarUploadUseCase,
+	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
+) *UserHandler {
+	return NewUserHandler(
+		stubGetUserProfileUseCase{},
+		stubUpdateMyProfileUseCase{},
+		stubCreateMyAvatarUploadUseCase{},
+		finalizeMyAvatarUploadUseCase,
 		authenticatedUserResolver,
 		NewAvatarURLBuilder("https://example.jp"),
 	)

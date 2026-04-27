@@ -21,17 +21,19 @@ var userHandlerTracer = otel.Tracer("backend/src/handler/user")
 
 type UserHandler struct {
 	communityv1connect.UnimplementedUserServiceHandler
-	getUserProfileUseCase       usecase.GetUserProfileUseCase
-	updateMyProfileUseCase      usecase.UpdateMyProfileUseCase
-	createMyAvatarUploadUseCase usecase.CreateMyAvatarUploadUseCase
-	authenticatedUserResolver   authhandler.AuthenticatedUserResolver
-	avatarURLBuilder            AvatarURLBuilder
+	getUserProfileUseCase         usecase.GetUserProfileUseCase
+	updateMyProfileUseCase        usecase.UpdateMyProfileUseCase
+	createMyAvatarUploadUseCase   usecase.CreateMyAvatarUploadUseCase
+	finalizeMyAvatarUploadUseCase usecase.FinalizeMyAvatarUploadUseCase
+	authenticatedUserResolver     authhandler.AuthenticatedUserResolver
+	avatarURLBuilder              AvatarURLBuilder
 }
 
 func NewUserHandler(
 	getUserProfileUseCase usecase.GetUserProfileUseCase,
 	updateMyProfileUseCase usecase.UpdateMyProfileUseCase,
 	createMyAvatarUploadUseCase usecase.CreateMyAvatarUploadUseCase,
+	finalizeMyAvatarUploadUseCase usecase.FinalizeMyAvatarUploadUseCase,
 	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
 	avatarURLBuilder AvatarURLBuilder,
 ) *UserHandler {
@@ -40,11 +42,12 @@ func NewUserHandler(
 	}
 
 	return &UserHandler{
-		getUserProfileUseCase:       getUserProfileUseCase,
-		updateMyProfileUseCase:      updateMyProfileUseCase,
-		createMyAvatarUploadUseCase: createMyAvatarUploadUseCase,
-		authenticatedUserResolver:   authenticatedUserResolver,
-		avatarURLBuilder:            avatarURLBuilder,
+		getUserProfileUseCase:         getUserProfileUseCase,
+		updateMyProfileUseCase:        updateMyProfileUseCase,
+		createMyAvatarUploadUseCase:   createMyAvatarUploadUseCase,
+		finalizeMyAvatarUploadUseCase: finalizeMyAvatarUploadUseCase,
+		authenticatedUserResolver:     authenticatedUserResolver,
+		avatarURLBuilder:              avatarURLBuilder,
 	}
 }
 
@@ -149,6 +152,61 @@ func mapCreateMyAvatarUploadError(err error) error {
 		return connect.NewError(connect.CodeInvalidArgument, err)
 	case errors.Is(err, usecase.ErrAvatarUploadSizeTooLarge):
 		return connect.NewError(connect.CodeInvalidArgument, err)
+	default:
+		return connect.NewError(connect.CodeInternal, err)
+	}
+}
+
+func (h *UserHandler) FinalizeMyAvatarUpload(
+	ctx context.Context,
+	req *connect.Request[communityv1.FinalizeMyAvatarUploadRequest],
+) (*connect.Response[communityv1.FinalizeMyAvatarUploadResponse], error) {
+	ctx, span := userHandlerTracer.Start(ctx, "UserHandler.FinalizeMyAvatarUpload")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.community.v1.UserService"),
+		attribute.String("rpc.method", "FinalizeMyAvatarUpload"),
+		attribute.String("meshica.object_key", req.Msg.GetObjectKey()),
+	)
+
+	loginUserVO, err := h.authenticatedUserResolver.Resolve(ctx, req.Header())
+	if err != nil {
+		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
+	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", loginUserVO.Value()))
+
+	profile, err := h.finalizeMyAvatarUploadUseCase.Execute(ctx, usecase.FinalizeMyAvatarUploadInput{
+		UserID:    loginUserVO,
+		ObjectKey: req.Msg.GetObjectKey(),
+	})
+	if err != nil {
+		mappedErr := mapFinalizeMyAvatarUploadError(err)
+		span.RecordError(mappedErr)
+		span.SetStatus(codes.Error, mappedErr.Error())
+		return nil, mappedErr
+	}
+	span.SetAttributes(attribute.String("meshica.profile_user_id", profile.User.ID().Value()))
+
+	return connect.NewResponse(&communityv1.FinalizeMyAvatarUploadResponse{
+		User: h.newUserResponse(profile),
+	}), nil
+}
+
+func mapFinalizeMyAvatarUploadError(err error) error {
+	switch {
+	case errors.Is(err, usecase.ErrAvatarUploadObjectKeyRequired):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, usecase.ErrAvatarUploadObjectKeyForbidden):
+		return connect.NewError(connect.CodePermissionDenied, err)
+	case errors.Is(err, usecase.ErrAvatarUploadObjectNotFound):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, usecase.ErrAvatarUploadObjectInvalid):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, communitymodel.ErrInactiveUserProfileUpdate):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, communitymodel.ErrUserNotFound):
+		return connect.NewError(connect.CodeNotFound, err)
 	default:
 		return connect.NewError(connect.CodeInternal, err)
 	}

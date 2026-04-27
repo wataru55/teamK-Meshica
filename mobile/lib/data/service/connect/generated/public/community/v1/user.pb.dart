@@ -498,6 +498,130 @@ class CreateMyAvatarUploadResponse extends $pb.GeneratedMessage {
   void clearAllowedContentType() => $_clearField(6);
 }
 
+class FinalizeMyAvatarUploadRequest extends $pb.GeneratedMessage {
+  factory FinalizeMyAvatarUploadRequest({
+    $core.String? objectKey,
+  }) {
+    final result = create();
+    if (objectKey != null) result.objectKey = objectKey;
+    return result;
+  }
+
+  FinalizeMyAvatarUploadRequest._();
+
+  factory FinalizeMyAvatarUploadRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory FinalizeMyAvatarUploadRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'FinalizeMyAvatarUploadRequest',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'objectKey')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FinalizeMyAvatarUploadRequest clone() =>
+      FinalizeMyAvatarUploadRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FinalizeMyAvatarUploadRequest copyWith(
+          void Function(FinalizeMyAvatarUploadRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as FinalizeMyAvatarUploadRequest))
+          as FinalizeMyAvatarUploadRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static FinalizeMyAvatarUploadRequest create() =>
+      FinalizeMyAvatarUploadRequest._();
+  @$core.override
+  FinalizeMyAvatarUploadRequest createEmptyInstance() => create();
+  static $pb.PbList<FinalizeMyAvatarUploadRequest> createRepeated() =>
+      $pb.PbList<FinalizeMyAvatarUploadRequest>();
+  @$core.pragma('dart2js:noInline')
+  static FinalizeMyAvatarUploadRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<FinalizeMyAvatarUploadRequest>(create);
+  static FinalizeMyAvatarUploadRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get objectKey => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set objectKey($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasObjectKey() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearObjectKey() => $_clearField(1);
+}
+
+class FinalizeMyAvatarUploadResponse extends $pb.GeneratedMessage {
+  factory FinalizeMyAvatarUploadResponse({
+    User? user,
+  }) {
+    final result = create();
+    if (user != null) result.user = user;
+    return result;
+  }
+
+  FinalizeMyAvatarUploadResponse._();
+
+  factory FinalizeMyAvatarUploadResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory FinalizeMyAvatarUploadResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'FinalizeMyAvatarUploadResponse',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'public.community.v1'),
+      createEmptyInstance: create)
+    ..aOM<User>(1, _omitFieldNames ? '' : 'user', subBuilder: User.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FinalizeMyAvatarUploadResponse clone() =>
+      FinalizeMyAvatarUploadResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FinalizeMyAvatarUploadResponse copyWith(
+          void Function(FinalizeMyAvatarUploadResponse) updates) =>
+      super.copyWith(
+              (message) => updates(message as FinalizeMyAvatarUploadResponse))
+          as FinalizeMyAvatarUploadResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static FinalizeMyAvatarUploadResponse create() =>
+      FinalizeMyAvatarUploadResponse._();
+  @$core.override
+  FinalizeMyAvatarUploadResponse createEmptyInstance() => create();
+  static $pb.PbList<FinalizeMyAvatarUploadResponse> createRepeated() =>
+      $pb.PbList<FinalizeMyAvatarUploadResponse>();
+  @$core.pragma('dart2js:noInline')
+  static FinalizeMyAvatarUploadResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<FinalizeMyAvatarUploadResponse>(create);
+  static FinalizeMyAvatarUploadResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  User get user => $_getN(0);
+  @$pb.TagNumber(1)
+  set user(User value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUser() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUser() => $_clearField(1);
+  @$pb.TagNumber(1)
+  User ensureUser() => $_ensure(0);
+}
+
 class User extends $pb.GeneratedMessage {
   factory User({
     $core.String? userId,
@@ -621,6 +745,10 @@ class UserServiceApi {
           $pb.ClientContext? ctx, CreateMyAvatarUploadRequest request) =>
       _client.invoke<CreateMyAvatarUploadResponse>(ctx, 'UserService',
           'CreateMyAvatarUpload', request, CreateMyAvatarUploadResponse());
+  $async.Future<FinalizeMyAvatarUploadResponse> finalizeMyAvatarUpload(
+          $pb.ClientContext? ctx, FinalizeMyAvatarUploadRequest request) =>
+      _client.invoke<FinalizeMyAvatarUploadResponse>(ctx, 'UserService',
+          'FinalizeMyAvatarUpload', request, FinalizeMyAvatarUploadResponse());
 }
 
 const $core.bool _omitFieldNames =
