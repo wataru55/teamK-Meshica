@@ -208,7 +208,7 @@ return $default(_that.waitingUserCount,_that.lastUpdatedAt);case _:
 
 class _OverallMatchingStatus extends OverallMatchingStatus {
   const _OverallMatchingStatus({required this.waitingUserCount, required this.lastUpdatedAt}): super._();
-
+  
 
 @override final  int waitingUserCount;
 @override final  DateTime lastUpdatedAt;

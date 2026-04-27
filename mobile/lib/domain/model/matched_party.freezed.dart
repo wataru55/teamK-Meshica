@@ -208,7 +208,7 @@ return $default(_that.partyId,_that.participants);case _:
 
 class _MatchedParty extends MatchedParty {
   const _MatchedParty({required this.partyId, required final  List<MatchedPartyParticipant> participants}): _participants = participants,super._();
-
+  
 
 @override final  String partyId;
  final  List<MatchedPartyParticipant> _participants;
@@ -475,7 +475,7 @@ return $default(_that.userId,_that.name,_that.avatarImageUrl);case _:
 
 class _MatchedPartyParticipant extends MatchedPartyParticipant {
   const _MatchedPartyParticipant({required this.userId, required this.name, this.avatarImageUrl}): super._();
-
+  
 
 @override final  String userId;
 @override final  String name;

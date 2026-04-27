@@ -48,28 +48,19 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
   late final Translations _root = this; // ignore: unused_field
 
-  Translations $copyWith({
-    TranslationMetadata<AppLocale, Translations>? meta,
-  }) => Translations(meta: meta ?? this.$meta);
+  Translations $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) =>
+      Translations(meta: meta ?? this.$meta);
 
   // Translations
   late final TranslationsCommonJa common = TranslationsCommonJa.internal(_root);
   late final TranslationsTabsJa tabs = TranslationsTabsJa.internal(_root);
   late final TranslationsLoginJa login = TranslationsLoginJa.internal(_root);
   late final TranslationsHomeJa home = TranslationsHomeJa.internal(_root);
-  late final TranslationsMatchmakingJa matchmaking =
-      TranslationsMatchmakingJa.internal(_root);
-  late final TranslationsProfileJa profile = TranslationsProfileJa.internal(
-    _root,
-  );
-  late final TranslationsHistoryJa history = TranslationsHistoryJa.internal(
-    _root,
-  );
-  late final TranslationsProfileEditJa profileEdit =
-      TranslationsProfileEditJa.internal(_root);
-  late final TranslationsPreviewJa preview = TranslationsPreviewJa.internal(
-    _root,
-  );
+  late final TranslationsMatchmakingJa matchmaking = TranslationsMatchmakingJa.internal(_root);
+  late final TranslationsProfileJa profile = TranslationsProfileJa.internal(_root);
+  late final TranslationsHistoryJa history = TranslationsHistoryJa.internal(_root);
+  late final TranslationsProfileEditJa profileEdit = TranslationsProfileEditJa.internal(_root);
+  late final TranslationsPreviewJa preview = TranslationsPreviewJa.internal(_root);
 }
 
 // Path: common
@@ -152,10 +143,9 @@ class TranslationsLoginJa {
   /// ja: '入力内容を確認してください'
   String get validationTitle => '入力内容を確認してください';
 
-  late final TranslationsLoginValidationJa validation =
-      TranslationsLoginValidationJa.internal(
-        _root,
-      );
+  late final TranslationsLoginValidationJa validation = TranslationsLoginValidationJa.internal(
+    _root,
+  );
 }
 
 // Path: home
@@ -187,11 +177,8 @@ class TranslationsHomeJa {
   /// ja: '待機画面へ移動しています'
   String get redirecting => '待機画面へ移動しています';
 
-  late final TranslationsHomeBuddyJa buddy = TranslationsHomeBuddyJa.internal(
-    _root,
-  );
-  late final TranslationsHomeMatchStartJa matchStart =
-      TranslationsHomeMatchStartJa.internal(_root);
+  late final TranslationsHomeBuddyJa buddy = TranslationsHomeBuddyJa.internal(_root);
+  late final TranslationsHomeMatchStartJa matchStart = TranslationsHomeMatchStartJa.internal(_root);
 }
 
 // Path: matchmaking
@@ -207,10 +194,9 @@ class TranslationsMatchmakingJa {
 
   late final TranslationsMatchmakingSearchingJa searching =
       TranslationsMatchmakingSearchingJa.internal(_root);
-  late final TranslationsMatchmakingMatchedJa matched =
-      TranslationsMatchmakingMatchedJa.internal(
-        _root,
-      );
+  late final TranslationsMatchmakingMatchedJa matched = TranslationsMatchmakingMatchedJa.internal(
+    _root,
+  );
 }
 
 // Path: profile
@@ -259,8 +245,7 @@ class TranslationsHistoryJa {
   /// ja: '昨日'
   String get yesterday => '昨日';
 
-  late final TranslationsHistoryFiltersJa filters =
-      TranslationsHistoryFiltersJa.internal(_root);
+  late final TranslationsHistoryFiltersJa filters = TranslationsHistoryFiltersJa.internal(_root);
 }
 
 // Path: profileEdit
@@ -285,10 +270,9 @@ class TranslationsProfileEditJa {
 
   late final TranslationsProfileEditSectionsJa sections =
       TranslationsProfileEditSectionsJa.internal(_root);
-  late final TranslationsProfileEditFieldsJa fields =
-      TranslationsProfileEditFieldsJa.internal(
-        _root,
-      );
+  late final TranslationsProfileEditFieldsJa fields = TranslationsProfileEditFieldsJa.internal(
+    _root,
+  );
 }
 
 // Path: preview
@@ -440,8 +424,7 @@ class TranslationsProfileMissingCurrentUserJa {
   String get title => 'プロフィールを表示できません';
 
   /// ja: 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。'
-  String get description =>
-      'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。';
+  String get description => 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。';
 }
 
 // Path: history.filters
@@ -679,13 +662,10 @@ extension on Translations {
       'preview.appTextField.emailHint' => 'メールアドレスを入力',
       'preview.appTextField.emailHelper' => '社用メールアドレスを入力してください',
       'preview.loadingOverlay.headline' => '今日のランチ候補を探しています',
-      'preview.loadingOverlay.description' =>
-        '通信中は操作を止めて、結果が揃うまでそのまま待てる状態を想定しています。',
+      'preview.loadingOverlay.description' => '通信中は操作を止めて、結果が揃うまでそのまま待てる状態を想定しています。',
       'preview.primaryButton.continueLabel' => '続ける',
-      'preview.profileImageIcon.largeDescription' =>
-        'Figma で選択した画像アイコンを共通コンポーネント化した状態です。',
-      'preview.profileImageIcon.smallDescription' =>
-        '一覧やカード内でも使いやすいように小さいサイズでも確認できます。',
+      'preview.profileImageIcon.largeDescription' => 'Figma で選択した画像アイコンを共通コンポーネント化した状態です。',
+      'preview.profileImageIcon.smallDescription' => '一覧やカード内でも使いやすいように小さいサイズでも確認できます。',
       _ => null,
     };
   }

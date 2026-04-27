@@ -76,7 +76,7 @@ as bool,
 @override
 @pragma('vm:prefer-inline')
 $UserActivityStatusCopyWith<$Res> get activityStatus {
-
+  
   return $UserActivityStatusCopyWith<$Res>(_self.activityStatus, (value) {
     return _then(_self.copyWith(activityStatus: value));
   });
@@ -85,7 +85,7 @@ $UserActivityStatusCopyWith<$Res> get activityStatus {
 @override
 @pragma('vm:prefer-inline')
 $OverallMatchingStatusCopyWith<$Res> get overallStatus {
-
+  
   return $OverallMatchingStatusCopyWith<$Res>(_self.overallStatus, (value) {
     return _then(_self.copyWith(overallStatus: value));
   });
@@ -228,7 +228,7 @@ return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountRec
 
 class _HomePageState extends HomePageState {
   const _HomePageState({required this.activityStatus, required this.overallStatus, this.isWaitingCountReconnecting = false}): super._();
-
+  
 
 @override final  UserActivityStatus activityStatus;
 @override final  OverallMatchingStatus overallStatus;
@@ -296,7 +296,7 @@ as bool,
 @override
 @pragma('vm:prefer-inline')
 $UserActivityStatusCopyWith<$Res> get activityStatus {
-
+  
   return $UserActivityStatusCopyWith<$Res>(_self.activityStatus, (value) {
     return _then(_self.copyWith(activityStatus: value));
   });
@@ -305,7 +305,7 @@ $UserActivityStatusCopyWith<$Res> get activityStatus {
 @override
 @pragma('vm:prefer-inline')
 $OverallMatchingStatusCopyWith<$Res> get overallStatus {
-
+  
   return $OverallMatchingStatusCopyWith<$Res>(_self.overallStatus, (value) {
     return _then(_self.copyWith(overallStatus: value));
   });

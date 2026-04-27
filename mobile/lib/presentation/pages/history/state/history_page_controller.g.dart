@@ -38,7 +38,7 @@ final class HistoryPageControllerProvider
 }
 
 String _$historyPageControllerHash() =>
-    r'fadfba44683f54d7c4edfc7836e02648513c0af3';
+    r'b205a65640e29868daa6ae5c51b530616940dc72';
 
 /// `HistoryPage` のロード状態と再取得を扱う controller です。
 
