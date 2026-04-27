@@ -47,6 +47,7 @@ AI エージェントおよび実装者の入口として、まずこのファ�
 | `design-doc/chat.md` | チャット画面の mobile 観点仕様 |
 | `design-doc/history.md` | 履歴画面の mobile 観点仕様 |
 | `design-doc/profile.md` | プロフィール画面の mobile 観点仕様 |
+| `design-doc/login.md` | ログイン画面の mobile 観点仕様 |
 
 ## まず見る場所
 
@@ -77,8 +78,8 @@ feature ごとの docs に分散記載している内容を、未整備のまま
 
 | 項目 | ステータス | 配置先 |
 | --- | --- | --- |
-| ユーザージャーニー | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/matchmaking-mvp.md` |
-| 画面一覧 | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/matchmaking-mvp.md` |
+| ユーザージャーニー | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/login.md`、`design-doc/matchmaking-mvp.md` |
+| 画面一覧 | WIP | `design-doc/profile.md`、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/login.md`、`design-doc/matchmaking-mvp.md` |
 | ナビゲーションルール | WIP | `reference/routing.md` |
 | backend API の利用前提 | WIP | `design-doc/` 配下の `backend への依存` 節、および `rules/architecture.md` の Data / Repository 境界 |
 | analytics と観測要件 | TODO | `reference/analytics.md`。各 feature doc では必要 event / observable state を個別に明記する |

@@ -207,7 +207,7 @@ return $default(_that.matchmakingStatus);case _:
 
 class _UserActivityStatus extends UserActivityStatus {
   const _UserActivityStatus({required this.matchmakingStatus}): super._();
-  
+
 
 @override final  MatchmakingStatus matchmakingStatus;
 

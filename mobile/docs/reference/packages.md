@@ -22,6 +22,7 @@
 | `riverpod_annotation` | Riverpod の Provider をアノテーションから生成し、定義を簡潔にするためのパッケージ。 |
 | `shared_preferences` | 端末内に軽量な設定値やフラグを保存するためのパッケージ。 |
 | `flutter_secure_storage` | token や session credential などの機密値を OS の安全な保存領域に保持するためのパッケージ。 |
+| `oauth2` | Cognito Authorization Code Flow + PKCE の query parameter 生成、callback `state` 検証、token exchange を扱うためのパッケージ。 |
 
 ## dev_dependencies
 

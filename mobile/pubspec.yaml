@@ -25,6 +25,7 @@ dependencies:
   hooks_riverpod: 3.3.1
   intl: 0.20.2
   json_annotation: 4.11.0
+  oauth2: 2.0.5
   slang: 4.14.0
   slang_flutter: 4.14.0
   riverpod_annotation: 4.0.2

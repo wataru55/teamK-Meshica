@@ -221,7 +221,7 @@ return $default(_that.partyId,_that.partyCreatedAt,_that.lastMessage);case _:
 
 class _HistorySummary extends HistorySummary {
   const _HistorySummary({required this.partyId, required this.partyCreatedAt, this.lastMessage}): super._();
-  
+
 
 @override final  String partyId;
 @override final  DateTime partyCreatedAt;
@@ -495,7 +495,7 @@ return $default(_that.content,_that.sentAt);case _:
 
 class _HistoryLastMessage extends HistoryLastMessage {
   const _HistoryLastMessage({required this.content, required this.sentAt}): super._();
-  
+
 
 @override final  String content;
 @override final  DateTime sentAt;
