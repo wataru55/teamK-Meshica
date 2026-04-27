@@ -1,4 +1,4 @@
-.PHONY: help setup lint fmt test test-unit test-e2e serve up down logs gen-proto clean
+.PHONY: help setup lint fmt test test-unit test-e2e serve smoke-sentry up down logs gen-proto clean
 
 ROOT_DIR := ../..
 COMPOSE  := docker compose -f $(ROOT_DIR)/docker-compose.yaml
@@ -9,6 +9,9 @@ export
 GRPC_PORT         ?= 50051
 GRPC_MAX_WORKERS  ?= 10
 MATCHMAKER_GROUPING ?= random
+
+SMOKE_ENVIRONMENT ?= staging
+SMOKE_MESSAGE     ?= matchmaker sentry smoke test
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_/-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -39,6 +42,16 @@ serve: ## Start gRPC server locally
 	MATCHMAKER_GROUPING=$(MATCHMAKER_GROUPING) \
 	PYTHONPATH=src/generated$(if $(PYTHONPATH),:$(PYTHONPATH),) \
 		uv run python src/server.py
+
+smoke-sentry: ## Send one test exception to Sentry. Requires SENTRY_DSN. Defaults env=staging.
+	@if [ -z "$$SENTRY_DSN" ]; then \
+		echo "SENTRY_DSN is required. e.g. SENTRY_DSN=... make smoke-sentry"; \
+		exit 1; \
+	fi
+	SENTRY_ENVIRONMENT=$(SMOKE_ENVIRONMENT) \
+	SENTRY_RELEASE=$${SENTRY_RELEASE:-$$(git rev-parse --short HEAD 2>/dev/null || echo unknown)} \
+	PYTHONPATH=src \
+		uv run python src/scripts/sentry_smoke.py "$(SMOKE_MESSAGE)"
 
 up: ## Start matchmaker via docker compose
 	$(COMPOSE) up --build matchmaker
