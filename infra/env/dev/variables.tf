@@ -92,6 +92,7 @@ variable "cognito_callback_urls" {
   type        = list(string)
   description = "Cognito Hosted UI の callback URLs"
   default = [
+    "http://localhost:3000",
     "https://dev.tech11-handson.ca26.ca-developers.io/auth/callback",
     "meshica-dev://auth/callback",
   ]
