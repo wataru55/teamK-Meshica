@@ -1,9 +1,4 @@
-import {
-  clearAdminAuthSession,
-  readAdminAuthSession,
-} from "@/features/auth/utils";
-
-export type CurrentAdminUser = {
+type CurrentAdminUser = {
   id: string;
   name: string;
   email: string;
@@ -11,19 +6,12 @@ export type CurrentAdminUser = {
 };
 
 export function getCurrentAdminUser(): CurrentAdminUser | null {
-  const session = readAdminAuthSession();
-  if (!session?.identity) {
-    return null;
-  }
-
-  return {
-    id: session.identity.userId,
-    name: "Admin",
-    email: "",
-    role: "OrganizationAdmin",
-  };
+  return null;
 }
 
-export function logoutAdminUser() {
-  clearAdminAuthSession();
+export async function logoutAdminUser(): Promise<void> {
+  await fetch("/api/auth/logout", {
+    cache: "no-store",
+    method: "POST",
+  });
 }

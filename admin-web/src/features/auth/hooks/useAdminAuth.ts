@@ -3,43 +3,105 @@
 import { useAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useTransition } from "react";
+import { z } from "zod";
 
-import {
-  createIdentityApi,
-  type IdentityApi,
-} from "@/features/auth/api/identity";
 import { adminAuthStateAtom } from "@/features/auth/states";
 import {
   type AdminAuthSession,
   adminLoginEmailSchema,
-  readAdminAuthEnv,
-  resolveAdminAuthRedirectUri,
 } from "@/features/auth/types";
-import {
-  buildAdminAuthorizationUrl,
-  clearAdminAuthSession,
-  createAdminOidcClient,
-  readAdminAuthSession,
-  resolveAdminAuthErrorMessage,
-  writeAdminAuthSession,
-} from "@/features/auth/utils";
+import { resolveAdminAuthErrorMessage } from "@/features/auth/utils";
 
 type UseAdminAuthOptions = {
-  identityApi?: IdentityApi;
+  fetchImpl?: typeof fetch;
 };
+
+const adminAuthSessionSchema = z.object({
+  expiresAt: z.number().int().positive(),
+  identity: z
+    .object({
+      userId: z.string().min(1),
+    })
+    .optional(),
+}) satisfies z.ZodType<AdminAuthSession>;
+
+const adminAuthSessionResponseSchema = z.discriminatedUnion("authenticated", [
+  z.object({
+    authenticated: z.literal(true),
+    session: adminAuthSessionSchema,
+  }),
+  z.object({
+    authenticated: z.literal(false),
+  }),
+]);
+
+const startLoginResponseSchema = z.object({
+  authorizationUrl: z.string().url(),
+});
+
+const errorResponseSchema = z.object({
+  message: z.string().min(1),
+});
+
+async function readErrorMessage(response: Response): Promise<string> {
+  try {
+    return errorResponseSchema.parse(await response.json()).message;
+  } catch {
+    return "ログイン処理に失敗しました。";
+  }
+}
 
 // NOTE: optionsはテストでのみ使用する
 export function useAdminAuth(options: UseAdminAuthOptions = {}) {
   const [authState, setAuthState] = useAtom(adminAuthStateAtom);
   const [isPending, startTransition] = useTransition();
+  const fetchImpl = options.fetchImpl ?? fetch;
   const router = useRouter();
 
   useEffect(() => {
-    const session = readAdminAuthSession();
-    setAuthState(
-      session ? { status: "signedIn", session } : { status: "signedOut" },
-    );
-  }, [setAuthState]);
+    let isCancelled = false;
+
+    async function loadSession() {
+      try {
+        const response = await fetchImpl("/api/auth/session", {
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          if (!isCancelled) {
+            setAuthState({ status: "signedOut" });
+          }
+          return;
+        }
+
+        const sessionResponse = adminAuthSessionResponseSchema.parse(
+          await response.json(),
+        );
+        if (isCancelled) {
+          return;
+        }
+
+        setAuthState(
+          sessionResponse.authenticated
+            ? {
+                session: sessionResponse.session,
+                status: "signedIn",
+              }
+            : { status: "signedOut" },
+        );
+      } catch {
+        if (!isCancelled) {
+          setAuthState({ status: "signedOut" });
+        }
+      }
+    }
+
+    void loadSession();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [fetchImpl, setAuthState]);
 
   const startLogin = useCallback(
     async (email: string) => {
@@ -56,97 +118,65 @@ export function useAdminAuth(options: UseAdminAuthOptions = {}) {
 
       try {
         setAuthState({ status: "loading" });
-        const normalizedEmail = parsedEmail.data;
-        const env = readAdminAuthEnv();
-        const oidcClient = createAdminOidcClient();
-        const signinRequest = await oidcClient.createSigninRequest({
-          state: { email: normalizedEmail },
-          skipUserInfo: true,
-        });
-        const pkceCodeChallenge = signinRequest.state.code_challenge;
-        if (!pkceCodeChallenge) {
-          throw new Error("PKCE code challenge was not generated");
-        }
-
-        const identityApi = options.identityApi ?? createIdentityApi();
-        const response = await identityApi.startLogin({
-          email: normalizedEmail,
-          pkceCodeChallenge,
-        });
-
-        window.location.assign(
-          buildAdminAuthorizationUrl({
-            authorizationUrl: response.authorizationUrl,
-            redirectUri: resolveAdminAuthRedirectUri(window, env),
-            expectedClientId: env.NEXT_PUBLIC_AUTH_CLIENT_ID,
-            expectedCodeChallenge: pkceCodeChallenge,
-            state: signinRequest.state.id,
-          }),
-        );
-      } catch (error) {
-        setAuthState({
-          status: "error",
-          message: resolveAdminAuthErrorMessage(error),
-        });
-      }
-    },
-    [options.identityApi, setAuthState],
-  );
-
-  const completeLogin = useCallback(
-    async (callbackUrl: string = window.location.href) => {
-      // NOTE: callbackUrl引数はテストでのみ使用する。通常はブラウザのクエリ(https://xxx?code=xxx&state=xxx)がデフォルトで渡される
-      try {
-        setAuthState({ status: "loading" });
-        const oidcClient = createAdminOidcClient();
-        const signinResponse =
-          await oidcClient.processSigninResponse(callbackUrl); // NOTE: callbackUrl + code_verifierを送信
-        if (typeof signinResponse.expires_at !== "number") {
-          throw new Error("Access token expiration is missing");
-        }
-
-        const session = {
-          accessToken: signinResponse.access_token,
-          expiresAt: signinResponse.expires_at,
-          idToken: signinResponse.id_token,
-        } satisfies AdminAuthSession;
-
-        writeAdminAuthSession(session);
-
-        const identityApi = options.identityApi ?? createIdentityApi();
-        const identity = await identityApi.syncIdentity(session.accessToken);
-        const syncedSession = {
-          ...session,
-          identity: {
-            userId: identity.userId,
+        const response = await fetchImpl("/api/auth/start", {
+          body: JSON.stringify({ email: parsedEmail.data }),
+          cache: "no-store",
+          headers: {
+            "content-type": "application/json",
           },
-        } satisfies AdminAuthSession;
-
-        writeAdminAuthSession(syncedSession);
-        startTransition(() => {
-          setAuthState({ status: "signedIn", session: syncedSession });
-          router.replace("/");
+          method: "POST",
         });
+
+        if (!response.ok) {
+          setAuthState({
+            message: await readErrorMessage(response),
+            status: "error",
+          });
+          return;
+        }
+
+        const startLoginResponse = startLoginResponseSchema.parse(
+          await response.json(),
+        );
+        window.location.assign(startLoginResponse.authorizationUrl);
       } catch (error) {
-        clearAdminAuthSession();
         setAuthState({
           status: "error",
           message: resolveAdminAuthErrorMessage(error),
         });
       }
     },
-    [options.identityApi, router, setAuthState],
+    [fetchImpl, setAuthState],
   );
 
-  const logout = useCallback(() => {
-    clearAdminAuthSession();
-    setAuthState({ status: "signedOut" });
-    router.replace("/login");
-  }, [router, setAuthState]);
+  const logout = useCallback(async () => {
+    try {
+      const response = await fetchImpl("/api/auth/logout", {
+        cache: "no-store",
+        method: "POST",
+      });
+      if (!response.ok) {
+        setAuthState({
+          message: await readErrorMessage(response),
+          status: "error",
+        });
+        return;
+      }
+
+      startTransition(() => {
+        setAuthState({ status: "signedOut" });
+        router.replace("/login");
+      });
+    } catch (error) {
+      setAuthState({
+        message: resolveAdminAuthErrorMessage(error),
+        status: "error",
+      });
+    }
+  }, [fetchImpl, router, setAuthState]);
 
   return {
     authState,
-    completeLogin,
     isPending,
     logout,
     startLogin,

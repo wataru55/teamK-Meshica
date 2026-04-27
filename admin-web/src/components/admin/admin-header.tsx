@@ -22,7 +22,9 @@ export function AdminHeader() {
   const currentUser = getCurrentAdminUser();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const initials = currentUser.name
+  const displayName = currentUser?.name ?? "Admin";
+  const displayEmail = currentUser?.email ?? "";
+  const initials = displayName
     .split(" ")
     .map((part) => part[0])
     .join("")
@@ -47,9 +49,9 @@ export function AdminHeader() {
     setMenuOpen(false);
   }, [pathname]);
 
-  function handleLogout() {
-    logoutAdminUser();
+  async function handleLogout() {
     setMenuOpen(false);
+    await logoutAdminUser();
     router.push("/login");
   }
 
@@ -79,11 +81,13 @@ export function AdminHeader() {
             </div>
             <div className="hidden min-w-0 md:block">
               <p className="truncate text-sm font-medium text-foreground">
-                {currentUser.name}
+                {displayName}
               </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {currentUser.email}
-              </p>
+              {displayEmail ? (
+                <p className="truncate text-xs text-muted-foreground">
+                  {displayEmail}
+                </p>
+              ) : null}
             </div>
             <ChevronDown
               className={cn(

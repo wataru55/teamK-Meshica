@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-export type LoginFormProps = {
+type LoginFormProps = {
   email: string;
   errorMessage: string | null;
   isLoading: boolean;

@@ -3,7 +3,6 @@ import {
   resolveAdminAuthErrorCode,
   resolveAdminAuthErrorMessage,
 } from "./authErrors";
-import { clearAdminAuthSession } from "./authStorage";
 
 type SetAdminAuthState = (state: AdminAuthState) => void;
 
@@ -22,7 +21,6 @@ export function applyAdminAuthErrorState(
   }
 
   if (errorCode === "sync_identity_failed") {
-    clearAdminAuthSession();
     setAdminAuthState({ status: "signedOut" });
     return true;
   }

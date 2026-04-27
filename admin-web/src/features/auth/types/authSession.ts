@@ -1,12 +1,10 @@
-export type AdminAuthIdentity = {
+type AdminAuthIdentity = {
   userId: string;
 };
 
 export type AdminAuthSession = {
-  accessToken: string;
   expiresAt: number;
   identity?: AdminAuthIdentity;
-  idToken?: string;
 };
 
 export type AdminAuthState =
