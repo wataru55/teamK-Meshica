@@ -11,12 +11,35 @@ data "aws_iam_policy_document" "task_exec_role_secret_access" {
   }
 }
 
+data "aws_iam_policy_document" "task_role_adot_telemetry_write" {
+  statement {
+    sid = "WriteADOTTelemetry"
+    actions = [
+      "xray:PutTraceSegments",
+      "xray:PutTelemetryRecords",
+      "xray:GetSamplingRules",
+      "xray:GetSamplingTargets",
+      "xray:GetSamplingStatisticSummaries",
+      "logs:CreateLogGroup",
+      "logs:CreateLogStream",
+      "logs:DescribeLogGroups",
+      "logs:DescribeLogStreams",
+      "logs:PutLogEvents",
+      "cloudwatch:PutMetricData"
+    ]
+    resources = ["*"]
+  }
+}
+
 module "roles" {
   source       = "../../modules/ecs/iam/roles"
   service_name = local.service_name
   env          = local.env
   task_exec_role_inline_policies = {
     ReadAuroraMasterSecret = data.aws_iam_policy_document.task_exec_role_secret_access.json
+  }
+  task_role_inline_policies = {
+    ADOTTelemetryWrite = data.aws_iam_policy_document.task_role_adot_telemetry_write.json
   }
 }
 
@@ -111,12 +134,14 @@ resource "aws_cloudwatch_log_group" "match_worker" {
 
 # Go Task Definition
 module "ecs_task_go" {
-  source               = "../../modules/ecs/task"
-  service_name         = "${local.service_name}-go"
-  container_definition = local.go_container_definition
-  env                  = local.env
-  task_role_arn        = module.roles.task_role_arn
-  task_exec_role_arn   = module.roles.task_exec_role_arn
+  source                 = "../../modules/ecs/task"
+  service_name           = "${local.service_name}-go"
+  container_definition   = local.go_container_definition
+  env                    = local.env
+  task_role_arn          = module.roles.task_role_arn
+  task_exec_role_arn     = module.roles.task_exec_role_arn
+  task_cpu_allocation    = 1024
+  task_memory_allocation = 2048
 }
 
 # Python Task Definition
@@ -214,6 +239,12 @@ locals {
       cpu       = 512
       memory    = 1024
       essential = true
+      dependsOn = [
+        {
+          containerName = "aws-otel-collector"
+          condition     = "START"
+        }
+      ]
       portMappings = [
         {
           name          = "http"
@@ -232,6 +263,14 @@ locals {
         {
           name  = "DB_SSLMODE"
           value = "require"
+        },
+        {
+          name  = "OTEL_EXPORTER_OTLP_ENDPOINT"
+          value = "localhost:4317"
+        },
+        {
+          name  = "OTEL_SERVICE_NAME"
+          value = "${local.service_name}-go-${local.env}"
         },
         {
           name  = "AUTH_START_LOGIN_COGNITO_AUTHORIZATION_ENDPOINT"
@@ -282,6 +321,42 @@ locals {
           "awslogs-group"         = "/ecs/${local.service_name}-${local.env}/go"
           "awslogs-region"        = "ap-northeast-1"
           "awslogs-stream-prefix" = "ecs"
+        }
+      }
+    },
+    {
+      name      = "aws-otel-collector"
+      image     = "public.ecr.aws/aws-observability/aws-otel-collector:latest"
+      cpu       = 128
+      memory    = 256
+      essential = true
+      command   = ["--config=/etc/ecs/ecs-default-config.yaml"]
+      portMappings = [
+        {
+          name          = "otlp-grpc"
+          containerPort = 4317
+          protocol      = "tcp"
+          appProtocol   = "grpc"
+        },
+        {
+          name          = "otlp-http"
+          containerPort = 4318
+          protocol      = "tcp"
+          appProtocol   = "http"
+        }
+      ]
+      environment = [
+        {
+          name  = "AWS_REGION"
+          value = "ap-northeast-1"
+        }
+      ]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = "/ecs/${local.service_name}-${local.env}/go"
+          "awslogs-region"        = "ap-northeast-1"
+          "awslogs-stream-prefix" = "adot"
         }
       }
     }

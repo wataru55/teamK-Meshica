@@ -8,8 +8,15 @@
 
 - `backend/` 配下に OTel SDK 初期化を追加する
 - `GetUserProfile` の handler / usecase / repository だけを手動計装する
-- `backend/docker-compose.yml` に PostgreSQL、API、AWS OTel Collector を定義する
+- ルート `docker-compose.yaml` に AWS OTel Collector を定義する
 - AWS 認証操作は人間がターミナルで行うため、AI は実行しない
+
+## Dev ECS Extension
+
+- dev の Go ECS task definition に ADOT Collector sidecar を追加する
+- Go API は同一 Fargate task 内の Collector に `localhost:4317` で OTLP/gRPC を送信する
+- ADOT Collector は AWS 提供の `/etc/ecs/ecs-default-config.yaml` を使い、OTLP metrics/traces を CloudWatch Metrics / X-Ray に送る
+- Collector が AWS API に書き込めるよう task role に X-Ray / CloudWatch Logs / CloudWatch Metrics 権限を追加する
 
 ## Out of Scope
 
