@@ -1,1 +1,1 @@
-export { UserManagementPresenter } from "./components/user-management-presenter";
+export { UserManagementContainer } from "./components";
