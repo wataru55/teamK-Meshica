@@ -199,7 +199,7 @@ func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, pa
 	if err != nil {
 		return err
 	}
-	matchedStatus, err := matchmakingmodel.NewMatchMakingStatus(matchmakingmodel.MatchMakingStatusMatched)
+	noneStatus, err := matchmakingmodel.NewMatchMakingStatus(matchmakingmodel.MatchMakingStatusNone)
 	if err != nil {
 		return err
 	}
@@ -229,7 +229,6 @@ func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, pa
 			`, domainParty.ID().Value(), user.ID().Value()); err != nil {
 				return err
 			}
-			user.ChangeMatchMakingStatus(matchedStatus)
 			matchedUserIDs = append(matchedUserIDs, user.ID().Value())
 		}
 
@@ -237,7 +236,7 @@ func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, pa
 			UPDATE users
 			SET match_making_status = $2
 			WHERE id = ANY($1)
-		`, pq.Array(matchedUserIDs), matchedStatus.Value()); err != nil {
+		`, pq.Array(matchedUserIDs), noneStatus.Value()); err != nil {
 			return err
 		}
 	}

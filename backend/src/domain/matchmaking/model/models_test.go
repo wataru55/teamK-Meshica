@@ -297,11 +297,11 @@ func TestUser(t *testing.T) {
 func TestUserChangeMatchMakingStatus(t *testing.T) {
 	t.Parallel()
 
-	initialStatus, err := NewMatchMakingStatus(MatchMakingStatusNone)
+	initialStatus, err := NewMatchMakingStatus(MatchMakingStatusWaiting)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	nextStatus, err := NewMatchMakingStatus(MatchMakingStatusMatched)
+	nextStatus, err := NewMatchMakingStatus(MatchMakingStatusNone)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -309,7 +309,7 @@ func TestUserChangeMatchMakingStatus(t *testing.T) {
 	user := NewUser(NewUserID("user-1"), NewOrganizationID("org-1"), initialStatus, true)
 	user.ChangeMatchMakingStatus(nextStatus)
 
-	if got := user.MatchMakingStatus().Value(); got != MatchMakingStatusMatched {
-		t.Fatalf("expected updated user status %q, got %q", MatchMakingStatusMatched, got)
+	if got := user.MatchMakingStatus().Value(); got != MatchMakingStatusNone {
+		t.Fatalf("expected updated user status %q, got %q", MatchMakingStatusNone, got)
 	}
 }
