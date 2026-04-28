@@ -1,5 +1,6 @@
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
+import 'package:meshica_mobile_app/data/repository_impl/developer_settings_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_auth_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_chat_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_history_repository.dart';
@@ -45,6 +46,15 @@ Future<List<Override>> createMockOverrides() async {
     chatRepositoryProvider.overrideWithValue(chatRepository),
     historyRepositoryProvider.overrideWithValue(historyRepository),
     authRepositoryProvider.overrideWithValue(authRepository),
+    developerSettingsRepositoryProvider.overrideWith((ref) {
+      final preferencesDataSource = ref.watch(preferencesDataSourceProvider);
+      final secureStorage = ref.watch(secureStorageProvider);
+
+      return DeveloperSettingsRepositoryImpl(
+        preferencesDataSource: preferencesDataSource,
+        secureStorage: secureStorage,
+      );
+    }),
     matchmakingSessionRepositoryProvider.overrideWithValue(
       matchmakingSessionRepository,
     ),

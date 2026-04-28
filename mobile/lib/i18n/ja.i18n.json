@@ -92,6 +92,77 @@
     "workInfo": "勤務情報",
     "organization": "所属"
   },
+  "developerScreen": {
+    "title": "Developer",
+    "description": "非 production 環境でアプリ状態を確認するための画面です。",
+    "unavailable": {
+      "title": "開発者画面は利用できません",
+      "description": "production 環境では開発者向け情報の表示と設定変更を無効にしています。"
+    },
+    "failure": {
+      "title": "開発者情報を読み込めませんでした",
+      "description": "端末内の状態を確認できませんでした。時間をおいて再試行してください。"
+    },
+    "sections": {
+      "dartDefines": "Dart Defines",
+      "dartDefinesDescription": "起動時に dart-define から読み込まれた設定値です。",
+      "providerValues": "Provider Values",
+      "providerValuesDescription": "現在の Provider から解決できるユーザー情報です。",
+      "localStorage": "Local Storage",
+      "localStorageDescription": "PreferencesStorage の値と SecureStorage の安全な状態だけを表示します。",
+      "preferences": "PreferencesStorage",
+      "secureStorage": "SecureStorage"
+    },
+    "fields": {
+      "currentUserId": "current user ID",
+      "currentUserAvatarUrl": "current avatar URL",
+      "sessionUserId": "session user ID",
+      "preferenceKey": "key",
+      "preferenceValue": "value"
+    },
+    "values": {
+      "unset": "未設定",
+      "unresolved": "未解決"
+    },
+    "actions": {
+      "copy": "コピー",
+      "copyKey": "キーをコピー",
+      "copyValue": "値をコピー"
+    },
+    "dummyToggle": {
+      "title": "developer.dummy_toggle.enabled",
+      "description": "保存導線の検証用です。他 feature の挙動は変更しません。"
+    },
+    "empty": {
+      "preferences": "保存済みの non-sensitive な値はありません。",
+      "secureStorage": "保存済みの secure state はありません。"
+    },
+    "preferenceTypes": {
+      "boolValue": "bool",
+      "intValue": "int",
+      "doubleValue": "double",
+      "stringValue": "String",
+      "stringListValue": "StringList",
+      "unsupported": "unsupported"
+    },
+    "secureStorage": {
+      "detail": "{{present}} / {{total}} keys",
+      "groups": {
+        "sessionCredential": "session credential",
+        "pendingAuthFlow": "pending auth flow",
+        "installGuard": "install guard"
+      },
+      "status": {
+        "exists": "exists",
+        "empty": "empty",
+        "unknown": "unknown"
+      }
+    },
+    "snackBar": {
+      "copied": "コピーしました",
+      "saved": "保存しました"
+    }
+  },
   "history": {
     "title": "マッチ履歴",
     "description": "参加したグループチャットを確認できます",

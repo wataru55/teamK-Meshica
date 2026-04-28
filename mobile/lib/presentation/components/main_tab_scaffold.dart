@@ -3,9 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 
 class MainTabScaffold extends StatelessWidget {
-  const MainTabScaffold({required this.navigationShell, super.key});
+  const MainTabScaffold({
+    required this.navigationShell,
+    this.onProfileTabLongPress,
+    super.key,
+  });
 
   final StatefulNavigationShell navigationShell;
+  final VoidCallback? onProfileTabLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +27,10 @@ class MainTabScaffold extends StatelessWidget {
             label: context.t.tabs.home,
           ),
           BottomNavigationBarItem(
-            icon: const Icon(Icons.person_rounded),
+            icon: _MainTabIcon(
+              icon: Icons.person_rounded,
+              onLongPress: onProfileTabLongPress,
+            ),
             label: context.t.tabs.profile,
           ),
         ],
@@ -34,6 +42,22 @@ class MainTabScaffold extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _MainTabIcon extends StatelessWidget {
+  const _MainTabIcon({required this.icon, this.onLongPress});
+
+  final IconData icon;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onLongPress: onLongPress,
+      child: Icon(icon),
     );
   }
 }
