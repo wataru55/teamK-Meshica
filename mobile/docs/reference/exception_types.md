@@ -16,6 +16,7 @@
 | `NetworkException` | 通信失敗（接続不可、タイムアウト） |
 | `AuthException` | 認証失敗、セッション切れ |
 | `PermissionException` | 権限不足 |
+| `DeviceLocationException` | 位置情報取得失敗。`DeviceLocationFailureReason` で `permissionDenied` / `serviceDisabled` / `timeout` / `unavailable` を保持する |
 | `NotFoundException` | 要求リソースが存在しない |
 | `ValidationException` | サーバ側バリデーション失敗 |
 | `DomainException` | 業務ルール違反（マッチ不成立等） |
@@ -25,6 +26,8 @@
 - 全例外は `message`, `cause`, `stackTrace` を持つ。
 - `message` はログ、監視、UI 表示の第一候補に使うためのメッセージ。最終的な表示可否は `../rules/errors.md` の文言優先順位表で判断する。
 - `cause` には元の SDK 例外を保持し、監視やデバッグで参照できるようにする。
+
+位置情報取得の専用例外は `mobile/docs/design-doc/location.md` のエラー定義を正とする。`geolocator` の例外型と名前衝突しないように、アプリ内例外名は `DeviceLocation` prefix を付ける。
 
 ## Connect code とアプリ内例外の対応
 

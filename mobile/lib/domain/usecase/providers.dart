@@ -1,8 +1,10 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/usecase/cancel_matchmaking_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/check_device_location_permission_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/complete_login_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/ensure_valid_access_token_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/fetch_current_device_location_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_my_activity_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_overall_matching_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/get_matched_party_use_case.dart';
@@ -132,6 +134,22 @@ final fetchMyActivityStatusUseCaseProvider =
       final repository = ref.watch(userActivityStatusRepositoryProvider);
 
       return FetchMyActivityStatusUseCase(repository);
+    });
+
+/// 端末位置情報 permission 確認 use case の provider です。
+final checkDeviceLocationPermissionUseCaseProvider =
+    Provider<CheckDeviceLocationPermissionUseCase>((ref) {
+      final repository = ref.watch(deviceLocationRepositoryProvider);
+
+      return CheckDeviceLocationPermissionUseCase(repository);
+    });
+
+/// 端末現在地取得 use case の provider です。
+final fetchCurrentDeviceLocationUseCaseProvider =
+    Provider<FetchCurrentDeviceLocationUseCase>((ref) {
+      final repository = ref.watch(deviceLocationRepositoryProvider);
+
+      return FetchCurrentDeviceLocationUseCase(repository);
     });
 
 /// サービス全体集計値取得 use case の provider です。

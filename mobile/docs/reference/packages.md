@@ -16,6 +16,7 @@
 | `flutter_localizations` | Flutter 標準 UI のローカライズと `MaterialApp` の locale 連携を有効にするための SDK パッケージ。 |
 | `freezed` | 不変モデルや union/sealed class をコード生成で安全に定義するためのパッケージ。 |
 | `freezed_annotation` | `freezed` のコード生成対象をアノテーションで定義するためのパッケージ。 |
+| `geolocator` | 端末の位置情報サービス有効確認、foreground 権限確認・リクエスト、現在位置の one-shot 取得を行うためのパッケージ。 |
 | `go_router` | 宣言的に画面遷移とルーティングを管理するためのパッケージ。`TypedGoRoute` を基本にする。 |
 | `json_annotation` | JSON シリアライズ対象のモデルをアノテーションで定義するためのパッケージ。 |
 | `slang` | JSON などから型安全な翻訳コードを生成し、アプリ全体の L10n 基盤を構築するためのパッケージ。 |

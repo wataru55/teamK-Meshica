@@ -3,6 +3,7 @@ import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
 import 'package:meshica_mobile_app/data/repository_impl/developer_settings_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_auth_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_chat_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_device_location_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_history_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_session_repository.dart';
@@ -30,6 +31,7 @@ Future<List<Override>> createMockOverrides() async {
   final matchmakingSessionRepository = MockMatchmakingSessionRepository();
   final profileRepository = MockProfileRepository();
   final authRepository = MockAuthRepository();
+  final deviceLocationRepository = MockDeviceLocationRepository();
   final matchmakingRepository = MockMatchmakingRepository();
   final userActivityStatusRepository = MockUserActivityStatusRepository();
   final overallMatchingStatusRepository = MockOverallMatchingStatusRepository();
@@ -55,6 +57,9 @@ Future<List<Override>> createMockOverrides() async {
         secureStorage: secureStorage,
       );
     }),
+    deviceLocationRepositoryProvider.overrideWithValue(
+      deviceLocationRepository,
+    ),
     matchmakingSessionRepositoryProvider.overrideWithValue(
       matchmakingSessionRepository,
     ),
