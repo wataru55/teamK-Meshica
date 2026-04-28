@@ -18,6 +18,10 @@ Python / uv / ruff / ty / pytest / gRPC / Pydantic / SQLAlchemy / OpenTelemetry 
   - ruff lint / pytest を必ず通すこと
   - 抽象化・命名・責務分離を手を抜かない
   - MVP ではシンプルさを最優先にする
+- 処理単位は原則 class で表現する。状態と振る舞いをまとめた class を優先し、module-level の pure 関数の羅列は避ける
+  - 例外: 1〜2 行の純粋ヘルパー、データクラス、定数
+  - module 内に複数の関数が並ぶときは、責務を体現する class に集約することを検討する
+  - 1 回の処理実行ごとに状態を持つ場合は、専用の executor class (例: `_GroupingExecution`) として表現する
 - backend との契約（入力・出力）は docs に明記する
 - 将来のレコメンド化に備えて、マッチング I/F は抽象化しておく
 - backend の undocumented field に依存しない
