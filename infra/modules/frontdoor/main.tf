@@ -248,6 +248,25 @@ resource "aws_cloudfront_origin_access_control" "assets" {
   signing_protocol                  = "sigv4"
 }
 
+resource "aws_cloudfront_function" "strip_image_path_prefix" {
+  name    = "${var.service_name}-${var.env}-strip-image-path-prefix"
+  runtime = "cloudfront-js-1.0"
+  comment = "Removes ${local.image_path_prefix} before forwarding image requests to S3"
+  publish = true
+  code    = <<-EOT
+function handler(event) {
+    var request = event.request;
+    var prefix = "${local.image_path_prefix}";
+
+    if (request.uri.indexOf(prefix) === 0) {
+        request.uri = "/" + request.uri.substring(prefix.length);
+    }
+
+    return request;
+}
+EOT
+}
+
 resource "aws_cloudfront_distribution" "frontdoor" {
   enabled         = true
   is_ipv6_enabled = true
@@ -297,6 +316,11 @@ resource "aws_cloudfront_distribution" "frontdoor" {
     target_origin_id       = local.image_origin_id
     viewer_protocol_policy = "redirect-to-https"
     cache_policy_id        = data.aws_cloudfront_cache_policy.image.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.strip_image_path_prefix.arn
+    }
   }
 
   restrictions {

@@ -18,7 +18,30 @@
 // BEARER_TOKEN_ISSUER=meshica-backend
 // BEARER_TOKEN_AUDIENCE=meshica-mobile
 // sub={{user1Id}}
-@user1BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333331
+@user1BearerToken = test
+
+
+### CreateMyAvatarUpload Dev
+POST {{devBaseUrl}}/public.community.v1.UserService/CreateMyAvatarUpload
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "filename": "avatar.png",
+  "content_type": "image/png",
+  "size_bytes": 123456
+}
+
+### FinalizeMyAvatarUpload Dev
+POST {{devBaseUrl}}/public.community.v1.UserService/FinalizeMyAvatarUpload
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "object_key": "{{avatarObjectKey}}"
+}
+
+
 
 ### CreateMyAvatarUpload Local
 POST {{baseUrl}}/public.community.v1.UserService/CreateMyAvatarUpload
@@ -78,30 +101,7 @@ Content-Type: image/png
 
 ### FinalizeMyAvatarUpload Local
 POST {{baseUrl}}/public.community.v1.UserService/FinalizeMyAvatarUpload
-Content-Type: application/connect+json
-Connect-Protocol-Version: 1
-Authorization: Bearer {{user1BearerToken}}
-
-{
-  "object_key": "{{avatarObjectKey}}"
-}
-
-### CreateMyAvatarUpload Dev
-POST {{devBaseUrl}}/public.community.v1.UserService/CreateMyAvatarUpload
-Content-Type: application/connect+json
-Connect-Protocol-Version: 1
-Authorization: Bearer {{user1BearerToken}}
-
-{
-  "filename": "avatar.png",
-  "content_type": "image/png",
-  "size_bytes": 123456
-}
-
-### FinalizeMyAvatarUpload Dev
-POST {{devBaseUrl}}/public.community.v1.UserService/FinalizeMyAvatarUpload
-Content-Type: application/connect+json
-Connect-Protocol-Version: 1
+Content-Type: application/json
 Authorization: Bearer {{user1BearerToken}}
 
 {
