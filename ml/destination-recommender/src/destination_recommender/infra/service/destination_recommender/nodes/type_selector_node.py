@@ -36,8 +36,12 @@ class DestinationTypeSelectorNode:
         "Avoid near-duplicates when possible so the three searches cover broader options.\n"
         "Allowed IncludeFoodTypes IDs:\n{include_food_types}\n"
         "Excluded destination names:\n{excluded_destinations}\n"
-        "If the excluded destination names strongly imply a cuisine, food category, or genre, "
-        "avoid over-selecting matching food type IDs unless the user bios make them clearly necessary.\n"
+        "When excluded destination names are present, infer likely cuisines, food categories, and genres from "
+        "those store names, then NEVER choose matching food type IDs.\n"
+        "This exclusion is a hard constraint and must take priority over user bios, even when some users seem to "
+        "prefer the inferred genre.\n"
+        "Instead, choose surprising but still plausible alternative food type IDs that broaden the search space "
+        "for the group lunch.\n"
         "Users:\n{bios}"
     )
 
