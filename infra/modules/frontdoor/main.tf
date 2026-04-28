@@ -65,6 +65,18 @@ resource "aws_s3_bucket_ownership_controls" "assets" {
   }
 }
 
+resource "aws_s3_bucket_cors_configuration" "assets" {
+  bucket = aws_s3_bucket.assets.id
+
+  cors_rule {
+    allowed_headers = ["*"]
+    allowed_methods = ["POST"]
+    allowed_origins = var.image_upload_cors_allowed_origins
+    expose_headers  = ["ETag"]
+    max_age_seconds = 3000
+  }
+}
+
 resource "aws_acm_certificate" "viewer" {
   provider          = aws.us_east_1
   domain_name       = local.frontdoor_fqdn

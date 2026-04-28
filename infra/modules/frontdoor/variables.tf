@@ -69,6 +69,12 @@ variable "bucket_force_destroy" {
   default     = false
 }
 
+variable "image_upload_cors_allowed_origins" {
+  type        = list(string)
+  description = "画像 upload 用 S3 CORS allowed origins"
+  default     = ["*"]
+}
+
 variable "image_cache_policy_name" {
   type        = string
   description = "画像配信用 CloudFront managed cache policy 名"
