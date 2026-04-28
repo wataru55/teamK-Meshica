@@ -32,6 +32,23 @@ final $typed_data.Uint8List matchmakingStatusDescriptor = $convert.base64Decode(
     'IbChdNQVRDSE1BS0lOR19TVEFUVVNfTk9ORRABEh4KGk1BVENITUFLSU5HX1NUQVRVU19XQUlU'
     'SU5HEAI=');
 
+@$core.Deprecated('Use buddyStatusDescriptor instead')
+const BuddyStatus$json = {
+  '1': 'BuddyStatus',
+  '2': [
+    {'1': 'BUDDY_STATUS_UNSPECIFIED', '2': 0},
+    {'1': 'BUDDY_STATUS_NONE', '2': 1},
+    {'1': 'BUDDY_STATUS_FAILED', '2': 2},
+    {'1': 'BUDDY_STATUS_SUCCESS', '2': 3},
+  ],
+};
+
+/// Descriptor for `BuddyStatus`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List buddyStatusDescriptor = $convert.base64Decode(
+    'CgtCdWRkeVN0YXR1cxIcChhCVUREWV9TVEFUVVNfVU5TUEVDSUZJRUQQABIVChFCVUREWV9TVE'
+    'FUVVNfTk9ORRABEhcKE0JVRERZX1NUQVRVU19GQUlMRUQQAhIYChRCVUREWV9TVEFUVVNfU1VD'
+    'Q0VTUxAD');
+
 @$core.Deprecated('Use getMyMatchmakingStatusRequestDescriptor instead')
 const GetMyMatchmakingStatusRequest$json = {
   '1': 'GetMyMatchmakingStatusRequest',
@@ -84,7 +101,14 @@ const SubscribeMyMatchmakingStatusResponse$json = {
       '6': '.public.matchmaking.v1.MatchmakingStatus',
       '10': 'status'
     },
-    {'1': 'has_buddy', '3': 2, '4': 1, '5': 8, '10': 'hasBuddy'},
+    {
+      '1': 'buddy_status',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.public.matchmaking.v1.BuddyStatus',
+      '10': 'buddyStatus'
+    },
     {
       '1': 'buddy',
       '3': 3,
@@ -105,9 +129,10 @@ const SubscribeMyMatchmakingStatusResponse$json = {
 final $typed_data.Uint8List subscribeMyMatchmakingStatusResponseDescriptor =
     $convert.base64Decode(
         'CiRTdWJzY3JpYmVNeU1hdGNobWFraW5nU3RhdHVzUmVzcG9uc2USQAoGc3RhdHVzGAEgASgOMi'
-        'gucHVibGljLm1hdGNobWFraW5nLnYxLk1hdGNobWFraW5nU3RhdHVzUgZzdGF0dXMSGwoJaGFz'
-        'X2J1ZGR5GAIgASgIUghoYXNCdWRkeRI3CgVidWRkeRgDIAEoCzIcLnB1YmxpYy5tYXRjaG1ha2'
-        'luZy52MS5CdWRkeUgAUgVidWRkeYgBAUIICgZfYnVkZHk=');
+        'gucHVibGljLm1hdGNobWFraW5nLnYxLk1hdGNobWFraW5nU3RhdHVzUgZzdGF0dXMSRQoMYnVk'
+        'ZHlfc3RhdHVzGAIgASgOMiIucHVibGljLm1hdGNobWFraW5nLnYxLkJ1ZGR5U3RhdHVzUgtidW'
+        'RkeVN0YXR1cxI3CgVidWRkeRgDIAEoCzIcLnB1YmxpYy5tYXRjaG1ha2luZy52MS5CdWRkeUgA'
+        'UgVidWRkeYgBAUIICgZfYnVkZHk=');
 
 @$core.Deprecated('Use startMatchmakingRequestDescriptor instead')
 const StartMatchmakingRequest$json = {
@@ -207,18 +232,24 @@ final $typed_data.Uint8List buddyDescriptor = $convert.base64Decode(
     'CgVCdWRkeRIZCghidWRkeV9pZBgBIAEoCVIHYnVkZHlJZBIiCg1idWRkeV91c2VyX2lkGAIgAS'
     'gJUgtidWRkeVVzZXJJZA==');
 
-@$core.Deprecated('Use getMyBuddyInviteCodeRequestDescriptor instead')
-const GetMyBuddyInviteCodeRequest$json = {
-  '1': 'GetMyBuddyInviteCodeRequest',
+@$core.Deprecated('Use createMyInviteCodeRequestDescriptor instead')
+const CreateMyInviteCodeRequest$json = {
+  '1': 'CreateMyInviteCodeRequest',
+  '2': [
+    {'1': 'latitude', '3': 1, '4': 1, '5': 1, '10': 'latitude'},
+    {'1': 'longitude', '3': 2, '4': 1, '5': 1, '10': 'longitude'},
+  ],
 };
 
-/// Descriptor for `GetMyBuddyInviteCodeRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getMyBuddyInviteCodeRequestDescriptor =
-    $convert.base64Decode('ChtHZXRNeUJ1ZGR5SW52aXRlQ29kZVJlcXVlc3Q=');
+/// Descriptor for `CreateMyInviteCodeRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createMyInviteCodeRequestDescriptor =
+    $convert.base64Decode(
+        'ChlDcmVhdGVNeUludml0ZUNvZGVSZXF1ZXN0EhoKCGxhdGl0dWRlGAEgASgBUghsYXRpdHVkZR'
+        'IcCglsb25naXR1ZGUYAiABKAFSCWxvbmdpdHVkZQ==');
 
-@$core.Deprecated('Use getMyBuddyInviteCodeResponseDescriptor instead')
-const GetMyBuddyInviteCodeResponse$json = {
-  '1': 'GetMyBuddyInviteCodeResponse',
+@$core.Deprecated('Use createMyInviteCodeResponseDescriptor instead')
+const CreateMyInviteCodeResponse$json = {
+  '1': 'CreateMyInviteCodeResponse',
   '2': [
     {'1': 'code', '3': 1, '4': 1, '5': 9, '10': 'code'},
     {
@@ -232,11 +263,11 @@ const GetMyBuddyInviteCodeResponse$json = {
   ],
 };
 
-/// Descriptor for `GetMyBuddyInviteCodeResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getMyBuddyInviteCodeResponseDescriptor =
+/// Descriptor for `CreateMyInviteCodeResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createMyInviteCodeResponseDescriptor =
     $convert.base64Decode(
-        'ChxHZXRNeUJ1ZGR5SW52aXRlQ29kZVJlc3BvbnNlEhIKBGNvZGUYASABKAlSBGNvZGUSOQoKZX'
-        'hwaXJlc19hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCWV4cGlyZXNBdA==');
+        'ChpDcmVhdGVNeUludml0ZUNvZGVSZXNwb25zZRISCgRjb2RlGAEgASgJUgRjb2RlEjkKCmV4cG'
+        'lyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglleHBpcmVzQXQ=');
 
 @$core.Deprecated('Use createBuddyByInviteCodeRequestDescriptor instead')
 const CreateBuddyByInviteCodeRequest$json = {
@@ -331,9 +362,9 @@ const $core.Map<$core.String, $core.dynamic> MatchmakingServiceBase$json = {
       '6': true
     },
     {
-      '1': 'GetMyBuddyInviteCode',
-      '2': '.public.matchmaking.v1.GetMyBuddyInviteCodeRequest',
-      '3': '.public.matchmaking.v1.GetMyBuddyInviteCodeResponse'
+      '1': 'CreateMyInviteCode',
+      '2': '.public.matchmaking.v1.CreateMyInviteCodeRequest',
+      '3': '.public.matchmaking.v1.CreateMyInviteCodeResponse'
     },
     {
       '1': 'CreateBuddyByInviteCode',
@@ -373,10 +404,10 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
   '.public.matchmaking.v1.SubscribeWaitingUserCountResponse':
       SubscribeWaitingUserCountResponse$json,
   '.google.protobuf.Timestamp': $0.Timestamp$json,
-  '.public.matchmaking.v1.GetMyBuddyInviteCodeRequest':
-      GetMyBuddyInviteCodeRequest$json,
-  '.public.matchmaking.v1.GetMyBuddyInviteCodeResponse':
-      GetMyBuddyInviteCodeResponse$json,
+  '.public.matchmaking.v1.CreateMyInviteCodeRequest':
+      CreateMyInviteCodeRequest$json,
+  '.public.matchmaking.v1.CreateMyInviteCodeResponse':
+      CreateMyInviteCodeResponse$json,
   '.public.matchmaking.v1.CreateBuddyByInviteCodeRequest':
       CreateBuddyByInviteCodeRequest$json,
   '.public.matchmaking.v1.CreateBuddyByInviteCodeResponse':
@@ -401,11 +432,11 @@ final $typed_data.Uint8List matchmakingServiceDescriptor = $convert.base64Decode
     'sucHVibGljLm1hdGNobWFraW5nLnYxLlN1YnNjcmliZU15TWF0Y2htYWtpbmdTdGF0dXNSZXNw'
     'b25zZTABEpABChlTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50EjcucHVibGljLm1hdGNobWFraW'
     '5nLnYxLlN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnRSZXF1ZXN0GjgucHVibGljLm1hdGNobWFr'
-    'aW5nLnYxLlN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnRSZXNwb25zZTABEn8KFEdldE15QnVkZH'
-    'lJbnZpdGVDb2RlEjIucHVibGljLm1hdGNobWFraW5nLnYxLkdldE15QnVkZHlJbnZpdGVDb2Rl'
-    'UmVxdWVzdBozLnB1YmxpYy5tYXRjaG1ha2luZy52MS5HZXRNeUJ1ZGR5SW52aXRlQ29kZVJlc3'
-    'BvbnNlEogBChdDcmVhdGVCdWRkeUJ5SW52aXRlQ29kZRI1LnB1YmxpYy5tYXRjaG1ha2luZy52'
-    'MS5DcmVhdGVCdWRkeUJ5SW52aXRlQ29kZVJlcXVlc3QaNi5wdWJsaWMubWF0Y2htYWtpbmcudj'
-    'EuQ3JlYXRlQnVkZHlCeUludml0ZUNvZGVSZXNwb25zZRJqCg1EZWxldGVNeUJ1ZGR5EisucHVi'
-    'bGljLm1hdGNobWFraW5nLnYxLkRlbGV0ZU15QnVkZHlSZXF1ZXN0GiwucHVibGljLm1hdGNobW'
-    'FraW5nLnYxLkRlbGV0ZU15QnVkZHlSZXNwb25zZQ==');
+    'aW5nLnYxLlN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnRSZXNwb25zZTABEnkKEkNyZWF0ZU15SW'
+    '52aXRlQ29kZRIwLnB1YmxpYy5tYXRjaG1ha2luZy52MS5DcmVhdGVNeUludml0ZUNvZGVSZXF1'
+    'ZXN0GjEucHVibGljLm1hdGNobWFraW5nLnYxLkNyZWF0ZU15SW52aXRlQ29kZVJlc3BvbnNlEo'
+    'gBChdDcmVhdGVCdWRkeUJ5SW52aXRlQ29kZRI1LnB1YmxpYy5tYXRjaG1ha2luZy52MS5DcmVh'
+    'dGVCdWRkeUJ5SW52aXRlQ29kZVJlcXVlc3QaNi5wdWJsaWMubWF0Y2htYWtpbmcudjEuQ3JlYX'
+    'RlQnVkZHlCeUludml0ZUNvZGVSZXNwb25zZRJqCg1EZWxldGVNeUJ1ZGR5EisucHVibGljLm1h'
+    'dGNobWFraW5nLnYxLkRlbGV0ZU15QnVkZHlSZXF1ZXN0GiwucHVibGljLm1hdGNobWFraW5nLn'
+    'YxLkRlbGV0ZU15QnVkZHlSZXNwb25zZQ==');

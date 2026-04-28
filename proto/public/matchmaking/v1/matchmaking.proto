@@ -13,7 +13,7 @@ service MatchmakingService {
   rpc SubscribeWaitingUserCount(SubscribeWaitingUserCountRequest) returns (stream SubscribeWaitingUserCountResponse);
 
   // buddy機能
-  rpc GetMyBuddyInviteCode(GetMyBuddyInviteCodeRequest) returns (GetMyBuddyInviteCodeResponse);
+  rpc CreateMyInviteCode(CreateMyInviteCodeRequest) returns (CreateMyInviteCodeResponse);
   rpc CreateBuddyByInviteCode(CreateBuddyByInviteCodeRequest) returns (CreateBuddyByInviteCodeResponse);
   rpc DeleteMyBuddy(DeleteMyBuddyRequest) returns (DeleteMyBuddyResponse);
 }
@@ -28,6 +28,17 @@ enum MatchmakingStatus {
   MATCHMAKING_STATUS_WAITING = 2;
 }
 
+enum BuddyStatus {
+  // サーバーが具体的な状態を詰めずに返した場合の異常系 fallback。
+  BUDDY_STATUS_UNSPECIFIED = 0;
+  // バディ未設定。
+  BUDDY_STATUS_NONE = 1;
+  // バディ作成または取得に失敗した。
+  BUDDY_STATUS_FAILED = 2;
+  // バディ設定済み。
+  BUDDY_STATUS_SUCCESS = 3;
+}
+
 message GetMyMatchmakingStatusRequest {}
 
 message GetMyMatchmakingStatusResponse {
@@ -38,7 +49,7 @@ message SubscribeMyMatchmakingStatusRequest {}
 
 message SubscribeMyMatchmakingStatusResponse {
   MatchmakingStatus status = 1;
-  bool has_buddy = 2;
+  BuddyStatus buddy_status = 2;
   optional Buddy buddy = 3;
 }
 
@@ -68,9 +79,12 @@ message Buddy {
   string buddy_user_id = 2;
 }
 
-message GetMyBuddyInviteCodeRequest {}
+message CreateMyInviteCodeRequest {
+  double latitude = 1;
+  double longitude = 2;
+}
 
-message GetMyBuddyInviteCodeResponse {
+message CreateMyInviteCodeResponse {
   // 6桁のコード、QRにも使用
   string code = 1;
   // この招待コードが利用可能な期限。

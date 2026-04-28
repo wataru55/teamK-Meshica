@@ -182,13 +182,13 @@ class SubscribeMyMatchmakingStatusRequest extends $pb.GeneratedMessage {
 class SubscribeMyMatchmakingStatusResponse extends $pb.GeneratedMessage {
   factory SubscribeMyMatchmakingStatusResponse({
     MatchmakingStatus? status,
-    $core.bool? hasBuddy,
-    Buddy? buddy_3,
+    BuddyStatus? buddyStatus,
+    Buddy? buddy,
   }) {
     final result = create();
     if (status != null) result.status = status;
-    if (hasBuddy != null) result.hasBuddy = hasBuddy;
-    if (buddy_3 != null) result.buddy_3 = buddy_3;
+    if (buddyStatus != null) result.buddyStatus = buddyStatus;
+    if (buddy != null) result.buddy = buddy;
     return result;
   }
 
@@ -212,7 +212,11 @@ class SubscribeMyMatchmakingStatusResponse extends $pb.GeneratedMessage {
         defaultOrMaker: MatchmakingStatus.MATCHMAKING_STATUS_UNSPECIFIED,
         valueOf: MatchmakingStatus.valueOf,
         enumValues: MatchmakingStatus.values)
-    ..aOB(2, _omitFieldNames ? '' : 'hasBuddy')
+    ..e<BuddyStatus>(
+        2, _omitFieldNames ? '' : 'buddyStatus', $pb.PbFieldType.OE,
+        defaultOrMaker: BuddyStatus.BUDDY_STATUS_UNSPECIFIED,
+        valueOf: BuddyStatus.valueOf,
+        enumValues: BuddyStatus.values)
     ..aOM<Buddy>(3, _omitFieldNames ? '' : 'buddy', subBuilder: Buddy.create)
     ..hasRequiredFields = false;
 
@@ -252,24 +256,24 @@ class SubscribeMyMatchmakingStatusResponse extends $pb.GeneratedMessage {
   void clearStatus() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $core.bool get hasBuddy => $_getBF(1);
+  BuddyStatus get buddyStatus => $_getN(1);
   @$pb.TagNumber(2)
-  set hasBuddy($core.bool value) => $_setBool(1, value);
+  set buddyStatus(BuddyStatus value) => $_setField(2, value);
   @$pb.TagNumber(2)
-  $core.bool hasHasBuddy() => $_has(1);
+  $core.bool hasBuddyStatus() => $_has(1);
   @$pb.TagNumber(2)
-  void clearHasBuddy() => $_clearField(2);
+  void clearBuddyStatus() => $_clearField(2);
 
   @$pb.TagNumber(3)
-  Buddy get buddy_3 => $_getN(2);
+  Buddy get buddy => $_getN(2);
   @$pb.TagNumber(3)
-  set buddy_3(Buddy value) => $_setField(3, value);
+  set buddy(Buddy value) => $_setField(3, value);
   @$pb.TagNumber(3)
-  $core.bool hasBuddy_3() => $_has(2);
+  $core.bool hasBuddy() => $_has(2);
   @$pb.TagNumber(3)
-  void clearBuddy_3() => $_clearField(3);
+  void clearBuddy() => $_clearField(3);
   @$pb.TagNumber(3)
-  Buddy ensureBuddy_3() => $_ensure(2);
+  Buddy ensureBuddy() => $_ensure(2);
 }
 
 class StartMatchmakingRequest extends $pb.GeneratedMessage {
@@ -682,53 +686,79 @@ class Buddy extends $pb.GeneratedMessage {
   void clearBuddyUserId() => $_clearField(2);
 }
 
-class GetMyBuddyInviteCodeRequest extends $pb.GeneratedMessage {
-  factory GetMyBuddyInviteCodeRequest() => create();
+class CreateMyInviteCodeRequest extends $pb.GeneratedMessage {
+  factory CreateMyInviteCodeRequest({
+    $core.double? latitude,
+    $core.double? longitude,
+  }) {
+    final result = create();
+    if (latitude != null) result.latitude = latitude;
+    if (longitude != null) result.longitude = longitude;
+    return result;
+  }
 
-  GetMyBuddyInviteCodeRequest._();
+  CreateMyInviteCodeRequest._();
 
-  factory GetMyBuddyInviteCodeRequest.fromBuffer($core.List<$core.int> data,
+  factory CreateMyInviteCodeRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory GetMyBuddyInviteCodeRequest.fromJson($core.String json,
+  factory CreateMyInviteCodeRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'GetMyBuddyInviteCodeRequest',
+      _omitMessageNames ? '' : 'CreateMyInviteCodeRequest',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.matchmaking.v1'),
       createEmptyInstance: create)
+    ..a<$core.double>(1, _omitFieldNames ? '' : 'latitude', $pb.PbFieldType.OD)
+    ..a<$core.double>(2, _omitFieldNames ? '' : 'longitude', $pb.PbFieldType.OD)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetMyBuddyInviteCodeRequest clone() =>
-      GetMyBuddyInviteCodeRequest()..mergeFromMessage(this);
+  CreateMyInviteCodeRequest clone() =>
+      CreateMyInviteCodeRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetMyBuddyInviteCodeRequest copyWith(
-          void Function(GetMyBuddyInviteCodeRequest) updates) =>
-      super.copyWith(
-              (message) => updates(message as GetMyBuddyInviteCodeRequest))
-          as GetMyBuddyInviteCodeRequest;
+  CreateMyInviteCodeRequest copyWith(
+          void Function(CreateMyInviteCodeRequest) updates) =>
+      super.copyWith((message) => updates(message as CreateMyInviteCodeRequest))
+          as CreateMyInviteCodeRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static GetMyBuddyInviteCodeRequest create() =>
-      GetMyBuddyInviteCodeRequest._();
+  static CreateMyInviteCodeRequest create() => CreateMyInviteCodeRequest._();
   @$core.override
-  GetMyBuddyInviteCodeRequest createEmptyInstance() => create();
-  static $pb.PbList<GetMyBuddyInviteCodeRequest> createRepeated() =>
-      $pb.PbList<GetMyBuddyInviteCodeRequest>();
+  CreateMyInviteCodeRequest createEmptyInstance() => create();
+  static $pb.PbList<CreateMyInviteCodeRequest> createRepeated() =>
+      $pb.PbList<CreateMyInviteCodeRequest>();
   @$core.pragma('dart2js:noInline')
-  static GetMyBuddyInviteCodeRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<GetMyBuddyInviteCodeRequest>(create);
-  static GetMyBuddyInviteCodeRequest? _defaultInstance;
+  static CreateMyInviteCodeRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CreateMyInviteCodeRequest>(create);
+  static CreateMyInviteCodeRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.double get latitude => $_getN(0);
+  @$pb.TagNumber(1)
+  set latitude($core.double value) => $_setDouble(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasLatitude() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearLatitude() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get longitude => $_getN(1);
+  @$pb.TagNumber(2)
+  set longitude($core.double value) => $_setDouble(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLongitude() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLongitude() => $_clearField(2);
 }
 
-class GetMyBuddyInviteCodeResponse extends $pb.GeneratedMessage {
-  factory GetMyBuddyInviteCodeResponse({
+class CreateMyInviteCodeResponse extends $pb.GeneratedMessage {
+  factory CreateMyInviteCodeResponse({
     $core.String? code,
     $0.Timestamp? expiresAt,
   }) {
@@ -738,17 +768,17 @@ class GetMyBuddyInviteCodeResponse extends $pb.GeneratedMessage {
     return result;
   }
 
-  GetMyBuddyInviteCodeResponse._();
+  CreateMyInviteCodeResponse._();
 
-  factory GetMyBuddyInviteCodeResponse.fromBuffer($core.List<$core.int> data,
+  factory CreateMyInviteCodeResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory GetMyBuddyInviteCodeResponse.fromJson($core.String json,
+  factory CreateMyInviteCodeResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'GetMyBuddyInviteCodeResponse',
+      _omitMessageNames ? '' : 'CreateMyInviteCodeResponse',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.matchmaking.v1'),
       createEmptyInstance: create)
@@ -758,29 +788,28 @@ class GetMyBuddyInviteCodeResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetMyBuddyInviteCodeResponse clone() =>
-      GetMyBuddyInviteCodeResponse()..mergeFromMessage(this);
+  CreateMyInviteCodeResponse clone() =>
+      CreateMyInviteCodeResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetMyBuddyInviteCodeResponse copyWith(
-          void Function(GetMyBuddyInviteCodeResponse) updates) =>
+  CreateMyInviteCodeResponse copyWith(
+          void Function(CreateMyInviteCodeResponse) updates) =>
       super.copyWith(
-              (message) => updates(message as GetMyBuddyInviteCodeResponse))
-          as GetMyBuddyInviteCodeResponse;
+              (message) => updates(message as CreateMyInviteCodeResponse))
+          as CreateMyInviteCodeResponse;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static GetMyBuddyInviteCodeResponse create() =>
-      GetMyBuddyInviteCodeResponse._();
+  static CreateMyInviteCodeResponse create() => CreateMyInviteCodeResponse._();
   @$core.override
-  GetMyBuddyInviteCodeResponse createEmptyInstance() => create();
-  static $pb.PbList<GetMyBuddyInviteCodeResponse> createRepeated() =>
-      $pb.PbList<GetMyBuddyInviteCodeResponse>();
+  CreateMyInviteCodeResponse createEmptyInstance() => create();
+  static $pb.PbList<CreateMyInviteCodeResponse> createRepeated() =>
+      $pb.PbList<CreateMyInviteCodeResponse>();
   @$core.pragma('dart2js:noInline')
-  static GetMyBuddyInviteCodeResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<GetMyBuddyInviteCodeResponse>(create);
-  static GetMyBuddyInviteCodeResponse? _defaultInstance;
+  static CreateMyInviteCodeResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CreateMyInviteCodeResponse>(create);
+  static CreateMyInviteCodeResponse? _defaultInstance;
 
   /// 6桁のコード、QRにも使用
   @$pb.TagNumber(1)
@@ -1079,10 +1108,10 @@ class MatchmakingServiceApi {
           SubscribeWaitingUserCountResponse());
 
   /// buddy機能
-  $async.Future<GetMyBuddyInviteCodeResponse> getMyBuddyInviteCode(
-          $pb.ClientContext? ctx, GetMyBuddyInviteCodeRequest request) =>
-      _client.invoke<GetMyBuddyInviteCodeResponse>(ctx, 'MatchmakingService',
-          'GetMyBuddyInviteCode', request, GetMyBuddyInviteCodeResponse());
+  $async.Future<CreateMyInviteCodeResponse> createMyInviteCode(
+          $pb.ClientContext? ctx, CreateMyInviteCodeRequest request) =>
+      _client.invoke<CreateMyInviteCodeResponse>(ctx, 'MatchmakingService',
+          'CreateMyInviteCode', request, CreateMyInviteCodeResponse());
   $async.Future<CreateBuddyByInviteCodeResponse> createBuddyByInviteCode(
           $pb.ClientContext? ctx, CreateBuddyByInviteCodeRequest request) =>
       _client.invoke<CreateBuddyByInviteCodeResponse>(

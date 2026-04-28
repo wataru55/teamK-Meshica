@@ -53,11 +53,11 @@ abstract final class MatchmakingService {
   );
 
   /// buddy機能
-  static const getMyBuddyInviteCode = connect.Spec(
-    '/$name/GetMyBuddyInviteCode',
+  static const createMyInviteCode = connect.Spec(
+    '/$name/CreateMyInviteCode',
     connect.StreamType.unary,
-    publicmatchmakingv1matchmaking.GetMyBuddyInviteCodeRequest.new,
-    publicmatchmakingv1matchmaking.GetMyBuddyInviteCodeResponse.new,
+    publicmatchmakingv1matchmaking.CreateMyInviteCodeRequest.new,
+    publicmatchmakingv1matchmaking.CreateMyInviteCodeResponse.new,
   );
 
   static const createBuddyByInviteCode = connect.Spec(

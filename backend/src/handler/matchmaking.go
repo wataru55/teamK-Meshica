@@ -243,10 +243,13 @@ func (h *MatchmakingHandler) SubscribeMyMatchmakingStatus(
 	}
 }
 
-func (h *MatchmakingHandler) GetMyBuddyInviteCode(
+func (h *MatchmakingHandler) CreateMyInviteCode(
 	ctx context.Context,
-	req *connect.Request[matchmakingv1.GetMyBuddyInviteCodeRequest],
-) (*connect.Response[matchmakingv1.GetMyBuddyInviteCodeResponse], error) {
+	req *connect.Request[matchmakingv1.CreateMyInviteCodeRequest],
+) (*connect.Response[matchmakingv1.CreateMyInviteCodeResponse], error) {
+	// 緯度経度は将来の近接判定で使う予定。現時点では招待コード発行ロジックには反映しない。
+	_, _ = req.Msg.GetLatitude(), req.Msg.GetLongitude()
+
 	loginUserID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		return nil, err
@@ -257,7 +260,7 @@ func (h *MatchmakingHandler) GetMyBuddyInviteCode(
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	return connect.NewResponse(&matchmakingv1.GetMyBuddyInviteCodeResponse{
+	return connect.NewResponse(&matchmakingv1.CreateMyInviteCodeResponse{
 		Code:      output.Code,
 		ExpiresAt: timestamppb.New(output.ExpiresAt),
 	}), nil
@@ -355,15 +358,18 @@ func (h *MatchmakingHandler) sendMyMatchmakingStatus(
 	}
 
 	buddyOutput, err := h.getMyBuddyUseCase.Execute(ctx, buddymodel.NewUserID(userID.Value()))
+	buddyStatus := matchmakingv1.BuddyStatus_BUDDY_STATUS_NONE
 	if err != nil {
-		return mapBuddyError(err)
+		buddyStatus = matchmakingv1.BuddyStatus_BUDDY_STATUS_FAILED
+	} else if buddyOutput.HasBuddy {
+		buddyStatus = matchmakingv1.BuddyStatus_BUDDY_STATUS_SUCCESS
 	}
 
 	res := &matchmakingv1.SubscribeMyMatchmakingStatusResponse{
-		Status:   status,
-		HasBuddy: buddyOutput.HasBuddy,
+		Status:      status,
+		BuddyStatus: buddyStatus,
 	}
-	if buddyOutput.HasBuddy && buddyOutput.Buddy != nil && buddyOutput.BuddyUserID != nil {
+	if err == nil && buddyOutput.HasBuddy && buddyOutput.Buddy != nil && buddyOutput.BuddyUserID != nil {
 		res.Buddy = newMatchmakingBuddyResponse(buddyOutput.Buddy, buddyOutput.BuddyUserID)
 	}
 
