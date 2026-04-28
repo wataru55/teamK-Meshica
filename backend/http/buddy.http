@@ -36,7 +36,9 @@ Content-Type: application/json
 Authorization: Bearer {{user2BearerToken}}
 
 {
-  "code": "{{inviteCode}}"
+  "code": "{{inviteCode}}",
+  "latitude": 35.681236,
+  "longitude": 139.767125
 }
 
 ### SubscribeMyMatchmakingStatus Local user-1
@@ -69,7 +71,9 @@ Connect-Protocol-Version: 1
 Authorization: Bearer {{user1BearerToken}}
 
 {
-  "code": "{{inviteCode}}"
+  "code": "{{inviteCode}}",
+  "latitude": 35.681236,
+  "longitude": 139.767125
 }
 
 ### GetMyBuddyInviteCode Dev user-1 first call

@@ -267,6 +267,9 @@ func (h *MatchmakingHandler) CreateBuddyByInviteCode(
 	ctx context.Context,
 	req *connect.Request[matchmakingv1.CreateBuddyByInviteCodeRequest],
 ) (*connect.Response[matchmakingv1.CreateBuddyByInviteCodeResponse], error) {
+	// 緯度経度は将来の近接判定で使う予定。現時点では受け取っても buddy 作成ロジックには反映しない。
+	_, _ = req.Msg.GetLatitude(), req.Msg.GetLongitude()
+
 	loginUserID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		return nil, err

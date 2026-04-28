@@ -808,9 +808,13 @@ class GetMyBuddyInviteCodeResponse extends $pb.GeneratedMessage {
 class CreateBuddyByInviteCodeRequest extends $pb.GeneratedMessage {
   factory CreateBuddyByInviteCodeRequest({
     $core.String? code,
+    $core.double? latitude,
+    $core.double? longitude,
   }) {
     final result = create();
     if (code != null) result.code = code;
+    if (latitude != null) result.latitude = latitude;
+    if (longitude != null) result.longitude = longitude;
     return result;
   }
 
@@ -829,6 +833,8 @@ class CreateBuddyByInviteCodeRequest extends $pb.GeneratedMessage {
           _omitMessageNames ? '' : 'public.matchmaking.v1'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'code')
+    ..a<$core.double>(2, _omitFieldNames ? '' : 'latitude', $pb.PbFieldType.OD)
+    ..a<$core.double>(3, _omitFieldNames ? '' : 'longitude', $pb.PbFieldType.OD)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -864,6 +870,24 @@ class CreateBuddyByInviteCodeRequest extends $pb.GeneratedMessage {
   $core.bool hasCode() => $_has(0);
   @$pb.TagNumber(1)
   void clearCode() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get latitude => $_getN(1);
+  @$pb.TagNumber(2)
+  set latitude($core.double value) => $_setDouble(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLatitude() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLatitude() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get longitude => $_getN(2);
+  @$pb.TagNumber(3)
+  set longitude($core.double value) => $_setDouble(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLongitude() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLongitude() => $_clearField(3);
 }
 
 class CreateBuddyByInviteCodeResponse extends $pb.GeneratedMessage {

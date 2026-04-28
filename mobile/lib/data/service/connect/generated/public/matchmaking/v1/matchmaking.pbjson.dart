@@ -243,13 +243,16 @@ const CreateBuddyByInviteCodeRequest$json = {
   '1': 'CreateBuddyByInviteCodeRequest',
   '2': [
     {'1': 'code', '3': 1, '4': 1, '5': 9, '10': 'code'},
+    {'1': 'latitude', '3': 2, '4': 1, '5': 1, '10': 'latitude'},
+    {'1': 'longitude', '3': 3, '4': 1, '5': 1, '10': 'longitude'},
   ],
 };
 
 /// Descriptor for `CreateBuddyByInviteCodeRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List createBuddyByInviteCodeRequestDescriptor =
     $convert.base64Decode(
-        'Ch5DcmVhdGVCdWRkeUJ5SW52aXRlQ29kZVJlcXVlc3QSEgoEY29kZRgBIAEoCVIEY29kZQ==');
+        'Ch5DcmVhdGVCdWRkeUJ5SW52aXRlQ29kZVJlcXVlc3QSEgoEY29kZRgBIAEoCVIEY29kZRIaCg'
+        'hsYXRpdHVkZRgCIAEoAVIIbGF0aXR1ZGUSHAoJbG9uZ2l0dWRlGAMgASgBUglsb25naXR1ZGU=');
 
 @$core.Deprecated('Use createBuddyByInviteCodeResponseDescriptor instead')
 const CreateBuddyByInviteCodeResponse$json = {

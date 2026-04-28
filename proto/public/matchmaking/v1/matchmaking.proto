@@ -79,6 +79,8 @@ message GetMyBuddyInviteCodeResponse {
 
 message CreateBuddyByInviteCodeRequest {
   string code = 1;
+  double latitude = 2;
+  double longitude = 3;
 }
 
 message CreateBuddyByInviteCodeResponse {

@@ -653,6 +653,8 @@ func (x *GetMyBuddyInviteCodeResponse) GetExpiresAt() *timestamppb.Timestamp {
 type CreateBuddyByInviteCodeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	Latitude      float64                `protobuf:"fixed64,2,opt,name=latitude,proto3" json:"latitude,omitempty"`
+	Longitude     float64                `protobuf:"fixed64,3,opt,name=longitude,proto3" json:"longitude,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -692,6 +694,20 @@ func (x *CreateBuddyByInviteCodeRequest) GetCode() string {
 		return x.Code
 	}
 	return ""
+}
+
+func (x *CreateBuddyByInviteCodeRequest) GetLatitude() float64 {
+	if x != nil {
+		return x.Latitude
+	}
+	return 0
+}
+
+func (x *CreateBuddyByInviteCodeRequest) GetLongitude() float64 {
+	if x != nil {
+		return x.Longitude
+	}
+	return 0
 }
 
 type CreateBuddyByInviteCodeResponse struct {
@@ -843,9 +859,11 @@ const file_public_matchmaking_v1_matchmaking_proto_rawDesc = "" +
 	"\x1cGetMyBuddyInviteCodeResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x129\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"4\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"n\n" +
 	"\x1eCreateBuddyByInviteCodeRequest\x12\x12\n" +
-	"\x04code\x18\x01 \x01(\tR\x04code\"U\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x1a\n" +
+	"\blatitude\x18\x02 \x01(\x01R\blatitude\x12\x1c\n" +
+	"\tlongitude\x18\x03 \x01(\x01R\tlongitude\"U\n" +
 	"\x1fCreateBuddyByInviteCodeResponse\x122\n" +
 	"\x05buddy\x18\x01 \x01(\v2\x1c.public.matchmaking.v1.BuddyR\x05buddy\"\x16\n" +
 	"\x14DeleteMyBuddyRequest\"\x17\n" +
