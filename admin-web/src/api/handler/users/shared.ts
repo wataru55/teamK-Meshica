@@ -125,7 +125,7 @@ export async function withAuthenticatedUsersGateway(
   try {
     logBffDebugEvent("users.authorized", {
       path: request.nextUrl.pathname,
-      userId: maskForLog(session.identity?.userId),
+      userId: maskForLog(session.identity.userId),
     });
     return await handler({
       session,

@@ -50,8 +50,9 @@ message GetAllUsersResponse {
 
 message SearchUsersRequest {
   oneof search {
-    string email = 1;
-    string name = 2;
+    string user_id = 1;
+    string email = 2;
+    string name = 3;
   }
 }
 

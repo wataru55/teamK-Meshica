@@ -1,5 +1,6 @@
 "use client";
 
+import { useAtomValue, useSetAtom } from "jotai";
 import { ChevronDown, LogOut } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -7,7 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { getCurrentAdminUser, logoutAdminUser } from "@/lib/auth";
+import { adminAuthStateAtom } from "@/features/auth/states";
+import { logoutAdminUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const pageLabels: Record<string, string> = {
@@ -19,7 +21,10 @@ export function AdminHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const currentPage = pageLabels[pathname] ?? "管理画面";
-  const currentUser = getCurrentAdminUser();
+  const authState = useAtomValue(adminAuthStateAtom);
+  const setAuthState = useSetAtom(adminAuthStateAtom);
+  const currentUser =
+    authState.status === "signedIn" ? authState.session.identity : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const displayName = currentUser?.name ?? "Admin";
@@ -52,6 +57,7 @@ export function AdminHeader() {
   async function handleLogout() {
     setMenuOpen(false);
     await logoutAdminUser();
+    setAuthState({ status: "signedOut" });
     router.push("/login");
   }
 

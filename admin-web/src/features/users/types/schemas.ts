@@ -18,6 +18,10 @@ export const adminUsersListSchema = z.array(adminUserListItemSchema);
 
 export const userSearchInputSchema = z.discriminatedUnion("searchBy", [
   z.object({
+    query: nonEmptyTextSchema,
+    searchBy: z.literal("userId"),
+  }),
+  z.object({
     query: z
       .string()
       .trim()

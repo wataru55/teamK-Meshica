@@ -68,7 +68,7 @@ function parseUserSearchInput(
     searchState: {
       mode: "search",
       query: parsedSearchInput.data.query,
-      searchBy: parsedSearchInput.data.searchBy,
+      searchBy,
     },
     success: true,
   };

@@ -1,4 +1,6 @@
 type AdminAuthIdentity = {
+  email: string;
+  name: string;
   userId: string;
 };
 

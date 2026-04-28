@@ -21,7 +21,9 @@ export async function handleGetAuthSession(
     if (result.authenticated) {
       logBffDebugEvent("auth.session.authenticated", {
         expiresAt: result.session.expiresAt,
-        userId: maskForLog(result.session.identity?.userId),
+        userEmail: maskForLog(result.session.identity.email),
+        userId: maskForLog(result.session.identity.userId),
+        userName: result.session.identity.name,
       });
       return jsonNoStore(result);
     }

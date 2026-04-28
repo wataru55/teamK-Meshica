@@ -18,11 +18,11 @@ type UseAdminAuthOptions = {
 
 const adminAuthSessionSchema = z.object({
   expiresAt: z.number().int().positive(),
-  identity: z
-    .object({
-      userId: z.string().min(1),
-    })
-    .optional(),
+  identity: z.object({
+    email: z.string().email(),
+    name: z.string().min(1),
+    userId: z.string().min(1),
+  }),
 }) satisfies z.ZodType<AdminAuthSession>;
 
 const adminAuthSessionResponseSchema = z.discriminatedUnion("authenticated", [

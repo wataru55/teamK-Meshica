@@ -11,6 +11,7 @@ import {
   logBffDebugEvent,
   maskForLog,
 } from "@/api/infra/http/bffDebugLogger";
+import { createBackendUsersGateway } from "@/api/infra/users/backendUsers";
 import { CompleteAuthUseCase } from "@/api/usecase/completeAuth";
 import {
   createIdentityGateway,
@@ -43,6 +44,7 @@ export async function handleCompleteAuth(
       authConfig,
       identityGateway: createIdentityGateway(),
       oidcGateway: createOidcAuthorizationGateway(),
+      usersGatewayFactory: createBackendUsersGateway,
     });
     const result = await useCase.execute({
       callbackUrl: request.url,
@@ -62,7 +64,9 @@ export async function handleCompleteAuth(
     logBffDebugEvent("auth.callback.succeeded", {
       expiresAt: result.session.expiresAt,
       redirectUrl: redirectUrl.toString(),
-      userId: maskForLog(result.session.identity?.userId),
+      userEmail: maskForLog(result.session.identity.email),
+      userId: maskForLog(result.session.identity.userId),
+      userName: result.session.identity.name,
     });
 
     return response;
