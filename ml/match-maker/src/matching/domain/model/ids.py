@@ -15,6 +15,15 @@ class UserId:
 
 
 @dataclass(frozen=True, slots=True)
+class BuddyId:
+    value: str
+
+    def __post_init__(self) -> None:
+        if not self.value:
+            raise ValueError("BuddyId must be non-empty")
+
+
+@dataclass(frozen=True, slots=True)
 class DepartmentId:
     value: str
 

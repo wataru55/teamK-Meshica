@@ -19,9 +19,7 @@ def _flatten_user_ids(response: matching_pb2.CreateMatchesResponse) -> list[str]
 
 
 def _call(handle: GrpcServerHandle, user_ids: Iterable[str]) -> matching_pb2.CreateMatchesResponse:
-    return handle.stub.CreateMatches(
-        matching_pb2.CreateMatchesRequest(user_ids=list(user_ids))
-    )
+    return handle.stub.CreateMatches(matching_pb2.CreateMatchesRequest(user_ids=list(user_ids)))
 
 
 def _assert_response_invariants(
@@ -46,9 +44,7 @@ def _assert_response_invariants(
         n = len(party.user_ids)
         assert MIN_SIZE <= n <= MAX_SIZE, f"party size {n} outside [{MIN_SIZE}, {MAX_SIZE}]"
 
-    assert seen.isdisjoint(set(response.unmatched_user_ids)), (
-        "unmatched overlaps party users"
-    )
+    assert seen.isdisjoint(set(response.unmatched_user_ids)), "unmatched overlaps party users"
 
 
 @pytest.mark.e2e
@@ -114,9 +110,7 @@ class TestRepeatedCallStability:
     repeated call で fragile になっていないことを軽く確認する。
     """
 
-    def test_invariants_hold_across_repeated_calls(
-        self, grpc_server: GrpcServerHandle
-    ) -> None:
+    def test_invariants_hold_across_repeated_calls(self, grpc_server: GrpcServerHandle) -> None:
         user_ids = [f"user-{i:03d}" for i in range(32)]
         for _ in range(3):
             response = _call(grpc_server, user_ids)

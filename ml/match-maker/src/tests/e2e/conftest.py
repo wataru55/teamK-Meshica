@@ -39,9 +39,7 @@ def start_grpc_server(
     """E2E テスト用の gRPC server を生起する helper（fixture 以外からも呼べる）。"""
     port = _find_free_port()
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=_TEST_SERVER_MAX_WORKERS))
-    add_MatchmakingServiceServicer_to_server(
-        build_servicer(algorithm, repository=repository), server
-    )
+    add_MatchmakingServiceServicer_to_server(build_servicer(algorithm, repository=repository), server)
     server.add_insecure_port(f"[::]:{port}")
     server.start()
 

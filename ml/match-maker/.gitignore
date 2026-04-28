@@ -317,7 +317,11 @@ __marimo__/
 # src/generated/
 # Ruff cache
 .ruff_cache/
+
 # Synthetic evaluation dataset (R&D: regenerated via separate branch)
-data/synthetic/
 # Evaluation run outputs (R&D: regenerated via separate branch)
+configs/
+data/synthetic/
+data/eval/
 reports/
+scripts/eval/
