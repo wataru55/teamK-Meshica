@@ -7,15 +7,9 @@ import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 extension SubscribeWaitingUserCountResponseMapper
     on matchmaking_pb.SubscribeWaitingUserCountResponse {
   OverallMatchingStatus toOverallMatchingStatus() {
-    validateApiContractField(
-      hasWaitingUserCount(),
-      message: 'SubscribeWaitingUserCountResponse.waitingUserCount must be set',
-      cause: this,
-    );
-
-    validateApiContractField(
+    validateApiContractFieldPresence(
       hasCountedAt(),
-      message: 'SubscribeWaitingUserCountResponse.countedAt must be set',
+      fieldPath: 'SubscribeWaitingUserCountResponse.countedAt',
       cause: this,
     );
 

@@ -20,30 +20,26 @@ void main() {
 
       expect(
         status,
-        OverallMatchingStatus(
-          waitingUserCount: 248,
-          lastUpdatedAt: countedAt,
-        ),
+        OverallMatchingStatus(waitingUserCount: 248, lastUpdatedAt: countedAt),
+      );
+    });
+
+    test('待機人数が省略されたら0人としてdomain modelへ変換できる', () {
+      final countedAt = DateTime.utc(2026, 4, 23, 12, 34, 56);
+      final response = matchmaking_pb.SubscribeWaitingUserCountResponse(
+        countedAt: google_pb.Timestamp.fromDateTime(countedAt),
+      );
+
+      final status = response.toOverallMatchingStatus();
+
+      expect(
+        status,
+        OverallMatchingStatus(waitingUserCount: 0, lastUpdatedAt: countedAt),
       );
     });
   });
 
   group('異常系', () {
-    test('待機人数が未設定ならValidationExceptionを投げる', () {
-      final response = matchmaking_pb.SubscribeWaitingUserCountResponse();
-
-      expect(
-        response.toOverallMatchingStatus,
-        throwsA(
-          isA<ValidationException>().having(
-            (e) => e.message,
-            'message',
-            'SubscribeWaitingUserCountResponse.waitingUserCount must be set',
-          ),
-        ),
-      );
-    });
-
     test('最終更新時刻が未設定ならValidationExceptionを投げる', () {
       final response = matchmaking_pb.SubscribeWaitingUserCountResponse(
         waitingUserCount: 248,

@@ -62,10 +62,7 @@ void main() {
                 'name': 'Taro',
                 'avatarUrl': 'https://example.com/avatars/taro.png',
               },
-              {
-                'id': 'user-2',
-                'name': 'Hanako',
-              },
+              {'id': 'user-2', 'name': 'Hanako'},
             ],
           });
         },
@@ -95,20 +92,23 @@ void main() {
   });
 
   group('異常系', () {
-    test('startMatchmakingで空文字のpartyIdが設定済みならStateError', () async {
+    test('startMatchmakingで空文字のpartyIdイベントを無視する', () async {
       final response = StartMatchmakingResponse()..setField(1, '');
       final repository = MatchmakingSessionRepositoryImpl(
         FakeMatchmakingSessionApiService(
           startMatchmakingHandler: (_) {
-            return Stream<StartMatchmakingResponse>.value(response);
+            return Stream<StartMatchmakingResponse>.fromIterable([
+              response,
+              StartMatchmakingResponse(partyId: 'party-1'),
+            ]);
           },
         ),
         FakePartyParticipantsApiService(),
       );
 
       await expectLater(
-        repository.startMatchmaking().drain<void>(),
-        throwsA(isA<StateError>()),
+        repository.startMatchmaking(),
+        emitsInOrder(<Object?>['party-1', emitsDone]),
       );
     });
 

@@ -5,9 +5,7 @@ import 'package:meshica_mobile_app/domain/model/chat_message.dart';
 import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
 
 extension ChatListPartyMessagesResponseMapper on ListPartyMessagesResponse {
-  List<ChatMessage> toChatMessagesOldestFirst({
-    required String currentUserId,
-  }) {
+  List<ChatMessage> toChatMessagesOldestFirst({required String currentUserId}) {
     return messages.reversed
         .map((message) => message.toChatMessage(currentUserId: currentUserId))
         .toList(growable: false);
@@ -16,9 +14,9 @@ extension ChatListPartyMessagesResponseMapper on ListPartyMessagesResponse {
 
 extension ChatSendPartyMessageResponseMapper on SendPartyMessageResponse {
   ChatMessage toChatMessage({required String currentUserId}) {
-    validateApiContractField(
+    validateApiContractFieldPresence(
       hasMessage(),
-      message: 'SendPartyMessageResponse.message must be set',
+      fieldPath: 'SendPartyMessageResponse.message',
       cause: this,
     );
 
@@ -28,9 +26,9 @@ extension ChatSendPartyMessageResponseMapper on SendPartyMessageResponse {
 
 extension ChatPartyMessageEventMapper on PartyMessageEvent {
   ChatMessage toChatMessage({required String currentUserId}) {
-    validateApiContractField(
+    validateApiContractFieldPresence(
       hasMessage(),
-      message: 'PartyMessageEvent.message must be set',
+      fieldPath: 'PartyMessageEvent.message',
       cause: this,
     );
 
@@ -40,34 +38,30 @@ extension ChatPartyMessageEventMapper on PartyMessageEvent {
 
 extension ChatMessageMapper on Message {
   ChatMessage toChatMessage({required String currentUserId}) {
-    validateApiContractField(
-      hasId() && id.isNotEmpty,
-      message: 'Message.id must be set',
+    validateApiContractNonEmptyString(id, fieldPath: 'Message.id', cause: this);
+    validateApiContractNonEmptyString(
+      partyId,
+      fieldPath: 'Message.partyId',
       cause: this,
     );
-    validateApiContractField(
-      hasPartyId() && partyId.isNotEmpty,
-      message: 'Message.partyId must be set',
+    validateApiContractNonEmptyString(
+      senderId,
+      fieldPath: 'Message.senderId',
       cause: this,
     );
-    validateApiContractField(
-      hasSenderId() && senderId.isNotEmpty,
-      message: 'Message.senderId must be set',
+    validateApiContractNonEmptyString(
+      content,
+      fieldPath: 'Message.content',
       cause: this,
     );
-    validateApiContractField(
-      hasContent(),
-      message: 'Message.content must be set',
+    validateApiContractPositiveInt(
+      createdAtUnixMs.toInt(),
+      fieldPath: 'Message.createdAtUnixMs',
       cause: this,
     );
-    validateApiContractField(
-      hasCreatedAtUnixMs(),
-      message: 'Message.createdAtUnixMs must be set',
-      cause: this,
-    );
-    validateApiContractField(
-      hasUpdatedAtUnixMs(),
-      message: 'Message.updatedAtUnixMs must be set',
+    validateApiContractPositiveInt(
+      updatedAtUnixMs.toInt(),
+      fieldPath: 'Message.updatedAtUnixMs',
       cause: this,
     );
 
@@ -94,21 +88,17 @@ extension ChatListPartyParticipantsResponseMapper
 
 extension ChatParticipantUserMapper on User {
   ChatParticipant toChatParticipant() {
-    validateApiContractField(
-      hasId() && id.isNotEmpty,
-      message: 'User.id must be set',
-      cause: this,
-    );
-    validateApiContractField(
-      hasName() && name.isNotEmpty,
-      message: 'User.name must be set',
+    validateApiContractNonEmptyString(id, fieldPath: 'User.id', cause: this);
+    validateApiContractNonEmptyString(
+      name,
+      fieldPath: 'User.name',
       cause: this,
     );
 
     return ChatParticipant(
       userId: id,
       name: name,
-      avatarImageUrl: hasAvatarUrl() ? avatarUrl : null,
+      avatarImageUrl: avatarUrl.isEmpty ? null : avatarUrl,
     );
   }
 }

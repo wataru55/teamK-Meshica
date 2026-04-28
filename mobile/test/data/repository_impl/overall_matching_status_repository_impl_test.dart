@@ -75,30 +75,25 @@ void main() {
       },
     );
 
-    test(
-      'watchOverallMatchingStatusで待機人数未設定をValidationExceptionへ変換する',
-      () async {
-        final apiService = FakeOverallMatchingStatusApiService(
-          subscribeWaitingUserCountHandler: (_) {
-            return Stream.fromIterable([
-              matchmaking_pb.SubscribeWaitingUserCountResponse(),
-            ]);
-          },
-        );
-        final repository = OverallMatchingStatusRepositoryImpl(apiService);
-
-        await expectLater(
-          repository.watchOverallMatchingStatus(),
-          emitsError(
-            isA<ValidationException>().having(
-              (e) => e.message,
-              'message',
-              'SubscribeWaitingUserCountResponse.waitingUserCount must be set',
+    test('watchOverallMatchingStatusで待機人数省略を0人として変換する', () async {
+      final countedAt = DateTime.utc(2026, 4, 23, 12, 0, 0);
+      final apiService = FakeOverallMatchingStatusApiService(
+        subscribeWaitingUserCountHandler: (_) {
+          return Stream.fromIterable([
+            matchmaking_pb.SubscribeWaitingUserCountResponse(
+              countedAt: google_pb.Timestamp.fromDateTime(countedAt),
             ),
-          ),
-        );
-      },
-    );
+          ]);
+        },
+      );
+      final repository = OverallMatchingStatusRepositoryImpl(apiService);
+
+      final statuses = await repository.watchOverallMatchingStatus().toList();
+
+      expect(statuses, hasLength(1));
+      expect(statuses.single.waitingUserCount, 0);
+      expect(statuses.single.lastUpdatedAt, countedAt);
+    });
 
     test(
       'watchOverallMatchingStatusで最終更新時刻未設定をValidationExceptionへ変換する',
