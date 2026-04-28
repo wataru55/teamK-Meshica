@@ -183,6 +183,7 @@ class User extends $pb.GeneratedMessage {
     $core.String? name,
     $core.String? email,
     Organization? organization,
+    $core.bool? isActive,
     $core.Iterable<Department>? departments,
   }) {
     final result = create();
@@ -190,6 +191,7 @@ class User extends $pb.GeneratedMessage {
     if (name != null) result.name = name;
     if (email != null) result.email = email;
     if (organization != null) result.organization = organization;
+    if (isActive != null) result.isActive = isActive;
     if (departments != null) result.departments.addAll(departments);
     return result;
   }
@@ -213,8 +215,9 @@ class User extends $pb.GeneratedMessage {
     ..aOS(3, _omitFieldNames ? '' : 'email')
     ..aOM<Organization>(4, _omitFieldNames ? '' : 'organization',
         subBuilder: Organization.create)
+    ..aOB(5, _omitFieldNames ? '' : 'isActive')
     ..pc<Department>(
-        5, _omitFieldNames ? '' : 'departments', $pb.PbFieldType.PM,
+        6, _omitFieldNames ? '' : 'departments', $pb.PbFieldType.PM,
         subBuilder: Department.create)
     ..hasRequiredFields = false;
 
@@ -276,7 +279,16 @@ class User extends $pb.GeneratedMessage {
   Organization ensureOrganization() => $_ensure(3);
 
   @$pb.TagNumber(5)
-  $pb.PbList<Department> get departments => $_getList(4);
+  $core.bool get isActive => $_getBF(4);
+  @$pb.TagNumber(5)
+  set isActive($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasIsActive() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearIsActive() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $pb.PbList<Department> get departments => $_getList(5);
 }
 
 class ActivateUserRequest extends $pb.GeneratedMessage {

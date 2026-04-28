@@ -52,7 +52,10 @@ message CancelMatchmakingRequest {}
 
 message CancelMatchmakingResponse {}
 
-message SubscribeWaitingUserCountRequest {}
+message SubscribeWaitingUserCountRequest {
+  double latitude = 1;
+  double longitude = 2;
+}
 
 message SubscribeWaitingUserCountResponse {
   uint32 waiting_user_count = 1;

@@ -461,7 +461,15 @@ class CancelMatchmakingResponse extends $pb.GeneratedMessage {
 }
 
 class SubscribeWaitingUserCountRequest extends $pb.GeneratedMessage {
-  factory SubscribeWaitingUserCountRequest() => create();
+  factory SubscribeWaitingUserCountRequest({
+    $core.double? latitude,
+    $core.double? longitude,
+  }) {
+    final result = create();
+    if (latitude != null) result.latitude = latitude;
+    if (longitude != null) result.longitude = longitude;
+    return result;
+  }
 
   SubscribeWaitingUserCountRequest._();
 
@@ -478,6 +486,8 @@ class SubscribeWaitingUserCountRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'public.matchmaking.v1'),
       createEmptyInstance: create)
+    ..a<$core.double>(1, _omitFieldNames ? '' : 'latitude', $pb.PbFieldType.OD)
+    ..a<$core.double>(2, _omitFieldNames ? '' : 'longitude', $pb.PbFieldType.OD)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -505,6 +515,24 @@ class SubscribeWaitingUserCountRequest extends $pb.GeneratedMessage {
       $pb.GeneratedMessage.$_defaultFor<SubscribeWaitingUserCountRequest>(
           create);
   static SubscribeWaitingUserCountRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.double get latitude => $_getN(0);
+  @$pb.TagNumber(1)
+  set latitude($core.double value) => $_setDouble(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasLatitude() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearLatitude() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get longitude => $_getN(1);
+  @$pb.TagNumber(2)
+  set longitude($core.double value) => $_setDouble(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLongitude() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLongitude() => $_clearField(2);
 }
 
 class SubscribeWaitingUserCountResponse extends $pb.GeneratedMessage {

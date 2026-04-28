@@ -23,7 +23,10 @@ func TestGetWaitingUserCountUseCaseExecute(t *testing.T) {
 			},
 		}, func() time.Time { return countedAt })
 
-		got, err := useCase.Execute(context.Background())
+		got, err := useCase.Execute(context.Background(), GetWaitingUserCountInput{
+			Latitude:  35.681236,
+			Longitude: 139.767125,
+		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -45,7 +48,7 @@ func TestGetWaitingUserCountUseCaseExecute(t *testing.T) {
 			},
 		}, time.Now)
 
-		_, err := useCase.Execute(context.Background())
+		_, err := useCase.Execute(context.Background(), GetWaitingUserCountInput{})
 		if !errors.Is(err, expectedErr) {
 			t.Fatalf("expected %v, got %v", expectedErr, err)
 		}

@@ -152,11 +152,17 @@ final $typed_data.Uint8List cancelMatchmakingResponseDescriptor =
 @$core.Deprecated('Use subscribeWaitingUserCountRequestDescriptor instead')
 const SubscribeWaitingUserCountRequest$json = {
   '1': 'SubscribeWaitingUserCountRequest',
+  '2': [
+    {'1': 'latitude', '3': 1, '4': 1, '5': 1, '10': 'latitude'},
+    {'1': 'longitude', '3': 2, '4': 1, '5': 1, '10': 'longitude'},
+  ],
 };
 
 /// Descriptor for `SubscribeWaitingUserCountRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List subscribeWaitingUserCountRequestDescriptor =
-    $convert.base64Decode('CiBTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50UmVxdWVzdA==');
+    $convert.base64Decode(
+        'CiBTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50UmVxdWVzdBIaCghsYXRpdHVkZRgBIAEoAVIIbG'
+        'F0aXR1ZGUSHAoJbG9uZ2l0dWRlGAIgASgBUglsb25naXR1ZGU=');
 
 @$core.Deprecated('Use subscribeWaitingUserCountResponseDescriptor instead')
 const SubscribeWaitingUserCountResponse$json = {

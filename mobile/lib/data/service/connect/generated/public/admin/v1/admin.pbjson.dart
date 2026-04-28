@@ -71,9 +71,10 @@ const User$json = {
       '6': '.public.admin.v1.Organization',
       '10': 'organization'
     },
+    {'1': 'is_active', '3': 5, '4': 1, '5': 8, '10': 'isActive'},
     {
       '1': 'departments',
-      '3': 5,
+      '3': 6,
       '4': 3,
       '5': 11,
       '6': '.public.admin.v1.Department',
@@ -86,8 +87,9 @@ const User$json = {
 final $typed_data.Uint8List userDescriptor = $convert.base64Decode(
     'CgRVc2VyEg4KAmlkGAEgASgJUgJpZBISCgRuYW1lGAIgASgJUgRuYW1lEhQKBWVtYWlsGAMgAS'
     'gJUgVlbWFpbBJBCgxvcmdhbml6YXRpb24YBCABKAsyHS5wdWJsaWMuYWRtaW4udjEuT3JnYW5p'
-    'emF0aW9uUgxvcmdhbml6YXRpb24SPQoLZGVwYXJ0bWVudHMYBSADKAsyGy5wdWJsaWMuYWRtaW'
-    '4udjEuRGVwYXJ0bWVudFILZGVwYXJ0bWVudHM=');
+    'emF0aW9uUgxvcmdhbml6YXRpb24SGwoJaXNfYWN0aXZlGAUgASgIUghpc0FjdGl2ZRI9CgtkZX'
+    'BhcnRtZW50cxgGIAMoCzIbLnB1YmxpYy5hZG1pbi52MS5EZXBhcnRtZW50UgtkZXBhcnRtZW50'
+    'cw==');
 
 @$core.Deprecated('Use activateUserRequestDescriptor instead')
 const ActivateUserRequest$json = {

@@ -405,6 +405,8 @@ func (*CancelMatchmakingResponse) Descriptor() ([]byte, []int) {
 
 type SubscribeWaitingUserCountRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Latitude      float64                `protobuf:"fixed64,1,opt,name=latitude,proto3" json:"latitude,omitempty"`
+	Longitude     float64                `protobuf:"fixed64,2,opt,name=longitude,proto3" json:"longitude,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -437,6 +439,20 @@ func (x *SubscribeWaitingUserCountRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use SubscribeWaitingUserCountRequest.ProtoReflect.Descriptor instead.
 func (*SubscribeWaitingUserCountRequest) Descriptor() ([]byte, []int) {
 	return file_public_matchmaking_v1_matchmaking_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SubscribeWaitingUserCountRequest) GetLatitude() float64 {
+	if x != nil {
+		return x.Latitude
+	}
+	return 0
+}
+
+func (x *SubscribeWaitingUserCountRequest) GetLongitude() float64 {
+	if x != nil {
+		return x.Longitude
+	}
+	return 0
 }
 
 type SubscribeWaitingUserCountResponse struct {
@@ -812,8 +828,10 @@ const file_public_matchmaking_v1_matchmaking_proto_rawDesc = "" +
 	"\x18StartMatchmakingResponse\x12\x19\n" +
 	"\bparty_id\x18\x01 \x01(\tR\apartyId\"\x1a\n" +
 	"\x18CancelMatchmakingRequest\"\x1b\n" +
-	"\x19CancelMatchmakingResponse\"\"\n" +
-	" SubscribeWaitingUserCountRequest\"\x8c\x01\n" +
+	"\x19CancelMatchmakingResponse\"\\\n" +
+	" SubscribeWaitingUserCountRequest\x12\x1a\n" +
+	"\blatitude\x18\x01 \x01(\x01R\blatitude\x12\x1c\n" +
+	"\tlongitude\x18\x02 \x01(\x01R\tlongitude\"\x8c\x01\n" +
 	"!SubscribeWaitingUserCountResponse\x12,\n" +
 	"\x12waiting_user_count\x18\x01 \x01(\rR\x10waitingUserCount\x129\n" +
 	"\n" +

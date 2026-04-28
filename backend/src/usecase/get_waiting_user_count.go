@@ -12,8 +12,13 @@ type WaitingUserCountSnapshot struct {
 	CountedAt time.Time
 }
 
+type GetWaitingUserCountInput struct {
+	Latitude  float64
+	Longitude float64
+}
+
 type GetWaitingUserCountUseCase interface {
-	Execute(ctx context.Context) (*WaitingUserCountSnapshot, error)
+	Execute(ctx context.Context, input GetWaitingUserCountInput) (*WaitingUserCountSnapshot, error)
 }
 
 type getWaitingUserCountUseCase struct {
@@ -35,7 +40,10 @@ func newGetWaitingUserCountUseCase(
 	}
 }
 
-func (u *getWaitingUserCountUseCase) Execute(ctx context.Context) (*WaitingUserCountSnapshot, error) {
+func (u *getWaitingUserCountUseCase) Execute(ctx context.Context, input GetWaitingUserCountInput) (*WaitingUserCountSnapshot, error) {
+	// TODO: use location once waiting count supports area-based filtering.
+	_ = input
+
 	count, err := u.repository.CountWaitingUsers(ctx)
 	if err != nil {
 		return nil, err

@@ -147,7 +147,8 @@ type User struct {
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Email         string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
 	Organization  *Organization          `protobuf:"bytes,4,opt,name=organization,proto3" json:"organization,omitempty"`
-	Departments   []*Department          `protobuf:"bytes,5,rep,name=departments,proto3" json:"departments,omitempty"`
+	IsActive      bool                   `protobuf:"varint,5,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
+	Departments   []*Department          `protobuf:"bytes,6,rep,name=departments,proto3" json:"departments,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -208,6 +209,13 @@ func (x *User) GetOrganization() *Organization {
 		return x.Organization
 	}
 	return nil
+}
+
+func (x *User) GetIsActive() bool {
+	if x != nil {
+		return x.IsActive
+	}
+	return false
 }
 
 func (x *User) GetDepartments() []*Department {
@@ -598,13 +606,14 @@ const file_public_admin_v1_admin_proto_rawDesc = "" +
 	"\tparent_id\x18\x03 \x01(\tH\x00R\bparentId\x88\x01\x01\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04nameB\f\n" +
 	"\n" +
-	"_parent_id\"\xc2\x01\n" +
+	"_parent_id\"\xdf\x01\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05email\x18\x03 \x01(\tR\x05email\x12A\n" +
-	"\forganization\x18\x04 \x01(\v2\x1d.public.admin.v1.OrganizationR\forganization\x12=\n" +
-	"\vdepartments\x18\x05 \x03(\v2\x1b.public.admin.v1.DepartmentR\vdepartments\".\n" +
+	"\forganization\x18\x04 \x01(\v2\x1d.public.admin.v1.OrganizationR\forganization\x12\x1b\n" +
+	"\tis_active\x18\x05 \x01(\bR\bisActive\x12=\n" +
+	"\vdepartments\x18\x06 \x03(\v2\x1b.public.admin.v1.DepartmentR\vdepartments\".\n" +
 	"\x13ActivateUserRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x16\n" +
 	"\x14ActivateUserResponse\"0\n" +

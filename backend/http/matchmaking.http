@@ -6,6 +6,8 @@
 @seedUser2Id = 33333333-3333-3333-3333-333333333332
 @seedUser3Id = 33333333-3333-3333-3333-333333333333
 @authTestUserId = 77777777-7777-7777-7777-777777777777
+@latitude = 35.681236
+@longitude = 139.767125
 
 // local では route の stub resolver が返す UUID を auth user として使う。
 // 現在の StartMatchmaking は auth header なしでも、stub resolver 経由で user を解決できる想定。
@@ -38,7 +40,10 @@ POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/SubscribeWaitingUserCo
 Content-Type: application/connect+json
 Connect-Protocol-Version: 1
 
-{}
+{
+  "latitude": {{latitude}},
+  "longitude": {{longitude}}
+}
 
 ### GetMyMatchmakingStatus Dev
 POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/GetMyMatchmakingStatus
@@ -66,4 +71,7 @@ POST {{devBaseUrl}}/public.matchmaking.v1.MatchmakingService/SubscribeWaitingUse
 Content-Type: application/connect+json
 Connect-Protocol-Version: 1
 
-{}
+{
+  "latitude": {{latitude}},
+  "longitude": {{longitude}}
+}

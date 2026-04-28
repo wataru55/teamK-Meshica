@@ -173,10 +173,15 @@ func (h *MatchmakingHandler) CancelMatchmaking(
 
 func (h *MatchmakingHandler) SubscribeWaitingUserCount(
 	ctx context.Context,
-	_ *connect.Request[matchmakingv1.SubscribeWaitingUserCountRequest],
+	req *connect.Request[matchmakingv1.SubscribeWaitingUserCountRequest],
 	stream *connect.ServerStream[matchmakingv1.SubscribeWaitingUserCountResponse],
 ) error {
-	snapshot, err := h.getWaitingUserCountUseCase.Execute(ctx)
+	input := usecase.GetWaitingUserCountInput{
+		Latitude:  req.Msg.GetLatitude(),
+		Longitude: req.Msg.GetLongitude(),
+	}
+
+	snapshot, err := h.getWaitingUserCountUseCase.Execute(ctx, input)
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
@@ -195,7 +200,7 @@ func (h *MatchmakingHandler) SubscribeWaitingUserCount(
 		case <-ctx.Done():
 			return nil
 		case <-ticker.C:
-			snapshot, err := h.getWaitingUserCountUseCase.Execute(ctx)
+			snapshot, err := h.getWaitingUserCountUseCase.Execute(ctx, input)
 			if err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}
