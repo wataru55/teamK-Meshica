@@ -4,6 +4,7 @@ from destination_recommender.infra.service.destination_recommender.nodes import 
 from destination_recommender.infra.service.destination_recommender.nodes import DestinationRanking
 from destination_recommender.infra.service.destination_recommender.nodes import DestinationTypeSelection
 from destination_recommender.infra.service.destination_recommender.nodes import DestinationTypeSelectorNode
+from destination_recommender.infra.service.destination_recommender.nodes import ExcludedDestinationFilterNode
 from destination_recommender.infra.service.destination_recommender.nodes import RankedDestination
 from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
 from destination_recommender.infra.service.destination_recommender.tools import ILLM
@@ -19,6 +20,7 @@ __all__ = [
     "DestinationRecommenderService",
     "DestinationTypeSelectorNode",
     "DestinationTypeSelection",
+    "ExcludedDestinationFilterNode",
     "GooglePlacesNearbyDestination",
     "ISearchNearby",
     "RankedDestination",

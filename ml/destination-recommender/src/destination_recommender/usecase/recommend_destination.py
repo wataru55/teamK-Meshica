@@ -25,6 +25,7 @@ class RecommendDestinationUseCase:
         end_at: datetime | None = None,
         price_level: int | None = None,
         max_destination_count: int | None = None,
+        excluded_destination_names: list[str] | None = None,
     ) -> list[Destination]:
         """指定パーティーと検索条件に対する目的地を推薦する"""
         users: list[User] = self._user_repository.get_users_by_party_id(party_id)
@@ -38,5 +39,6 @@ class RecommendDestinationUseCase:
             end_at=end_at,
             price_level=price_level,
             max_destination_count=max_destination_count,
+            excluded_destination_names=excluded_destination_names,
         )
         return recommended_destinations

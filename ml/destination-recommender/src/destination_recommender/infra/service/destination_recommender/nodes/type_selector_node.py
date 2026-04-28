@@ -35,6 +35,13 @@ class DestinationTypeSelectorNode:
         "Choose three IDs that are each likely to return nearby restaurants for the whole group.\n"
         "Avoid near-duplicates when possible so the three searches cover broader options.\n"
         "Allowed IncludeFoodTypes IDs:\n{include_food_types}\n"
+        "Excluded destination names:\n{excluded_destinations}\n"
+        "When excluded destination names are present, infer likely cuisines, food categories, and genres from "
+        "those store names, then NEVER choose matching food type IDs.\n"
+        "This exclusion is a hard constraint and must take priority over user bios, even when some users seem to "
+        "prefer the inferred genre.\n"
+        "Instead, choose surprising but still plausible alternative food type IDs that broaden the search space "
+        "for the group lunch.\n"
         "Users:\n{bios}"
     )
 
@@ -45,15 +52,25 @@ class DestinationTypeSelectorNode:
         """type selector に必要な依存を初期化する"""
         self._llm = llm
 
-    def _build_type_selector_prompt(self, users: list[User]) -> str:
+    def _build_type_selector_prompt(
+        self,
+        users: list[User],
+        excluded_destination_names: list[str],
+    ) -> str:
         """type selector 用のプロンプトを組み立てる"""
         bios = "\n".join(f"- {user.id}: {user.bio}" for user in users)
         include_food_types = "\n".join(
             f"- {food_type}" for food_type in GooglePlacesNearbyDestination.SUPPORTED_FOOD_TYPES
         )
+        excluded_destinations = (
+            "\n".join(f"- {destination_name}" for destination_name in excluded_destination_names)
+            if excluded_destination_names
+            else "- None"
+        )
         return self._DEFAULT_TYPE_SELECTOR_PROMPT_TEMPLATE.format(
             filter_name=GooglePlacesNearbyDestination.FILTER_NAME,
             include_food_types=include_food_types,
+            excluded_destinations=excluded_destinations,
             bios=bios,
         )
 
@@ -66,13 +83,18 @@ class DestinationTypeSelectorNode:
         if invalid_food_types:
             raise ValueError(f"unsupported food types: {invalid_food_types}")
 
-    def generate(self, users: list[User]) -> DestinationTypeSelection:
+    def generate(
+        self,
+        users: list[User],
+        excluded_destination_names: list[str] | None = None,
+    ) -> DestinationTypeSelection:
         """ユーザー情報から food type を生成する"""
-        prompt = self._build_type_selector_prompt(users)
+        prompt = self._build_type_selector_prompt(users, excluded_destination_names or [])
         type_selection = self._llm.invoke_structured(
             prompt=prompt,
             schema=DestinationTypeSelection,
             allowed_food_types=GooglePlacesNearbyDestination.SUPPORTED_FOOD_TYPES,
+            excluded_destination_names=excluded_destination_names or [],
             users=users,
         )
         self._validate_type_selection(type_selection)
@@ -88,7 +110,7 @@ class DestinationTypeSelectorNode:
     def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationState:
         """検索に使う food type 一覧を選択する"""
         try:
-            type_selection = self.generate(state["users"])
+            type_selection = self.generate(state["users"], state["excluded_destination_names"])
         except Exception as exc:
             type_selection = self._build_fallback_type_selection()
             logger.warning(

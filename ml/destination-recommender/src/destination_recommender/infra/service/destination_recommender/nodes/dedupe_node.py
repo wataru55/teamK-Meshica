@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from typing import cast
+
+from langgraph.types import Overwrite
+
 from destination_recommender.domain.entities import Destination
 from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
 from destination_recommender.utils.logger import get_logger
@@ -36,7 +40,4 @@ class DestinationCandidatesDedupeNode:
             f"len(merged_candidates)={len(merged_candidates)}"
         )
 
-        return {
-            **state,
-            "candidates": merged_candidates,
-        }
+        return cast(SearchNearbyDestinationState, {"candidates": Overwrite(merged_candidates)})

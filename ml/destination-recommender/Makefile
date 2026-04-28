@@ -22,6 +22,7 @@ START_AT ?= 2026-04-22T03:00:00Z
 END_AT ?= 2026-04-22T04:00:00Z
 PRICE_LEVEL ?= 2
 MAX_DESTINATION_COUNT ?= 20  # 最大目的地数 (0 の場合は無制限)
+EXCLUDED_DESTINATION_NAMES ?= 極味や 渋谷パルコ店 ハンバーグ ステーキ
 
 IMAGE_NAME := $(AWS_REGION).docker.pkg.dev/$(PROJECT_ID)/$(REPOSITORY_NAME)/$(CONTAINER_NAME):$(SHORT_SHA)
 
@@ -82,6 +83,7 @@ dev-call:
 		--party-id $(PARTY_ID) \
 		--price-level $(PRICE_LEVEL) \
 		--max-destination-count $(MAX_DESTINATION_COUNT) \
+		$(if $(EXCLUDED_DESTINATION_NAMES),--excluded-destination-names "$(EXCLUDED_DESTINATION_NAMES)",) \
 		$(if $(START_AT),--start-at "$(START_AT)",) \
 		$(if $(END_AT),--end-at "$(END_AT)",)
 
@@ -114,6 +116,7 @@ docker-call:
 		--party-id $(PARTY_ID) \
 		--price-level $(PRICE_LEVEL) \
 		--max-destination-count $(MAX_DESTINATION_COUNT) \
+		$(if $(EXCLUDED_DESTINATION_NAMES),--excluded-destination-names "$(EXCLUDED_DESTINATION_NAMES)",) \
 		$(if $(START_AT),--start-at "$(START_AT)",) \
 		$(if $(END_AT),--end-at "$(END_AT)",)
 
