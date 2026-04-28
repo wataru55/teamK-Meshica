@@ -1,8 +1,10 @@
 services:
   # PostgreSQL Database
   postgres:
-    image: postgres:16-alpine
+    image: postgis/postgis:16-3.4-alpine
     container_name: meshica-postgres
+    stdin_open: true
+    tty: true
     environment:
       POSTGRES_USER: meshica
       POSTGRES_PASSWORD: meshica_dev_password
@@ -27,6 +29,8 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     container_name: meshica-backend
+    stdin_open: true
+    tty: true
     env_file:
       - ./backend/.env.local
     environment:
@@ -75,6 +79,8 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     container_name: meshica-worker
+    stdin_open: true
+    tty: true
     command: ["air", "-c", ".air.worker.toml"]
     env_file:
       - ./backend/.env.local
@@ -97,6 +103,8 @@ services:
       context: .
       dockerfile: deploy/python/Dockerfile
     container_name: meshica-matchmaker
+    stdin_open: true
+    tty: true
     environment:
       # gRPC configuration
       GRPC_PORT: 50051
