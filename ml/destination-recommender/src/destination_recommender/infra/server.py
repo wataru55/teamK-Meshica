@@ -4,6 +4,8 @@ from datetime import datetime
 
 import grpc
 from google.protobuf.timestamp_pb2 import Timestamp
+from internal.destination_recommender.v1 import destination_recommender_pb2
+from internal.destination_recommender.v1 import destination_recommender_pb2_grpc
 
 from destination_recommender.domain.entities import Destination
 from destination_recommender.domain.repositories import IUserRepository
@@ -14,8 +16,6 @@ from destination_recommender.infra.service import GooglePlacesNearbyDestination
 from destination_recommender.infra.service.destination_recommender import DestinationRecommenderService
 from destination_recommender.usecase.recommend_destination import RecommendDestinationUseCase
 from destination_recommender.utils.logger import get_logger
-from internal.destination_recommender.v1 import destination_recommender_pb2
-from internal.destination_recommender.v1 import destination_recommender_pb2_grpc
 
 logger = get_logger(__name__)
 
@@ -34,6 +34,11 @@ class DestinationRecommenderServicer(destination_recommender_pb2_grpc.Destinatio
         end_at = request.end_at.ToDatetime(tzinfo=UTC) if request.HasField("end_at") else None
         price_level = request.price_level if request.price_level > 0 else None
         max_destination_count = request.max_destination_count if request.max_destination_count > 0 else None
+        excluded_destination_names = [
+            destination_name.strip()
+            for destination_name in request.excluded_destination_names
+            if destination_name.strip()
+        ]
         if (start_at is None) != (end_at is None):
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "start_at and end_at must be set together")
         if start_at is not None and end_at is not None and start_at >= end_at:
@@ -48,7 +53,8 @@ class DestinationRecommenderServicer(destination_recommender_pb2_grpc.Destinatio
         logger.info(
             f"received destination recommendation request, party_id={party_id}, "
             f"start_at={start_at}, end_at={end_at}, price_level={price_level}, "
-            f"max_destination_count={max_destination_count}",
+            f"max_destination_count={max_destination_count}, "
+            f"excluded_destination_count={len(excluded_destination_names)}",
         )
         try:
             recommended_destinations: list[Destination] = self._use_case.recommend(
@@ -57,6 +63,7 @@ class DestinationRecommenderServicer(destination_recommender_pb2_grpc.Destinatio
                 end_at=end_at,
                 price_level=price_level,
                 max_destination_count=max_destination_count,
+                excluded_destination_names=excluded_destination_names,
             )
         except ValueError as exc:
             logger.warning(f"destination recommendation request rejected, party_id={party_id}, error={exc}")
@@ -80,7 +87,8 @@ class DestinationRecommenderServicer(destination_recommender_pb2_grpc.Destinatio
         logger.info(
             f"destination recommendation completed, party_id={party_id}, destination_count={len(destinations)}, "
             f"start_at={start_at}, end_at={end_at}, price_level={price_level}, "
-            f"max_destination_count={max_destination_count}",
+            f"max_destination_count={max_destination_count}, "
+            f"excluded_destination_count={len(excluded_destination_names)}",
         )
         return destination_recommender_pb2.GetDestinationRecommendationResponse(
             destinations=destinations,

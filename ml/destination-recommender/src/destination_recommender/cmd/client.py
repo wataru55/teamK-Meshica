@@ -7,7 +7,6 @@ import grpc
 from dotenv import load_dotenv
 from google.protobuf.json_format import MessageToDict
 from google.protobuf.timestamp_pb2 import Timestamp
-
 from internal.destination_recommender.v1 import destination_recommender_pb2
 from internal.destination_recommender.v1 import destination_recommender_pb2_grpc
 
@@ -20,6 +19,15 @@ def _parse_datetime(value: str) -> datetime:
     if parsed.tzinfo is None:
         raise ValueError("datetime must include timezone offset")
     return parsed.astimezone(UTC)
+
+
+def _parse_excluded_destination_names(excluded_destination_names: str) -> list[str]:
+    """カンマ区切りの除外目的地名を一覧へ正規化する"""
+    return [
+        destination_name.strip()
+        for destination_name in excluded_destination_names.split(",")
+        if destination_name.strip()
+    ]
 
 
 def parse_args() -> argparse.Namespace:
@@ -63,6 +71,11 @@ def parse_args() -> argparse.Namespace:
         default=20,
         help="Maximum number of destinations to return. Use 0 to omit.",
     )
+    parser.add_argument(
+        "--excluded-destination-names",
+        default="",
+        help="Comma-separated destination names to exclude from recommendations.",
+    )
     return parser.parse_args()
 
 
@@ -80,6 +93,7 @@ def main() -> None:
         party_id=args.party_id,
         price_level=args.price_level,
         max_destination_count=args.max_destination_count,
+        excluded_destination_names=_parse_excluded_destination_names(args.excluded_destination_names),
     )
     if args.start_at and args.end_at:
         start_at = Timestamp()

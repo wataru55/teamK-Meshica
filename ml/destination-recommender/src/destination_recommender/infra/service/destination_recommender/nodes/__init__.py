@@ -2,6 +2,9 @@ from destination_recommender.infra.service.destination_recommender.nodes.center_
 from destination_recommender.infra.service.destination_recommender.nodes.dedupe_node import (
     DestinationCandidatesDedupeNode,
 )
+from destination_recommender.infra.service.destination_recommender.nodes.excluded_destination_filter_node import (
+    ExcludedDestinationFilterNode,
+)
 from destination_recommender.infra.service.destination_recommender.nodes.ranker_node import DestinationRankerNode
 from destination_recommender.infra.service.destination_recommender.nodes.ranker_node import DestinationRanking
 from destination_recommender.infra.service.destination_recommender.nodes.ranker_node import RankedDestination
@@ -16,6 +19,7 @@ from destination_recommender.infra.service.destination_recommender.nodes.type_se
 __all__ = [
     "DestinationCenterNode",
     "DestinationCandidatesDedupeNode",
+    "ExcludedDestinationFilterNode",
     "DestinationRankerNode",
     "DestinationRanking",
     "RankedDestination",
