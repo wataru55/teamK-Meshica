@@ -13,11 +13,17 @@ var ErrMatchmakingAlreadyActive = errors.New("matchmaking already active")
 
 type StartMatchmakingUseCase interface {
 	Execute(ctx context.Context, input StartMatchmakingInput) (*matchmakingmodel.PartyID, error)
+	Watch(ctx context.Context, input StartMatchmakingInput) (StartMatchmakingWatchResult, error)
 }
 
 type StartMatchmakingInput struct {
 	UserID      matchmakingmodel.UserID
 	RequestedAt time.Time
+}
+
+type StartMatchmakingWatchResult struct {
+	PartyID  *matchmakingmodel.PartyID
+	Canceled bool
 }
 
 type startMatchmakingUseCase struct {
@@ -58,4 +64,24 @@ func (u *startMatchmakingUseCase) Execute(ctx context.Context, input StartMatchm
 	}
 
 	return nil, nil
+}
+
+func (u *startMatchmakingUseCase) Watch(ctx context.Context, input StartMatchmakingInput) (StartMatchmakingWatchResult, error) {
+	partyID, err := u.repository.FindActivePartyByUserIDSince(ctx, input.UserID, input.RequestedAt)
+	if err != nil {
+		return StartMatchmakingWatchResult{}, err
+	}
+	if partyID != nil {
+		return StartMatchmakingWatchResult{PartyID: partyID}, nil
+	}
+
+	status, err := u.repository.GetMatchMakingStatusByUserID(ctx, input.UserID)
+	if err != nil {
+		return StartMatchmakingWatchResult{}, err
+	}
+	if status.Value() != matchmakingmodel.MatchMakingStatusWaiting {
+		return StartMatchmakingWatchResult{Canceled: true}, nil
+	}
+
+	return StartMatchmakingWatchResult{}, nil
 }

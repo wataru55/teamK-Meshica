@@ -111,14 +111,17 @@ func (h *MatchmakingHandler) StartMatchmaking(
 		case <-ctx.Done():
 			return nil
 		case <-ticker.C:
-			partyID, err := h.startMatchmakingUseCase.Execute(ctx, input)
+			result, err := h.startMatchmakingUseCase.Watch(ctx, input)
 			if err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}
-			if partyID == nil {
+			if result.Canceled {
+				return nil
+			}
+			if result.PartyID == nil {
 				continue
 			}
-			return stream.Send(newStartMatchmakingResponse(partyID))
+			return stream.Send(newStartMatchmakingResponse(result.PartyID))
 		}
 	}
 }
@@ -155,14 +158,17 @@ func (h *MatchmakingHandler) StartMatchmakingV2(
 		case <-ctx.Done():
 			return nil
 		case <-ticker.C:
-			partyID, err := h.startMatchmakingV2UseCase.Execute(ctx, input)
+			result, err := h.startMatchmakingV2UseCase.Watch(ctx, input)
 			if err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}
-			if partyID == nil {
+			if result.Canceled {
+				return nil
+			}
+			if result.PartyID == nil {
 				continue
 			}
-			return stream.Send(newStartMatchmakingResponse(partyID))
+			return stream.Send(newStartMatchmakingResponse(result.PartyID))
 		}
 	}
 }

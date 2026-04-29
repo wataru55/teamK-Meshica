@@ -92,6 +92,108 @@ func TestStartMatchmakingUseCaseExecute(t *testing.T) {
 	})
 }
 
+func TestStartMatchmakingUseCaseWatch(t *testing.T) {
+	t.Parallel()
+
+	t.Run("returns party without updating waiting", func(t *testing.T) {
+		t.Parallel()
+
+		requestedAt := time.Date(2026, 4, 29, 12, 0, 0, 0, time.UTC)
+		updated := false
+		useCase := NewStartMatchmakingUseCase(startMatchmakingStubRepository{
+			findActivePartyByUserIDSince: func(_ context.Context, _ matchmakingmodel.UserID, since time.Time) (*matchmakingmodel.PartyID, error) {
+				if !since.Equal(requestedAt) {
+					t.Fatalf("expected requestedAt %v, got %v", requestedAt, since)
+				}
+				partyID := matchmakingmodel.NewPartyID("party-new")
+				return &partyID, nil
+			},
+			updateMatchMakingStatusByUserID: func(context.Context, matchmakingmodel.UserID, matchmakingmodel.MatchMakingStatus) error {
+				updated = true
+				return nil
+			},
+		})
+
+		result, err := useCase.Watch(context.Background(), StartMatchmakingInput{
+			UserID:      matchmakingmodel.NewUserID("user-1"),
+			RequestedAt: requestedAt,
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if result.PartyID == nil || result.PartyID.Value() != "party-new" {
+			t.Fatalf("expected party-new, got %v", result.PartyID)
+		}
+		if result.Canceled {
+			t.Fatal("expected not canceled")
+		}
+		if updated {
+			t.Fatal("expected waiting update not to run")
+		}
+	})
+
+	t.Run("continues while user is waiting", func(t *testing.T) {
+		t.Parallel()
+
+		updated := false
+		useCase := NewStartMatchmakingUseCase(startMatchmakingStubRepository{
+			getMatchMakingStatusByUserID: func(context.Context, matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error) {
+				return mustNewStartMatchmakingStatus(t, matchmakingmodel.MatchMakingStatusWaiting), nil
+			},
+			updateMatchMakingStatusByUserID: func(context.Context, matchmakingmodel.UserID, matchmakingmodel.MatchMakingStatus) error {
+				updated = true
+				return nil
+			},
+		})
+
+		result, err := useCase.Watch(context.Background(), StartMatchmakingInput{
+			UserID:      matchmakingmodel.NewUserID("user-1"),
+			RequestedAt: time.Date(2026, 4, 29, 12, 0, 0, 0, time.UTC),
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if result.PartyID != nil {
+			t.Fatalf("expected nil party, got %v", result.PartyID)
+		}
+		if result.Canceled {
+			t.Fatal("expected not canceled")
+		}
+		if updated {
+			t.Fatal("expected waiting update not to run")
+		}
+	})
+
+	t.Run("returns canceled when user is no longer waiting", func(t *testing.T) {
+		t.Parallel()
+
+		updated := false
+		useCase := NewStartMatchmakingUseCase(startMatchmakingStubRepository{
+			getMatchMakingStatusByUserID: func(context.Context, matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error) {
+				return mustNewStartMatchmakingStatus(t, matchmakingmodel.MatchMakingStatusNone), nil
+			},
+			updateMatchMakingStatusByUserID: func(context.Context, matchmakingmodel.UserID, matchmakingmodel.MatchMakingStatus) error {
+				updated = true
+				return nil
+			},
+		})
+
+		result, err := useCase.Watch(context.Background(), StartMatchmakingInput{
+			UserID:      matchmakingmodel.NewUserID("user-1"),
+			RequestedAt: time.Date(2026, 4, 29, 12, 0, 0, 0, time.UTC),
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !result.Canceled {
+			t.Fatal("expected canceled")
+		}
+		if updated {
+			t.Fatal("expected waiting update not to run")
+		}
+	})
+}
+
 var _ matchmakingrepository.MatchmakingRepository = startMatchmakingStubRepository{}
 
 type startMatchmakingStubRepository struct {

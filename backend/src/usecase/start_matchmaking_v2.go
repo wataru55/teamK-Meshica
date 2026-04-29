@@ -9,11 +9,13 @@ import (
 
 type StartMatchmakingV2Repository interface {
 	FindActivePartyByUserIDSince(ctx context.Context, userID matchmakingmodel.UserID, since time.Time) (*matchmakingmodel.PartyID, error)
+	GetMatchMakingStatusByUserID(ctx context.Context, userID matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error)
 	StartWaitingWithBuddyByUserID(ctx context.Context, userID matchmakingmodel.UserID) error
 }
 
 type StartMatchmakingV2UseCase interface {
 	Execute(ctx context.Context, input StartMatchmakingV2Input) (*matchmakingmodel.PartyID, error)
+	Watch(ctx context.Context, input StartMatchmakingV2Input) (StartMatchmakingWatchResult, error)
 }
 
 type StartMatchmakingV2Input struct {
@@ -43,4 +45,24 @@ func (u *startMatchmakingV2UseCase) Execute(ctx context.Context, input StartMatc
 	}
 
 	return nil, nil
+}
+
+func (u *startMatchmakingV2UseCase) Watch(ctx context.Context, input StartMatchmakingV2Input) (StartMatchmakingWatchResult, error) {
+	partyID, err := u.repository.FindActivePartyByUserIDSince(ctx, input.UserID, input.RequestedAt)
+	if err != nil {
+		return StartMatchmakingWatchResult{}, err
+	}
+	if partyID != nil {
+		return StartMatchmakingWatchResult{PartyID: partyID}, nil
+	}
+
+	status, err := u.repository.GetMatchMakingStatusByUserID(ctx, input.UserID)
+	if err != nil {
+		return StartMatchmakingWatchResult{}, err
+	}
+	if status.Value() != matchmakingmodel.MatchMakingStatusWaiting {
+		return StartMatchmakingWatchResult{Canceled: true}, nil
+	}
+
+	return StartMatchmakingWatchResult{}, nil
 }
