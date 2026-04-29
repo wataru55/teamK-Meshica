@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package public.interaction.v1;
+
+service DestinationRecommendationService {
+  rpc RequestDestinationRecommendation(RequestDestinationRecommendationRequest) returns (stream RequestDestinationRecommendationResponse);
+}
+
+message RequestDestinationRecommendationRequest {
+  string party_id = 1;
+}
+
+message RequestDestinationRecommendationResponse {
+  RequestDestinationRecommendationStatus status = 1;
+}
+
+enum RequestDestinationRecommendationStatus {
+  REQUEST_DESTINATION_RECOMMENDATION_STATUS_UNSPECIFIED = 0;
+  REQUEST_DESTINATION_RECOMMENDATION_STATUS_IN_PROGRESS = 1;
+  REQUEST_DESTINATION_RECOMMENDATION_STATUS_SUCCEEDED = 2;
+  REQUEST_DESTINATION_RECOMMENDATION_STATUS_FAILED = 3;
+  REQUEST_DESTINATION_RECOMMENDATION_STATUS_RATE_LIMITED = 4;
+  REQUEST_DESTINATION_RECOMMENDATION_STATUS_NO_DESTINATION_FOUND = 5;
+}
