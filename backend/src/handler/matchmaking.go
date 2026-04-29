@@ -89,7 +89,13 @@ func (h *MatchmakingHandler) StartMatchmaking(
 		return err
 	}
 
-	partyID, err := h.startMatchmakingUseCase.Execute(ctx, userID)
+	requestedAt := time.Now()
+	input := usecase.StartMatchmakingInput{
+		UserID:      userID,
+		RequestedAt: requestedAt,
+	}
+
+	partyID, err := h.startMatchmakingUseCase.Execute(ctx, input)
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
@@ -105,7 +111,7 @@ func (h *MatchmakingHandler) StartMatchmaking(
 		case <-ctx.Done():
 			return nil
 		case <-ticker.C:
-			partyID, err := h.startMatchmakingUseCase.Execute(ctx, userID)
+			partyID, err := h.startMatchmakingUseCase.Execute(ctx, input)
 			if err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}
@@ -127,7 +133,13 @@ func (h *MatchmakingHandler) StartMatchmakingV2(
 		return err
 	}
 
-	partyID, err := h.startMatchmakingV2UseCase.Execute(ctx, userID)
+	requestedAt := time.Now()
+	input := usecase.StartMatchmakingV2Input{
+		UserID:      userID,
+		RequestedAt: requestedAt,
+	}
+
+	partyID, err := h.startMatchmakingV2UseCase.Execute(ctx, input)
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
@@ -143,7 +155,7 @@ func (h *MatchmakingHandler) StartMatchmakingV2(
 		case <-ctx.Done():
 			return nil
 		case <-ticker.C:
-			partyID, err := h.startMatchmakingV2UseCase.Execute(ctx, userID)
+			partyID, err := h.startMatchmakingV2UseCase.Execute(ctx, input)
 			if err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}

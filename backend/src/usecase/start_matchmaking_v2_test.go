@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"testing"
+	"time"
 
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 )
@@ -13,9 +14,13 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 	t.Run("returns active party without starting waiting", func(t *testing.T) {
 		t.Parallel()
 
+		requestedAt := time.Date(2026, 4, 29, 12, 0, 0, 0, time.UTC)
 		started := false
 		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{
-			findActivePartyByUserID: func(context.Context, matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error) {
+			findActivePartyByUserIDSince: func(_ context.Context, _ matchmakingmodel.UserID, since time.Time) (*matchmakingmodel.PartyID, error) {
+				if !since.Equal(requestedAt) {
+					t.Fatalf("expected requestedAt %v, got %v", requestedAt, since)
+				}
 				partyID := matchmakingmodel.NewPartyID("party-1")
 				return &partyID, nil
 			},
@@ -25,7 +30,10 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 			},
 		})
 
-		partyID, err := useCase.Execute(context.Background(), matchmakingmodel.NewUserID("user-1"))
+		partyID, err := useCase.Execute(context.Background(), StartMatchmakingV2Input{
+			UserID:      matchmakingmodel.NewUserID("user-1"),
+			RequestedAt: requestedAt,
+		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -40,8 +48,15 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 	t.Run("starts waiting with buddy when no active party exists", func(t *testing.T) {
 		t.Parallel()
 
+		requestedAt := time.Date(2026, 4, 29, 12, 0, 0, 0, time.UTC)
 		started := false
 		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{
+			findActivePartyByUserIDSince: func(_ context.Context, _ matchmakingmodel.UserID, since time.Time) (*matchmakingmodel.PartyID, error) {
+				if !since.Equal(requestedAt) {
+					t.Fatalf("expected requestedAt %v, got %v", requestedAt, since)
+				}
+				return nil, nil
+			},
 			startWaitingWithBuddyByUserID: func(_ context.Context, userID matchmakingmodel.UserID) error {
 				started = true
 				if got := userID.Value(); got != "user-1" {
@@ -51,7 +66,10 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 			},
 		})
 
-		partyID, err := useCase.Execute(context.Background(), matchmakingmodel.NewUserID("user-1"))
+		partyID, err := useCase.Execute(context.Background(), StartMatchmakingV2Input{
+			UserID:      matchmakingmodel.NewUserID("user-1"),
+			RequestedAt: requestedAt,
+		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -67,15 +85,19 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 var _ StartMatchmakingV2Repository = startMatchmakingV2StubRepository{}
 
 type startMatchmakingV2StubRepository struct {
-	findActivePartyByUserID       func(ctx context.Context, userID matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error)
+	findActivePartyByUserIDSince  func(ctx context.Context, userID matchmakingmodel.UserID, since time.Time) (*matchmakingmodel.PartyID, error)
 	startWaitingWithBuddyByUserID func(ctx context.Context, userID matchmakingmodel.UserID) error
 }
 
-func (s startMatchmakingV2StubRepository) FindActivePartyByUserID(ctx context.Context, userID matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error) {
-	if s.findActivePartyByUserID == nil {
+func (s startMatchmakingV2StubRepository) FindActivePartyByUserIDSince(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+	since time.Time,
+) (*matchmakingmodel.PartyID, error) {
+	if s.findActivePartyByUserIDSince == nil {
 		return nil, nil
 	}
-	return s.findActivePartyByUserID(ctx, userID)
+	return s.findActivePartyByUserIDSince(ctx, userID, since)
 }
 
 func (s startMatchmakingV2StubRepository) StartWaitingWithBuddyByUserID(ctx context.Context, userID matchmakingmodel.UserID) error {

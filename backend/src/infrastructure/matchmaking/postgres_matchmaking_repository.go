@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"time"
 
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 	matchmakingrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/repository"
@@ -115,6 +116,33 @@ func (r *PostgresMatchmakingRepository) FindActivePartyByUserID(ctx context.Cont
 		ORDER BY p.created_at DESC
 		LIMIT 1
 	`, userID.Value())
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	id := matchmakingmodel.NewPartyID(partyID)
+	return &id, nil
+}
+
+func (r *PostgresMatchmakingRepository) FindActivePartyByUserIDSince(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+	since time.Time,
+) (*matchmakingmodel.PartyID, error) {
+	var partyID string
+	err := r.db.GetContext(ctx, &partyID, `
+		SELECT p.id
+		FROM parties p
+		INNER JOIN party_memberships pm ON pm.party_id = p.id
+		WHERE pm.user_id = $1
+		  AND p.status = 'active'
+		  AND p.created_at >= $2
+		ORDER BY p.created_at DESC, p.id DESC
+		LIMIT 1
+	`, userID.Value(), since)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
