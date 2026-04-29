@@ -1,0 +1,59 @@
+name: Topic Generator CI
+
+on:
+  workflow_call:
+
+jobs:
+  test:
+    name: Topic Generator Test
+    defaults:
+      run:
+        working-directory: ml/topic-generator/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          enable-cache: true
+
+      - name: Run tests
+        run: uv run pytest tests/
+
+  lint:
+    name: Topic Generator Lint
+    defaults:
+      run:
+        working-directory: ml/topic-generator/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          enable-cache: true
+
+      - name: Run lint
+        run: uv run ruff check src/
+
+  check:
+    name: Topic Generator Check
+    defaults:
+      run:
+        working-directory: ml/topic-generator/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          enable-cache: true
+
+      - name: Run check
+        run: uv run ty check src/ --ignore unresolved-import
