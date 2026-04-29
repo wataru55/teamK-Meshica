@@ -12,7 +12,6 @@ makeコマンドを使用することで簡単に開発を行うことができ�
 ```bash
 make install  # 必要なパッケージをインストール
 make dev  # 開発サーバーを起動
-make dev-call  # 開発サーバーにリクエストを送信する
 
 make format  # フォーマッター
 make lint  # リンター
@@ -37,9 +36,7 @@ GOOGLE_MAPS_API_KEY=your-google-maps-api-key
 ANTHROPIC_API_KEY=your-anthropic-api-key
 ```
 
-デフォルトでは、データベースの代わりにダミーのデータを使用します。
-
-本番環境では、`sqlalchemy` を指定してください。
+ユーザー取得には SQLAlchemy 経由のデータベース接続を使用します。
 
 ```makefile
 USER_REPOSITORY_PROVIDER=sqlalchemy

@@ -24,7 +24,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--host", default="0.0.0.0", help="gRPCサーバーのホスト")
     parser.add_argument("--port", type=int, default=50051, help="gRPCサーバーのポート")
     parser.add_argument(
-        "--user-repository-provider", default="sqlalchemy", help="ユーザーリポジトリのプロバイダ (sqlalchemy, dummy)"
+        "--user-repository-provider", default="sqlalchemy", help="ユーザーリポジトリのプロバイダ (sqlalchemy)"
     )
     parser.add_argument("--search-nearby-provider", default="google", help="SearchNearbyのプロバイダ (googleのみ)")
     parser.add_argument(

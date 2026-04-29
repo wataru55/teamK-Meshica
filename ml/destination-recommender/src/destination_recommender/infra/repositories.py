@@ -6,37 +6,7 @@ from destination_recommender.domain.entities import User
 from destination_recommender.domain.repositories import IUserRepository
 from destination_recommender.utils.logger import get_logger
 
-DUMMY_USERS: list[User] = [
-    User(
-        id="1",
-        bio="肉が好きなエンジニア",
-        latitude=35.6627,
-        longitude=139.6955,
-    ),
-    User(
-        id="2",
-        bio="ハンバーグが好きなエンジニア",
-        latitude=35.6627,
-        longitude=139.6955,
-    ),
-    User(
-        id="3",
-        bio="カフェが好きなエンジニア",
-        latitude=35.6627,
-        longitude=139.6955,
-    ),
-]
-
 logger = get_logger(__name__)
-
-
-class DummyUserRepository(IUserRepository):
-    """固定のダミーユーザーを返すリポジトリ"""
-
-    def get_users_by_party_id(self, party_id: str) -> list[User]:
-        """指定パーティーに対してダミーユーザーを返す"""
-        logger.debug(f"returning dummy users party_id={party_id} user_count={len(DUMMY_USERS)}")
-        return DUMMY_USERS
 
 
 class UserRepository(IUserRepository):
@@ -77,9 +47,6 @@ def _build_user_repository(
     database_url: str | None = None,
 ) -> IUserRepository:
     """設定に応じたユーザーリポジトリを構築する"""
-    if provider == "dummy":
-        logger.warning("using dummy user repository")
-        return DummyUserRepository()
     if provider == "sqlalchemy":
         if not database_url:
             raise ValueError("database_url is required for USER_REPOSITORY_PROVIDER=sqlalchemy")

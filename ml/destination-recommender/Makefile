@@ -1,6 +1,6 @@
-include .env
+-include .env
 
-.PHONY: help install format lint test test-slow test-smoke dev dev-call docker-build docker-run docker-call docker-logs docker-stop
+.PHONY: help install format lint check test test-unit test-e2e test-slow test-smoke dev docker-build docker-run docker-call docker-logs docker-stop push
 
 CONTAINER_NAME := destination-recommender
 DOCKER_RUN_NAME ?= $(CONTAINER_NAME)-local
@@ -8,7 +8,7 @@ LOCAL_IMAGE_NAME ?= $(CONTAINER_NAME):local
 PLATFORM ?= linux/arm64
 HOST ?= 0.0.0.0
 PORT ?= 50051
-USER_REPOSITORY_PROVIDER ?= dummy
+USER_REPOSITORY_PROVIDER ?= sqlalchemy
 SEARCH_NEARBY_PROVIDER ?= google
 SEARCH_CANDIDATES_PER_FOOD_TYPE ?= 20
 SEARCH_RADIUS_METERS ?= 800
@@ -32,15 +32,16 @@ help:
 	@echo "  help: Show this help message"
 	@echo "  install: Install dependencies"
 	@echo "  dev: Start gRPC server"
-	@echo "  dev-call: Call gRPC server"
+	@echo "  test: Run all tests"
+	@echo "  test-unit: Run unit tests"
+	@echo "  test-e2e: Run e2e tests"
+	@echo "  lint: Run ruff check"
+	@echo "  check: Run ty check"
 	@echo "  docker-build: Build local Docker image"
 	@echo "  docker-run: Run Docker container in background"
 	@echo "  docker-call: Call Dockerized server from host"
 	@echo "  docker-logs: Show Docker container logs"
 	@echo "  docker-stop: Stop Docker container"
-	@echo "    Example: make dev-call PARTY_ID=123"
-	@echo "    Example: make dev-call START_AT=2026-04-21T10:00:00+09:00 END_AT=2026-04-21T12:00:00+09:00"
-	@echo "    Example: make dev-call PRICE_LEVEL=2"
 
 install:
 	mise install
@@ -58,11 +59,11 @@ check:
 test:
 	uv run pytest tests/ -vv --tb=short --cov=src/ --cov-branch --cov-report=term
 
-test-slow:
-	uv run pytest tests/ -v -m "slow" --tb=short
+test-unit:
+	uv run pytest tests/ -m "not e2e" -vv --tb=short --cov=src/ --cov-branch --cov-report=term
 
-test-smoke:
-	uv run pytest tests/ -v -m "smoke" --tb=short
+test-e2e:
+	uv run pytest tests/ -m e2e -vv -s --tb=short --cov=src/ --cov-branch --cov-report=term
 
 dev:
 	uv run python -m destination_recommender.cmd.main \
@@ -76,16 +77,6 @@ dev:
 		--llm-model-name $(LLM_MODEL_NAME) \
 		--llm-max-tokens $(LLM_MAX_TOKENS) \
 		--llm-timeout-seconds $(LLM_TIMEOUT_SECONDS)
-
-dev-call:
-	uv run python -m destination_recommender.cmd.client \
-		--port $(PORT) \
-		--party-id $(PARTY_ID) \
-		--price-level $(PRICE_LEVEL) \
-		--max-destination-count $(MAX_DESTINATION_COUNT) \
-		$(if $(EXCLUDED_DESTINATION_NAMES),--excluded-destination-names "$(EXCLUDED_DESTINATION_NAMES)",) \
-		$(if $(START_AT),--start-at "$(START_AT)",) \
-		$(if $(END_AT),--end-at "$(END_AT)",)
 
 docker-build:
 	docker buildx build --platform $(PLATFORM) -t $(LOCAL_IMAGE_NAME) .
