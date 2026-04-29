@@ -58,6 +58,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final TranslationsAuthGateJa authGate = TranslationsAuthGateJa.internal(_root);
   late final TranslationsHomeJa home = TranslationsHomeJa.internal(_root);
   late final TranslationsMatchmakingJa matchmaking = TranslationsMatchmakingJa.internal(_root);
+  late final TranslationsChatJa chat = TranslationsChatJa.internal(_root);
   late final TranslationsProfileJa profile = TranslationsProfileJa.internal(_root);
   late final TranslationsDeveloperScreenJa developerScreen = TranslationsDeveloperScreenJa.internal(
     _root,
@@ -238,6 +239,32 @@ class TranslationsMatchmakingJa {
   late final TranslationsMatchmakingMatchedJa matched = TranslationsMatchmakingMatchedJa.internal(
     _root,
   );
+}
+
+// Path: chat
+class TranslationsChatJa {
+  TranslationsChatJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'メッセージを入力'
+  String get messageHint => 'メッセージを入力';
+
+  /// ja: 'チャットを再接続中'
+  String get reconnecting => 'チャットを再接続中';
+
+  /// ja: '過去のメッセージを読み込めませんでした'
+  String get loadMoreFailed => '過去のメッセージを読み込めませんでした';
+
+  late final TranslationsChatMissingPartyJa missingParty = TranslationsChatMissingPartyJa.internal(
+    _root,
+  );
+  late final TranslationsChatMissingCurrentUserJa missingCurrentUser =
+      TranslationsChatMissingCurrentUserJa.internal(_root);
+  late final TranslationsChatRecommendationsJa recommendations =
+      TranslationsChatRecommendationsJa.internal(_root);
 }
 
 // Path: profile
@@ -511,6 +538,51 @@ class TranslationsMatchmakingMatchedJa {
 
   /// ja: '素晴らしいメンバーが見つかりました！ まずは挨拶から始めましょう！'
   String get message => '素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！';
+}
+
+// Path: chat.missingParty
+class TranslationsChatMissingPartyJa {
+  TranslationsChatMissingPartyJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'チャットを表示できません'
+  String get title => 'チャットを表示できません';
+
+  /// ja: 'チャットルームの情報を確認できません。履歴やマッチ結果から再度開いてください。'
+  String get description => 'チャットルームの情報を確認できません。履歴やマッチ結果から再度開いてください。';
+}
+
+// Path: chat.missingCurrentUser
+class TranslationsChatMissingCurrentUserJa {
+  TranslationsChatMissingCurrentUserJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'チャットを表示できません'
+  String get title => 'チャットを表示できません';
+
+  /// ja: 'ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。'
+  String get description => 'ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。';
+}
+
+// Path: chat.recommendations
+class TranslationsChatRecommendationsJa {
+  TranslationsChatRecommendationsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'お店の再レコメンド'
+  String get restaurant => 'お店の再レコメンド';
+
+  /// ja: '話題のレコメンド'
+  String get topic => '話題のレコメンド';
 }
 
 // Path: profile.missingCurrentUser
@@ -989,6 +1061,15 @@ extension on Translations {
       'matchmaking.matched.headline' => 'Matched!!',
       'matchmaking.matched.semantics' => 'Matched!!',
       'matchmaking.matched.message' => '素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！',
+      'chat.messageHint' => 'メッセージを入力',
+      'chat.reconnecting' => 'チャットを再接続中',
+      'chat.loadMoreFailed' => '過去のメッセージを読み込めませんでした',
+      'chat.missingParty.title' => 'チャットを表示できません',
+      'chat.missingParty.description' => 'チャットルームの情報を確認できません。履歴やマッチ結果から再度開いてください。',
+      'chat.missingCurrentUser.title' => 'チャットを表示できません',
+      'chat.missingCurrentUser.description' => 'ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。',
+      'chat.recommendations.restaurant' => 'お店の再レコメンド',
+      'chat.recommendations.topic' => '話題のレコメンド',
       'profile.missingCurrentUser.title' => 'プロフィールを表示できません',
       'profile.missingCurrentUser.description' =>
         'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。',

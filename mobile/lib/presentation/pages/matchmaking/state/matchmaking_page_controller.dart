@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
+import 'package:meshica_mobile_app/core/normalization/string_ex.dart';
 import 'package:meshica_mobile_app/domain/model/matched_party.dart';
 import 'package:meshica_mobile_app/domain/usecase/providers.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_navigator.dart';
@@ -31,10 +32,10 @@ class MatchmakingPageController extends _$MatchmakingPageController {
       unawaited(_startMatchmakingSubscription?.cancel());
     });
 
-    final currentUserId = _normalizeNullable(ref.read(currentUserIdProvider));
-    final currentUserAvatarUrl = _normalizeNullable(
-      ref.read(currentUserAvatarUrlProvider),
-    );
+    final currentUserId = ref.read(currentUserIdProvider).trimmedNonEmptyOrNull;
+    final currentUserAvatarUrl = ref
+        .read(currentUserAvatarUrlProvider)
+        .trimmedNonEmptyOrNull;
 
     if (!_hasStarted) {
       _hasStarted = true;
@@ -250,14 +251,5 @@ class MatchmakingPageController extends _$MatchmakingPageController {
     }
 
     state = nextState;
-  }
-
-  String? _normalizeNullable(String? value) {
-    final trimmedValue = value?.trim();
-    if (trimmedValue == null || trimmedValue.isEmpty) {
-      return null;
-    }
-
-    return trimmedValue;
   }
 }

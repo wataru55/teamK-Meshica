@@ -177,11 +177,10 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - 初回表示時の unary fetch と stream 購読開始は `ChatPage` 直下に閉じ込めず、Repository / UseCase / StateNotifier などへ責務を寄せる
 - `ChatPage` は route から受け取った `partyId` を Controller に渡して初期化を依頼し、描画とユーザー操作の中継に専念する
 - `Controller` は chat 画面の唯一の state 更新窓口とし、初回表示、再試行、追加取得、送信、stream 受信のすべてをここ経由で反映する
-- 初期表示は `loadChat` のような 1 つの UseCase で扱い、少なくとも次をまとめて開始できる形を優先する
+- 初期表示は `loadChat` のような 1 つの UseCase で扱い、UseCase が会話履歴取得と参加者情報取得を並列実行する
   - 会話履歴の取得
   - 参加者情報の取得
-  - 新着メッセージ購読の開始
-- UseCase は `listPartyMessages` と `listPartyParticipants` の成功待ちを束ねつつ、`subscribeMyMessageEvents` の開始そのものは画面遷移や初回描画完了の条件にしない
+- `Controller` は `loadChat` の成功を待ちつつ、`subscribeMyMessageEvents` の開始そのものは画面遷移や初回描画完了の条件にしない
 - Repository は Connect / Protobuf の生成型を DomainModel へ変換し、Presentation には API 契約モデルを直接持ち込まない
 - Repository は unary RPC と stream の I/O 詳細を吸収し、Controller / UseCase からは `partyId` を受け取って chat 用の model / event を返す境界に寄せる
 - 会話メッセージ表示用モデルには少なくとも次の情報を持たせる
@@ -195,7 +194,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - 画面 state は「会話履歴」「参加メンバー」「送信中状態」「追加取得中状態」「購読状態」を別々の一時変数として散らさず、1 つの `ChatPageState` に集約して描画判断できる形を優先する
 - 参加メンバー情報は `user.id` を key に引ける形へ変換し、`sender_id` から送信者情報を参照できるようにする
 - 自分メッセージ判定に使うログイン中ユーザー ID は認証情報 Provider から取得し、View が直接 session storage や route 引数を参照しない形を優先する
-- 初回描画に必要な会話履歴と参加者情報は別々に取得しても、UI state では 1 つのチャット画面状態として統合して扱う
+- 初回描画に必要な会話履歴と参加者情報は UseCase で束ね、UI state では 1 つのチャット画面状態として統合して扱う
 - 初期化完了判定は「会話履歴と参加者情報の取得結果がそろった時点」で行い、stream の購読開始可否とは切り分ける
 - `ListPartyMessages` のレスポンス順は backend の最新メッセージ順を前提とし、Repository / UseCase で UI 表示用の時系列順へ正規化する
 - `Message.created_at_unix_ms` は mobile domain では `sentAt`、`Message.updated_at_unix_ms` は `lastUpdatedAt` として正規化する
@@ -207,7 +206,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - `sendPartyMessage` の成功レスポンスと `subscribeMyMessageEvents` の受信イベントが同一 `messageId` を持つ場合、会話一覧には 1 件だけ保持する
 - stream 切断時も既存 state は破棄せず、自動再接続を試みる
 - 再接続成功後は必要に応じて最新メッセージを再取得し、stream 切断中の取りこぼしを補完する
-- 初回取得失敗時の retry は `listPartyMessages`、`listPartyParticipants`、`subscribeMyMessageEvents` を個別に UI から叩き直すのではなく、初期化 UseCase を再実行する形に寄せる
+- 初回取得失敗時の retry は `listPartyMessages`、`listPartyParticipants`、`subscribeMyMessageEvents` を個別に UI から叩き直すのではなく、`loadChat` を含む `Controller` の初期化処理を再実行する形に寄せる
 - `sendPartyMessage` 成功後に入力欄を clear する
 - 過去メッセージの追加取得は、現在最古の `message.id` を `before_message_id` に渡して実行する
 - 追加取得結果は既存メッセージ一覧の先頭へマージする

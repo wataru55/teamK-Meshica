@@ -35,7 +35,15 @@ class AppTextField extends StatelessWidget {
     this.enableSuggestions = true,
     this.height = _defaultFieldHeight,
     super.key,
-  }) : assert(height > 0, 'height must be greater than 0');
+  }) : assert(height > 0, 'height must be greater than 0'),
+       assert(
+         keyboardType != TextInputType.multiline,
+         'AppTextField is a single-line field.',
+       ),
+       assert(
+         textInputAction != TextInputAction.newline,
+         'AppTextField is a single-line field.',
+       );
 
   final String hintText;
   final String? label;
@@ -132,6 +140,7 @@ class AppTextField extends StatelessWidget {
         textInputAction: textInputAction,
         textCapitalization: textCapitalization,
         autofillHints: autofillHints,
+        maxLines: 1,
         style: Theme.of(context).textTheme.bodyLarge,
         textAlignVertical: TextAlignVertical.center,
         decoration: decoration,

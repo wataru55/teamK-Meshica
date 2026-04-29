@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
 import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_participant_strip.dart';
 
@@ -18,14 +19,15 @@ void main() {
     testWidgets('渡された参加者IDの件数ぶんプロフィール画像を表示する', (
       WidgetTester tester,
     ) async {
-      const participantUserIds = ['user-1', 'user-2', 'user-3'];
+      const participants = [
+        ChatParticipant(userId: 'user-1', name: 'Taro'),
+        ChatParticipant(userId: 'user-2', name: 'Hanako'),
+        ChatParticipant(userId: 'user-3', name: 'Jiro'),
+      ];
 
       await tester.pumpWidget(
         buildTestApp(
-          const ChatParticipantStrip(
-            imageUrl: 'https://example.com/avatar.png',
-            participantUserIds: participantUserIds,
-          ),
+          const ChatParticipantStrip(participants: participants),
         ),
       );
 
@@ -38,12 +40,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        buildTestApp(
-          const ChatParticipantStrip(
-            imageUrl: 'https://example.com/avatar.png',
-            participantUserIds: [],
-          ),
-        ),
+        buildTestApp(const ChatParticipantStrip(participants: [])),
       );
 
       expect(find.byType(ProfileImageIcon), findsNothing);

@@ -16,6 +16,7 @@ class CircularIconButton extends StatelessWidget {
     this.color,
     this.iconColor,
     this.size = kCircularIconReferenceSize,
+    this.keepEnabledStyle = false,
     super.key,
   }) : assert(size > 0, 'size must be greater than 0');
 
@@ -25,15 +26,23 @@ class CircularIconButton extends StatelessWidget {
   final Color? color;
   final Color? iconColor;
   final double size;
+  final bool keepEnabledStyle;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isInteractive = enabled && onPressed != null;
-    final resolvedColor = _resolveBackgroundColor(colors);
-    final resolvedIconColor = _resolveIconColor(colors);
+    final usesEnabledVisualStyle = isInteractive || keepEnabledStyle;
+    final resolvedColor = _resolveBackgroundColor(
+      colors,
+      usesEnabledVisualStyle,
+    );
+    final resolvedIconColor = _resolveIconColor(
+      colors,
+      usesEnabledVisualStyle,
+    );
     final shadowColor = colors.heading.withValues(
-      alpha: isInteractive ? 0.10 : 0.04,
+      alpha: usesEnabledVisualStyle ? 0.10 : 0.04,
     );
 
     return Semantics(
@@ -62,9 +71,12 @@ class CircularIconButton extends StatelessWidget {
     );
   }
 
-  Color _resolveBackgroundColor(AppColorTokens colors) {
+  Color _resolveBackgroundColor(
+    AppColorTokens colors,
+    bool usesEnabledVisualStyle,
+  ) {
     final baseColor = color ?? colors.brandPrimary;
-    if (enabled && onPressed != null) {
+    if (usesEnabledVisualStyle) {
       return baseColor;
     }
 
@@ -72,9 +84,12 @@ class CircularIconButton extends StatelessWidget {
         colors.surfaceMuted;
   }
 
-  Color _resolveIconColor(AppColorTokens colors) {
+  Color _resolveIconColor(
+    AppColorTokens colors,
+    bool usesEnabledVisualStyle,
+  ) {
     final baseColor = iconColor ?? colors.onBrandPrimary;
-    if (enabled && onPressed != null) {
+    if (usesEnabledVisualStyle) {
       return baseColor;
     }
 

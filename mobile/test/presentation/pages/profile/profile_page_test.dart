@@ -20,7 +20,10 @@ void main() {
   group('ProfilePage', () {
     testWidgets('userId未指定かつログイン情報未解決時は案内表示する', (tester) async {
       await tester.pumpWidget(
-        const _TestApp(overrides: [], child: ProfilePage()),
+        _TestApp(
+          overrides: [currentUserIdProvider.overrideWithValue(null)],
+          child: const ProfilePage(),
+        ),
       );
       await tester.pumpAndSettle();
 

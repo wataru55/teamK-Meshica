@@ -83,6 +83,23 @@
       "message": "素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！"
     }
   },
+  "chat": {
+    "messageHint": "メッセージを入力",
+    "reconnecting": "チャットを再接続中",
+    "loadMoreFailed": "過去のメッセージを読み込めませんでした",
+    "missingParty": {
+      "title": "チャットを表示できません",
+      "description": "チャットルームの情報を確認できません。履歴やマッチ結果から再度開いてください。"
+    },
+    "missingCurrentUser": {
+      "title": "チャットを表示できません",
+      "description": "ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。"
+    },
+    "recommendations": {
+      "restaurant": "お店の再レコメンド",
+      "topic": "話題のレコメンド"
+    }
+  },
   "profile": {
     "missingCurrentUser": {
       "title": "プロフィールを表示できません",

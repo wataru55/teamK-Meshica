@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
+
+/// 左側に表示する受信メッセージの吹き出しです。
+class ChatIncomingMessage extends StatelessWidget {
+  const ChatIncomingMessage({
+    super.key,
+    required this.message,
+    required this.sentTimeLabel,
+    this.senderImageUrl,
+    this.onSenderPressed,
+  });
+
+  final String message;
+  final String sentTimeLabel;
+  final String? senderImageUrl;
+  final VoidCallback? onSenderPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textStyle = _chatMessageTextStyle(context, color: colors.heading);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _IncomingSenderAvatar(
+          imageUrl: senderImageUrl,
+          onPressed: onSenderPressed,
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Flexible(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.surfaceMuted.withValues(alpha: 0.72),
+                    borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(16),
+                      bottomLeft: Radius.circular(16),
+                      bottomRight: Radius.circular(16),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Text(message, style: textStyle),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              _MessageSentTime(label: sentTimeLabel),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _IncomingSenderAvatar extends StatelessWidget {
+  const _IncomingSenderAvatar({this.imageUrl, this.onPressed});
+
+  static const _avatarSize = 36.0;
+
+  final String? imageUrl;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final avatar = ProfileImageIcon(size: _avatarSize, imageUrl: imageUrl);
+
+    if (onPressed == null) {
+      return avatar;
+    }
+
+    return Semantics(
+      button: true,
+      enabled: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: avatar,
+      ),
+    );
+  }
+}
+
+/// 右側に表示する自分の送信メッセージ吹き出しです。
+class ChatOutgoingMessage extends StatelessWidget {
+  const ChatOutgoingMessage({
+    super.key,
+    required this.message,
+    required this.sentTimeLabel,
+  });
+
+  final String message;
+  final String sentTimeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textStyle = _chatMessageTextStyle(
+      context,
+      color: colors.onBrandPrimary,
+    );
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _MessageSentTime(label: sentTimeLabel),
+        const SizedBox(width: 4),
+        Flexible(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.brandPrimary,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                bottomLeft: Radius.circular(16),
+                bottomRight: Radius.circular(16),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text(message, style: textStyle),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MessageSentTime extends StatelessWidget {
+  const _MessageSentTime({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      height: 1,
+      color: colors.fieldHint,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Text(label, style: textStyle),
+    );
+  }
+}
+
+TextStyle? _chatMessageTextStyle(BuildContext context, {required Color color}) {
+  return Theme.of(context).textTheme.bodyLarge?.copyWith(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.6,
+    color: color,
+  );
+}

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:connectrpc/connect.dart' as connect;
 import 'package:meshica_mobile_app/data/repository_impl/chat_repository_mapper.dart';
 import 'package:meshica_mobile_app/data/repository_impl/repository_exception_mapper.dart';
 import 'package:meshica_mobile_app/data/service/chat_api_service.dart';
@@ -71,23 +74,58 @@ final class ChatRepositoryImpl implements ChatRepository {
   @override
   Stream<ChatMessage> watchMyMessageEvents({
     required String currentUserId,
-  }) async* {
-    late final Stream<PartyMessageEvent> responseStream;
+  }) {
+    connect.CancelableSignal? cancelSignal;
+    StreamSubscription<PartyMessageEvent>? responseSubscription;
+    late final StreamController<ChatMessage> controller;
 
-    try {
-      responseStream = _apiService.subscribeMyMessageEvents(
-        SubscribeMyMessageEventsRequest(),
-      );
-    } on Exception catch (e, st) {
-      Error.throwWithStackTrace(mapRepositoryException(e, st), st);
-    }
+    controller = StreamController<ChatMessage>(
+      onListen: () {
+        cancelSignal = connect.CancelableSignal();
 
-    try {
-      await for (final event in responseStream) {
-        yield event.toChatMessage(currentUserId: currentUserId);
-      }
-    } on Exception catch (e, st) {
-      Error.throwWithStackTrace(mapRepositoryException(e, st), st);
-    }
+        try {
+          final responseStream = _apiService.subscribeMyMessageEvents(
+            SubscribeMyMessageEventsRequest(),
+            signal: cancelSignal,
+          );
+
+          responseSubscription = responseStream.listen(
+            (event) {
+              try {
+                controller.add(
+                  event.toChatMessage(currentUserId: currentUserId),
+                );
+              } on Exception catch (e, st) {
+                controller.addError(mapRepositoryException(e, st), st);
+              }
+            },
+            onError: (Object error, StackTrace stackTrace) {
+              if (error is Exception) {
+                controller.addError(
+                  mapRepositoryException(error, stackTrace),
+                  stackTrace,
+                );
+              } else {
+                controller.addError(error, stackTrace);
+              }
+              unawaited(controller.close());
+            },
+            onDone: controller.close,
+          );
+        } on Exception catch (e, st) {
+          cancelSignal?.cancel(e);
+          controller.addError(mapRepositoryException(e, st), st);
+          unawaited(controller.close());
+        }
+      },
+      onPause: () => responseSubscription?.pause(),
+      onResume: () => responseSubscription?.resume(),
+      onCancel: () async {
+        cancelSignal?.cancel();
+        await responseSubscription?.cancel();
+      },
+    );
+
+    return controller.stream;
   }
 }

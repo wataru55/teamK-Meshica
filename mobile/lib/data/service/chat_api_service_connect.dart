@@ -1,3 +1,4 @@
+import 'package:connectrpc/connect.dart' as connect;
 import 'package:meshica_mobile_app/data/service/chat_api_service.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.connect.client.dart'
     as interaction_connect;
@@ -37,8 +38,9 @@ class ConnectChatApiService implements ChatApiService {
 
   @override
   Stream<PartyMessageEvent> subscribeMyMessageEvents(
-    SubscribeMyMessageEventsRequest request,
-  ) {
-    return _streamingClient.subscribeMyMessageEvents(request);
+    SubscribeMyMessageEventsRequest request, {
+    connect.AbortSignal? signal,
+  }) {
+    return _streamingClient.subscribeMyMessageEvents(request, signal: signal);
   }
 }

@@ -94,6 +94,29 @@ void main() {
       );
       expect(joinedLogs, contains('error: [internal] HTTP 404'));
     });
+
+    test('stream request失敗時はStreamResponseのerrorとして返す', () async {
+      final interceptor = createConnectDebugLoggingInterceptor();
+      final request = _buildStreamRequest(
+        url:
+            'https://api.example.com/public.interaction.v1.InteractionService/SubscribeMyMessageEvents',
+      );
+
+      final handler = interceptor<Object, Object>((
+        connect.Request<Object, Object> request,
+      ) async {
+        throw connect.ConnectException(connect.Code.unavailable, 'HTTP 504');
+      });
+
+      final response = await handler(request);
+
+      expect(response, isA<connect.StreamResponse<Object, Object>>());
+      final streamResponse = response as connect.StreamResponse<Object, Object>;
+      await expectLater(
+        streamResponse.message,
+        emitsError(isA<connect.ConnectException>()),
+      );
+    });
   });
 }
 
@@ -113,9 +136,32 @@ connect.UnaryRequest<Object, Object> _buildRequest({
   );
 }
 
+connect.StreamRequest<Object, Object> _buildStreamRequest({
+  required String url,
+  void Function(connect.Headers headers)? headersBuilder,
+}) {
+  final headers = connect.Headers();
+  headersBuilder?.call(headers);
+
+  return connect.StreamRequest(
+    _streamSpec,
+    url,
+    headers,
+    Stream<Object>.value(Object()),
+    connect.CancelableSignal(),
+  );
+}
+
 const _spec = connect.Spec<Object, Object>(
   '/public.interaction.v1.InteractionService/ListParties',
   connect.StreamType.unary,
+  Object.new,
+  Object.new,
+);
+
+const _streamSpec = connect.Spec<Object, Object>(
+  '/public.interaction.v1.InteractionService/SubscribeMyMessageEvents',
+  connect.StreamType.server,
   Object.new,
   Object.new,
 );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
@@ -243,6 +245,37 @@ void main() {
         isA<SubscribeMyMessageEventsRequest>(),
       );
     });
+
+    test('watchMyMessageEventsの購読cancelでstreaming RPCをabortする', () async {
+      final messageEventsController = StreamController<PartyMessageEvent>();
+      addTearDown(messageEventsController.close);
+      final apiService = FakeChatApiService(
+        subscribeMyMessageEventsHandler: (_) {
+          return messageEventsController.stream;
+        },
+      );
+      final repository = ChatRepositoryImpl(apiService);
+
+      final subscription = repository
+          .watchMyMessageEvents(currentUserId: 'user-1')
+          .listen((_) {});
+      final signal = apiService.lastSubscribeMyMessageEventsSignal;
+
+      expect(signal, isNotNull);
+
+      await subscription.cancel();
+
+      await expectLater(
+        signal!.future,
+        completion(
+          isA<connect.ConnectException>().having(
+            (exception) => exception.code,
+            'code',
+            connect.Code.canceled,
+          ),
+        ),
+      );
+    });
   });
 
   group('異常系', () {
@@ -313,6 +346,32 @@ void main() {
               (exception) => exception.message,
               'message',
               'stream down',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'watchMyMessageEventsで購読開始時のConnectExceptionをAppExceptionへ変換する',
+      () async {
+        final apiService = FakeChatApiService(
+          subscribeMyMessageEventsHandler: (_) {
+            throw connect.ConnectException(
+              connect.Code.unavailable,
+              'subscribe failed',
+            );
+          },
+        );
+        final repository = ChatRepositoryImpl(apiService);
+
+        await expectLater(
+          repository.watchMyMessageEvents(currentUserId: 'user-1'),
+          emitsError(
+            isA<NetworkException>().having(
+              (exception) => exception.message,
+              'message',
+              'subscribe failed',
             ),
           ),
         );
@@ -402,6 +461,7 @@ final class FakeChatApiService implements ChatApiService {
   ListPartyMessagesRequest? lastListPartyMessagesRequest;
   ListPartyParticipantsRequest? lastListPartyParticipantsRequest;
   SubscribeMyMessageEventsRequest? lastSubscribeMyMessageEventsRequest;
+  connect.AbortSignal? lastSubscribeMyMessageEventsSignal;
 
   @override
   Future<SendPartyMessageResponse> sendPartyMessage(
@@ -447,9 +507,11 @@ final class FakeChatApiService implements ChatApiService {
 
   @override
   Stream<PartyMessageEvent> subscribeMyMessageEvents(
-    SubscribeMyMessageEventsRequest request,
-  ) {
+    SubscribeMyMessageEventsRequest request, {
+    connect.AbortSignal? signal,
+  }) {
     lastSubscribeMyMessageEventsRequest = request;
+    lastSubscribeMyMessageEventsSignal = signal;
 
     final handler = subscribeMyMessageEventsHandler;
     if (handler == null) {

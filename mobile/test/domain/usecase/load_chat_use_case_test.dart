@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:meshica_mobile_app/domain/model/chat_load_result.dart';
 import 'package:meshica_mobile_app/domain/model/chat_message.dart';
 import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.dart';
@@ -15,8 +14,8 @@ void main() {
             partyId: 'party-1',
             senderId: 'user-1',
             content: 'よろしくお願いします',
-            sentAt: DateTime.utc(2026, 4, 24, 3, 0),
-            lastUpdatedAt: DateTime.utc(2026, 4, 24, 3, 0),
+            sentAt: DateTime.utc(2026, 4, 24, 3),
+            lastUpdatedAt: DateTime.utc(2026, 4, 24, 3),
             isMine: true,
           ),
         ],
@@ -32,26 +31,21 @@ void main() {
         currentUserId: 'user-1',
       );
 
-      expect(
-        result,
-        ChatLoadResult(
-          messages: [
-            ChatMessage(
-              messageId: 'message-1',
-              partyId: 'party-1',
-              senderId: 'user-1',
-              content: 'よろしくお願いします',
-              sentAt: DateTime.utc(2026, 4, 24, 3, 0),
-              lastUpdatedAt: DateTime.utc(2026, 4, 24, 3, 0),
-              isMine: true,
-            ),
-          ],
-          participants: const [
-            ChatParticipant(userId: 'user-1', name: 'Taro'),
-            ChatParticipant(userId: 'user-2', name: 'Hanako'),
-          ],
+      expect(result.messages, [
+        ChatMessage(
+          messageId: 'message-1',
+          partyId: 'party-1',
+          senderId: 'user-1',
+          content: 'よろしくお願いします',
+          sentAt: DateTime.utc(2026, 4, 24, 3),
+          lastUpdatedAt: DateTime.utc(2026, 4, 24, 3),
+          isMine: true,
         ),
-      );
+      ]);
+      expect(result.participants, const [
+        ChatParticipant(userId: 'user-1', name: 'Taro'),
+        ChatParticipant(userId: 'user-2', name: 'Hanako'),
+      ]);
       expect(repository.listPartyMessagesCallCount, 1);
       expect(repository.listPartyParticipantsCallCount, 1);
       expect(repository.lastListPartyMessagesPartyId, 'party-1');
