@@ -541,7 +541,7 @@ module "frontdoor" {
   env                            = local.env
   route53_zone_name              = var.route53_zone_name
   record_name                    = var.frontdoor_record_name
-  api_origin_domain_name         = local.api_origin_domain_name
+  api_origin_domain_name         = var.alb_domain_name
   api_origin_protocol_policy     = var.api_origin_protocol_policy
   api_origin_custom_header_name  = local.api_origin_verify_header_name
   api_origin_custom_header_value = random_password.api_origin_verify_header_value.result
