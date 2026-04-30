@@ -76,14 +76,14 @@ void main() {
       expect(find.text(t.matchmaking.searching.semantics), findsOneWidget);
     });
 
-    testWidgets('マッチング済みからチャットへ遷移して戻るとホームを表示する', (
+    testWidgets('ホームからマッチング経由でチャットへ遷移して戻ると下タブ付きホームを表示する', (
       tester,
     ) async {
       _configureSurfaceSize(tester);
       final chatRepository = _InstantChatRepository();
       addTearDown(chatRepository.close);
       final router = GoRouter(
-        initialLocation: AppRoutePaths.matchmaking,
+        initialLocation: AppRoutePaths.home,
         routes: $appRoutes,
       );
       addTearDown(router.dispose);
@@ -109,6 +109,9 @@ void main() {
         ),
       );
       await _pumpRoute(tester);
+
+      unawaited(router.push<void>(AppRoutePaths.matchmaking));
+      await _pumpRouteTransition(tester);
       await tester.pump(const Duration(milliseconds: 2300));
 
       await tester.tap(find.widgetWithText(ElevatedButton, 'グループチャットへ'));
@@ -118,6 +121,13 @@ void main() {
       expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pump();
+
+      expect(
+        find.byType(BottomNavigationBar, skipOffstage: false),
+        findsOneWidget,
+      );
+
       await _pumpRouteTransition(tester);
 
       expect(
@@ -278,7 +288,9 @@ final class _DirectMatchmakingPageNavigator
 
   @override
   void openGroupChat({required String partyId}) {
-    router.go(HomeGroupChatRoute(groupId: partyId).location);
+    unawaited(
+      router.pushReplacement<void>(GroupChatRoute(groupId: partyId).location),
+    );
   }
 }
 

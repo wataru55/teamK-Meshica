@@ -10,6 +10,7 @@ List<RouteBase> get $appRoutes => [
   $mainShellRouteData,
   $authGateRoute,
   $loginRoute,
+  $matchmakingRoute,
   $groupChatRoute,
   $userProfileRoute,
 ];
@@ -27,20 +28,7 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
     ),
     StatefulShellBranchData.$branch(
       routes: [
-        GoRouteData.$route(
-          path: '/home',
-          factory: $HomeTabRoute._fromState,
-          routes: [
-            GoRouteData.$route(
-              path: 'matchmaking',
-              factory: $MatchmakingRoute._fromState,
-            ),
-            GoRouteData.$route(
-              path: 'chat/:groupId',
-              factory: $HomeGroupChatRoute._fromState,
-            ),
-          ],
-        ),
+        GoRouteData.$route(path: '/home', factory: $HomeTabRoute._fromState),
       ],
     ),
     StatefulShellBranchData.$branch(
@@ -104,56 +92,6 @@ mixin $HomeTabRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
-}
-
-mixin $MatchmakingRoute on GoRouteData {
-  static MatchmakingRoute _fromState(GoRouterState state) =>
-      const MatchmakingRoute();
-
-  @override
-  String get location => GoRouteData.$location('/home/matchmaking');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
-mixin $HomeGroupChatRoute on GoRouteData {
-  static HomeGroupChatRoute _fromState(GoRouterState state) =>
-      HomeGroupChatRoute(
-        groupId: state.pathParameters['groupId']!,
-        $extra: state.extra as List<String>?,
-      );
-
-  HomeGroupChatRoute get _self => this as HomeGroupChatRoute;
-
-  @override
-  String get location =>
-      GoRouteData.$location('/home/chat/${Uri.encodeComponent(_self.groupId)}');
-
-  @override
-  void go(BuildContext context) => context.go(location, extra: _self.$extra);
-
-  @override
-  Future<T?> push<T>(BuildContext context) =>
-      context.push<T>(location, extra: _self.$extra);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location, extra: _self.$extra);
-
-  @override
-  void replace(BuildContext context) =>
-      context.replace(location, extra: _self.$extra);
 }
 
 mixin $ProfileTabRoute on GoRouteData {
@@ -233,6 +171,32 @@ mixin $LoginRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/login');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $matchmakingRoute => GoRouteData.$route(
+  path: '/matchmaking',
+  factory: $MatchmakingRoute._fromState,
+);
+
+mixin $MatchmakingRoute on GoRouteData {
+  static MatchmakingRoute _fromState(GoRouterState state) =>
+      const MatchmakingRoute();
+
+  @override
+  String get location => GoRouteData.$location('/matchmaking');
 
   @override
   void go(BuildContext context) => context.go(location);

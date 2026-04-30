@@ -227,14 +227,12 @@ GoRouter _buildHomeRouter() {
       GoRoute(
         path: '/home',
         builder: (context, state) => const HomePage(),
-        routes: [
-          GoRoute(
-            path: 'matchmaking',
-            builder: (context, state) => const Scaffold(
-              body: Center(child: Text(_matchmakingPlaceholderText)),
-            ),
-          ),
-        ],
+      ),
+      GoRoute(
+        path: '/matchmaking',
+        builder: (context, state) => const Scaffold(
+          body: Center(child: Text(_matchmakingPlaceholderText)),
+        ),
       ),
     ],
   );

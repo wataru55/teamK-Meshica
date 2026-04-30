@@ -39,28 +39,3 @@ class ProfileEditRoute extends GoRouteData with $ProfileEditRoute {
     return ProfileEditPage(initialProfile: $extra);
   }
 }
-
-// ホーム配下の詳細導線。
-class MatchmakingRoute extends GoRouteData with $MatchmakingRoute {
-  const MatchmakingRoute();
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const MatchmakingPage();
-  }
-}
-
-class HomeGroupChatRoute extends GoRouteData with $HomeGroupChatRoute {
-  const HomeGroupChatRoute({required this.groupId, this.$extra});
-
-  final String groupId;
-  final List<String>? $extra;
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return _buildGroupChatPage(
-      groupId: groupId,
-      participantUserIds: $extra,
-    );
-  }
-}

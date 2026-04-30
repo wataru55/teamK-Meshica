@@ -11,17 +11,7 @@ part of 'app_router.dart';
     ),
     TypedStatefulShellBranch<HomeTabBranchData>(
       routes: <TypedRoute<RouteData>>[
-        TypedGoRoute<HomeTabRoute>(
-          path: AppRoutePaths.home,
-          routes: <TypedRoute<RouteData>>[
-            TypedGoRoute<MatchmakingRoute>(
-              path: AppRoutePaths.matchmakingSegment,
-            ),
-            TypedGoRoute<HomeGroupChatRoute>(
-              path: '${AppRoutePaths.homeChatSegment}/:groupId',
-            ),
-          ],
-        ),
+        TypedGoRoute<HomeTabRoute>(path: AppRoutePaths.home),
       ],
     ),
     TypedStatefulShellBranch<ProfileTabBranchData>(
@@ -49,16 +39,10 @@ class MainShellRouteData extends StatefulShellRouteData {
   ) {
     return MainTabScaffold(
       navigationShell: navigationShell,
-      showBottomNavigationBar: !_hidesBottomNavigationBar(state.uri.path),
       onProfileTabLongPress: AppConfig.isProduction
           ? null
           : () => showDeveloperScreenModal(context),
     );
-  }
-
-  bool _hidesBottomNavigationBar(String path) {
-    return path == AppRoutePaths.matchmaking ||
-        path.startsWith('${AppRoutePaths.homeChat}/');
   }
 }
 

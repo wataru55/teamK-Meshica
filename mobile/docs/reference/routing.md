@@ -15,6 +15,7 @@
 - 型付きルートクラス経由で遷移する
 - ルート定義は `core/routing/` に集約し、各 `presentation/pages/<page>/` からは参照のみ行う
 - 新規画面を追加した際も `core/routing/` へルート定義を追加し、画面側は typed な遷移 API を呼ぶ
+- メインタブの下タブを前面に出さない全画面導線は、`StatefulShellRoute` 配下へ入れず top-level route として定義する
 
 ## 外部リンク / QR からの起動
 

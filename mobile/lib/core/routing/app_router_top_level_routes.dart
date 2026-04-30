@@ -22,6 +22,16 @@ class LoginRoute extends GoRouteData with $LoginRoute {
   }
 }
 
+@TypedGoRoute<MatchmakingRoute>(path: AppRoutePaths.matchmaking)
+class MatchmakingRoute extends GoRouteData with $MatchmakingRoute {
+  const MatchmakingRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const MatchmakingPage();
+  }
+}
+
 @TypedGoRoute<GroupChatRoute>(path: '${AppRoutePaths.chat}/:groupId')
 class GroupChatRoute extends GoRouteData with $GroupChatRoute {
   const GroupChatRoute({required this.groupId, this.$extra});

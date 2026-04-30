@@ -5,11 +5,7 @@ abstract final class AppRoutePaths {
   static const home = '/home';
   static const profile = '/profile';
 
-  static const matchmakingSegment = 'matchmaking';
-  static const matchmaking = '$home/$matchmakingSegment';
-
-  static const homeChatSegment = 'chat';
-  static const homeChat = '$home/$homeChatSegment';
+  static const matchmaking = '/matchmaking';
 
   static const chat = '/chat';
 
@@ -17,10 +13,6 @@ abstract final class AppRoutePaths {
 
   static String groupChat(String groupId) {
     return '$chat/${Uri.encodeComponent(groupId)}';
-  }
-
-  static String homeGroupChat(String groupId) {
-    return '$homeChat/${Uri.encodeComponent(groupId)}';
   }
 
   static String userProfile(String userId) {

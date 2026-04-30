@@ -32,6 +32,7 @@ mobile のホーム画面に重ねる page-level state、backend 結線、ドメ
 
 - 配置: `lib/presentation/pages/home/ui/home_page.dart`
 - Route: `StatefulShellRoute` の中央タブ配下（`/home`）
+- `MatchmakingRoute` は top-level の `/matchmaking` で、ホームの上に重ねて表示する
 - Appear 時に `subscribeMyMatchmakingStatus` と `subscribeWaitingUserCount` を購読する
 - マッチ開始 CTA は現行どおり `MatchmakingRoute().push` を呼ぶ
 - バディカードへは `HomePageState.activityStatus.myBuddy` を渡す
