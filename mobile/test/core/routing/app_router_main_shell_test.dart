@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,9 +8,12 @@ import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/routing/app_route_paths.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/domain/model/chat_message.dart';
+import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart';
@@ -16,6 +21,7 @@ import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_navigator.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_state.dart';
+import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_id_provider.dart';
 
 import '../../test_i18n.dart';
 
@@ -69,7 +75,124 @@ void main() {
       expect(find.text(t.tabs.home), findsNothing);
       expect(find.text(t.matchmaking.searching.semantics), findsOneWidget);
     });
+
+    testWidgets('マッチング済みからチャットへ遷移して戻るとホームを表示する', (
+      tester,
+    ) async {
+      _configureSurfaceSize(tester);
+      final chatRepository = _InstantChatRepository();
+      addTearDown(chatRepository.close);
+      final router = GoRouter(
+        initialLocation: AppRoutePaths.matchmaking,
+        routes: $appRoutes,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _RouterTestApp(
+          router: router,
+          overrides: [
+            ..._homeOverrides,
+            chatRepositoryProvider.overrideWithValue(chatRepository),
+            currentUserIdProvider.overrideWithValue('user-1'),
+            matchmakingPageControllerProvider.overrideWithValue(
+              const MatchmakingPageState(
+                phase: MatchmakingPhase.matched,
+                partyId: 'party-1',
+                currentUserId: 'user-1',
+              ),
+            ),
+            matchmakingPageNavigatorProvider.overrideWithValue(
+              _DirectMatchmakingPageNavigator(router),
+            ),
+          ],
+        ),
+      );
+      await _pumpRoute(tester);
+      await tester.pump(const Duration(milliseconds: 2300));
+
+      await tester.tap(find.widgetWithText(ElevatedButton, 'グループチャットへ'));
+      await _pumpRouteTransition(tester);
+
+      expect(find.text('party-1'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await _pumpRouteTransition(tester);
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutePaths.home,
+      );
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.text(t.tabs.home), findsOneWidget);
+
+      router.go(AppRoutePaths.matchmaking);
+      await _pumpRouteTransition(tester);
+
+      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.text(t.matchmaking.matched.headline), findsOneWidget);
+    });
   });
+}
+
+void _configureSurfaceSize(WidgetTester tester) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(390, 844);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
+}
+
+final class _InstantChatRepository implements ChatRepository {
+  final StreamController<ChatMessage> _messageEventsController =
+      StreamController<ChatMessage>.broadcast();
+
+  Future<void> close() {
+    return _messageEventsController.close();
+  }
+
+  @override
+  Future<List<ChatMessage>> listPartyMessages({
+    required String partyId,
+    required String currentUserId,
+    int limit = 50,
+    String? beforeMessageId,
+  }) async {
+    return const <ChatMessage>[];
+  }
+
+  @override
+  Future<List<ChatParticipant>> listPartyParticipants({
+    required String partyId,
+  }) async {
+    return const <ChatParticipant>[
+      ChatParticipant(userId: 'user-1', name: 'Taro'),
+      ChatParticipant(userId: 'user-2', name: 'Hanako'),
+    ];
+  }
+
+  @override
+  Future<ChatMessage> sendPartyMessage({
+    required String partyId,
+    required String content,
+    required String currentUserId,
+  }) async {
+    final now = DateTime.utc(2026, 4, 30, 12);
+    return ChatMessage(
+      messageId: 'sent-message',
+      partyId: partyId,
+      senderId: currentUserId,
+      content: content,
+      sentAt: now,
+      lastUpdatedAt: now,
+      isMine: true,
+    );
+  }
+
+  @override
+  Stream<ChatMessage> watchMyMessageEvents({required String currentUserId}) {
+    return _messageEventsController.stream;
+  }
 }
 
 class _RouterTestApp extends StatelessWidget {
@@ -142,8 +265,31 @@ final class _NoopMatchmakingPageNavigator implements MatchmakingPageNavigator {
   void openGroupChat({required String partyId}) {}
 }
 
+final class _DirectMatchmakingPageNavigator
+    implements MatchmakingPageNavigator {
+  const _DirectMatchmakingPageNavigator(this.router);
+
+  final GoRouter router;
+
+  @override
+  void goHome() {
+    router.go(const HomeTabRoute().location);
+  }
+
+  @override
+  void openGroupChat({required String partyId}) {
+    router.go(HomeGroupChatRoute(groupId: partyId).location);
+  }
+}
+
 Future<void> _pumpRoute(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
+  await tester.pump();
+}
+
+Future<void> _pumpRouteTransition(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
   await tester.pump();
 }

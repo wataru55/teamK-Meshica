@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 
@@ -29,6 +27,6 @@ final class GoRouterMatchmakingPageNavigator
 
   @override
   void openGroupChat({required String partyId}) {
-    unawaited(appRouter.push<void>(GroupChatRoute(groupId: partyId).location));
+    appRouter.go(HomeGroupChatRoute(groupId: partyId).location);
   }
 }

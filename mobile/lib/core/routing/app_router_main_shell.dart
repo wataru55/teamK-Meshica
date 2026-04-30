@@ -17,6 +17,9 @@ part of 'app_router.dart';
             TypedGoRoute<MatchmakingRoute>(
               path: AppRoutePaths.matchmakingSegment,
             ),
+            TypedGoRoute<HomeGroupChatRoute>(
+              path: '${AppRoutePaths.homeChatSegment}/:groupId',
+            ),
           ],
         ),
       ],
@@ -46,11 +49,16 @@ class MainShellRouteData extends StatefulShellRouteData {
   ) {
     return MainTabScaffold(
       navigationShell: navigationShell,
-      showBottomNavigationBar: state.uri.path != AppRoutePaths.matchmaking,
+      showBottomNavigationBar: !_hidesBottomNavigationBar(state.uri.path),
       onProfileTabLongPress: AppConfig.isProduction
           ? null
           : () => showDeveloperScreenModal(context),
     );
+  }
+
+  bool _hidesBottomNavigationBar(String path) {
+    return path == AppRoutePaths.matchmaking ||
+        path.startsWith('${AppRoutePaths.homeChat}/');
   }
 }
 

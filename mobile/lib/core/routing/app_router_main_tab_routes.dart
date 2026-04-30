@@ -49,3 +49,18 @@ class MatchmakingRoute extends GoRouteData with $MatchmakingRoute {
     return const MatchmakingPage();
   }
 }
+
+class HomeGroupChatRoute extends GoRouteData with $HomeGroupChatRoute {
+  const HomeGroupChatRoute({required this.groupId, this.$extra});
+
+  final String groupId;
+  final List<String>? $extra;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return _buildGroupChatPage(
+      groupId: groupId,
+      participantUserIds: $extra,
+    );
+  }
+}

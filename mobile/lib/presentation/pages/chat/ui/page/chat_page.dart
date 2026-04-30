@@ -80,8 +80,13 @@ class ChatPage extends HookConsumerWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          onPressed: () {
-            unawaited(Navigator.maybePop(context));
+          onPressed: () async {
+            final didPop = await Navigator.maybePop(context);
+            if (!context.mounted || didPop) {
+              return;
+            }
+
+            const HomeTabRoute().go(context);
           },
           icon: Icon(Icons.arrow_back_rounded, color: colors.brandPrimary),
         ),

@@ -35,6 +35,10 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
               path: 'matchmaking',
               factory: $MatchmakingRoute._fromState,
             ),
+            GoRouteData.$route(
+              path: 'chat/:groupId',
+              factory: $HomeGroupChatRoute._fromState,
+            ),
           ],
         ),
       ],
@@ -121,6 +125,35 @@ mixin $MatchmakingRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $HomeGroupChatRoute on GoRouteData {
+  static HomeGroupChatRoute _fromState(GoRouterState state) =>
+      HomeGroupChatRoute(
+        groupId: state.pathParameters['groupId']!,
+        $extra: state.extra as List<String>?,
+      );
+
+  HomeGroupChatRoute get _self => this as HomeGroupChatRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/home/chat/${Uri.encodeComponent(_self.groupId)}');
+
+  @override
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+
+  @override
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location, extra: _self.$extra);
+
+  @override
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
 }
 
 mixin $ProfileTabRoute on GoRouteData {

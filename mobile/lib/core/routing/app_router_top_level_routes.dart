@@ -31,8 +31,18 @@ class GroupChatRoute extends GoRouteData with $GroupChatRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return ChatPage(groupId: groupId, participantUserIds: $extra);
+    return _buildGroupChatPage(
+      groupId: groupId,
+      participantUserIds: $extra,
+    );
   }
+}
+
+Widget _buildGroupChatPage({
+  required String groupId,
+  required List<String>? participantUserIds,
+}) {
+  return ChatPage(groupId: groupId, participantUserIds: participantUserIds);
 }
 
 @TypedGoRoute<UserProfileRoute>(path: '${AppRoutePaths.profile}/:userId')
