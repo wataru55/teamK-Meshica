@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
+import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/usecase/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -67,6 +68,22 @@ class HomePageController extends _$HomePageController {
   /// 画面の情報を再取得し、待機人数購読を張り直します。
   Future<void> retry() async {
     await load();
+  }
+
+  /// マッチメイキングキャンセル成功後、保持中の本人状態を待機なしへ同期します。
+  void markMatchmakingCancelled() {
+    final currentState = state.asData?.value ?? _latestLoadedState;
+    if (currentState == null) {
+      return;
+    }
+
+    final nextState = currentState.copyWith(
+      activityStatus: currentState.activityStatus.copyWith(
+        matchmakingStatus: MatchmakingStatus.none,
+      ),
+    );
+    _latestLoadedState = nextState;
+    state = AsyncValue.data(nextState);
   }
 
   /// 初回表示に必要な activity 状態と待機人数の初回値をまとめて取得します。

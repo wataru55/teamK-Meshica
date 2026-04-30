@@ -56,6 +56,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 - `MatchmakingPage`（`lib/presentation/pages/matchmaking/ui/matchmaking_page.dart`）
   - 画面 Appear を契機に `MatchmakingServiceClient.startMatchmaking(StartMatchmakingRequest())` を開始する
   - responseでは`party_id`が返る
+  - 表示中はメインタブの下タブを非表示にし、ホームへ戻る導線が `CancelMatchmaking` を迂回しないようにする
   - Searching 状態ではキャンセルボタンを表示し、押下時に `cancelMatchmaking` を実行してホームへ戻る
   - `party_id` 受信後は `InteractionServiceClient.listPartyParticipants(ListPartyParticipantsRequest` を 1 回実行する
   - 参加者情報と `avatar_url` の読み込み完了後に Matched 状態へ切り替える
@@ -131,6 +132,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 - 周囲スロットの並び順は `ListPartyParticipantsResponse.users` の返却順をそのまま採用してよい
 - `avatar_url` は画像 URL として扱い、描画には `ProfileImageIcon` を使う想定とする
 - `ProfileImageIcon` の画像読み込み失敗時はコンポーネント標準の fallback 表示に委ね、画面全体は Matched 状態のまま維持する
+- `MatchmakingPage` 表示中は下タブを非表示にする
 - Searching 状態でのみキャンセルボタンを表示する
 - Matched 状態でのみ `グループチャットへ` ボタンを表示する
 - チャット遷移用 ID は UI で再生成せず、`StartMatchmakingResponse.party_id` をそのまま route 引数に渡す
@@ -192,6 +194,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 - `HomePage` のマッチ開始 CTA 押下で `MatchmakingRoute` への遷移が発火する
 - `MatchmakingPage` 表示時に `startMatchmaking` が 1 回だけ呼ばれる
 - Searching 状態では `Searching...` とキャンセルボタンが表示される
+- `MatchmakingPage` 表示中は下タブが表示されない
 - Searching 状態では `グループチャットへ` ボタンが表示されない
 - キャンセルボタン押下で `cancelMatchmaking` が発火し、`startMatchmaking` の購読が終了し、ホームへ戻る
 - `StartMatchmaking` の subscribe が切断されても `cancelMatchmaking` は自動発火しない

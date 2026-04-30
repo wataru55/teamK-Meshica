@@ -23,11 +23,15 @@ void main() {
   Future<void> pumpErrorStateView(
     WidgetTester tester, {
     required Object error,
+    String? primaryLabel,
+    IconData? primaryIcon,
   }) async {
     await tester.pumpWidget(
       buildTestApp(
         ErrorStateView(
           error: error,
+          primaryLabel: primaryLabel,
+          primaryIcon: primaryIcon,
           onPressed: () async {},
         ),
       ),
@@ -109,6 +113,23 @@ void main() {
     expect(find.text('予期しないエラーが発生しました'), findsOneWidget);
     expect(find.text('しばらくしてから、もう一度お試しください。'), findsOneWidget);
     expect(find.widgetWithText(PrimaryButton, '再試行'), findsOneWidget);
+  });
+
+  testWidgets('primary button label and icon can be overridden', (
+    WidgetTester tester,
+  ) async {
+    configureSurfaceSize(tester, size: const Size(375, 667));
+
+    await pumpErrorStateView(
+      tester,
+      error: const NetworkException(message: 'network'),
+      primaryLabel: 'ホームへ戻る',
+      primaryIcon: Icons.home_rounded,
+    );
+
+    expect(find.widgetWithText(PrimaryButton, 'ホームへ戻る'), findsOneWidget);
+    expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+    expect(find.widgetWithText(PrimaryButton, '再試行'), findsNothing);
   });
 
   testWidgets('does not overflow or introduce scrolling on iPhone 8', (

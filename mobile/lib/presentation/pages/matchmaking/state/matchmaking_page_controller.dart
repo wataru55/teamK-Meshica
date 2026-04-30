@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
+import 'package:meshica_mobile_app/core/exception/network_exception_ex.dart';
 import 'package:meshica_mobile_app/core/normalization/string_ex.dart';
 import 'package:meshica_mobile_app/domain/model/matched_party.dart';
 import 'package:meshica_mobile_app/domain/usecase/providers.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_navigator.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_state.dart';
 import 'package:meshica_mobile_app/presentation/shared/image_preload/avatar_image_preloader.dart';
@@ -69,6 +71,7 @@ class MatchmakingPageController extends _$MatchmakingPageController {
     }
 
     _setState(state.copyWith(isCancelling: false, error: null));
+    _markHomeMatchmakingCancelled();
     ref.read(matchmakingPageNavigatorProvider).goHome();
   }
 
@@ -82,9 +85,40 @@ class MatchmakingPageController extends _$MatchmakingPageController {
     ref.read(matchmakingPageNavigatorProvider).openGroupChat(partyId: partyId);
   }
 
-  /// Error 状態からホームへ戻ります。
-  void goHome() {
+  /// Error 状態から必要なら待機をキャンセルし、ホームへ戻ります。
+  Future<void> goHome() async {
+    final currentState = state;
+    if (currentState.isCancelling) {
+      return;
+    }
+
+    if (currentState.phase == MatchmakingPhase.error &&
+        currentState.partyId == null) {
+      _setState(currentState.copyWith(isCancelling: true));
+      await _cancelStartMatchmakingSubscription();
+
+      try {
+        await Future<void>.sync(
+          () => ref.read(cancelMatchmakingUseCaseProvider).execute(),
+        );
+      } on Exception catch (error) {
+        _setError(error);
+        return;
+      }
+
+      _setState(state.copyWith(isCancelling: false, error: null));
+      _markHomeMatchmakingCancelled();
+    }
+
     ref.read(matchmakingPageNavigatorProvider).goHome();
+  }
+
+  void _markHomeMatchmakingCancelled() {
+    if (!ref.exists(homePageControllerProvider)) {
+      return;
+    }
+
+    ref.read(homePageControllerProvider.notifier).markMatchmakingCancelled();
   }
 
   Future<void> _startMatchmaking() async {
@@ -210,7 +244,12 @@ class MatchmakingPageController extends _$MatchmakingPageController {
       return false;
     }
 
-    return error == null || error is NetworkException;
+    return switch (error) {
+      null => true,
+      final NetworkException networkException =>
+        !networkException.isTimeoutNetworkError,
+      _ => false,
+    };
   }
 
   void _scheduleStartMatchmakingReconnect() {

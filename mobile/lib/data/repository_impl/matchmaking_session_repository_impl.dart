@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:connectrpc/connect.dart' as connect;
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_session_repository_mapper.dart';
+import 'package:meshica_mobile_app/data/repository_impl/repository_exception_mapper.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.pb.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart';
 import 'package:meshica_mobile_app/data/service/matchmaking_session_api_service.dart';
@@ -19,36 +23,90 @@ final class MatchmakingSessionRepositoryImpl
 
   /// マッチメイキング開始ストリームから、成立済みの `partyId` のみを流します。
   @override
-  Stream<String> startMatchmaking() async* {
-    final responses = _matchmakingSessionApiService.startMatchmaking(
-      StartMatchmakingRequest(),
+  Stream<String> startMatchmaking() {
+    connect.CancelableSignal? cancelSignal;
+    StreamSubscription<StartMatchmakingResponse>? responseSubscription;
+    late final StreamController<String> controller;
+
+    controller = StreamController<String>(
+      onListen: () {
+        cancelSignal = connect.CancelableSignal();
+
+        try {
+          final responses = _matchmakingSessionApiService.startMatchmaking(
+            StartMatchmakingRequest(),
+            signal: cancelSignal,
+          );
+
+          responseSubscription = responses.listen(
+            (response) {
+              final partyId = response.toMatchedPartyIdOrNull();
+              if (partyId == null) {
+                return;
+              }
+
+              controller.add(partyId);
+            },
+            onError: (Object error, StackTrace stackTrace) {
+              controller.addError(
+                _mapRepositoryStreamError(error, stackTrace),
+                stackTrace,
+              );
+              unawaited(controller.close());
+            },
+            onDone: controller.close,
+            cancelOnError: true,
+          );
+        } on Exception catch (error, stackTrace) {
+          cancelSignal?.cancel(error);
+          controller.addError(
+            mapRepositoryException(error, stackTrace),
+            stackTrace,
+          );
+          unawaited(controller.close());
+        }
+      },
+      onPause: () => responseSubscription?.pause(),
+      onResume: () => responseSubscription?.resume(),
+      onCancel: () async {
+        cancelSignal?.cancel();
+        await responseSubscription?.cancel();
+      },
     );
 
-    await for (final response in responses) {
-      final partyId = response.toMatchedPartyIdOrNull();
-      if (partyId == null) {
-        continue;
-      }
-
-      yield partyId;
-    }
+    return controller.stream;
   }
 
   /// 現在進行中のマッチメイキング待機をキャンセルします。
   @override
   Future<void> cancelMatchmaking() async {
-    await _matchmakingSessionApiService.cancelMatchmaking(
-      CancelMatchmakingRequest(),
-    );
+    try {
+      await _matchmakingSessionApiService.cancelMatchmaking(
+        CancelMatchmakingRequest(),
+      );
+    } on Exception catch (e, st) {
+      Error.throwWithStackTrace(mapRepositoryException(e, st), st);
+    }
   }
 
   /// 指定した [partyId] の参加者一覧を取得し、`MatchedParty` へ変換します。
   @override
   Future<MatchedParty> getMatchedParty({required String partyId}) async {
-    final response = await _partyParticipantsApiService.listPartyParticipants(
-      ListPartyParticipantsRequest(partyId: partyId),
-    );
+    try {
+      final response = await _partyParticipantsApiService.listPartyParticipants(
+        ListPartyParticipantsRequest(partyId: partyId),
+      );
 
-    return response.toMatchedParty(partyId: partyId);
+      return response.toMatchedParty(partyId: partyId);
+    } on Exception catch (e, st) {
+      Error.throwWithStackTrace(mapRepositoryException(e, st), st);
+    }
   }
+}
+
+Object _mapRepositoryStreamError(Object error, StackTrace stackTrace) {
+  return switch (error) {
+    final Exception exception => mapRepositoryException(exception, stackTrace),
+    _ => error,
+  };
 }

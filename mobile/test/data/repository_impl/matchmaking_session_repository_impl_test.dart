@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_session_repository_impl.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.pb.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart';
@@ -10,7 +14,7 @@ void main() {
   group('正常系', () {
     test('startMatchmakingでpartyId未設定イベントを無視して成立イベントだけ返す', () async {
       final matchmakingSessionApiService = FakeMatchmakingSessionApiService(
-        startMatchmakingHandler: (request) {
+        startMatchmakingHandler: (request, {signal}) {
           expect(request, isA<StartMatchmakingRequest>());
 
           return Stream<StartMatchmakingResponse>.fromIterable([
@@ -27,6 +31,39 @@ void main() {
       await expectLater(
         repository.startMatchmaking(),
         emitsInOrder(<Object?>['party-1', emitsDone]),
+      );
+    });
+
+    test('startMatchmakingの購読cancelでstreaming RPCをabortする', () async {
+      final matchmakingController =
+          StreamController<StartMatchmakingResponse>();
+      addTearDown(matchmakingController.close);
+      final matchmakingSessionApiService = FakeMatchmakingSessionApiService(
+        startMatchmakingHandler: (_, {signal}) {
+          return matchmakingController.stream;
+        },
+      );
+      final repository = MatchmakingSessionRepositoryImpl(
+        matchmakingSessionApiService,
+        FakePartyParticipantsApiService(),
+      );
+
+      final subscription = repository.startMatchmaking().listen((_) {});
+      final signal = matchmakingSessionApiService.lastStartMatchmakingSignal;
+
+      expect(signal, isNotNull);
+
+      await subscription.cancel();
+
+      await expectLater(
+        signal!.future,
+        completion(
+          isA<connect.ConnectException>().having(
+            (exception) => exception.code,
+            'code',
+            connect.Code.canceled,
+          ),
+        ),
       );
     });
 
@@ -96,7 +133,7 @@ void main() {
       final response = StartMatchmakingResponse()..setField(1, '');
       final repository = MatchmakingSessionRepositoryImpl(
         FakeMatchmakingSessionApiService(
-          startMatchmakingHandler: (_) {
+          startMatchmakingHandler: (_, {signal}) {
             return Stream<StartMatchmakingResponse>.fromIterable([
               response,
               StartMatchmakingResponse(partyId: 'party-1'),
@@ -168,11 +205,115 @@ void main() {
       );
     });
 
+    test('startMatchmakingでConnectExceptionをAppExceptionへ変換する', () async {
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(
+          startMatchmakingHandler: (_, {signal}) {
+            return Stream<StartMatchmakingResponse>.error(
+              connect.ConnectException(connect.Code.unavailable, 'HTTP 504'),
+            );
+          },
+        ),
+        FakePartyParticipantsApiService(),
+      );
+
+      await expectLater(
+        repository.startMatchmaking().drain<void>(),
+        throwsA(
+          isA<NetworkException>()
+              .having((exception) => exception.message, 'message', 'HTTP 504')
+              .having(
+                (exception) => exception.cause,
+                'cause',
+                isA<connect.ConnectException>(),
+              ),
+        ),
+      );
+    });
+
+    test('startMatchmakingでstream error後に上流購読をcancelする', () async {
+      final upstreamCanceled = Completer<void>();
+      final matchmakingController = StreamController<StartMatchmakingResponse>(
+        onCancel: () {
+          if (!upstreamCanceled.isCompleted) {
+            upstreamCanceled.complete();
+          }
+        },
+      );
+      addTearDown(() async {
+        if (!matchmakingController.isClosed) {
+          await matchmakingController.close();
+        }
+      });
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(
+          startMatchmakingHandler: (_, {signal}) {
+            return matchmakingController.stream;
+          },
+        ),
+        FakePartyParticipantsApiService(),
+      );
+
+      final expectation = expectLater(
+        repository.startMatchmaking(),
+        emitsInOrder(<Object?>[
+          emitsError(isA<NetworkException>()),
+          emitsDone,
+        ]),
+      );
+
+      matchmakingController.addError(
+        connect.ConnectException(connect.Code.unavailable, 'HTTP 504'),
+        StackTrace.current,
+      );
+
+      await expectation;
+      await expectLater(upstreamCanceled.future, completes);
+    });
+
+    test('cancelMatchmakingでConnectExceptionをAppExceptionへ変換する', () async {
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(
+          cancelMatchmakingHandler: (_) async {
+            throw connect.ConnectException(
+              connect.Code.unavailable,
+              'HTTP 504',
+            );
+          },
+        ),
+        FakePartyParticipantsApiService(),
+      );
+
+      await expectLater(
+        repository.cancelMatchmaking(),
+        throwsA(isA<NetworkException>()),
+      );
+    });
+
+    test('getMatchedPartyでConnectExceptionをAppExceptionへ変換する', () async {
+      final repository = MatchmakingSessionRepositoryImpl(
+        FakeMatchmakingSessionApiService(),
+        FakePartyParticipantsApiService(
+          listPartyParticipantsHandler: (_) async {
+            throw connect.ConnectException(
+              connect.Code.unavailable,
+              'HTTP 504',
+            );
+          },
+        ),
+      );
+
+      await expectLater(
+        repository.getMatchedParty(partyId: 'party-1'),
+        throwsA(isA<NetworkException>()),
+      );
+    });
+
     test('startMatchmakingでApiServiceの例外をそのまま伝播する', () async {
       final exception = StateError('start failed');
       final repository = MatchmakingSessionRepositoryImpl(
         FakeMatchmakingSessionApiService(
-          startMatchmakingHandler: (_) {
+          startMatchmakingHandler: (_, {signal}) {
             return Stream<StartMatchmakingResponse>.error(exception);
           },
         ),
@@ -220,8 +361,9 @@ final class FakeMatchmakingSessionApiService
   });
 
   final Stream<StartMatchmakingResponse> Function(
-    StartMatchmakingRequest request,
-  )?
+    StartMatchmakingRequest request, {
+    connect.AbortSignal? signal,
+  })?
   startMatchmakingHandler;
   final Future<CancelMatchmakingResponse> Function(
     CancelMatchmakingRequest request,
@@ -229,20 +371,23 @@ final class FakeMatchmakingSessionApiService
   cancelMatchmakingHandler;
 
   StartMatchmakingRequest? lastStartMatchmakingRequest;
+  connect.AbortSignal? lastStartMatchmakingSignal;
   CancelMatchmakingRequest? lastCancelMatchmakingRequest;
 
   @override
   Stream<StartMatchmakingResponse> startMatchmaking(
-    StartMatchmakingRequest request,
-  ) {
+    StartMatchmakingRequest request, {
+    connect.AbortSignal? signal,
+  }) {
     lastStartMatchmakingRequest = request;
+    lastStartMatchmakingSignal = signal;
 
     final handler = startMatchmakingHandler;
     if (handler == null) {
       throw UnimplementedError('startMatchmakingHandler is not set');
     }
 
-    return handler(request);
+    return handler(request, signal: signal);
   }
 
   @override

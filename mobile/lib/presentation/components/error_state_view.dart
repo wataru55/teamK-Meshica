@@ -16,6 +16,9 @@ class ErrorStateView extends StatelessWidget {
     required this.onPressed,
     this.titleOverride,
     this.contentOverride,
+    this.primaryLabel,
+    this.primaryIcon,
+    this.primaryIsLoading = false,
     this.secondaryLabel,
     this.secondaryIcon,
     this.onSecondaryPressed,
@@ -26,6 +29,9 @@ class ErrorStateView extends StatelessWidget {
   final AsyncCallback onPressed;
   final String? titleOverride;
   final String? contentOverride;
+  final String? primaryLabel;
+  final IconData? primaryIcon;
+  final bool primaryIsLoading;
   final String? secondaryLabel;
   final IconData? secondaryIcon;
   final AsyncCallback? onSecondaryPressed;
@@ -94,9 +100,10 @@ class ErrorStateView extends StatelessWidget {
                           child: SizedBox(
                             width: buttonWidth,
                             child: PrimaryButton.icon(
-                              label: '再試行',
-                              icon: Icons.refresh_rounded,
+                              label: primaryLabel ?? '再試行',
+                              icon: primaryIcon ?? Icons.refresh_rounded,
                               onPressed: onPressed,
+                              isLoading: primaryIsLoading,
                               height: isCompactHeight ? 60 : 64,
                             ),
                           ),

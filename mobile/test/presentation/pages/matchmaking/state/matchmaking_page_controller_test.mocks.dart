@@ -3,13 +3,21 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i4;
+import 'dart:async' as _i5;
 
 import 'package:meshica_mobile_app/domain/model/matched_party.dart' as _i2;
-import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart'
+import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart'
+    as _i8;
+import 'package:meshica_mobile_app/domain/model/user_activity_status.dart'
     as _i3;
+import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart'
+    as _i4;
+import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart'
+    as _i7;
+import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart'
+    as _i6;
 import 'package:meshica_mobile_app/presentation/shared/image_preload/avatar_image_preloader.dart'
-    as _i5;
+    as _i9;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -32,60 +40,107 @@ class _FakeMatchedParty_0 extends _i1.SmartFake implements _i2.MatchedParty {
     : super(parent, parentInvocation);
 }
 
+class _FakeUserActivityStatus_1 extends _i1.SmartFake
+    implements _i3.UserActivityStatus {
+  _FakeUserActivityStatus_1(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
 /// A class which mocks [MatchmakingSessionRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockMatchmakingSessionRepository extends _i1.Mock
-    implements _i3.MatchmakingSessionRepository {
+    implements _i4.MatchmakingSessionRepository {
   @override
-  _i4.Stream<String> startMatchmaking() =>
+  _i5.Stream<String> startMatchmaking() =>
       (super.noSuchMethod(
             Invocation.method(#startMatchmaking, []),
-            returnValue: _i4.Stream<String>.empty(),
-            returnValueForMissingStub: _i4.Stream<String>.empty(),
+            returnValue: _i5.Stream<String>.empty(),
+            returnValueForMissingStub: _i5.Stream<String>.empty(),
           )
-          as _i4.Stream<String>);
+          as _i5.Stream<String>);
 
   @override
-  _i4.Future<void> cancelMatchmaking() =>
+  _i5.Future<void> cancelMatchmaking() =>
       (super.noSuchMethod(
             Invocation.method(#cancelMatchmaking, []),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 
   @override
-  _i4.Future<_i2.MatchedParty> getMatchedParty({required String? partyId}) =>
+  _i5.Future<_i2.MatchedParty> getMatchedParty({required String? partyId}) =>
       (super.noSuchMethod(
             Invocation.method(#getMatchedParty, [], {#partyId: partyId}),
-            returnValue: _i4.Future<_i2.MatchedParty>.value(
+            returnValue: _i5.Future<_i2.MatchedParty>.value(
               _FakeMatchedParty_0(
                 this,
                 Invocation.method(#getMatchedParty, [], {#partyId: partyId}),
               ),
             ),
-            returnValueForMissingStub: _i4.Future<_i2.MatchedParty>.value(
+            returnValueForMissingStub: _i5.Future<_i2.MatchedParty>.value(
               _FakeMatchedParty_0(
                 this,
                 Invocation.method(#getMatchedParty, [], {#partyId: partyId}),
               ),
             ),
           )
-          as _i4.Future<_i2.MatchedParty>);
+          as _i5.Future<_i2.MatchedParty>);
+}
+
+/// A class which mocks [UserActivityStatusRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockUserActivityStatusRepository extends _i1.Mock
+    implements _i6.UserActivityStatusRepository {
+  @override
+  _i5.Future<_i3.UserActivityStatus> getMyActivityStatus() =>
+      (super.noSuchMethod(
+            Invocation.method(#getMyActivityStatus, []),
+            returnValue: _i5.Future<_i3.UserActivityStatus>.value(
+              _FakeUserActivityStatus_1(
+                this,
+                Invocation.method(#getMyActivityStatus, []),
+              ),
+            ),
+            returnValueForMissingStub: _i5.Future<_i3.UserActivityStatus>.value(
+              _FakeUserActivityStatus_1(
+                this,
+                Invocation.method(#getMyActivityStatus, []),
+              ),
+            ),
+          )
+          as _i5.Future<_i3.UserActivityStatus>);
+}
+
+/// A class which mocks [OverallMatchingStatusRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockOverallMatchingStatusRepository extends _i1.Mock
+    implements _i7.OverallMatchingStatusRepository {
+  @override
+  _i5.Stream<_i8.OverallMatchingStatus> watchOverallMatchingStatus() =>
+      (super.noSuchMethod(
+            Invocation.method(#watchOverallMatchingStatus, []),
+            returnValue: _i5.Stream<_i8.OverallMatchingStatus>.empty(),
+            returnValueForMissingStub:
+                _i5.Stream<_i8.OverallMatchingStatus>.empty(),
+          )
+          as _i5.Stream<_i8.OverallMatchingStatus>);
 }
 
 /// A class which mocks [AvatarImagePreloader].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockAvatarImagePreloader extends _i1.Mock
-    implements _i5.AvatarImagePreloader {
+    implements _i9.AvatarImagePreloader {
   @override
-  _i4.Future<void> preloadNetworkImages(List<String>? urls) =>
+  _i5.Future<void> preloadNetworkImages(List<String>? urls) =>
       (super.noSuchMethod(
             Invocation.method(#preloadNetworkImages, [urls]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
 }

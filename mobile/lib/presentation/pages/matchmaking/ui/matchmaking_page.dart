@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
+import 'package:meshica_mobile_app/core/exception/network_exception_ex.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/circular_icon_badge.dart';
@@ -31,91 +32,109 @@ class MatchmakingPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
     final state = ref.watch(matchmakingPageControllerProvider);
+    final errorForDisplay =
+        state.error ?? const UnknownDomainException(message: '');
+    final isTimeoutNetworkError = switch (errorForDisplay) {
+      final NetworkException error => error.isTimeoutNetworkError,
+      _ => false,
+    };
 
-    return Scaffold(
-      backgroundColor: colors.backgroundBase,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: const Alignment(-0.9, -1),
-            end: const Alignment(0.85, 1),
-            colors: [
-              colors.backgroundTop,
-              colors.backgroundBase,
-              colors.backgroundBottom,
-            ],
-            stops: const [0, 0.48, 1],
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: colors.backgroundBase,
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: const Alignment(-0.9, -1),
+              end: const Alignment(0.85, 1),
+              colors: [
+                colors.backgroundTop,
+                colors.backgroundBase,
+                colors.backgroundBottom,
+              ],
+              stops: const [0, 0.48, 1],
+            ),
           ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: -88,
-              left: -40,
-              child: AmbientGlow(
-                size: 220,
-                color: colors.brandPrimary.withValues(alpha: 0.14),
-              ),
-            ),
-            Positioned(
-              right: -48,
-              bottom: -72,
-              child: AmbientGlow(
-                size: 236,
-                color: colors.heroGlow.withValues(alpha: 0.12),
-              ),
-            ),
-            if (state.phase == MatchmakingPhase.error)
-              Positioned.fill(
-                child: ErrorStateView(
-                  error: switch (state.error) {
-                    final Object error => error,
-                    _ => const UnknownDomainException(message: ''),
-                  },
-                  onPressed: () async {
-                    ref.read(matchmakingPageNavigatorProvider).goHome();
-                  },
+          child: Stack(
+            children: [
+              Positioned(
+                top: -88,
+                left: -40,
+                child: AmbientGlow(
+                  size: 220,
+                  color: colors.brandPrimary.withValues(alpha: 0.14),
                 ),
-              )
-            else
-              SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 32, 24, 40),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: _WaitingCanvas.referenceWidth,
-                            maxHeight: constraints.maxHeight - 72,
-                          ),
-                          child: _WaitingCanvas(
-                            state: state,
-                            onCancel: () {
-                              ref
-                                  .read(
-                                    matchmakingPageControllerProvider.notifier,
-                                  )
-                                  .cancelMatchmaking();
-                            },
-                            onOpenChat: () {
-                              final partyId = state.partyId;
-                              if (partyId == null) {
-                                return;
-                              }
+              ),
+              Positioned(
+                right: -48,
+                bottom: -72,
+                child: AmbientGlow(
+                  size: 236,
+                  color: colors.heroGlow.withValues(alpha: 0.12),
+                ),
+              ),
+              if (state.phase == MatchmakingPhase.error)
+                Positioned.fill(
+                  child: ErrorStateView(
+                    error: errorForDisplay,
+                    titleOverride: isTimeoutNetworkError
+                        ? context.t.matchmaking.error.timeoutTitle
+                        : null,
+                    contentOverride: isTimeoutNetworkError
+                        ? context.t.matchmaking.error.timeoutDescription
+                        : null,
+                    primaryLabel: context.t.matchmaking.error.goHome,
+                    primaryIcon: Icons.home_rounded,
+                    primaryIsLoading: state.isCancelling,
+                    onPressed: () async {
+                      await ref
+                          .read(matchmakingPageControllerProvider.notifier)
+                          .goHome();
+                    },
+                  ),
+                )
+              else
+                SafeArea(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 32, 24, 40),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: _WaitingCanvas.referenceWidth,
+                              maxHeight: constraints.maxHeight - 72,
+                            ),
+                            child: _WaitingCanvas(
+                              state: state,
+                              onCancel: () {
+                                ref
+                                    .read(
+                                      matchmakingPageControllerProvider
+                                          .notifier,
+                                    )
+                                    .cancelMatchmaking();
+                              },
+                              onOpenChat: () {
+                                final partyId = state.partyId;
+                                if (partyId == null) {
+                                  return;
+                                }
 
-                              ref
-                                  .read(matchmakingPageNavigatorProvider)
-                                  .openGroupChat(partyId: partyId);
-                            },
+                                ref
+                                    .read(matchmakingPageNavigatorProvider)
+                                    .openGroupChat(partyId: partyId);
+                              },
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

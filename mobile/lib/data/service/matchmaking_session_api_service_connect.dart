@@ -1,3 +1,4 @@
+import 'package:connectrpc/connect.dart' as connect;
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.connect.client.dart'
     as matchmaking_connect;
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart';
@@ -12,9 +13,10 @@ class ConnectMatchmakingSessionApiService
 
   @override
   Stream<StartMatchmakingResponse> startMatchmaking(
-    StartMatchmakingRequest request,
-  ) {
-    return _client.startMatchmaking(request);
+    StartMatchmakingRequest request, {
+    connect.AbortSignal? signal,
+  }) {
+    return _client.startMatchmaking(request, signal: signal);
   }
 
   @override

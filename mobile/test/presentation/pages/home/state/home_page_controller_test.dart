@@ -105,6 +105,43 @@ void main() {
         expect(currentState.asData?.value.overallStatus, _updatedOverallStatus);
       });
 
+      test('キャンセル同期で waiting 状態を none へ更新する', () async {
+        final overallStatusController =
+            StreamController<OverallMatchingStatus>();
+        when(userActivityStatusRepository.getMyActivityStatus()).thenAnswer(
+          (_) async => const UserActivityStatus(
+            matchmakingStatus: MatchmakingStatus.waiting,
+          ),
+        );
+        when(
+          overallMatchingStatusRepository.watchOverallMatchingStatus(),
+        ).thenAnswer((_) => overallStatusController.stream);
+        addTearDown(overallStatusController.close);
+        final subscription = _keepAliveController(container);
+        addTearDown(subscription.close);
+
+        unawaited(container.read(homePageControllerProvider.notifier).load());
+        overallStatusController.add(_initialOverallStatus);
+        await _waitForHomeState(container, (state) => state.hasValue);
+
+        expect(
+          container
+              .read(homePageControllerProvider)
+              .requireValue
+              .shouldRedirectToMatchmaking,
+          isTrue,
+        );
+
+        container
+            .read(homePageControllerProvider.notifier)
+            .markMatchmakingCancelled();
+
+        final state = container.read(homePageControllerProvider).requireValue;
+        expect(state.matchmakingStatus, MatchmakingStatus.none);
+        expect(state.shouldRedirectToMatchmaking, isFalse);
+        expect(state.overallStatus, _initialOverallStatus);
+      });
+
       test('待機人数 stream が途切れても自動再接続後に更新を再開する', () async {
         final firstController = StreamController<OverallMatchingStatus>();
         final secondController = StreamController<OverallMatchingStatus>();

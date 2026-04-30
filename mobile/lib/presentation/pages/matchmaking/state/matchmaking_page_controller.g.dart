@@ -45,7 +45,7 @@ final class MatchmakingPageControllerProvider
 }
 
 String _$matchmakingPageControllerHash() =>
-    r'ac5e56210a23c9a59c15bb78dccf62fa8c5da063';
+    r'ba6c04754ebff9e94cf1dd6292402ee04d99874c';
 
 /// `MatchmakingPage` の開始・成立解決・キャンセル導線を扱う controller です。
 

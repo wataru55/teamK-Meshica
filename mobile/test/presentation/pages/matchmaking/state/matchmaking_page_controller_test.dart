@@ -2,10 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/domain/model/matched_party.dart';
+import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
+import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
+import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_navigator.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_state.dart';
@@ -17,6 +24,8 @@ import 'package:mockito/mockito.dart';
 
 @GenerateNiceMocks([
   MockSpec<MatchmakingSessionRepository>(),
+  MockSpec<UserActivityStatusRepository>(),
+  MockSpec<OverallMatchingStatusRepository>(),
   MockSpec<AvatarImagePreloader>(),
 ])
 import 'matchmaking_page_controller_test.mocks.dart';
@@ -194,10 +203,89 @@ void main() {
         isFalse,
       );
     });
+
+    test('cancel 成功時にホーム側の waiting 状態を none へ同期してから戻る', () async {
+      final repository = MockMatchmakingSessionRepository();
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final preloader = MockAvatarImagePreloader();
+      final events = <String>[];
+      final startController = StreamController<String>(
+        onCancel: () {
+          events.add('subscription');
+        },
+      );
+      addTearDown(startController.close);
+
+      when(
+        userActivityStatusRepository.getMyActivityStatus(),
+      ).thenAnswer(
+        (_) async => const UserActivityStatus(
+          matchmakingStatus: MatchmakingStatus.waiting,
+        ),
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(
+        repository.startMatchmaking(),
+      ).thenAnswer((_) => startController.stream);
+      when(repository.cancelMatchmaking()).thenAnswer((_) async {
+        events.add('cancel');
+      });
+      when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
+
+      final navigator = _RecordingMatchmakingPageNavigator(events: events);
+      final container = _createContainer(
+        repository: repository,
+        preloader: preloader,
+        navigator: navigator,
+        overrides: [
+          userActivityStatusRepositoryProvider.overrideWithValue(
+            userActivityStatusRepository,
+          ),
+          overallMatchingStatusRepositoryProvider.overrideWithValue(
+            overallMatchingStatusRepository,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final homeSubscription = container.listen(
+        homePageControllerProvider,
+        (_, _) {},
+        fireImmediately: true,
+      );
+      addTearDown(homeSubscription.close);
+      await container.read(homePageControllerProvider.notifier).load();
+      expect(
+        container
+            .read(homePageControllerProvider)
+            .requireValue
+            .shouldRedirectToMatchmaking,
+        isTrue,
+      );
+
+      final subscription = container.listen(
+        matchmakingPageControllerProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      await _flushAsyncTasks();
+
+      await container
+          .read(matchmakingPageControllerProvider.notifier)
+          .cancelMatchmaking();
+
+      final homeState = container.read(homePageControllerProvider).requireValue;
+      expect(events, ['subscription', 'cancel', 'home']);
+      expect(homeState.matchmakingStatus, MatchmakingStatus.none);
+      expect(homeState.shouldRedirectToMatchmaking, isFalse);
+    });
   });
 
   group('異常系', () {
-    test('startMatchmaking stream が NetworkException で切れたら再接続する', () async {
+    test('startMatchmaking stream が通常の NetworkException で切れたら再接続する', () async {
       final repository = MockMatchmakingSessionRepository();
       final preloader = MockAvatarImagePreloader();
       final firstStartController = StreamController<String>();
@@ -239,6 +327,157 @@ void main() {
       expect(state.phase, MatchmakingPhase.searching);
       expect(state.error, isNull);
       verify(repository.startMatchmaking()).called(2);
+    });
+
+    test('startMatchmaking stream がタイムアウトしたら error になる', () async {
+      final repository = MockMatchmakingSessionRepository();
+      final preloader = MockAvatarImagePreloader();
+      final startController = StreamController<String>();
+      addTearDown(startController.close);
+
+      when(
+        repository.startMatchmaking(),
+      ).thenAnswer((_) => startController.stream);
+      when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
+
+      final container = _createContainer(
+        repository: repository,
+        preloader: preloader,
+        navigator: _RecordingMatchmakingPageNavigator(),
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        matchmakingPageControllerProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      await _flushAsyncTasks();
+
+      startController.addError(const NetworkException(message: 'HTTP 504'));
+      await _flushAsyncTasks();
+
+      final state = container.read(matchmakingPageControllerProvider);
+      expect(state.phase, MatchmakingPhase.error);
+      expect(state.error, isA<NetworkException>());
+      verify(repository.startMatchmaking()).called(1);
+    });
+
+    test('partyId未解決のerrorからホームへ戻る時にcancelMatchmakingを実行する', () async {
+      final repository = MockMatchmakingSessionRepository();
+      final preloader = MockAvatarImagePreloader();
+      final events = <String>[];
+      final startController = StreamController<String>();
+      addTearDown(startController.close);
+
+      when(
+        repository.startMatchmaking(),
+      ).thenAnswer((_) => startController.stream);
+      when(repository.cancelMatchmaking()).thenAnswer((_) async {
+        events.add('cancel');
+      });
+      when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
+
+      final navigator = _RecordingMatchmakingPageNavigator(events: events);
+      final container = _createContainer(
+        repository: repository,
+        preloader: preloader,
+        navigator: navigator,
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        matchmakingPageControllerProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      await _flushAsyncTasks();
+
+      startController.addError(const NetworkException(message: 'HTTP 504'));
+      await _flushAsyncTasks();
+
+      await container.read(matchmakingPageControllerProvider.notifier).goHome();
+
+      expect(events, ['cancel', 'home']);
+      expect(navigator.homeCalls, 1);
+      verify(repository.cancelMatchmaking()).called(1);
+    });
+
+    test('errorからホームへ戻る時のcancel失敗ではホームへ戻らない', () async {
+      final repository = MockMatchmakingSessionRepository();
+      final preloader = MockAvatarImagePreloader();
+      final navigator = _RecordingMatchmakingPageNavigator();
+      final startController = StreamController<String>();
+      addTearDown(startController.close);
+
+      when(
+        repository.startMatchmaking(),
+      ).thenAnswer((_) => startController.stream);
+      when(repository.cancelMatchmaking()).thenAnswer((_) async {
+        throw const FormatException('cancel failed');
+      });
+      when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
+
+      final container = _createContainer(
+        repository: repository,
+        preloader: preloader,
+        navigator: navigator,
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        matchmakingPageControllerProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      await _flushAsyncTasks();
+
+      startController.addError(const NetworkException(message: 'HTTP 504'));
+      await _flushAsyncTasks();
+
+      await container.read(matchmakingPageControllerProvider.notifier).goHome();
+
+      final state = container.read(matchmakingPageControllerProvider);
+      expect(state.phase, MatchmakingPhase.error);
+      expect(state.isCancelling, isFalse);
+      expect(state.error, isA<FormatException>());
+      expect(navigator.homeCalls, 0);
+    });
+
+    test('partyId解決後のerrorからホームへ戻る時はcancelMatchmakingを実行しない', () async {
+      final repository = MockMatchmakingSessionRepository();
+      final preloader = MockAvatarImagePreloader();
+      final navigator = _RecordingMatchmakingPageNavigator();
+      final startController = StreamController<String>();
+      addTearDown(startController.close);
+
+      when(
+        repository.startMatchmaking(),
+      ).thenAnswer((_) => startController.stream);
+      when(
+        repository.getMatchedParty(partyId: 'party-1'),
+      ).thenAnswer((_) async {
+        throw const FormatException('get matched failed');
+      });
+      when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
+
+      final container = _createContainer(
+        repository: repository,
+        preloader: preloader,
+        navigator: navigator,
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        matchmakingPageControllerProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      await _flushAsyncTasks();
+
+      startController.add('party-1');
+      await _flushAsyncTasks();
+
+      await container.read(matchmakingPageControllerProvider.notifier).goHome();
+
+      expect(navigator.homeCalls, 1);
+      verifyNever(repository.cancelMatchmaking());
     });
 
     test('startMatchmaking stream が完了したら再接続する', () async {
@@ -467,6 +706,7 @@ ProviderContainer _createContainer({
   required MatchmakingSessionRepository repository,
   required AvatarImagePreloader preloader,
   required MatchmakingPageNavigator navigator,
+  List<Override> overrides = const [],
 }) {
   return ProviderContainer(
     overrides: [
@@ -477,6 +717,7 @@ ProviderContainer _createContainer({
       currentUserAvatarUrlProvider.overrideWithValue(
         'https://example.com/avatars/current-user.png',
       ),
+      ...overrides,
     ],
   );
 }
@@ -523,4 +764,9 @@ const _matchedPartyWithImages = MatchedParty(
     MatchedPartyParticipant(userId: 'user-3', name: 'Jiro'),
     MatchedPartyParticipant(userId: 'user-4', name: 'Saburo'),
   ],
+);
+
+final _overallStatus = OverallMatchingStatus(
+  waitingUserCount: 248,
+  lastUpdatedAt: DateTime(2026, 4, 23, 12, 34),
 );

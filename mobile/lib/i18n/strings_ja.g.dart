@@ -234,6 +234,7 @@ class TranslationsMatchmakingJa {
   /// ja: 'グループチャットへ'
   String get openChat => 'グループチャットへ';
 
+  late final TranslationsMatchmakingErrorJa error = TranslationsMatchmakingErrorJa.internal(_root);
   late final TranslationsMatchmakingSearchingJa searching =
       TranslationsMatchmakingSearchingJa.internal(_root);
   late final TranslationsMatchmakingMatchedJa matched = TranslationsMatchmakingMatchedJa.internal(
@@ -502,6 +503,24 @@ class TranslationsHomeMatchStartJa {
 
   /// ja: 'マッチングを開始'
   String get label => 'マッチングを開始';
+}
+
+// Path: matchmaking.error
+class TranslationsMatchmakingErrorJa {
+  TranslationsMatchmakingErrorJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '接続がタイムアウトしました'
+  String get timeoutTitle => '接続がタイムアウトしました';
+
+  /// ja: '待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。'
+  String get timeoutDescription => '待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。';
+
+  /// ja: 'ホームへ戻る'
+  String get goHome => 'ホームへ戻る';
 }
 
 // Path: matchmaking.searching
@@ -1055,6 +1074,9 @@ extension on Translations {
       'home.buddy.cta' => 'バディを組む',
       'home.matchStart.label' => 'マッチングを開始',
       'matchmaking.openChat' => 'グループチャットへ',
+      'matchmaking.error.timeoutTitle' => '接続がタイムアウトしました',
+      'matchmaking.error.timeoutDescription' => '待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。',
+      'matchmaking.error.goHome' => 'ホームへ戻る',
       'matchmaking.searching.headline' => 'Searching',
       'matchmaking.searching.semantics' => 'Searching...',
       'matchmaking.searching.message' => 'ぴったりなメンバーを探しています\n少々お待ちください！',

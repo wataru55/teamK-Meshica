@@ -46,6 +46,7 @@ class MainShellRouteData extends StatefulShellRouteData {
   ) {
     return MainTabScaffold(
       navigationShell: navigationShell,
+      showBottomNavigationBar: state.uri.path != AppRoutePaths.matchmaking,
       onProfileTabLongPress: AppConfig.isProduction
           ? null
           : () => showDeveloperScreenModal(context),

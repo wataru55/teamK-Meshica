@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/domain/model/matched_party.dart';
 import 'package:meshica_mobile_app/presentation/components/circular_icon_badge.dart';
 import 'package:meshica_mobile_app/presentation/components/circular_icon_button.dart';
@@ -39,6 +40,30 @@ void main() {
       expect(find.text('グループチャットへ'), findsNothing);
       expect(find.byType(CircularIconBadge), findsOneWidget);
       expect(find.byType(CircularIconButton), findsNothing);
+    });
+
+    testWidgets('戻る操作を許可しない', (tester) async {
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            matchmakingPageControllerProvider.overrideWithValue(
+              const MatchmakingPageState(
+                phase: MatchmakingPhase.searching,
+                currentUserId: 'user-1',
+              ),
+            ),
+            matchmakingPageNavigatorProvider.overrideWithValue(
+              _RecordingMatchmakingPageNavigator(),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      final popScope = tester.widget<PopScope<Object?>>(
+        find.byWidgetPredicate((widget) => widget is PopScope<Object?>),
+      );
+      expect(popScope.canPop, isFalse);
     });
 
     testWidgets('resolvingMatch 中はキャンセルが消え chat ボタンはまだ出ない', (tester) async {
@@ -120,7 +145,7 @@ void main() {
       expect(navigator.openedPartyId, 'party-1');
     });
 
-    testWidgets('error で ErrorStateView と再試行導線が出る', (tester) async {
+    testWidgets('error で ErrorStateView とホーム導線が出る', (tester) async {
       final navigator = _RecordingMatchmakingPageNavigator();
 
       await tester.pumpWidget(
@@ -141,12 +166,35 @@ void main() {
       expect(find.byType(ErrorStateView), findsOneWidget);
       expect(find.text('予期しないエラーが発生しました'), findsOneWidget);
       expect(find.text('しばらくしてから、もう一度お試しください。'), findsOneWidget);
-      expect(find.widgetWithText(PrimaryButton, '再試行'), findsOneWidget);
+      expect(find.widgetWithText(PrimaryButton, 'ホームへ戻る'), findsOneWidget);
+      expect(find.widgetWithText(PrimaryButton, '再試行'), findsNothing);
+    });
 
-      await tester.tap(find.widgetWithText(PrimaryButton, '再試行'));
+    testWidgets('通信 error でタイムアウト文言が出る', (tester) async {
+      final navigator = _RecordingMatchmakingPageNavigator();
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            matchmakingPageControllerProvider.overrideWithValue(
+              const MatchmakingPageState(
+                phase: MatchmakingPhase.error,
+                error: NetworkException(message: 'HTTP 504'),
+              ),
+            ),
+            matchmakingPageNavigatorProvider.overrideWithValue(navigator),
+          ],
+        ),
+      );
       await tester.pump();
 
-      expect(navigator.homeCalls, 1);
+      expect(find.byType(ErrorStateView), findsOneWidget);
+      expect(find.text('接続がタイムアウトしました'), findsOneWidget);
+      expect(
+        find.text('待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(PrimaryButton, 'ホームへ戻る'), findsOneWidget);
     });
   });
 }

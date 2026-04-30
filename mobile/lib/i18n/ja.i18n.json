@@ -72,6 +72,11 @@
   },
   "matchmaking": {
     "openChat": "グループチャットへ",
+    "error": {
+      "timeoutTitle": "接続がタイムアウトしました",
+      "timeoutDescription": "待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。",
+      "goHome": "ホームへ戻る"
+    },
     "searching": {
       "headline": "Searching",
       "semantics": "Searching...",
