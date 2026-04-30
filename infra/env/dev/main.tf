@@ -89,8 +89,8 @@ module "cognito" {
   service_name    = local.service_name
   env             = local.env
   domain_prefix   = var.cognito_domain_prefix
-  callback_urls   = var.cognito_callback_urls
-  logout_urls     = var.cognito_logout_urls
+  callback_urls   = var.cognito_login_callback_urls
+  logout_urls     = var.cognito_logout_callback_urls
   generate_secret = var.cognito_generate_secret
 
   oidc_provider_name          = var.cognito_oidc_provider_name

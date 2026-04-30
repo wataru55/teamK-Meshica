@@ -94,9 +94,9 @@ variable "auth_api_auth_provider" {
   default     = "cognito"
 }
 
-variable "cognito_callback_urls" {
+variable "cognito_login_callback_urls" {
   type        = list(string)
-  description = "Cognito Hosted UI の callback URLs"
+  description = "Cognito Hosted UI の login callback URLs"
   default = [
     "http://localhost:3000/api/auth/callback",
     "https://dev.tech11-handson.ca26.ca-developers.io/auth/callback",
@@ -104,10 +104,11 @@ variable "cognito_callback_urls" {
   ]
 }
 
-variable "cognito_logout_urls" {
+variable "cognito_logout_callback_urls" {
   type        = list(string)
-  description = "Cognito Hosted UI の logout URLs"
+  description = "Cognito Hosted UI の logout callback URLs"
   default = [
+    "http://localhost:3000/api/auth/logout",
     "https://dev.tech11-handson.ca26.ca-developers.io/auth/logout",
     "meshica-dev://auth/logout",
   ]
