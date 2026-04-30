@@ -2,24 +2,33 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"net/http"
+	"strings"
 
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
 )
 
-type StubAuthenticatedUserResolver struct {
-	userID communitymodel.UserID
+type StubAuthenticatedUserResolver struct{}
+
+func NewStubAuthenticatedUserResolver() *StubAuthenticatedUserResolver {
+	return &StubAuthenticatedUserResolver{}
 }
 
-func NewStubAuthenticatedUserResolver(userID string) (*StubAuthenticatedUserResolver, error) {
-	resolvedUserID, err := communitymodel.NewUserID(userID)
-	if err != nil {
-		return nil, err
+func (r *StubAuthenticatedUserResolver) Resolve(_ context.Context, header http.Header) (communitymodel.UserID, error) {
+	value := strings.TrimSpace(header.Get("Authorization"))
+	if value == "" {
+		return communitymodel.UserID{}, errors.New("authorization header is required")
 	}
 
-	return &StubAuthenticatedUserResolver{userID: resolvedUserID}, nil
-}
+	fields := strings.Fields(value)
+	if len(fields) == 0 || !strings.EqualFold(fields[0], "Bearer") {
+		return communitymodel.UserID{}, errors.New("authorization header must use bearer token")
+	}
+	if len(fields) == 1 {
+		return communitymodel.UserID{}, errors.New("authorization token is required")
+	}
+	token := fields[1]
 
-func (r *StubAuthenticatedUserResolver) Resolve(context.Context, http.Header) (communitymodel.UserID, error) {
-	return r.userID, nil
+	return communitymodel.NewUserID(token)
 }

@@ -11,9 +11,9 @@
 // BEARER_TOKEN_ISSUER=meshica-backend
 // BEARER_TOKEN_AUDIENCE=meshica-mobile
 // sub={{user1Id}}
-@user1BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333331
+@user1BearerToken = 33333333-3333-3333-3333-333333333331
 // sub={{user2Id}}
-@user2BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333332
+@user2BearerToken = 33333333-3333-3333-3333-333333333332
 
 ### GetUserProfile Local seeded user-1 as login user
 POST {{baseUrl}}/public.community.v1.UserService/GetUserProfile

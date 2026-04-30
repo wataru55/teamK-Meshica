@@ -82,10 +82,7 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	var authenticatedUserResolver authhandler.AuthenticatedUserResolver
 	switch strings.TrimSpace(strings.ToLower(os.Getenv(authProviderEnvKey))) {
 	case authProviderStub:
-		authenticatedUserResolver, err = authinfra.NewStubAuthenticatedUserResolver("77777777-7777-7777-7777-777777777777")
-		if err != nil {
-			panic(err)
-		}
+		authenticatedUserResolver = authinfra.NewStubAuthenticatedUserResolver()
 	case authProviderCognito:
 		cognitoTokenVerifier, err := authinfra.NewCognitoTokenVerifierFromEnv()
 		if err != nil {
