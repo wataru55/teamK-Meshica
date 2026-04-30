@@ -28,6 +28,12 @@ variable "github_repository_name" {
   type = string
 }
 
+variable "github_oidc_subject_patterns" {
+  description = "AssumeRoleWithWebIdentity を許可する GitHub OIDC subject pattern"
+  type        = list(string)
+  default     = []
+}
+
 variable "managed_iam_policy_arns" {
   description = "AWSまたはユーザー管理IAMポリシーのARNのリスト"
   type        = list(string)

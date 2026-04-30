@@ -433,7 +433,104 @@ prod の Aurora `allowed_security_group_ids` は、初期構築では Go ECS sec
 8. alarm / dashboard / access log を設定する。
 9. 本番公開 checklist を満たしてから DNS / mobile endpoint を切り替える。
 
-## 20. レビュー観点
+## 20. Prod 反映手順
+
+prod 反映は Terraform と CI/CD を分けて進める。Terraform コマンドは人間が実行する。
+
+### 20.1 初回構築
+
+1. `infra/env/prod-ecr` を apply する。
+
+   ```bash
+   cd infra/env/prod-ecr
+   terraform init
+   terraform plan
+   terraform apply
+   ```
+
+2. GitHub Environment `production` を作成し、本番 deploy reviewer を設定する。
+
+3. GitHub Environment `production` の secret に `IAM_ARN_TO_PUSH_IMAGE` を設定する。値は `infra/env/prod-ecr` の `github_actions_role_arn` output を使う。
+
+4. `.github/workflows/ecr.yaml` を `environment=prod` / `build_target=<release target>` / `deploy_to_ecs=false` で実行し、Go / Python image を prod ECR に push する。
+
+   image tag は workflow 内で `<build_target>-<short_commit_id>` として生成される。prod Terraform の `go_image_tag` / `python_image_tag` には、この tag を指定する。
+
+   既存 `ecr.yaml` に GitHub Environment 指定がない場合は、prod role の OIDC subject 制限と合うように job へ `environment: production` を追加してから実行する。
+
+   初回構築時点では prod ECS cluster / service / Aurora secret がまだ存在しないため、`deploy_to_ecs=false` にして ECR push だけを行う。`deploy_to_ecs=true` は `infra/env/prod` apply 後の通常リリースで使う。
+
+5. `infra/env/prod` を OIDC disabled のまま初回 apply する。
+
+   ```bash
+   cd infra/env/prod
+   terraform init
+   terraform plan \
+     -var='go_image_tag=<go-image-tag>' \
+     -var='python_image_tag=<python-image-tag>'
+   terraform apply \
+     -var='go_image_tag=<go-image-tag>' \
+     -var='python_image_tag=<python-image-tag>'
+   ```
+
+   初回 apply では `cognito_oidc_credentials_enabled = false` のため、Cognito User Pool / Client / Domain と Secrets Manager secret の器だけを作る。
+
+6. Secrets Manager の `meshica-prod-perman-oidc-credentials` に Perman OIDC credential を投入する。
+
+   secret string は次の JSON 形式にする。
+
+   ```json
+   {
+     "client_id": "...",
+     "client_secret": "..."
+   }
+   ```
+
+7. OIDC provider を有効化して `infra/env/prod` を再 apply する。
+
+   ```bash
+   terraform plan \
+     -var='go_image_tag=<go-image-tag>' \
+     -var='python_image_tag=<python-image-tag>' \
+     -var='cognito_oidc_credentials_enabled=true'
+   terraform apply \
+     -var='go_image_tag=<go-image-tag>' \
+     -var='python_image_tag=<python-image-tag>' \
+     -var='cognito_oidc_credentials_enabled=true'
+   ```
+
+8. `.github/workflows/backend-db-migrate.yaml` を `environment=prod` / `image_tag=<go-image-tag>` で実行し、prod Aurora に migration を適用する。
+
+9. health check と認証疎通を確認する。
+
+   - CloudFront 経由の `/health`
+   - ALB target health
+   - ECS Go / Python / match-worker service stability
+   - Cognito Hosted UI login / logout
+   - `StartLogin` / `SyncIdentity`
+   - authenticated API
+   - matchmaking flow
+
+### 20.2 通常リリース
+
+1. release 対象 commit / tag を決める。
+2. `.github/workflows/ecr.yaml` を `environment=prod` / `build_target=<release target>` / `deploy_to_ecs=true` で実行する。
+3. workflow が push した image tag を記録する。
+4. 必要な DB migration がある場合は `.github/workflows/backend-db-migrate.yaml` を `environment=prod` / `image_tag=<go-image-tag>` で実行する。
+5. ECS service 更新は既存 `ecr.yaml` workflow が実行する。
+6. CloudFront 経由の `/health`、ECS service stability、主要 API を確認する。
+
+### 20.3 CI/CD の注意点
+
+- prod ECR は immutable tag を使うため、同じ image tag の再 push は失敗する。同じ commit を再利用する場合は、既存 tag を使って deploy する。
+- prod deploy role は GitHub OIDC subject を `environment:production` に絞る。prod へ push/deploy する workflow job は GitHub Environment `production` を使う必要がある。
+- `ecr.yaml` は dev では `latest` tag も push するが、prod では `latest` を push しない。prod の task definition は `<build_target>-<short_commit_id>` の immutable tag を使う。
+- 初回 prod image push は `deploy_to_ecs=false` にする。prod ECS service が作成済みの通常リリースでは `deploy_to_ecs=true` にする。
+- `backend-db-migrate.yaml` は `image_tag` 入力を必須とし、prod では `latest` ではなく Go image の immutable tag を指定する。
+- 既存 workflow が GitHub Environment `production` を使っていない場合、prod 反映前に workflow 側の `environment` 設定を追加する。
+- Terraform と workflow の責務を分ける。Terraform は基盤と初期 task definition を管理し、通常リリース時の ECS task definition 更新は GitHub Actions が行う。
+
+## 21. レビュー観点
 
 - dev と同型にする範囲が過不足ないか
 - `infra/env/common` 共有で dev を壊さない運用制約が明確か

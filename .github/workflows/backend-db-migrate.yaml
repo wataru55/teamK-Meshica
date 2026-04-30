@@ -22,6 +22,7 @@ jobs:
   migrate:
     name: Run Aurora Migration
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment == 'prod' && 'production' || '' }}
     timeout-minutes: 20
     env:
       AWS_REGION: ap-northeast-1

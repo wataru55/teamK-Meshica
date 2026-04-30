@@ -23,6 +23,11 @@ on:
         required: true
         default: true
         type: boolean
+      deploy_to_ecs:
+        description: Register task definitions and update ECS services after pushing images.
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   id-token: write
@@ -45,6 +50,7 @@ jobs:
     needs: validate
     if: ${{ inputs.push_python }}
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment == 'prod' && 'production' || '' }}
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -90,27 +96,40 @@ jobs:
         run: |
           docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}"
 
+      - name: Get deploy image tag
+        id: get-deploy-image-tag
+        run: |
+          if [ "${{ inputs.environment }}" = "prod" ]; then
+            echo "image-tag=${{ steps.get-image-tag.outputs.image-tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "image-tag=latest" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Tag image as latest
+        if: ${{ inputs.environment != 'prod' }}
         run: |
           docker tag "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}" \
             "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:latest"
           docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:latest"
 
       - name: Get AWS Account ID
+        if: ${{ inputs.deploy_to_ecs }}
         id: get-account-id
         run: |
           account_id=$(aws sts get-caller-identity --query Account --output text)
           echo "account-id=${account_id}" >> "$GITHUB_OUTPUT"
 
       - name: Prepare task definition
+        if: ${{ inputs.deploy_to_ecs }}
         id: prepare-task-def
         run: |
-          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:latest|g" \
+          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
               .github/task-definitions/python-task-def.json > python-task-def-final.json
           cat python-task-def-final.json
 
       - name: Register task definition
+        if: ${{ inputs.deploy_to_ecs }}
         id: register-task-def
         run: |
           task_def_arn=$(aws ecs register-task-definition \
@@ -120,6 +139,7 @@ jobs:
           echo "task-def-arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
 
       - name: Update ECS service
+        if: ${{ inputs.deploy_to_ecs }}
         run: |
           aws ecs update-service \
             --cluster meshica-${{ inputs.environment }}-cluster \
@@ -128,6 +148,7 @@ jobs:
             --force-new-deployment
 
       - name: Wait for service stability
+        if: ${{ inputs.deploy_to_ecs }}
         run: |
           aws ecs wait services-stable \
             --cluster meshica-${{ inputs.environment }}-cluster \
@@ -138,6 +159,7 @@ jobs:
     needs: validate
     if: ${{ inputs.push_go }}
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment == 'prod' && 'production' || '' }}
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -183,19 +205,31 @@ jobs:
         run: |
           docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-image-tag.outputs.image-tag }}"
 
+      - name: Get deploy image tag
+        id: get-deploy-image-tag
+        run: |
+          if [ "${{ inputs.environment }}" = "prod" ]; then
+            echo "image-tag=${{ steps.get-image-tag.outputs.image-tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "image-tag=latest" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Tag image as latest
+        if: ${{ inputs.environment != 'prod' }}
         run: |
           docker tag "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-image-tag.outputs.image-tag }}" \
             "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:latest"
           docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:latest"
 
       - name: Get AWS Account ID
+        if: ${{ inputs.deploy_to_ecs }}
         id: get-account-id
         run: |
           account_id=$(aws sts get-caller-identity --query Account --output text)
           echo "account-id=${account_id}" >> "$GITHUB_OUTPUT"
 
       - name: Resolve Aurora secret ARN
+        if: ${{ inputs.deploy_to_ecs }}
         id: resolve-aurora-secret
         run: |
           secret_name="meshica-${{ inputs.environment }}-aurora-master-password"
@@ -203,9 +237,10 @@ jobs:
           echo "secret-arn=${secret_arn}" >> "$GITHUB_OUTPUT"
 
       - name: Prepare task definition
+        if: ${{ inputs.deploy_to_ecs }}
         id: prepare-task-def
         run: |
-          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:latest|g" \
+          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
               -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
               -e "s|meshica-go-dev-task|meshica-go-${{ inputs.environment }}-task|g" \
@@ -217,9 +252,10 @@ jobs:
           cat go-task-def-final.json
 
       - name: Prepare match worker task definition
+        if: ${{ inputs.deploy_to_ecs }}
         id: prepare-match-worker-task-def
         run: |
-          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:latest|g" \
+          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
               -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
               -e "s|meshica-match-worker-dev-task|meshica-match-worker-${{ inputs.environment }}-task|g" \
@@ -232,6 +268,7 @@ jobs:
           cat match-worker-task-def-final.json
 
       - name: Register task definition
+        if: ${{ inputs.deploy_to_ecs }}
         id: register-task-def
         run: |
           task_def_arn=$(aws ecs register-task-definition \
@@ -241,6 +278,7 @@ jobs:
           echo "task-def-arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
 
       - name: Register match worker task definition
+        if: ${{ inputs.deploy_to_ecs }}
         id: register-match-worker-task-def
         run: |
           task_def_arn=$(aws ecs register-task-definition \
@@ -250,6 +288,7 @@ jobs:
           echo "task-def-arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
 
       - name: Update Go ECS service
+        if: ${{ inputs.deploy_to_ecs }}
         run: |
           aws ecs update-service \
             --cluster meshica-${{ inputs.environment }}-cluster \
@@ -258,6 +297,7 @@ jobs:
             --force-new-deployment
 
       - name: Update match worker ECS service
+        if: ${{ inputs.deploy_to_ecs }}
         run: |
           aws ecs update-service \
             --cluster meshica-${{ inputs.environment }}-cluster \
@@ -266,6 +306,7 @@ jobs:
             --force-new-deployment
 
       - name: Wait for services stability
+        if: ${{ inputs.deploy_to_ecs }}
         run: |
           aws ecs wait services-stable \
             --cluster meshica-${{ inputs.environment }}-cluster \

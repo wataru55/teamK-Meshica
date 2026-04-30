@@ -10,6 +10,12 @@ locals {
 
 data "aws_caller_identity" "caller_identity" {}
 
+locals {
+  github_oidc_subject_patterns = length(var.github_oidc_subject_patterns) > 0 ? var.github_oidc_subject_patterns : [
+    "repo:${var.github_organization_name}/${var.github_repository_name}:*"
+  ]
+}
+
 data "aws_iam_policy_document" "assume_role_policy" {
   statement {
     effect = "Allow"
@@ -25,9 +31,7 @@ data "aws_iam_policy_document" "assume_role_policy" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        "repo:${var.github_organization_name}/${var.github_repository_name}:*"
-      ]
+      values   = local.github_oidc_subject_patterns
     }
 
     condition {
