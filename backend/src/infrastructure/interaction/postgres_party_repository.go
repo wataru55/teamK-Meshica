@@ -21,6 +21,12 @@ type partyRow struct {
 	UpdatedAtUnixMs int64  `db:"updated_at_unix_ms"`
 }
 
+type partyMemberRow struct {
+	ID         string         `db:"id"`
+	Name       string         `db:"name"`
+	AvatarPath sql.NullString `db:"avatar_path"`
+}
+
 func NewPostgresPartyRepository(db *sqlx.DB) *PostgresPartyRepository {
 	return &PostgresPartyRepository{db: db}
 }
@@ -29,7 +35,7 @@ func (r *PostgresPartyRepository) FindByID(
 	ctx context.Context,
 	id interactionmodel.PartyID,
 ) (*interactionmodel.Party, error) {
-	const query = `
+	const partyQuery = `
 SELECT
 	p.id,
 	p.status,
@@ -40,14 +46,40 @@ WHERE p.id = $1
 `
 
 	var row partyRow
-	if err := r.db.GetContext(ctx, &row, query, id.Value()); err != nil {
+	if err := r.db.GetContext(ctx, &row, partyQuery, id.Value()); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, interactionmodel.ErrPartyNotFound
 		}
 		return nil, err
 	}
 
-	return row.toDomain()
+	const membersQuery = `
+SELECT
+	u.id,
+	u.name,
+	u.avatar_path
+FROM users AS u
+INNER JOIN party_memberships AS pm
+	ON pm.user_id = u.id
+WHERE pm.party_id = $1
+ORDER BY u.name ASC, u.id ASC
+`
+
+	var memberRows []partyMemberRow
+	if err := r.db.SelectContext(ctx, &memberRows, membersQuery, id.Value()); err != nil {
+		return nil, err
+	}
+
+	users := make([]interactionmodel.User, 0, len(memberRows))
+	for _, memberRow := range memberRows {
+		user, err := memberRow.toDomain()
+		if err != nil {
+			return nil, err
+		}
+		users = append(users, user)
+	}
+
+	return row.toDomain(users)
 }
 
 func (r *PostgresPartyRepository) FindActiveByUserID(
@@ -77,28 +109,7 @@ LIMIT 1
 		return nil, err
 	}
 
-	return row.toDomain()
-}
-
-func (r *PostgresPartyRepository) HasUser(
-	ctx context.Context,
-	partyID interactionmodel.PartyID,
-	userID interactionmodel.UserID,
-) (bool, error) {
-	const query = `
-SELECT EXISTS (
-	SELECT 1
-	FROM party_memberships
-	WHERE party_id = $1
-	  AND user_id = $2
-)
-`
-
-	var exists bool
-	if err := r.db.GetContext(ctx, &exists, query, partyID.Value(), userID.Value()); err != nil {
-		return false, err
-	}
-	return exists, nil
+	return row.toDomain(nil)
 }
 
 func (r *PostgresPartyRepository) Create(context.Context, *interactionmodel.Party) error {
@@ -109,7 +120,7 @@ func (r *PostgresPartyRepository) Update(context.Context, *interactionmodel.Part
 	return errors.New("update party is not implemented")
 }
 
-func (r partyRow) toDomain() (*interactionmodel.Party, error) {
+func (r partyRow) toDomain(users []interactionmodel.User) (*interactionmodel.Party, error) {
 	status, err := interactionmodel.NewPartyStatus(r.Status)
 	if err != nil {
 		return nil, err
@@ -120,6 +131,28 @@ func (r partyRow) toDomain() (*interactionmodel.Party, error) {
 		status,
 		r.CreatedAtUnixMs,
 		r.UpdatedAtUnixMs,
-		nil,
+		users,
 	)
+}
+
+func (r partyMemberRow) toDomain() (interactionmodel.User, error) {
+	name, err := interactionmodel.NewUserName(r.Name)
+	if err != nil {
+		return interactionmodel.User{}, err
+	}
+
+	var avatarPath *interactionmodel.AvatarPath
+	if r.AvatarPath.Valid {
+		value, err := interactionmodel.NewAvatarPath(r.AvatarPath.String)
+		if err != nil {
+			return interactionmodel.User{}, err
+		}
+		avatarPath = &value
+	}
+
+	return interactionmodel.NewUser(
+		interactionmodel.NewUserID(r.ID),
+		name,
+		avatarPath,
+	), nil
 }

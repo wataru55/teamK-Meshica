@@ -26,7 +26,9 @@ func TestListPartyMessagesService(t *testing.T) {
 		}
 
 		service, err := NewListPartyMessagesService(
-			stubListPartyMessagesPartyRepository{hasUser: true},
+			stubListPartyMessagesPartyRepository{
+				party: mustServicePartyWithUsers(t, "party-1", "user-1"),
+			},
 			stubListPartyMessagesQueryRepository{
 				listLatestPartyMessages: func(_ context.Context, partyID interactionmodel.PartyID, limit int32) ([]*interactionmodel.Message, error) {
 					if got := partyID.Value(); got != "party-1" {
@@ -72,7 +74,9 @@ func TestListPartyMessagesService(t *testing.T) {
 		}
 
 		service, err := NewListPartyMessagesService(
-			stubListPartyMessagesPartyRepository{hasUser: true},
+			stubListPartyMessagesPartyRepository{
+				party: mustServicePartyWithUsers(t, "party-1", "user-1"),
+			},
 			stubListPartyMessagesQueryRepository{
 				listPartyMessagesBefore: func(
 					_ context.Context,
@@ -123,7 +127,9 @@ func TestListPartyMessagesService(t *testing.T) {
 	t.Run("returns setup error when query repository is missing", func(t *testing.T) {
 		t.Parallel()
 
-		_, err := NewListPartyMessagesService(stubListPartyMessagesPartyRepository{hasUser: true}, nil)
+		_, err := NewListPartyMessagesService(stubListPartyMessagesPartyRepository{
+			party: mustServicePartyWithUsers(t, "party-1", "user-1"),
+		}, nil)
 		if !errors.Is(err, ErrListPartyMessagesQueryRepositoryNotConfigured) {
 			t.Fatalf("expected error %v, got %v", ErrListPartyMessagesQueryRepositoryNotConfigured, err)
 		}
@@ -133,7 +139,9 @@ func TestListPartyMessagesService(t *testing.T) {
 		t.Parallel()
 
 		service, err := NewListPartyMessagesService(
-			stubListPartyMessagesPartyRepository{hasUser: false},
+			stubListPartyMessagesPartyRepository{
+				party: mustServicePartyWithUsers(t, "party-1", "user-2"),
+			},
 			stubListPartyMessagesQueryRepository{},
 		)
 		if err != nil {

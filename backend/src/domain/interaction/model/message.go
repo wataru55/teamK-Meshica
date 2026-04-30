@@ -1,6 +1,5 @@
 package model
 
-// REVIEW: partyにmessageを送信する操作はdomainモデルにどうやって記述するんや、、、？
 type Message struct {
 	id              MessageID
 	partyID         PartyID

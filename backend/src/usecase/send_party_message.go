@@ -7,13 +7,12 @@ import (
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	interactionrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/repository"
-	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
 )
 
 var (
-	ErrSendPartyMessageServiceNotConfigured     = errors.New("send message service is not configured")
-	ErrSendPartyMessageRepositoryNotConfigured  = errors.New("message repository is not configured")
-	ErrSendPartyMessageIDGeneratorNotConfigured = errors.New("message id generator is not configured")
+	ErrSendPartyMessagePartyRepositoryNotConfigured = errors.New("party repository is not configured")
+	ErrSendPartyMessageRepositoryNotConfigured      = errors.New("message repository is not configured")
+	ErrSendPartyMessageIDGeneratorNotConfigured     = errors.New("message id generator is not configured")
 )
 
 type SendPartyMessageInput struct {
@@ -31,18 +30,18 @@ type SendPartyMessageUseCase interface {
 }
 
 type sendPartyMessageUseCase struct {
-	sendMessageService interactionservice.SendMessageService
+	partyRepository    interactionrepository.PartyRepository
 	messageRepository  interactionrepository.MessageRepository
 	messageIDGenerator MessageIDGenerator
 }
 
 func NewSendPartyMessageUseCase(
-	sendMessageService interactionservice.SendMessageService,
+	partyRepository interactionrepository.PartyRepository,
 	messageRepository interactionrepository.MessageRepository,
 	messageIDGenerator MessageIDGenerator,
 ) (SendPartyMessageUseCase, error) {
-	if sendMessageService == nil {
-		return nil, ErrSendPartyMessageServiceNotConfigured
+	if partyRepository == nil {
+		return nil, ErrSendPartyMessagePartyRepositoryNotConfigured
 	}
 	if messageRepository == nil {
 		return nil, ErrSendPartyMessageRepositoryNotConfigured
@@ -52,7 +51,7 @@ func NewSendPartyMessageUseCase(
 	}
 
 	return &sendPartyMessageUseCase{
-		sendMessageService: sendMessageService,
+		partyRepository:    partyRepository,
 		messageRepository:  messageRepository,
 		messageIDGenerator: messageIDGenerator,
 	}, nil
@@ -64,15 +63,19 @@ func (u *sendPartyMessageUseCase) Execute(ctx context.Context, input SendPartyMe
 		return nil, err
 	}
 
+	party, err := u.partyRepository.FindByID(ctx, input.PartyID)
+	if err != nil {
+		return nil, err
+	}
+
 	nowUnixMilli := time.Now().UnixMilli()
-	message, err := u.sendMessageService.CreateMessage(ctx, interactionservice.CreateMessageInput{
-		PartyID:         input.PartyID,
-		SenderID:        input.SenderID,
-		Content:         input.Content,
-		MessageID:       messageID,
-		CreatedAtUnixMs: nowUnixMilli,
-		UpdatedAtUnixMs: nowUnixMilli,
-	})
+	message, err := party.SendMessage(
+		messageID,
+		input.SenderID,
+		input.Content,
+		nowUnixMilli,
+		nowUnixMilli,
+	)
 	if err != nil {
 		return nil, err
 	}

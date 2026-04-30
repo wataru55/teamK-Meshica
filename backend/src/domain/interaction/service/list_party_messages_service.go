@@ -50,12 +50,12 @@ func (s *listPartyMessagesService) ListPartyMessages(
 	ctx context.Context,
 	input ListPartyMessagesInput,
 ) ([]*interactionmodel.Message, error) {
-	hasUser, err := s.partyRepository.HasUser(ctx, input.PartyID, input.UserID)
+	party, err := s.partyRepository.FindByID(ctx, input.PartyID)
 	if err != nil {
 		return nil, err
 	}
-	if !hasUser {
-		return nil, interactionmodel.ErrUserNotInParty
+	if err := party.AssertCanReadMessages(input.UserID); err != nil {
+		return nil, err
 	}
 
 	if input.BeforeMessageID == nil {

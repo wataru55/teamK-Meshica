@@ -8,24 +8,16 @@ import (
 )
 
 type stubListPartyMessagesPartyRepository struct {
-	hasUser bool
-	err     error
+	party *interactionmodel.Party
+	err   error
 }
 
 func (s stubListPartyMessagesPartyRepository) FindByID(context.Context, interactionmodel.PartyID) (*interactionmodel.Party, error) {
-	return nil, nil
+	return s.party, s.err
 }
 
 func (s stubListPartyMessagesPartyRepository) FindActiveByUserID(context.Context, interactionmodel.UserID) (*interactionmodel.Party, error) {
 	return nil, nil
-}
-
-func (s stubListPartyMessagesPartyRepository) HasUser(
-	context.Context,
-	interactionmodel.PartyID,
-	interactionmodel.UserID,
-) (bool, error) {
-	return s.hasUser, s.err
 }
 
 func (s stubListPartyMessagesPartyRepository) Create(context.Context, *interactionmodel.Party) error {
@@ -81,4 +73,38 @@ func mustServiceMessageContentPtr(t *testing.T, value string) *interactionmodel.
 		t.Fatalf("unexpected error: %v", err)
 	}
 	return &content
+}
+
+func mustServicePartyWithUsers(t *testing.T, partyID string, userIDs ...string) *interactionmodel.Party {
+	t.Helper()
+
+	status, err := interactionmodel.NewPartyStatus(interactionmodel.PartyStatusActive)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	users := make([]interactionmodel.User, 0, len(userIDs))
+	for _, userID := range userIDs {
+		name, err := interactionmodel.NewUserName("User " + userID)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		users = append(users, interactionmodel.NewUser(
+			interactionmodel.NewUserID(userID),
+			name,
+			nil,
+		))
+	}
+
+	party, err := interactionmodel.NewParty(
+		interactionmodel.NewPartyID(partyID),
+		status,
+		1700000000000,
+		1700000000000,
+		users,
+	)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	return party
 }

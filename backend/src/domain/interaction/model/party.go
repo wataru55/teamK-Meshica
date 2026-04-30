@@ -59,3 +59,58 @@ func (p *Party) Users() []User {
 	}
 	return users
 }
+
+func (p *Party) HasUser(userID UserID) bool {
+	_, exists := p.users[userID]
+	return exists
+}
+
+func (p *Party) AssertCanViewParticipants(userID UserID) error {
+	if p.HasUser(userID) {
+		return nil
+	}
+	return ErrUserNotInParty
+}
+
+func (p *Party) ListParticipants(requesterID UserID) ([]User, error) {
+	if err := p.AssertCanViewParticipants(requesterID); err != nil {
+		return nil, err
+	}
+
+	return p.Users(), nil
+}
+
+func (p *Party) AssertCanReadMessages(userID UserID) error {
+	if p.HasUser(userID) {
+		return nil
+	}
+	return ErrUserNotInParty
+}
+
+func (p *Party) AssertCanSendMessage(userID UserID) error {
+	if p.HasUser(userID) {
+		return nil
+	}
+	return ErrUserNotInParty
+}
+
+func (p *Party) SendMessage(
+	messageID MessageID,
+	senderID UserID,
+	content *MessageContent,
+	createdAtUnixMs int64,
+	updatedAtUnixMs int64,
+) (*Message, error) {
+	if err := p.AssertCanSendMessage(senderID); err != nil {
+		return nil, err
+	}
+
+	return NewMessage(
+		messageID,
+		p.id,
+		senderID,
+		content,
+		createdAtUnixMs,
+		updatedAtUnixMs,
+	), nil
+}

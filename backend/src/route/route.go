@@ -160,25 +160,13 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	if err != nil {
 		panic(err)
 	}
-	listPartyParticipantsQueryRepository := interactioninfra.NewPostgresListPartyParticipantsQueryRepository(db)
-	listPartyParticipantsService, err := interactionservice.NewListPartyParticipantsService(
-		partyRepository,
-		listPartyParticipantsQueryRepository,
-	)
-	if err != nil {
-		panic(err)
-	}
-	listPartyParticipantsUseCase, err := usecase.NewListPartyParticipantsUseCase(listPartyParticipantsService)
+	listPartyParticipantsUseCase, err := usecase.NewListPartyParticipantsUseCase(partyRepository)
 	if err != nil {
 		panic(err)
 	}
 	messageRepository := interactioninfra.NewPostgresMessageRepository(db)
-	sendMessageService, err := interactionservice.NewSendMessageService(partyRepository)
-	if err != nil {
-		panic(err)
-	}
 	sendPartyMessageUseCase, err := usecase.NewSendPartyMessageUseCase(
-		sendMessageService,
+		partyRepository,
 		messageRepository,
 		interactioninfra.NewMessageIDGenerator(),
 	)

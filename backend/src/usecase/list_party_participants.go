@@ -5,10 +5,10 @@ import (
 	"errors"
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
-	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
+	interactionrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/repository"
 )
 
-var ErrListPartyParticipantsServiceNotConfigured = errors.New("list party participants service is not configured")
+var ErrListPartyParticipantsPartyRepositoryNotConfigured = errors.New("party repository is not configured")
 
 type ListPartyParticipantsInput struct {
 	UserID  interactionmodel.UserID
@@ -20,25 +20,29 @@ type ListPartyParticipantsUseCase interface {
 }
 
 type listPartyParticipantsUseCase struct {
-	service interactionservice.ListPartyParticipantsService
+	partyRepository interactionrepository.PartyRepository
 }
 
 func NewListPartyParticipantsUseCase(
-	service interactionservice.ListPartyParticipantsService,
+	partyRepository interactionrepository.PartyRepository,
 ) (ListPartyParticipantsUseCase, error) {
-	if service == nil {
-		return nil, ErrListPartyParticipantsServiceNotConfigured
+	if partyRepository == nil {
+		return nil, ErrListPartyParticipantsPartyRepositoryNotConfigured
 	}
 
-	return &listPartyParticipantsUseCase{service: service}, nil
+	return &listPartyParticipantsUseCase{
+		partyRepository: partyRepository,
+	}, nil
 }
 
 func (u *listPartyParticipantsUseCase) Execute(
 	ctx context.Context,
 	input ListPartyParticipantsInput,
 ) ([]interactionmodel.User, error) {
-	return u.service.ListPartyParticipants(ctx, interactionservice.ListPartyParticipantsInput{
-		UserID:  input.UserID,
-		PartyID: input.PartyID,
-	})
+	party, err := u.partyRepository.FindByID(ctx, input.PartyID)
+	if err != nil {
+		return nil, err
+	}
+
+	return party.ListParticipants(input.UserID)
 }

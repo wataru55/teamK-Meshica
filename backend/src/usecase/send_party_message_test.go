@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
-	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
 )
 
 func TestSendPartyMessageUseCaseExecute(t *testing.T) {
@@ -17,9 +16,10 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 
 		content := mustUsecaseMessageContent(t, "hello")
 		repo := &stubSendPartyMessageRepository{}
-		service := &stubUsecaseSendMessageService{}
 		useCase, err := NewSendPartyMessageUseCase(
-			service,
+			stubSendPartyMessagePartyRepository{
+				party: mustUsecasePartyWithUsers(t, "party-1", "user-1"),
+			},
 			repo,
 			stubMessageIDGenerator{id: interactionmodel.NewMessageID("message-1")},
 		)
@@ -47,17 +47,16 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 		if repo.created == nil {
 			t.Fatal("expected message to be saved")
 		}
-		if service.sent == nil {
-			t.Fatal("expected message to be created by send message service")
-		}
 	})
 
-	t.Run("returns error when send message service rejects sender", func(t *testing.T) {
+	t.Run("returns error when sender is not in party", func(t *testing.T) {
 		t.Parallel()
 
 		expectedErr := interactionmodel.ErrUserNotInParty
 		useCase, err := NewSendPartyMessageUseCase(
-			&stubUsecaseSendMessageService{err: expectedErr},
+			stubSendPartyMessagePartyRepository{
+				party: mustUsecasePartyWithUsers(t, "party-1", "user-2"),
+			},
 			&stubSendPartyMessageRepository{},
 			stubMessageIDGenerator{id: interactionmodel.NewMessageID("message-1")},
 		)
@@ -74,7 +73,7 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 		}
 	})
 
-	t.Run("returns setup error when send message service is missing", func(t *testing.T) {
+	t.Run("returns setup error when party repository is missing", func(t *testing.T) {
 		t.Parallel()
 
 		_, err := NewSendPartyMessageUseCase(
@@ -82,8 +81,8 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 			nil,
 			stubMessageIDGenerator{id: interactionmodel.NewMessageID("message-1")},
 		)
-		if !errors.Is(err, ErrSendPartyMessageServiceNotConfigured) {
-			t.Fatalf("expected error %v, got %v", ErrSendPartyMessageServiceNotConfigured, err)
+		if !errors.Is(err, ErrSendPartyMessagePartyRepositoryNotConfigured) {
+			t.Fatalf("expected error %v, got %v", ErrSendPartyMessagePartyRepositoryNotConfigured, err)
 		}
 	})
 
@@ -91,7 +90,9 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 		t.Parallel()
 
 		_, err := NewSendPartyMessageUseCase(
-			&stubUsecaseSendMessageService{},
+			stubSendPartyMessagePartyRepository{
+				party: mustUsecasePartyWithUsers(t, "party-1", "user-1"),
+			},
 			nil,
 			stubMessageIDGenerator{id: interactionmodel.NewMessageID("message-1")},
 		)
@@ -101,27 +102,25 @@ func TestSendPartyMessageUseCaseExecute(t *testing.T) {
 	})
 }
 
-type stubUsecaseSendMessageService struct {
-	sent *interactionmodel.Message
-	err  error
+type stubSendPartyMessagePartyRepository struct {
+	party *interactionmodel.Party
+	err   error
 }
 
-func (s *stubUsecaseSendMessageService) CreateMessage(
-	ctx context.Context,
-	input interactionservice.CreateMessageInput,
-) (*interactionmodel.Message, error) {
-	if s.err != nil {
-		return nil, s.err
-	}
-	s.sent = interactionmodel.NewMessage(
-		input.MessageID,
-		input.PartyID,
-		input.SenderID,
-		input.Content,
-		input.CreatedAtUnixMs,
-		input.UpdatedAtUnixMs,
-	)
-	return s.sent, nil
+func (r stubSendPartyMessagePartyRepository) FindByID(ctx context.Context, id interactionmodel.PartyID) (*interactionmodel.Party, error) {
+	return r.party, r.err
+}
+
+func (r stubSendPartyMessagePartyRepository) FindActiveByUserID(ctx context.Context, userID interactionmodel.UserID) (*interactionmodel.Party, error) {
+	return nil, nil
+}
+
+func (r stubSendPartyMessagePartyRepository) Create(ctx context.Context, party *interactionmodel.Party) error {
+	return nil
+}
+
+func (r stubSendPartyMessagePartyRepository) Update(ctx context.Context, party *interactionmodel.Party) error {
+	return nil
 }
 
 type stubSendPartyMessageRepository struct {
@@ -158,4 +157,38 @@ func mustUsecaseMessageContent(t *testing.T, value string) interactionmodel.Mess
 		t.Fatalf("unexpected error: %v", err)
 	}
 	return content
+}
+
+func mustUsecasePartyWithUsers(t *testing.T, partyID string, userIDs ...string) *interactionmodel.Party {
+	t.Helper()
+
+	status, err := interactionmodel.NewPartyStatus(interactionmodel.PartyStatusActive)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	users := make([]interactionmodel.User, 0, len(userIDs))
+	for _, userID := range userIDs {
+		name, err := interactionmodel.NewUserName("User " + userID)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		users = append(users, interactionmodel.NewUser(
+			interactionmodel.NewUserID(userID),
+			name,
+			nil,
+		))
+	}
+
+	party, err := interactionmodel.NewParty(
+		interactionmodel.NewPartyID(partyID),
+		status,
+		1700000000000,
+		1700000000000,
+		users,
+	)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	return party
 }

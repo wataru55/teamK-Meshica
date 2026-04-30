@@ -2,6 +2,7 @@
 
 このディレクトリは、`interaction bounded context` におけるチャット関連の domain model を置く場所として作られている。
 現時点では、`Party` と `Message` を中心に、必要な ID / Value Object / error を定義している。
+目的地レコメンドの party 内通知に関する最小モデルもここに置く。
 
 ## 方針
 
@@ -33,6 +34,11 @@
 
 - `NewParty`
 - `Users`
+- `HasUser`
+- `AssertCanViewParticipants`
+- `AssertCanReadMessages`
+- `AssertCanSendMessage`
+- `SendMessage`
 
 現在の業務ルール:
 
@@ -41,7 +47,7 @@
 
 補足:
 
-- `Party` は interaction context では読み取り中心のモデルとして扱う
+- `Party` は interaction context における認可判断の主語として扱う
 - 参加者の決定は matchmaking など別 bounded context の責務
 - `PartyStatus` の変更も interaction model の責務には置かない
 - `Users()` は外部利用のために `UserID` 順の slice にして返す
@@ -63,11 +69,27 @@
 - `name` と `avatar_path` は表示に必要なので interaction 側にも持たせている
 - `avatarPath` は nullable を表現するため `*AvatarPath`
 
-### 3. Message
+### 3. Bot
+
+`bot.go`
+
+bot は `User` とは分離した独立モデルとして扱う。
+
+保持しているもの:
+
+- `id BotID`
+- `name UserName`
+
+補足:
+
+- bot を user の派生属性としては扱わない
+- human participant と bot actor は domain 上で別概念として表現する
+
+### 4. Message
 
 `message.go`
 
-`Message` は 1 件の投稿を表す aggregate root。
+`Message` は 1 件の投稿を表す entity。
 
 保持しているもの:
 
@@ -88,8 +110,27 @@
 
 注意:
 
-- `senderID` が `party` の参加者かどうかは `Message` 単体や `Party` では判定しない
-- 投稿時の sender membership 確認と `Message` 生成は `domain/interaction/service/send_message_service.go` で行う
+- `senderID` が `party` の参加者かどうかは `Party.SendMessage` で判定する
+- `Message` 自体は投稿データを保持し、認可判断の主語にはならない
+
+### 5. Destination Recommendation
+
+目的地レコメンドの backend フローで使う最小モデルを含む。
+
+保持しているもの:
+
+- `DestinationRecommendationRequest`
+- `DestinationRecommendationOutcome`
+- `Destination`
+- `BotMessageKind`
+- `BotMessagePlan`
+- `RecommendationRateLimitPolicy`
+
+補足:
+
+- `IN_PROGRESS` のような transport 都合の status は model に持たない
+- domain として意味のある outcome だけを持つ
+- bot 文言そのものは持たず、どの種別の bot 通知を出すかを model として表す
 
 ## Value Object / ID
 
@@ -97,6 +138,7 @@
 
 - `PartyID`
 - `UserID`
+- `BotID`
 - `MessageID`
 
 ### Party 系
@@ -131,6 +173,8 @@
 - `ErrInvalidMessageContent`
 - `ErrInvalidUserName`
 - `ErrInvalidAvatarPath`
+- `ErrInvalidDestinationRecommendationOutcome`
+- `ErrInvalidBotMessageKind`
 
 ## テスト状況
 
