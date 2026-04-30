@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/admin/v1/adminv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/auth/v1/authv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1/communityv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/hello/v1/hellov1connect"
@@ -15,6 +16,7 @@ import (
 	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler"
 	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
+	admininfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/admin"
 	authinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/auth"
 	buddyinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/buddy"
 	communityinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/community"
@@ -111,6 +113,21 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	)
 	userPath, userConnectHandler := communityv1connect.NewUserServiceHandler(userHandler)
 	e.Any(userPath+"*", echo.WrapHandler(userConnectHandler))
+
+	// Admin Service
+	adminUserRepository := admininfra.NewPostgresUserRepository(db)
+	adminUserProfileQueryRepository := admininfra.NewPostgresUserProfileQueryRepository(db)
+	listUsersUseCase := usecase.NewListUsersUseCase(adminUserRepository, adminUserProfileQueryRepository)
+	searchUsersUseCase := usecase.NewSearchUsersUseCase(adminUserRepository, adminUserProfileQueryRepository)
+	updateUserActivationUseCase := usecase.NewUpdateUserActivationUseCase(adminUserRepository)
+	adminHandler := handler.NewAdminHandler(
+		listUsersUseCase,
+		searchUsersUseCase,
+		updateUserActivationUseCase,
+		authenticatedUserResolver,
+	)
+	adminPath, adminConnectHandler := adminv1connect.NewAdminServiceHandler(adminHandler)
+	e.Any(adminPath+"*", echo.WrapHandler(adminConnectHandler))
 
 	// Matchmaking Service
 	matchmakingRepository := matchmakinginfra.NewPostgresMatchmakingRepository(db)
