@@ -20,7 +20,7 @@ import (
 func main() {
 	baseURL := flag.String("base-url", "http://localhost:8080", "Connect API base URL")
 	timeout := flag.Duration("timeout", 0, "overall request timeout; 0 disables timeout")
-	rpc := flag.String("rpc", "subscribe-waiting-user-count", "RPC to call: get-status | start | cancel | subscribe-waiting-user-count")
+	rpc := flag.String("rpc", "subscribe-waiting-user-count", "RPC to call: get-status | start | cancel | subscribe-my-matchmaking-status | subscribe-waiting-user-count")
 	flag.Parse()
 
 	ctx, cancel := newRequestContext(*timeout)
@@ -67,6 +67,24 @@ func main() {
 			os.Exit(1)
 		}
 		printProtoMessage("response.body", res.Msg)
+	case "subscribe-my-matchmaking-status":
+		stream, err := client.SubscribeMyMatchmakingStatus(
+			ctx,
+			connect.NewRequest(&matchmakingv1.SubscribeMyMatchmakingStatusRequest{}),
+		)
+		if err != nil {
+			printConnectError("subscribe my matchmaking status", err)
+			os.Exit(1)
+		}
+		log.Printf("waiting for SubscribeMyMatchmakingStatus stream response from %s", *baseURL)
+		for stream.Receive() {
+			printProtoMessage("response.body", stream.Msg())
+		}
+		if err := stream.Err(); err != nil {
+			printConnectError("stream error", err)
+			os.Exit(1)
+		}
+		log.Println("stream closed")
 	case "subscribe-waiting-user-count":
 		stream, err := client.SubscribeWaitingUserCount(
 			ctx,

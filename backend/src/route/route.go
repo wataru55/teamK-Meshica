@@ -122,13 +122,18 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	buddyRepository := buddyinfra.NewPostgresBuddyRepository(db)
 	createBuddyUseCase := usecase.NewCreateBuddyUseCase(buddyRepository, userRepository, matchmakingRepository)
 	buddyInviteRepository := buddyinfra.NewPostgresBuddyInviteRepository(db)
-	getMyBuddyInviteCodeUseCase := usecase.NewGetMyBuddyInviteCodeUseCase(buddyInviteRepository)
+	buddyLocationRepository := buddyinfra.NewPostgresBuddyLocationRepository(db)
+	buddyStatusFailureRepository := buddyinfra.NewPostgresBuddyStatusFailureRepository(db)
+	getMyBuddyInviteCodeUseCase := usecase.NewGetMyBuddyInviteCodeUseCase(buddyInviteRepository, buddyLocationRepository)
 	createBuddyByInviteCodeUseCase := usecase.NewCreateBuddyByInviteCodeUseCase(
 		buddyInviteRepository,
+		buddyLocationRepository,
+		buddyStatusFailureRepository,
 		createBuddyUseCase,
 	)
 	deleteMyBuddyUseCase := usecase.NewDeleteMyBuddyUseCase(buddyRepository, matchmakingRepository)
 	getMyBuddyUseCase := usecase.NewGetMyBuddyUseCase(buddyRepository)
+	buddyStatusFailureUseCase := usecase.NewBuddyStatusFailureUseCase(buddyStatusFailureRepository)
 	matchmakingHandler := handler.NewMatchmakingHandler(
 		getMyMatchmakingStatusUseCase,
 		getWaitingUserCountUseCase,
@@ -139,6 +144,7 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 		createBuddyByInviteCodeUseCase,
 		deleteMyBuddyUseCase,
 		getMyBuddyUseCase,
+		buddyStatusFailureUseCase,
 		authenticatedUserResolver,
 	)
 	matchmakingPath, matchmakingConnectHandler := matchmakingv1connect.NewMatchmakingServiceHandler(matchmakingHandler)

@@ -4,7 +4,19 @@
 @user1Id = 33333333-3333-3333-3333-333333333331
 @user2Id = 33333333-3333-3333-3333-333333333332
 @user3Id = 33333333-3333-3333-3333-333333333333
-@inviteCode = 3393A
+@inviteCode = C32A33
+@nearInviteCode = C32A33
+@farInviteCode = REPLACE_WITH_CREATE_MY_INVITE_CODE_RESPONSE_CODE
+
+// 東京駅付近
+@userALatitude = 35.681236
+@userALongitude = 139.767125
+// userA とほぼ同じ地点。2km 圏内なので buddy 作成成功を期待する。
+@nearUserBLatitude = 35.681300
+@nearUserBLongitude = 139.767200
+// 横浜駅付近。東京駅から 2km 以上離れているので FailedPrecondition を期待する。
+@farUserBLatitude = 35.465790
+@farUserBLongitude = 139.622310
 
 // signed with:
 // BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
@@ -14,6 +26,79 @@
 @user1BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333331
 // sub={{user2Id}}
 @user2BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333332
+
+### CreateMyInviteCode Local user-1 location at Tokyo station
+# Response の code を @nearInviteCode または @farInviteCode に貼る。
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateMyInviteCode
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "latitude": {{userALatitude}},
+  "longitude": {{userALongitude}}
+}
+
+### CreateBuddyByInviteCode Local near pattern user-2 within 2km
+# 期待: 200 OK。buddy が作成される。
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddyByInviteCode
+Content-Type: application/json
+Authorization: Bearer {{user2BearerToken}}
+
+{
+  "code": "{{nearInviteCode}}",
+  "latitude": {{nearUserBLatitude}},
+  "longitude": {{nearUserBLongitude}}
+}
+
+### DeleteMyBuddy Local cleanup after near pattern
+# near pattern 成功後に far pattern を試す場合は、先に buddy を削除する。
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/DeleteMyBuddy
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{}
+
+### CreateMyInviteCode Local user-1 location at Tokyo station for far pattern
+# Response の code を @farInviteCode に貼る。
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateMyInviteCode
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "latitude": {{userALatitude}},
+  "longitude": {{userALongitude}}
+}
+
+### CreateBuddyByInviteCode Local far pattern user-2 over 2km
+# 期待: FailedPrecondition。buddy は作成されず、user-1 の SubscribeMyMatchmakingStatus が BUDDY_STATUS_FAILED を返す。
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddyByInviteCode
+Content-Type: application/json
+Authorization: Bearer {{user2BearerToken}}
+
+{
+  "code": "{{farInviteCode}}",
+  "latitude": {{farUserBLatitude}},
+  "longitude": {{farUserBLongitude}}
+}
+
+### SubscribeMyMatchmakingStatus Local user-1 after far pattern
+# 期待: connection 中は buddy_status = BUDDY_STATUS_FAILED。
+# .http client 側で request を停止すると backend が failed status を clear する。
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/SubscribeMyMatchmakingStatus
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user1BearerToken}}
+
+{}
+
+### SubscribeMyMatchmakingStatus Local user-2 after far pattern
+# 期待: user-2 は unary error で失敗を受け取るため、subscribe では BUDDY_STATUS_FAILED にならない。
+POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/SubscribeMyMatchmakingStatus
+Content-Type: application/connect+json
+Connect-Protocol-Version: 1
+Authorization: Bearer {{user2BearerToken}}
+
+{}
 
 ### GetMyBuddyInviteCode Local user-1 first call
 POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/GetMyBuddyInviteCode

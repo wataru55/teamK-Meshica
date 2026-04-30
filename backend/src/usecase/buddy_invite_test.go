@@ -14,6 +14,7 @@ func TestGetMyBuddyInviteCodeUseCaseExecute(t *testing.T) {
 
 	now := time.Date(2026, 4, 27, 10, 0, 0, 0, time.UTC)
 	created := false
+	locationUpdated := false
 	useCase := &getMyBuddyInviteCodeUseCase{
 		repository: stubBuddyInviteRepository{
 			findReusableByOwnerUserID: func(_ context.Context, userID buddymodel.UserID) (*buddymodel.BuddyInvite, error) {
@@ -36,14 +37,33 @@ func TestGetMyBuddyInviteCodeUseCaseExecute(t *testing.T) {
 				return nil
 			},
 		},
+		locationRepo: stubBuddyLocationRepository{
+			updateUserLocation: func(_ context.Context, userID buddymodel.UserID, latitude float64, longitude float64) error {
+				locationUpdated = true
+				if userID.Value() != "user-1" {
+					t.Fatalf("expected location user id %q, got %q", "user-1", userID.Value())
+				}
+				if latitude != 35.0 || longitude != 139.0 {
+					t.Fatalf("expected location (%v, %v), got (%v, %v)", 35.0, 139.0, latitude, longitude)
+				}
+				return nil
+			},
+		},
 		codeGenerator: fixedBuddyInviteCodeGenerator{code: "8A2F93"},
 		now:           func() time.Time { return now },
 		ttl:           10 * time.Minute,
 	}
 
-	output, err := useCase.Execute(context.Background(), buddymodel.NewUserID("user-1"))
+	output, err := useCase.Execute(context.Background(), GetMyBuddyInviteCodeInput{
+		OwnerUserID: buddymodel.NewUserID("user-1"),
+		Latitude:    35.0,
+		Longitude:   139.0,
+	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
+	}
+	if !locationUpdated {
+		t.Fatal("expected location to be updated")
 	}
 	if !created {
 		t.Fatal("expected invite to be created")
@@ -80,12 +100,21 @@ func TestGetMyBuddyInviteCodeUseCaseExecuteReturnsReusableInvite(t *testing.T) {
 				return nil
 			},
 		},
+		locationRepo: stubBuddyLocationRepository{
+			updateUserLocation: func(context.Context, buddymodel.UserID, float64, float64) error {
+				return nil
+			},
+		},
 		codeGenerator: fixedBuddyInviteCodeGenerator{code: "FFFFFF"},
 		now:           time.Now,
 		ttl:           10 * time.Minute,
 	}
 
-	output, err := useCase.Execute(context.Background(), buddymodel.NewUserID("user-1"))
+	output, err := useCase.Execute(context.Background(), GetMyBuddyInviteCodeInput{
+		OwnerUserID: buddymodel.NewUserID("user-1"),
+		Latitude:    35.0,
+		Longitude:   139.0,
+	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -115,6 +144,8 @@ func TestCreateBuddyByInviteCodeUseCaseExecute(t *testing.T) {
 			nil,
 		)
 		consumed := false
+		failureUpserted := false
+		failureCleared := false
 		useCase := &createBuddyByInviteCodeUseCase{
 			inviteRepository: stubBuddyInviteRepository{
 				findByCode: func(_ context.Context, code string) (*buddymodel.BuddyInvite, error) {
@@ -127,6 +158,40 @@ func TestCreateBuddyByInviteCodeUseCaseExecute(t *testing.T) {
 					consumed = true
 					if inviteID.Value() != "invite-1" {
 						t.Fatalf("expected invite id %q, got %q", "invite-1", inviteID.Value())
+					}
+					return nil
+				},
+			},
+			locationRepository: stubBuddyLocationRepository{
+				updateUserLocation: func(_ context.Context, userID buddymodel.UserID, latitude float64, longitude float64) error {
+					if userID.Value() != "login-user" {
+						t.Fatalf("expected location user id %q, got %q", "login-user", userID.Value())
+					}
+					if latitude != 35.0 || longitude != 139.0 {
+						t.Fatalf("expected location (%v, %v), got (%v, %v)", 35.0, 139.0, latitude, longitude)
+					}
+					return nil
+				},
+				isBuddyDistanceSatisfied: func(_ context.Context, userID buddymodel.UserID, otherUserID buddymodel.UserID, meters float64) (*bool, error) {
+					if userID.Value() != "owner-user" || otherUserID.Value() != "login-user" {
+						t.Fatalf("unexpected distance users: %q, %q", userID.Value(), otherUserID.Value())
+					}
+					if meters != 2000 {
+						t.Fatalf("expected distance limit %v, got %v", 2000.0, meters)
+					}
+					within := true
+					return &within, nil
+				},
+			},
+			failureRepository: stubBuddyStatusFailureRepository{
+				upsert: func(context.Context, *buddymodel.BuddyStatusFailure) error {
+					failureUpserted = true
+					return nil
+				},
+				clearByUserID: func(_ context.Context, userID buddymodel.UserID) error {
+					failureCleared = true
+					if userID.Value() != "owner-user" {
+						t.Fatalf("expected clear failure user id %q, got %q", "owner-user", userID.Value())
 					}
 					return nil
 				},
@@ -146,9 +211,11 @@ func TestCreateBuddyByInviteCodeUseCaseExecute(t *testing.T) {
 		}
 
 		buddy, err := useCase.Execute(context.Background(), CreateBuddyByInviteCodeInput{
-			Code:     " 8a2f93 ",
-			MyUserID: buddymodel.NewUserID("login-user"),
-			BuddyID:  buddymodel.NewBuddyID("buddy-1"),
+			Code:      " 8a2f93 ",
+			MyUserID:  buddymodel.NewUserID("login-user"),
+			BuddyID:   buddymodel.NewBuddyID("buddy-1"),
+			Latitude:  35.0,
+			Longitude: 139.0,
 		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -159,21 +226,34 @@ func TestCreateBuddyByInviteCodeUseCaseExecute(t *testing.T) {
 		if !consumed {
 			t.Fatal("expected invite to be consumed")
 		}
+		if failureUpserted {
+			t.Fatal("expected failure status not to be upserted")
+		}
+		if !failureCleared {
+			t.Fatal("expected previous failure status to be cleared")
+		}
 	})
 
 	t.Run("returns invalid argument for malformed code", func(t *testing.T) {
 		t.Parallel()
 
 		useCase := &createBuddyByInviteCodeUseCase{
-			inviteRepository:   stubBuddyInviteRepository{},
+			inviteRepository: stubBuddyInviteRepository{},
+			locationRepository: stubBuddyLocationRepository{
+				updateUserLocation: func(context.Context, buddymodel.UserID, float64, float64) error {
+					return nil
+				},
+			},
 			createBuddyUseCase: stubCreateBuddyUseCase{},
 			now:                time.Now,
 		}
 
 		_, err := useCase.Execute(context.Background(), CreateBuddyByInviteCodeInput{
-			Code:     "ZZZZZZ",
-			MyUserID: buddymodel.NewUserID("login-user"),
-			BuddyID:  buddymodel.NewBuddyID("buddy-1"),
+			Code:      "ZZZZZZ",
+			MyUserID:  buddymodel.NewUserID("login-user"),
+			BuddyID:   buddymodel.NewBuddyID("buddy-1"),
+			Latitude:  35.0,
+			Longitude: 139.0,
 		})
 		if !errors.Is(err, ErrInvalidBuddyInviteCode) {
 			t.Fatalf("expected error %v, got %v", ErrInvalidBuddyInviteCode, err)
@@ -196,17 +276,99 @@ func TestCreateBuddyByInviteCodeUseCaseExecute(t *testing.T) {
 					), nil
 				},
 			},
+			locationRepository: stubBuddyLocationRepository{
+				updateUserLocation: func(context.Context, buddymodel.UserID, float64, float64) error {
+					return nil
+				},
+			},
 			createBuddyUseCase: stubCreateBuddyUseCase{},
 			now:                func() time.Time { return now },
 		}
 
 		_, err := useCase.Execute(context.Background(), CreateBuddyByInviteCodeInput{
-			Code:     "8A2F93",
-			MyUserID: buddymodel.NewUserID("login-user"),
-			BuddyID:  buddymodel.NewBuddyID("buddy-1"),
+			Code:      "8A2F93",
+			MyUserID:  buddymodel.NewUserID("login-user"),
+			BuddyID:   buddymodel.NewBuddyID("buddy-1"),
+			Latitude:  35.0,
+			Longitude: 139.0,
 		})
 		if !errors.Is(err, ErrExpiredBuddyInviteCode) {
 			t.Fatalf("expected error %v, got %v", ErrExpiredBuddyInviteCode, err)
+		}
+	})
+
+	t.Run("returns too far and upserts failure status for owner only", func(t *testing.T) {
+		t.Parallel()
+
+		now := time.Date(2026, 4, 27, 10, 0, 0, 0, time.UTC)
+		invite := buddymodel.NewBuddyInvite(
+			buddymodel.NewBuddyInviteID("invite-1"),
+			"8A2F93",
+			buddymodel.NewUserID("owner-user"),
+			now.Add(time.Minute),
+			nil,
+		)
+		createBuddyCalled := false
+		consumeCalled := false
+		failureUpserted := false
+		useCase := &createBuddyByInviteCodeUseCase{
+			inviteRepository: stubBuddyInviteRepository{
+				findByCode: func(context.Context, string) (*buddymodel.BuddyInvite, error) {
+					return invite, nil
+				},
+				consume: func(context.Context, buddymodel.BuddyInviteID) error {
+					consumeCalled = true
+					return nil
+				},
+			},
+			locationRepository: stubBuddyLocationRepository{
+				updateUserLocation: func(context.Context, buddymodel.UserID, float64, float64) error {
+					return nil
+				},
+				isBuddyDistanceSatisfied: func(context.Context, buddymodel.UserID, buddymodel.UserID, float64) (*bool, error) {
+					within := false
+					return &within, nil
+				},
+			},
+			failureRepository: stubBuddyStatusFailureRepository{
+				upsert: func(_ context.Context, failure *buddymodel.BuddyStatusFailure) error {
+					failureUpserted = true
+					if failure.UserID().Value() != "owner-user" {
+						t.Fatalf("expected failure user id %q, got %q", "owner-user", failure.UserID().Value())
+					}
+					if failure.RelatedUserID() == nil || failure.RelatedUserID().Value() != "login-user" {
+						t.Fatalf("expected related user id %q, got %v", "login-user", failure.RelatedUserID())
+					}
+					return nil
+				},
+			},
+			createBuddyUseCase: stubCreateBuddyUseCase{
+				execute: func(context.Context, CreateBuddyInput) (*buddymodel.Buddy, error) {
+					createBuddyCalled = true
+					return nil, nil
+				},
+			},
+			now: func() time.Time { return now },
+		}
+
+		_, err := useCase.Execute(context.Background(), CreateBuddyByInviteCodeInput{
+			Code:      "8A2F93",
+			MyUserID:  buddymodel.NewUserID("login-user"),
+			BuddyID:   buddymodel.NewBuddyID("buddy-1"),
+			Latitude:  35.0,
+			Longitude: 139.0,
+		})
+		if !errors.Is(err, ErrBuddyLocationTooFar) {
+			t.Fatalf("expected error %v, got %v", ErrBuddyLocationTooFar, err)
+		}
+		if !failureUpserted {
+			t.Fatal("expected failure status to be upserted")
+		}
+		if createBuddyCalled {
+			t.Fatal("expected buddy not to be created")
+		}
+		if consumeCalled {
+			t.Fatal("expected invite not to be consumed")
 		}
 	})
 }
@@ -244,6 +406,53 @@ func (s stubBuddyInviteRepository) Consume(ctx context.Context, inviteID buddymo
 		return nil
 	}
 	return s.consume(ctx, inviteID)
+}
+
+type stubBuddyLocationRepository struct {
+	updateUserLocation       func(context.Context, buddymodel.UserID, float64, float64) error
+	isBuddyDistanceSatisfied func(context.Context, buddymodel.UserID, buddymodel.UserID, float64) (*bool, error)
+}
+
+func (s stubBuddyLocationRepository) UpdateUserLocation(ctx context.Context, userID buddymodel.UserID, latitude float64, longitude float64) error {
+	if s.updateUserLocation == nil {
+		return nil
+	}
+	return s.updateUserLocation(ctx, userID, latitude, longitude)
+}
+
+func (s stubBuddyLocationRepository) IsBuddyDistanceSatisfied(ctx context.Context, userID buddymodel.UserID, otherUserID buddymodel.UserID, meters float64) (*bool, error) {
+	if s.isBuddyDistanceSatisfied == nil {
+		within := true
+		return &within, nil
+	}
+	return s.isBuddyDistanceSatisfied(ctx, userID, otherUserID, meters)
+}
+
+type stubBuddyStatusFailureRepository struct {
+	upsert        func(context.Context, *buddymodel.BuddyStatusFailure) error
+	findByUserID  func(context.Context, buddymodel.UserID) (*buddymodel.BuddyStatusFailure, error)
+	clearByUserID func(context.Context, buddymodel.UserID) error
+}
+
+func (s stubBuddyStatusFailureRepository) Upsert(ctx context.Context, failure *buddymodel.BuddyStatusFailure) error {
+	if s.upsert == nil {
+		return nil
+	}
+	return s.upsert(ctx, failure)
+}
+
+func (s stubBuddyStatusFailureRepository) FindByUserID(ctx context.Context, userID buddymodel.UserID) (*buddymodel.BuddyStatusFailure, error) {
+	if s.findByUserID == nil {
+		return nil, nil
+	}
+	return s.findByUserID(ctx, userID)
+}
+
+func (s stubBuddyStatusFailureRepository) ClearByUserID(ctx context.Context, userID buddymodel.UserID) error {
+	if s.clearByUserID == nil {
+		return nil
+	}
+	return s.clearByUserID(ctx, userID)
 }
 
 type fixedBuddyInviteCodeGenerator struct {

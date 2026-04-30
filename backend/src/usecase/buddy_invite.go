@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -14,7 +15,14 @@ import (
 
 const (
 	defaultBuddyInviteCodeTTL = 10 * time.Minute
+	buddyDistanceLimitMeters  = 2000
 )
+
+type GetMyBuddyInviteCodeInput struct {
+	OwnerUserID buddymodel.UserID
+	Latitude    float64
+	Longitude   float64
+}
 
 type GetMyBuddyInviteCodeOutput struct {
 	Code      string
@@ -22,13 +30,15 @@ type GetMyBuddyInviteCodeOutput struct {
 }
 
 type GetMyBuddyInviteCodeUseCase interface {
-	Execute(ctx context.Context, ownerUserID buddymodel.UserID) (*GetMyBuddyInviteCodeOutput, error)
+	Execute(ctx context.Context, input GetMyBuddyInviteCodeInput) (*GetMyBuddyInviteCodeOutput, error)
 }
 
 type CreateBuddyByInviteCodeInput struct {
-	Code     string
-	MyUserID buddymodel.UserID
-	BuddyID  buddymodel.BuddyID
+	Code      string
+	MyUserID  buddymodel.UserID
+	BuddyID   buddymodel.BuddyID
+	Latitude  float64
+	Longitude float64
 }
 
 type CreateBuddyByInviteCodeUseCase interface {
@@ -41,6 +51,7 @@ type buddyInviteCodeGenerator interface {
 
 type getMyBuddyInviteCodeUseCase struct {
 	repository    buddyrepository.BuddyInviteRepository
+	locationRepo  buddyrepository.BuddyLocationRepository
 	codeGenerator buddyInviteCodeGenerator
 	now           func() time.Time
 	ttl           time.Duration
@@ -48,17 +59,26 @@ type getMyBuddyInviteCodeUseCase struct {
 
 func NewGetMyBuddyInviteCodeUseCase(
 	repository buddyrepository.BuddyInviteRepository,
+	locationRepo buddyrepository.BuddyLocationRepository,
 ) GetMyBuddyInviteCodeUseCase {
 	return &getMyBuddyInviteCodeUseCase{
 		repository:    repository,
+		locationRepo:  locationRepo,
 		codeGenerator: secureBuddyInviteCodeGenerator{},
 		now:           time.Now,
 		ttl:           defaultBuddyInviteCodeTTL,
 	}
 }
 
-func (u *getMyBuddyInviteCodeUseCase) Execute(ctx context.Context, ownerUserID buddymodel.UserID) (*GetMyBuddyInviteCodeOutput, error) {
-	reusableInvite, err := u.repository.FindReusableByOwnerUserID(ctx, ownerUserID)
+func (u *getMyBuddyInviteCodeUseCase) Execute(ctx context.Context, input GetMyBuddyInviteCodeInput) (*GetMyBuddyInviteCodeOutput, error) {
+	if err := validateLocation(input.Latitude, input.Longitude); err != nil {
+		return nil, err
+	}
+	if err := u.locationRepo.UpdateUserLocation(ctx, input.OwnerUserID, input.Latitude, input.Longitude); err != nil {
+		return nil, err
+	}
+
+	reusableInvite, err := u.repository.FindReusableByOwnerUserID(ctx, input.OwnerUserID)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +98,7 @@ func (u *getMyBuddyInviteCodeUseCase) Execute(ctx context.Context, ownerUserID b
 	invite := buddymodel.NewBuddyInvite(
 		buddymodel.NewBuddyInviteID(uuid.NewString()),
 		code,
-		ownerUserID,
+		input.OwnerUserID,
 		expiresAt,
 		nil,
 	)
@@ -95,22 +115,35 @@ func (u *getMyBuddyInviteCodeUseCase) Execute(ctx context.Context, ownerUserID b
 
 type createBuddyByInviteCodeUseCase struct {
 	inviteRepository   buddyrepository.BuddyInviteRepository
+	locationRepository buddyrepository.BuddyLocationRepository
+	failureRepository  buddyrepository.BuddyStatusFailureRepository
 	createBuddyUseCase CreateBuddyUseCase
 	now                func() time.Time
 }
 
 func NewCreateBuddyByInviteCodeUseCase(
 	inviteRepository buddyrepository.BuddyInviteRepository,
+	locationRepository buddyrepository.BuddyLocationRepository,
+	failureRepository buddyrepository.BuddyStatusFailureRepository,
 	createBuddyUseCase CreateBuddyUseCase,
 ) CreateBuddyByInviteCodeUseCase {
 	return &createBuddyByInviteCodeUseCase{
 		inviteRepository:   inviteRepository,
+		locationRepository: locationRepository,
+		failureRepository:  failureRepository,
 		createBuddyUseCase: createBuddyUseCase,
 		now:                time.Now,
 	}
 }
 
 func (u *createBuddyByInviteCodeUseCase) Execute(ctx context.Context, input CreateBuddyByInviteCodeInput) (*buddymodel.Buddy, error) {
+	if err := validateLocation(input.Latitude, input.Longitude); err != nil {
+		return nil, err
+	}
+	if err := u.locationRepository.UpdateUserLocation(ctx, input.MyUserID, input.Latitude, input.Longitude); err != nil {
+		return nil, err
+	}
+
 	code, err := normalizeBuddyInviteCode(input.Code)
 	if err != nil {
 		return nil, err
@@ -133,6 +166,28 @@ func (u *createBuddyByInviteCodeUseCase) Execute(ctx context.Context, input Crea
 		return nil, ErrSelfBuddyInviteCode
 	}
 
+	withinDistance, err := u.locationRepository.IsBuddyDistanceSatisfied(ctx, invite.OwnerUserID(), input.MyUserID, buddyDistanceLimitMeters)
+	if err != nil {
+		return nil, err
+	}
+	if withinDistance == nil {
+		return nil, ErrBuddyLocationRequired
+	}
+	if !*withinDistance {
+		relatedUserID := input.MyUserID
+		failure := buddymodel.NewBuddyStatusFailure(
+			invite.OwnerUserID(),
+			&relatedUserID,
+		)
+		if err := u.failureRepository.Upsert(ctx, failure); err != nil {
+			return nil, err
+		}
+		return nil, ErrBuddyLocationTooFar
+	}
+	if err := u.failureRepository.ClearByUserID(ctx, invite.OwnerUserID()); err != nil {
+		return nil, err
+	}
+
 	buddy, err := u.createBuddyUseCase.Execute(ctx, CreateBuddyInput{
 		BuddyID:     input.BuddyID,
 		MyUserID:    input.MyUserID,
@@ -147,6 +202,16 @@ func (u *createBuddyByInviteCodeUseCase) Execute(ctx context.Context, input Crea
 	}
 
 	return buddy, nil
+}
+
+func validateLocation(latitude float64, longitude float64) error {
+	if math.IsNaN(latitude) || math.IsInf(latitude, 0) || latitude < -90 || latitude > 90 {
+		return ErrInvalidUserLocation
+	}
+	if math.IsNaN(longitude) || math.IsInf(longitude, 0) || longitude < -180 || longitude > 180 {
+		return ErrInvalidUserLocation
+	}
+	return nil
 }
 
 type secureBuddyInviteCodeGenerator struct{}

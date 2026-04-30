@@ -31,6 +31,7 @@ type MatchmakingHandler struct {
 	createBuddyByInviteCodeUseCase usecase.CreateBuddyByInviteCodeUseCase
 	deleteMyBuddyUseCase           usecase.DeleteMyBuddyUseCase
 	getMyBuddyUseCase              usecase.GetMyBuddyUseCase
+	buddyStatusFailureUseCase      usecase.BuddyStatusFailureUseCase
 	authenticatedUserResolver      authhandler.AuthenticatedUserResolver
 }
 
@@ -44,6 +45,7 @@ func NewMatchmakingHandler(
 	createBuddyByInviteCodeUseCase usecase.CreateBuddyByInviteCodeUseCase,
 	deleteMyBuddyUseCase usecase.DeleteMyBuddyUseCase,
 	getMyBuddyUseCase usecase.GetMyBuddyUseCase,
+	buddyStatusFailureUseCase usecase.BuddyStatusFailureUseCase,
 	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
 ) *MatchmakingHandler {
 	return &MatchmakingHandler{
@@ -56,6 +58,7 @@ func NewMatchmakingHandler(
 		createBuddyByInviteCodeUseCase: createBuddyByInviteCodeUseCase,
 		deleteMyBuddyUseCase:           deleteMyBuddyUseCase,
 		getMyBuddyUseCase:              getMyBuddyUseCase,
+		buddyStatusFailureUseCase:      buddyStatusFailureUseCase,
 		authenticatedUserResolver:      authenticatedUserResolver,
 	}
 }
@@ -241,6 +244,7 @@ func (h *MatchmakingHandler) SubscribeMyMatchmakingStatus(
 	if err != nil {
 		return err
 	}
+	defer h.clearBuddyStatusFailureOnSubscribeClose(userID)
 
 	if err := h.sendMyMatchmakingStatus(ctx, userID, stream); err != nil {
 		return err
@@ -265,17 +269,18 @@ func (h *MatchmakingHandler) CreateMyInviteCode(
 	ctx context.Context,
 	req *connect.Request[matchmakingv1.CreateMyInviteCodeRequest],
 ) (*connect.Response[matchmakingv1.CreateMyInviteCodeResponse], error) {
-	// 緯度経度は将来の近接判定で使う予定。現時点では招待コード発行ロジックには反映しない。
-	_, _ = req.Msg.GetLatitude(), req.Msg.GetLongitude()
-
 	loginUserID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		return nil, err
 	}
 
-	output, err := h.getMyBuddyInviteCodeUseCase.Execute(ctx, buddymodel.NewUserID(loginUserID.Value()))
+	output, err := h.getMyBuddyInviteCodeUseCase.Execute(ctx, usecase.GetMyBuddyInviteCodeInput{
+		OwnerUserID: buddymodel.NewUserID(loginUserID.Value()),
+		Latitude:    req.Msg.GetLatitude(),
+		Longitude:   req.Msg.GetLongitude(),
+	})
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, mapBuddyError(err)
 	}
 
 	return connect.NewResponse(&matchmakingv1.CreateMyInviteCodeResponse{
@@ -288,18 +293,17 @@ func (h *MatchmakingHandler) CreateBuddyByInviteCode(
 	ctx context.Context,
 	req *connect.Request[matchmakingv1.CreateBuddyByInviteCodeRequest],
 ) (*connect.Response[matchmakingv1.CreateBuddyByInviteCodeResponse], error) {
-	// 緯度経度は将来の近接判定で使う予定。現時点では受け取っても buddy 作成ロジックには反映しない。
-	_, _ = req.Msg.GetLatitude(), req.Msg.GetLongitude()
-
 	loginUserID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		return nil, err
 	}
 
 	buddy, err := h.createBuddyByInviteCodeUseCase.Execute(ctx, usecase.CreateBuddyByInviteCodeInput{
-		Code:     req.Msg.GetCode(),
-		MyUserID: buddymodel.NewUserID(loginUserID.Value()),
-		BuddyID:  buddymodel.NewBuddyID(uuid.NewString()),
+		Code:      req.Msg.GetCode(),
+		MyUserID:  buddymodel.NewUserID(loginUserID.Value()),
+		BuddyID:   buddymodel.NewBuddyID(uuid.NewString()),
+		Latitude:  req.Msg.GetLatitude(),
+		Longitude: req.Msg.GetLongitude(),
 	})
 	if err != nil {
 		return nil, mapBuddyError(err)
@@ -375,6 +379,20 @@ func (h *MatchmakingHandler) sendMyMatchmakingStatus(
 		return connect.NewError(connect.CodeInternal, err)
 	}
 
+	failure, err := h.buddyStatusFailureUseCase.Get(ctx, buddymodel.NewUserID(userID.Value()))
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	if failure != nil {
+		if err := stream.Send(&matchmakingv1.SubscribeMyMatchmakingStatusResponse{
+			Status:      status,
+			BuddyStatus: matchmakingv1.BuddyStatus_BUDDY_STATUS_FAILED,
+		}); err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		return nil
+	}
+
 	buddyOutput, err := h.getMyBuddyUseCase.Execute(ctx, buddymodel.NewUserID(userID.Value()))
 	buddyStatus := matchmakingv1.BuddyStatus_BUDDY_STATUS_NONE
 	if err != nil {
@@ -397,6 +415,12 @@ func (h *MatchmakingHandler) sendMyMatchmakingStatus(
 	return nil
 }
 
+func (h *MatchmakingHandler) clearBuddyStatusFailureOnSubscribeClose(userID matchmakingmodel.UserID) {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	_ = h.buddyStatusFailureUseCase.Clear(ctx, buddymodel.NewUserID(userID.Value()))
+}
+
 func mapBuddyError(err error) error {
 	switch {
 	case errors.Is(err, buddymodel.ErrDuplicatedBuddyMember):
@@ -416,6 +440,12 @@ func mapBuddyError(err error) error {
 	case errors.Is(err, usecase.ErrExpiredBuddyInviteCode):
 		return connect.NewError(connect.CodeFailedPrecondition, err)
 	case errors.Is(err, usecase.ErrConsumedBuddyInviteCode):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, usecase.ErrInvalidUserLocation):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, usecase.ErrBuddyLocationRequired):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, usecase.ErrBuddyLocationTooFar):
 		return connect.NewError(connect.CodeFailedPrecondition, err)
 	case errors.Is(err, buddymodel.ErrUserNotInBuddy):
 		return connect.NewError(connect.CodeInternal, err)

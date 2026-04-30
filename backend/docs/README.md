@@ -20,6 +20,7 @@
 | --- | --- |
 | `design-doc/start-login.md` | `IdentityService.StartLogin` の backend 観点仕様 |
 | `design-doc/buddy-invite.md` | 招待コード / QR によるバディ登録の backend 観点仕様 |
+| `design-doc/buddy-location-validation.md` | バディ招待 API の位置情報保存、2km 圏内 validation、失敗通知方針 |
 | `design-doc/avatar-direct-upload.md` | S3 presigned POST による avatar 直接アップロードの backend 観点仕様 |
 | `design-doc/destination-recommendation-domain-model.md` | 目的地レコメンドの backend domain model 設計方針 |
 | `design-doc/matchmaking-status-reset-after-match.md` | マッチ成立後に user の matchmaking status を `none` に戻す仕様変更 |
