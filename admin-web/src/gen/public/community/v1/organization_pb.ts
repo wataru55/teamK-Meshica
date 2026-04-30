@@ -2,18 +2,15 @@
 // @generated from file public/community/v1/organization.proto (package public.community.v1, syntax proto3)
 /* eslint-disable */
 
-import type { Message } from "@bufbuild/protobuf";
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file public/community/v1/organization.proto.
  */
-export const file_public_community_v1_organization: GenFile =
-  /*@__PURE__*/
-  fileDesc(
-    "CiZwdWJsaWMvY29tbXVuaXR5L3YxL29yZ2FuaXphdGlvbi5wcm90bxITcHVibGljLmNvbW11bml0eS52MSIsCgxPcmdhbml6YXRpb24SCgoCaWQYASABKAkSEAoIb3JnX25hbWUYAiABKAliBnByb3RvMw",
-  );
+export const file_public_community_v1_organization: GenFile = /*@__PURE__*/
+  fileDesc("CiZwdWJsaWMvY29tbXVuaXR5L3YxL29yZ2FuaXphdGlvbi5wcm90bxITcHVibGljLmNvbW11bml0eS52MSIsCgxPcmdhbml6YXRpb24SCgoCaWQYASABKAkSEAoIb3JnX25hbWUYAiABKAliBnByb3RvMw");
 
 /**
  * @generated from message public.community.v1.Organization
@@ -34,6 +31,5 @@ export type Organization = Message<"public.community.v1.Organization"> & {
  * Describes the message public.community.v1.Organization.
  * Use `create(OrganizationSchema)` to create a new message.
  */
-export const OrganizationSchema: GenMessage<Organization> =
-  /*@__PURE__*/
+export const OrganizationSchema: GenMessage<Organization> = /*@__PURE__*/
   messageDesc(file_public_community_v1_organization, 0);

@@ -31,6 +31,19 @@ data "aws_iam_policy_document" "task_role_adot_telemetry_write" {
   }
 }
 
+data "aws_iam_policy_document" "task_role_avatar_object_access" {
+  statement {
+    sid = "AvatarObjectAccess"
+    actions = [
+      "s3:PutObject",
+      "s3:GetObject"
+    ]
+    resources = [
+      "${module.frontdoor.bucket_arn}/users/*/avatars/*"
+    ]
+  }
+}
+
 module "roles" {
   source       = "../../modules/ecs/iam/roles"
   service_name = local.service_name
@@ -40,6 +53,7 @@ module "roles" {
   }
   task_role_inline_policies = {
     ADOTTelemetryWrite = data.aws_iam_policy_document.task_role_adot_telemetry_write.json
+    AvatarObjectAccess = data.aws_iam_policy_document.task_role_avatar_object_access.json
   }
 }
 
@@ -271,6 +285,22 @@ locals {
         {
           name  = "OTEL_SERVICE_NAME"
           value = "${local.service_name}-go-${local.env}"
+        },
+        {
+          name  = "AUTH_API_AUTH_PROVIDER"
+          value = var.auth_api_auth_provider
+        },
+        {
+          name  = "AWS_REGION"
+          value = "ap-northeast-1"
+        },
+        {
+          name  = "AVATAR_UPLOAD_BUCKET"
+          value = module.frontdoor.bucket_name
+        },
+        {
+          name  = "AVATAR_URL_BASE"
+          value = "https://${module.frontdoor.frontdoor_fqdn}${trimsuffix(module.frontdoor.image_path_prefix, "/")}"
         },
         {
           name  = "AUTH_START_LOGIN_COGNITO_AUTHORIZATION_ENDPOINT"

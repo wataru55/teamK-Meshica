@@ -10,6 +10,10 @@ Duration? _disableAutoRetry(int _, Object _) => null;
 final _httpStatusPattern = RegExp(r'\bHTTP\s+(\d{3})\b', caseSensitive: false);
 
 /// `HistoryPage` のロード状態と再取得を扱う controller です。
+// TODO(wataru): 新着 message event を履歴画面でも受けられるように、
+// app/session scope の message events provider を購読する。
+// event 受信時は HistorySummary.lastMessage を差し替えるか、
+// historyPageControllerProvider を invalidate/refresh する。
 @Riverpod(retry: _disableAutoRetry)
 class HistoryPageController extends _$HistoryPageController {
   Future<void>? _refreshOperation;

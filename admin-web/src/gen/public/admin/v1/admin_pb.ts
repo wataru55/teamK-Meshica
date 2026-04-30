@@ -2,26 +2,15 @@
 // @generated from file public/admin/v1/admin.proto (package public.admin.v1, syntax proto3)
 /* eslint-disable */
 
+import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type {
-  GenFile,
-  GenMessage,
-  GenService,
-} from "@bufbuild/protobuf/codegenv2";
-import {
-  fileDesc,
-  messageDesc,
-  serviceDesc,
-} from "@bufbuild/protobuf/codegenv2";
 
 /**
  * Describes the file public/admin/v1/admin.proto.
  */
-export const file_public_admin_v1_admin: GenFile =
-  /*@__PURE__*/
-  fileDesc(
-    "ChtwdWJsaWMvYWRtaW4vdjEvYWRtaW4ucHJvdG8SD3B1YmxpYy5hZG1pbi52MSI1CgxPcmdhbml6YXRpb24SFwoPb3JnYW5pemF0aW9uX2lkGAEgASgJEgwKBG5hbWUYAiABKAkiZQoKRGVwYXJ0bWVudBIKCgJpZBgBIAEoCRIXCg9vcmdhbml6YXRpb25faWQYAiABKAkSFgoJcGFyZW50X2lkGAMgASgJSACIAQESDAoEbmFtZRgEIAEoCUIMCgpfcGFyZW50X2lkIpYBCgRVc2VyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFZW1haWwYAyABKAkSMwoMb3JnYW5pemF0aW9uGAQgASgLMh0ucHVibGljLmFkbWluLnYxLk9yZ2FuaXphdGlvbhIwCgtkZXBhcnRtZW50cxgFIAMoCzIbLnB1YmxpYy5hZG1pbi52MS5EZXBhcnRtZW50IiYKE0FjdGl2YXRlVXNlclJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSIWChRBY3RpdmF0ZVVzZXJSZXNwb25zZSIoChVEZWFjdGl2YXRlVXNlclJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSIYChZEZWFjdGl2YXRlVXNlclJlc3BvbnNlIhQKEkdldEFsbFVzZXJzUmVxdWVzdCI7ChNHZXRBbGxVc2Vyc1Jlc3BvbnNlEiQKBXVzZXJzGAEgAygLMhUucHVibGljLmFkbWluLnYxLlVzZXIiPwoSU2VhcmNoVXNlcnNSZXF1ZXN0Eg8KBWVtYWlsGAEgASgJSAASDgoEbmFtZRgCIAEoCUgAQggKBnNlYXJjaCI7ChNTZWFyY2hVc2Vyc1Jlc3BvbnNlEiQKBXVzZXJzGAEgAygLMhUucHVibGljLmFkbWluLnYxLlVzZXIyggMKDEFkbWluU2VydmljZRJbCgxBY3RpdmF0ZVVzZXISJC5wdWJsaWMuYWRtaW4udjEuQWN0aXZhdGVVc2VyUmVxdWVzdBolLnB1YmxpYy5hZG1pbi52MS5BY3RpdmF0ZVVzZXJSZXNwb25zZRJhCg5EZWFjdGl2YXRlVXNlchImLnB1YmxpYy5hZG1pbi52MS5EZWFjdGl2YXRlVXNlclJlcXVlc3QaJy5wdWJsaWMuYWRtaW4udjEuRGVhY3RpdmF0ZVVzZXJSZXNwb25zZRJYCgtHZXRBbGxVc2VycxIjLnB1YmxpYy5hZG1pbi52MS5HZXRBbGxVc2Vyc1JlcXVlc3QaJC5wdWJsaWMuYWRtaW4udjEuR2V0QWxsVXNlcnNSZXNwb25zZRJYCgtTZWFyY2hVc2VycxIjLnB1YmxpYy5hZG1pbi52MS5TZWFyY2hVc2Vyc1JlcXVlc3QaJC5wdWJsaWMuYWRtaW4udjEuU2VhcmNoVXNlcnNSZXNwb25zZWIGcHJvdG8z",
-  );
+export const file_public_admin_v1_admin: GenFile = /*@__PURE__*/
+  fileDesc("ChtwdWJsaWMvYWRtaW4vdjEvYWRtaW4ucHJvdG8SD3B1YmxpYy5hZG1pbi52MSI1CgxPcmdhbml6YXRpb24SFwoPb3JnYW5pemF0aW9uX2lkGAEgASgJEgwKBG5hbWUYAiABKAkiZQoKRGVwYXJ0bWVudBIKCgJpZBgBIAEoCRIXCg9vcmdhbml6YXRpb25faWQYAiABKAkSFgoJcGFyZW50X2lkGAMgASgJSACIAQESDAoEbmFtZRgEIAEoCUIMCgpfcGFyZW50X2lkIqkBCgRVc2VyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFZW1haWwYAyABKAkSMwoMb3JnYW5pemF0aW9uGAQgASgLMh0ucHVibGljLmFkbWluLnYxLk9yZ2FuaXphdGlvbhIRCglpc19hY3RpdmUYBSABKAgSMAoLZGVwYXJ0bWVudHMYBiADKAsyGy5wdWJsaWMuYWRtaW4udjEuRGVwYXJ0bWVudCImChNBY3RpdmF0ZVVzZXJSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiFgoUQWN0aXZhdGVVc2VyUmVzcG9uc2UiKAoVRGVhY3RpdmF0ZVVzZXJSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiGAoWRGVhY3RpdmF0ZVVzZXJSZXNwb25zZSIUChJHZXRBbGxVc2Vyc1JlcXVlc3QiOwoTR2V0QWxsVXNlcnNSZXNwb25zZRIkCgV1c2VycxgBIAMoCzIVLnB1YmxpYy5hZG1pbi52MS5Vc2VyIlIKElNlYXJjaFVzZXJzUmVxdWVzdBIRCgd1c2VyX2lkGAEgASgJSAASDwoFZW1haWwYAiABKAlIABIOCgRuYW1lGAMgASgJSABCCAoGc2VhcmNoIjsKE1NlYXJjaFVzZXJzUmVzcG9uc2USJAoFdXNlcnMYASADKAsyFS5wdWJsaWMuYWRtaW4udjEuVXNlcjKCAwoMQWRtaW5TZXJ2aWNlElsKDEFjdGl2YXRlVXNlchIkLnB1YmxpYy5hZG1pbi52MS5BY3RpdmF0ZVVzZXJSZXF1ZXN0GiUucHVibGljLmFkbWluLnYxLkFjdGl2YXRlVXNlclJlc3BvbnNlEmEKDkRlYWN0aXZhdGVVc2VyEiYucHVibGljLmFkbWluLnYxLkRlYWN0aXZhdGVVc2VyUmVxdWVzdBonLnB1YmxpYy5hZG1pbi52MS5EZWFjdGl2YXRlVXNlclJlc3BvbnNlElgKC0dldEFsbFVzZXJzEiMucHVibGljLmFkbWluLnYxLkdldEFsbFVzZXJzUmVxdWVzdBokLnB1YmxpYy5hZG1pbi52MS5HZXRBbGxVc2Vyc1Jlc3BvbnNlElgKC1NlYXJjaFVzZXJzEiMucHVibGljLmFkbWluLnYxLlNlYXJjaFVzZXJzUmVxdWVzdBokLnB1YmxpYy5hZG1pbi52MS5TZWFyY2hVc2Vyc1Jlc3BvbnNlYgZwcm90bzM");
 
 /**
  * @generated from message public.admin.v1.Organization
@@ -42,8 +31,7 @@ export type Organization = Message<"public.admin.v1.Organization"> & {
  * Describes the message public.admin.v1.Organization.
  * Use `create(OrganizationSchema)` to create a new message.
  */
-export const OrganizationSchema: GenMessage<Organization> =
-  /*@__PURE__*/
+export const OrganizationSchema: GenMessage<Organization> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 0);
 
 /**
@@ -75,8 +63,7 @@ export type Department = Message<"public.admin.v1.Department"> & {
  * Describes the message public.admin.v1.Department.
  * Use `create(DepartmentSchema)` to create a new message.
  */
-export const DepartmentSchema: GenMessage<Department> =
-  /*@__PURE__*/
+export const DepartmentSchema: GenMessage<Department> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 1);
 
 /**
@@ -104,7 +91,12 @@ export type User = Message<"public.admin.v1.User"> & {
   organization?: Organization;
 
   /**
-   * @generated from field: repeated public.admin.v1.Department departments = 5;
+   * @generated from field: bool is_active = 5;
+   */
+  isActive: boolean;
+
+  /**
+   * @generated from field: repeated public.admin.v1.Department departments = 6;
    */
   departments: Department[];
 };
@@ -113,160 +105,149 @@ export type User = Message<"public.admin.v1.User"> & {
  * Describes the message public.admin.v1.User.
  * Use `create(UserSchema)` to create a new message.
  */
-export const UserSchema: GenMessage<User> =
-  /*@__PURE__*/
+export const UserSchema: GenMessage<User> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 2);
 
 /**
  * @generated from message public.admin.v1.ActivateUserRequest
  */
-export type ActivateUserRequest =
-  Message<"public.admin.v1.ActivateUserRequest"> & {
-    /**
-     * @generated from field: string user_id = 1;
-     */
-    userId: string;
-  };
+export type ActivateUserRequest = Message<"public.admin.v1.ActivateUserRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
 
 /**
  * Describes the message public.admin.v1.ActivateUserRequest.
  * Use `create(ActivateUserRequestSchema)` to create a new message.
  */
-export const ActivateUserRequestSchema: GenMessage<ActivateUserRequest> =
-  /*@__PURE__*/
+export const ActivateUserRequestSchema: GenMessage<ActivateUserRequest> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 3);
 
 /**
  * @generated from message public.admin.v1.ActivateUserResponse
  */
-export type ActivateUserResponse =
-  Message<"public.admin.v1.ActivateUserResponse"> & {};
+export type ActivateUserResponse = Message<"public.admin.v1.ActivateUserResponse"> & {
+};
 
 /**
  * Describes the message public.admin.v1.ActivateUserResponse.
  * Use `create(ActivateUserResponseSchema)` to create a new message.
  */
-export const ActivateUserResponseSchema: GenMessage<ActivateUserResponse> =
-  /*@__PURE__*/
+export const ActivateUserResponseSchema: GenMessage<ActivateUserResponse> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 4);
 
 /**
  * @generated from message public.admin.v1.DeactivateUserRequest
  */
-export type DeactivateUserRequest =
-  Message<"public.admin.v1.DeactivateUserRequest"> & {
-    /**
-     * @generated from field: string user_id = 1;
-     */
-    userId: string;
-  };
+export type DeactivateUserRequest = Message<"public.admin.v1.DeactivateUserRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
 
 /**
  * Describes the message public.admin.v1.DeactivateUserRequest.
  * Use `create(DeactivateUserRequestSchema)` to create a new message.
  */
-export const DeactivateUserRequestSchema: GenMessage<DeactivateUserRequest> =
-  /*@__PURE__*/
+export const DeactivateUserRequestSchema: GenMessage<DeactivateUserRequest> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 5);
 
 /**
  * @generated from message public.admin.v1.DeactivateUserResponse
  */
-export type DeactivateUserResponse =
-  Message<"public.admin.v1.DeactivateUserResponse"> & {};
+export type DeactivateUserResponse = Message<"public.admin.v1.DeactivateUserResponse"> & {
+};
 
 /**
  * Describes the message public.admin.v1.DeactivateUserResponse.
  * Use `create(DeactivateUserResponseSchema)` to create a new message.
  */
-export const DeactivateUserResponseSchema: GenMessage<DeactivateUserResponse> =
-  /*@__PURE__*/
+export const DeactivateUserResponseSchema: GenMessage<DeactivateUserResponse> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 6);
 
 /**
  * @generated from message public.admin.v1.GetAllUsersRequest
  */
-export type GetAllUsersRequest =
-  Message<"public.admin.v1.GetAllUsersRequest"> & {};
+export type GetAllUsersRequest = Message<"public.admin.v1.GetAllUsersRequest"> & {
+};
 
 /**
  * Describes the message public.admin.v1.GetAllUsersRequest.
  * Use `create(GetAllUsersRequestSchema)` to create a new message.
  */
-export const GetAllUsersRequestSchema: GenMessage<GetAllUsersRequest> =
-  /*@__PURE__*/
+export const GetAllUsersRequestSchema: GenMessage<GetAllUsersRequest> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 7);
 
 /**
  * @generated from message public.admin.v1.GetAllUsersResponse
  */
-export type GetAllUsersResponse =
-  Message<"public.admin.v1.GetAllUsersResponse"> & {
-    /**
-     * @generated from field: repeated public.admin.v1.User users = 1;
-     */
-    users: User[];
-  };
+export type GetAllUsersResponse = Message<"public.admin.v1.GetAllUsersResponse"> & {
+  /**
+   * @generated from field: repeated public.admin.v1.User users = 1;
+   */
+  users: User[];
+};
 
 /**
  * Describes the message public.admin.v1.GetAllUsersResponse.
  * Use `create(GetAllUsersResponseSchema)` to create a new message.
  */
-export const GetAllUsersResponseSchema: GenMessage<GetAllUsersResponse> =
-  /*@__PURE__*/
+export const GetAllUsersResponseSchema: GenMessage<GetAllUsersResponse> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 8);
 
 /**
  * @generated from message public.admin.v1.SearchUsersRequest
  */
-export type SearchUsersRequest =
-  Message<"public.admin.v1.SearchUsersRequest"> & {
+export type SearchUsersRequest = Message<"public.admin.v1.SearchUsersRequest"> & {
+  /**
+   * @generated from oneof public.admin.v1.SearchUsersRequest.search
+   */
+  search: {
     /**
-     * @generated from oneof public.admin.v1.SearchUsersRequest.search
+     * @generated from field: string user_id = 1;
      */
-    search:
-      | {
-          /**
-           * @generated from field: string email = 1;
-           */
-          value: string;
-          case: "email";
-        }
-      | {
-          /**
-           * @generated from field: string name = 2;
-           */
-          value: string;
-          case: "name";
-        }
-      | { case: undefined; value?: undefined };
-  };
+    value: string;
+    case: "userId";
+  } | {
+    /**
+     * @generated from field: string email = 2;
+     */
+    value: string;
+    case: "email";
+  } | {
+    /**
+     * @generated from field: string name = 3;
+     */
+    value: string;
+    case: "name";
+  } | { case: undefined; value?: undefined };
+};
 
 /**
  * Describes the message public.admin.v1.SearchUsersRequest.
  * Use `create(SearchUsersRequestSchema)` to create a new message.
  */
-export const SearchUsersRequestSchema: GenMessage<SearchUsersRequest> =
-  /*@__PURE__*/
+export const SearchUsersRequestSchema: GenMessage<SearchUsersRequest> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 9);
 
 /**
  * @generated from message public.admin.v1.SearchUsersResponse
  */
-export type SearchUsersResponse =
-  Message<"public.admin.v1.SearchUsersResponse"> & {
-    /**
-     * @generated from field: repeated public.admin.v1.User users = 1;
-     */
-    users: User[];
-  };
+export type SearchUsersResponse = Message<"public.admin.v1.SearchUsersResponse"> & {
+  /**
+   * @generated from field: repeated public.admin.v1.User users = 1;
+   */
+  users: User[];
+};
 
 /**
  * Describes the message public.admin.v1.SearchUsersResponse.
  * Use `create(SearchUsersResponseSchema)` to create a new message.
  */
-export const SearchUsersResponseSchema: GenMessage<SearchUsersResponse> =
-  /*@__PURE__*/
+export const SearchUsersResponseSchema: GenMessage<SearchUsersResponse> = /*@__PURE__*/
   messageDesc(file_public_admin_v1_admin, 10);
 
 /**
@@ -280,7 +261,7 @@ export const AdminService: GenService<{
     methodKind: "unary";
     input: typeof ActivateUserRequestSchema;
     output: typeof ActivateUserResponseSchema;
-  };
+  },
   /**
    * @generated from rpc public.admin.v1.AdminService.DeactivateUser
    */
@@ -288,7 +269,7 @@ export const AdminService: GenService<{
     methodKind: "unary";
     input: typeof DeactivateUserRequestSchema;
     output: typeof DeactivateUserResponseSchema;
-  };
+  },
   /**
    * @generated from rpc public.admin.v1.AdminService.GetAllUsers
    */
@@ -296,7 +277,7 @@ export const AdminService: GenService<{
     methodKind: "unary";
     input: typeof GetAllUsersRequestSchema;
     output: typeof GetAllUsersResponseSchema;
-  };
+  },
   /**
    * 完全一致検索
    *
@@ -306,5 +287,6 @@ export const AdminService: GenService<{
     methodKind: "unary";
     input: typeof SearchUsersRequestSchema;
     output: typeof SearchUsersResponseSchema;
-  };
-}> = /*@__PURE__*/ serviceDesc(file_public_admin_v1_admin, 0);
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_public_admin_v1_admin, 0);

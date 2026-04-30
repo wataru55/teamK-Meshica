@@ -44,5 +44,37 @@ class MatchmakingStatus extends $pb.ProtobufEnum {
   const MatchmakingStatus._(super.value, super.name);
 }
 
+class BuddyStatus extends $pb.ProtobufEnum {
+  /// サーバーが具体的な状態を詰めずに返した場合の異常系 fallback。
+  static const BuddyStatus BUDDY_STATUS_UNSPECIFIED =
+      BuddyStatus._(0, _omitEnumNames ? '' : 'BUDDY_STATUS_UNSPECIFIED');
+
+  /// バディ未設定。
+  static const BuddyStatus BUDDY_STATUS_NONE =
+      BuddyStatus._(1, _omitEnumNames ? '' : 'BUDDY_STATUS_NONE');
+
+  /// バディ作成または取得に失敗した。
+  static const BuddyStatus BUDDY_STATUS_FAILED =
+      BuddyStatus._(2, _omitEnumNames ? '' : 'BUDDY_STATUS_FAILED');
+
+  /// バディ設定済み。
+  static const BuddyStatus BUDDY_STATUS_SUCCESS =
+      BuddyStatus._(3, _omitEnumNames ? '' : 'BUDDY_STATUS_SUCCESS');
+
+  static const $core.List<BuddyStatus> values = <BuddyStatus>[
+    BUDDY_STATUS_UNSPECIFIED,
+    BUDDY_STATUS_NONE,
+    BUDDY_STATUS_FAILED,
+    BUDDY_STATUS_SUCCESS,
+  ];
+
+  static final $core.List<BuddyStatus?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static BuddyStatus? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const BuddyStatus._(super.value, super.name);
+}
+
 const $core.bool _omitEnumNames =
     $core.bool.fromEnvironment('protobuf.omit_enum_names');

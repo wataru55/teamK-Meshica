@@ -16,6 +16,7 @@ class IDestinationRecommendService(Protocol):
         end_at: datetime | None = None,
         price_level: int | None = None,
         max_destination_count: int | None = None,
+        excluded_destination_names: list[str] | None = None,
     ) -> list[Destination]:
         """与えられたユーザー群と検索条件に対する目的地をレコメンドする"""
         raise NotImplementedError

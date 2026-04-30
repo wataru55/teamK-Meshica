@@ -1,6 +1,10 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/app_config.dart';
 import 'package:meshica_mobile_app/data/repository_impl/auth_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/chat_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/developer_settings_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/device_location_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_session_repository_impl.dart';
@@ -14,9 +18,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 本番起動時の依存実装を Provider override として組み立てます。
 Future<List<Override>> createProdOverrides() async {
   final sharedPreferences = await SharedPreferences.getInstance();
+  final preferencesStorage = SharedPreferencesStorage(sharedPreferences);
+  final secureStorage = FlutterSecureStorageAdapter(
+    const FlutterSecureStorage(),
+  );
+
+  await SecureStorageInstallGuard(
+    preferencesStorage: preferencesStorage,
+    secureStorage: secureStorage,
+  ).ensureInitialized();
 
   return [
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+    chatRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(chatApiServiceProvider);
+
+      return ChatRepositoryImpl(apiService);
+    }),
     connectAuthTokenResolverProvider.overrideWith((ref) {
       final resolver = ref.watch(authAccessTokenResolverProvider);
 
@@ -37,6 +55,20 @@ Future<List<Override>> createProdOverrides() async {
         accessTokenResolver: accessTokenResolver,
         redirectUri: Uri.parse(AppConfig.authRedirectUri),
       );
+    }),
+    developerSettingsRepositoryProvider.overrideWith((ref) {
+      final preferencesDataSource = ref.watch(preferencesDataSourceProvider);
+      final secureStorage = ref.watch(secureStorageProvider);
+
+      return DeveloperSettingsRepositoryImpl(
+        preferencesDataSource: preferencesDataSource,
+        secureStorage: secureStorage,
+      );
+    }),
+    deviceLocationRepositoryProvider.overrideWith((ref) {
+      final service = ref.watch(deviceLocationServiceProvider);
+
+      return DeviceLocationRepositoryImpl(service);
     }),
     historyRepositoryProvider.overrideWith((ref) {
       final apiService = ref.watch(historyApiServiceProvider);

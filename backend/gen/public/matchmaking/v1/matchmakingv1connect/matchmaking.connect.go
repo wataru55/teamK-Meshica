@@ -51,9 +51,9 @@ const (
 	// MatchmakingServiceSubscribeWaitingUserCountProcedure is the fully-qualified name of the
 	// MatchmakingService's SubscribeWaitingUserCount RPC.
 	MatchmakingServiceSubscribeWaitingUserCountProcedure = "/public.matchmaking.v1.MatchmakingService/SubscribeWaitingUserCount"
-	// MatchmakingServiceGetMyBuddyInviteCodeProcedure is the fully-qualified name of the
-	// MatchmakingService's GetMyBuddyInviteCode RPC.
-	MatchmakingServiceGetMyBuddyInviteCodeProcedure = "/public.matchmaking.v1.MatchmakingService/GetMyBuddyInviteCode"
+	// MatchmakingServiceCreateMyInviteCodeProcedure is the fully-qualified name of the
+	// MatchmakingService's CreateMyInviteCode RPC.
+	MatchmakingServiceCreateMyInviteCodeProcedure = "/public.matchmaking.v1.MatchmakingService/CreateMyInviteCode"
 	// MatchmakingServiceCreateBuddyByInviteCodeProcedure is the fully-qualified name of the
 	// MatchmakingService's CreateBuddyByInviteCode RPC.
 	MatchmakingServiceCreateBuddyByInviteCodeProcedure = "/public.matchmaking.v1.MatchmakingService/CreateBuddyByInviteCode"
@@ -71,7 +71,7 @@ type MatchmakingServiceClient interface {
 	SubscribeMyMatchmakingStatus(context.Context, *connect.Request[v1.SubscribeMyMatchmakingStatusRequest]) (*connect.ServerStreamForClient[v1.SubscribeMyMatchmakingStatusResponse], error)
 	SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest]) (*connect.ServerStreamForClient[v1.SubscribeWaitingUserCountResponse], error)
 	// buddy機能
-	GetMyBuddyInviteCode(context.Context, *connect.Request[v1.GetMyBuddyInviteCodeRequest]) (*connect.Response[v1.GetMyBuddyInviteCodeResponse], error)
+	CreateMyInviteCode(context.Context, *connect.Request[v1.CreateMyInviteCodeRequest]) (*connect.Response[v1.CreateMyInviteCodeResponse], error)
 	CreateBuddyByInviteCode(context.Context, *connect.Request[v1.CreateBuddyByInviteCodeRequest]) (*connect.Response[v1.CreateBuddyByInviteCodeResponse], error)
 	DeleteMyBuddy(context.Context, *connect.Request[v1.DeleteMyBuddyRequest]) (*connect.Response[v1.DeleteMyBuddyResponse], error)
 }
@@ -123,10 +123,10 @@ func NewMatchmakingServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(matchmakingServiceMethods.ByName("SubscribeWaitingUserCount")),
 			connect.WithClientOptions(opts...),
 		),
-		getMyBuddyInviteCode: connect.NewClient[v1.GetMyBuddyInviteCodeRequest, v1.GetMyBuddyInviteCodeResponse](
+		createMyInviteCode: connect.NewClient[v1.CreateMyInviteCodeRequest, v1.CreateMyInviteCodeResponse](
 			httpClient,
-			baseURL+MatchmakingServiceGetMyBuddyInviteCodeProcedure,
-			connect.WithSchema(matchmakingServiceMethods.ByName("GetMyBuddyInviteCode")),
+			baseURL+MatchmakingServiceCreateMyInviteCodeProcedure,
+			connect.WithSchema(matchmakingServiceMethods.ByName("CreateMyInviteCode")),
 			connect.WithClientOptions(opts...),
 		),
 		createBuddyByInviteCode: connect.NewClient[v1.CreateBuddyByInviteCodeRequest, v1.CreateBuddyByInviteCodeResponse](
@@ -152,7 +152,7 @@ type matchmakingServiceClient struct {
 	cancelMatchmaking            *connect.Client[v1.CancelMatchmakingRequest, v1.CancelMatchmakingResponse]
 	subscribeMyMatchmakingStatus *connect.Client[v1.SubscribeMyMatchmakingStatusRequest, v1.SubscribeMyMatchmakingStatusResponse]
 	subscribeWaitingUserCount    *connect.Client[v1.SubscribeWaitingUserCountRequest, v1.SubscribeWaitingUserCountResponse]
-	getMyBuddyInviteCode         *connect.Client[v1.GetMyBuddyInviteCodeRequest, v1.GetMyBuddyInviteCodeResponse]
+	createMyInviteCode           *connect.Client[v1.CreateMyInviteCodeRequest, v1.CreateMyInviteCodeResponse]
 	createBuddyByInviteCode      *connect.Client[v1.CreateBuddyByInviteCodeRequest, v1.CreateBuddyByInviteCodeResponse]
 	deleteMyBuddy                *connect.Client[v1.DeleteMyBuddyRequest, v1.DeleteMyBuddyResponse]
 }
@@ -189,9 +189,9 @@ func (c *matchmakingServiceClient) SubscribeWaitingUserCount(ctx context.Context
 	return c.subscribeWaitingUserCount.CallServerStream(ctx, req)
 }
 
-// GetMyBuddyInviteCode calls public.matchmaking.v1.MatchmakingService.GetMyBuddyInviteCode.
-func (c *matchmakingServiceClient) GetMyBuddyInviteCode(ctx context.Context, req *connect.Request[v1.GetMyBuddyInviteCodeRequest]) (*connect.Response[v1.GetMyBuddyInviteCodeResponse], error) {
-	return c.getMyBuddyInviteCode.CallUnary(ctx, req)
+// CreateMyInviteCode calls public.matchmaking.v1.MatchmakingService.CreateMyInviteCode.
+func (c *matchmakingServiceClient) CreateMyInviteCode(ctx context.Context, req *connect.Request[v1.CreateMyInviteCodeRequest]) (*connect.Response[v1.CreateMyInviteCodeResponse], error) {
+	return c.createMyInviteCode.CallUnary(ctx, req)
 }
 
 // CreateBuddyByInviteCode calls public.matchmaking.v1.MatchmakingService.CreateBuddyByInviteCode.
@@ -214,7 +214,7 @@ type MatchmakingServiceHandler interface {
 	SubscribeMyMatchmakingStatus(context.Context, *connect.Request[v1.SubscribeMyMatchmakingStatusRequest], *connect.ServerStream[v1.SubscribeMyMatchmakingStatusResponse]) error
 	SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest], *connect.ServerStream[v1.SubscribeWaitingUserCountResponse]) error
 	// buddy機能
-	GetMyBuddyInviteCode(context.Context, *connect.Request[v1.GetMyBuddyInviteCodeRequest]) (*connect.Response[v1.GetMyBuddyInviteCodeResponse], error)
+	CreateMyInviteCode(context.Context, *connect.Request[v1.CreateMyInviteCodeRequest]) (*connect.Response[v1.CreateMyInviteCodeResponse], error)
 	CreateBuddyByInviteCode(context.Context, *connect.Request[v1.CreateBuddyByInviteCodeRequest]) (*connect.Response[v1.CreateBuddyByInviteCodeResponse], error)
 	DeleteMyBuddy(context.Context, *connect.Request[v1.DeleteMyBuddyRequest]) (*connect.Response[v1.DeleteMyBuddyResponse], error)
 }
@@ -262,10 +262,10 @@ func NewMatchmakingServiceHandler(svc MatchmakingServiceHandler, opts ...connect
 		connect.WithSchema(matchmakingServiceMethods.ByName("SubscribeWaitingUserCount")),
 		connect.WithHandlerOptions(opts...),
 	)
-	matchmakingServiceGetMyBuddyInviteCodeHandler := connect.NewUnaryHandler(
-		MatchmakingServiceGetMyBuddyInviteCodeProcedure,
-		svc.GetMyBuddyInviteCode,
-		connect.WithSchema(matchmakingServiceMethods.ByName("GetMyBuddyInviteCode")),
+	matchmakingServiceCreateMyInviteCodeHandler := connect.NewUnaryHandler(
+		MatchmakingServiceCreateMyInviteCodeProcedure,
+		svc.CreateMyInviteCode,
+		connect.WithSchema(matchmakingServiceMethods.ByName("CreateMyInviteCode")),
 		connect.WithHandlerOptions(opts...),
 	)
 	matchmakingServiceCreateBuddyByInviteCodeHandler := connect.NewUnaryHandler(
@@ -294,8 +294,8 @@ func NewMatchmakingServiceHandler(svc MatchmakingServiceHandler, opts ...connect
 			matchmakingServiceSubscribeMyMatchmakingStatusHandler.ServeHTTP(w, r)
 		case MatchmakingServiceSubscribeWaitingUserCountProcedure:
 			matchmakingServiceSubscribeWaitingUserCountHandler.ServeHTTP(w, r)
-		case MatchmakingServiceGetMyBuddyInviteCodeProcedure:
-			matchmakingServiceGetMyBuddyInviteCodeHandler.ServeHTTP(w, r)
+		case MatchmakingServiceCreateMyInviteCodeProcedure:
+			matchmakingServiceCreateMyInviteCodeHandler.ServeHTTP(w, r)
 		case MatchmakingServiceCreateBuddyByInviteCodeProcedure:
 			matchmakingServiceCreateBuddyByInviteCodeHandler.ServeHTTP(w, r)
 		case MatchmakingServiceDeleteMyBuddyProcedure:
@@ -333,8 +333,8 @@ func (UnimplementedMatchmakingServiceHandler) SubscribeWaitingUserCount(context.
 	return connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount is not implemented"))
 }
 
-func (UnimplementedMatchmakingServiceHandler) GetMyBuddyInviteCode(context.Context, *connect.Request[v1.GetMyBuddyInviteCodeRequest]) (*connect.Response[v1.GetMyBuddyInviteCodeResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.GetMyBuddyInviteCode is not implemented"))
+func (UnimplementedMatchmakingServiceHandler) CreateMyInviteCode(context.Context, *connect.Request[v1.CreateMyInviteCodeRequest]) (*connect.Response[v1.CreateMyInviteCodeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.CreateMyInviteCode is not implemented"))
 }
 
 func (UnimplementedMatchmakingServiceHandler) CreateBuddyByInviteCode(context.Context, *connect.Request[v1.CreateBuddyByInviteCodeRequest]) (*connect.Response[v1.CreateBuddyByInviteCodeResponse], error) {

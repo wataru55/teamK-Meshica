@@ -11,6 +11,7 @@ import (
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1/interactionv1connect"
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	interactionrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/repository"
+	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 )
 
@@ -21,7 +22,7 @@ type InteractionHandler struct {
 	listPartyParticipantsUseCase    usecase.ListPartyParticipantsUseCase
 	sendPartyMessageUseCase         usecase.SendPartyMessageUseCase
 	subscribeMyMessageEventsUseCase usecase.SubscribeMyMessageEventsUseCase
-	loginUserIDResolver             LoginUserIDResolver
+	authenticatedUserResolver       authhandler.AuthenticatedUserResolver
 	avatarURLBuilder                AvatarURLBuilder
 }
 
@@ -31,7 +32,7 @@ func NewInteractionHandler(
 	listPartyParticipantsUseCase usecase.ListPartyParticipantsUseCase,
 	sendPartyMessageUseCase usecase.SendPartyMessageUseCase,
 	subscribeMyMessageEventsUseCase usecase.SubscribeMyMessageEventsUseCase,
-	loginUserIDResolver LoginUserIDResolver,
+	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
 	avatarURLBuilder AvatarURLBuilder,
 ) *InteractionHandler {
 	if avatarURLBuilder == nil {
@@ -44,7 +45,7 @@ func NewInteractionHandler(
 		listPartyParticipantsUseCase:    listPartyParticipantsUseCase,
 		sendPartyMessageUseCase:         sendPartyMessageUseCase,
 		subscribeMyMessageEventsUseCase: subscribeMyMessageEventsUseCase,
-		loginUserIDResolver:             loginUserIDResolver,
+		authenticatedUserResolver:       authenticatedUserResolver,
 		avatarURLBuilder:                avatarURLBuilder,
 	}
 }
@@ -53,7 +54,7 @@ func (h *InteractionHandler) ListParties(
 	ctx context.Context,
 	req *connect.Request[interactionv1.ListPartiesRequest],
 ) (*connect.Response[interactionv1.ListPartiesResponse], error) {
-	userID, err := h.resolveLoginUserID(req.Header())
+	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +75,7 @@ func (h *InteractionHandler) ListPartyMessages(
 	ctx context.Context,
 	req *connect.Request[interactionv1.ListPartyMessagesRequest],
 ) (*connect.Response[interactionv1.ListPartyMessagesResponse], error) {
-	userID, err := h.resolveLoginUserID(req.Header())
+	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +112,7 @@ func (h *InteractionHandler) ListPartyParticipants(
 	ctx context.Context,
 	req *connect.Request[interactionv1.ListPartyParticipantsRequest],
 ) (*connect.Response[interactionv1.ListPartyParticipantsResponse], error) {
-	userID, err := h.resolveLoginUserID(req.Header())
+	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +141,7 @@ func (h *InteractionHandler) SendPartyMessage(
 	ctx context.Context,
 	req *connect.Request[interactionv1.SendPartyMessageRequest],
 ) (*connect.Response[interactionv1.SendPartyMessageResponse], error) {
-	userID, err := h.resolveLoginUserID(req.Header())
+	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		return nil, err
 	}
@@ -181,7 +182,7 @@ func (h *InteractionHandler) SubscribeMyMessageEvents(
 	req *connect.Request[interactionv1.SubscribeMyMessageEventsRequest],
 	stream *connect.ServerStream[interactionv1.PartyMessageEvent],
 ) error {
-	userID, err := h.resolveLoginUserID(req.Header())
+	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		return err
 	}
@@ -197,15 +198,12 @@ func (h *InteractionHandler) SubscribeMyMessageEvents(
 	return nil
 }
 
-func (h *InteractionHandler) resolveLoginUserID(header http.Header) (interactionmodel.UserID, error) {
-	loginUserID, err := h.loginUserIDResolver.Resolve(header)
+func (h *InteractionHandler) resolveLoginUserID(ctx context.Context, header http.Header) (interactionmodel.UserID, error) {
+	loginUserID, err := h.authenticatedUserResolver.Resolve(ctx, header)
 	if err != nil {
 		return interactionmodel.UserID{}, connect.NewError(connect.CodeUnauthenticated, err)
 	}
-	if strings.TrimSpace(loginUserID) == "" {
-		return interactionmodel.UserID{}, connect.NewError(connect.CodeUnauthenticated, errors.New("login user id is required"))
-	}
-	return interactionmodel.NewUserID(loginUserID), nil
+	return interactionmodel.NewUserID(loginUserID.Value()), nil
 }
 
 func newPartySummaryResponses(summaries []interactionrepository.ListPartiesSummary) []*interactionv1.PartySummary {

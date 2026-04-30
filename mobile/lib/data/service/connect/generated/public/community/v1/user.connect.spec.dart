@@ -23,4 +23,18 @@ abstract final class UserService {
     publiccommunityv1user.GetUserProfileRequest.new,
     publiccommunityv1user.GetUserProfileResponse.new,
   );
+
+  static const createMyAvatarUpload = connect.Spec(
+    '/$name/CreateMyAvatarUpload',
+    connect.StreamType.unary,
+    publiccommunityv1user.CreateMyAvatarUploadRequest.new,
+    publiccommunityv1user.CreateMyAvatarUploadResponse.new,
+  );
+
+  static const finalizeMyAvatarUpload = connect.Spec(
+    '/$name/FinalizeMyAvatarUpload',
+    connect.StreamType.unary,
+    publiccommunityv1user.FinalizeMyAvatarUploadRequest.new,
+    publiccommunityv1user.FinalizeMyAvatarUploadResponse.new,
+  );
 }

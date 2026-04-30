@@ -1,7 +1,9 @@
 package route
 
 import (
+	"context"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/auth/v1/authv1connect"
@@ -12,14 +14,22 @@ import (
 	communityrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/repository"
 	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler"
+	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	authinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/auth"
 	buddyinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/buddy"
 	communityinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/community"
 	interactioninfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/interaction"
 	matchmakinginfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/matchmaking"
+	storageinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/storage"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 	"github.com/jmoiron/sqlx"
 	"github.com/labstack/echo/v4"
+)
+
+const (
+	authProviderEnvKey  = "AUTH_API_AUTH_PROVIDER"
+	authProviderStub    = "stub"
+	authProviderCognito = "cognito"
 )
 
 func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
@@ -52,22 +62,53 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 
 	// User Service
 	userProfileQueryRepository := communityinfra.NewPostgresUserProfileQueryRepository(db)
-	var userRepository communityrepository.UserRepository = communityinfra.NewPostgresUserRepository(db)
+	postgresUserRepository := communityinfra.NewPostgresUserRepository(db)
+	userIDLookupRepository := communityinfra.NewPostgresUserIDLookupRepository(db)
+	userIDResolver := communityinfra.NewUserIDResolver(userIDLookupRepository)
+	var userRepository communityrepository.UserRepository = postgresUserRepository
 	getUserProfileUseCase := usecase.NewGetUserProfileUseCase(userProfileQueryRepository, userRepository)
 	var organizationRepository communityrepository.OrganizationRepository = communityinfra.NewPostgresOrganizationRepository(db)
 	updateMyProfileUseCase := usecase.NewUpdateMyProfileUseCase(userRepository, organizationRepository)
-	var loginUserIDResolver handler.LoginUserIDResolver
-	jwtVerifier, err := authinfra.NewJWTVerifier(
-		os.Getenv("BEARER_TOKEN_HS256_SECRET"),
-		os.Getenv("BEARER_TOKEN_ISSUER"),
-		os.Getenv("BEARER_TOKEN_AUDIENCE"),
-	)
+	avatarObjectStorage, err := storageinfra.NewS3AvatarObjectStorageFromEnv(context.Background())
 	if err != nil {
-		loginUserIDResolver = authinfra.NewStubLoginUserIDResolver("77777777-7777-7777-7777-777777777777")
-	} else {
-		loginUserIDResolver = jwtVerifier
+		panic(err)
 	}
-	userHandler := handler.NewUserHandler(getUserProfileUseCase, updateMyProfileUseCase, loginUserIDResolver, avatarURLBuilder)
+	createMyAvatarUploadUseCase := usecase.NewCreateMyAvatarUploadUseCase(avatarObjectStorage)
+	finalizeMyAvatarUploadUseCase := usecase.NewFinalizeMyAvatarUploadUseCase(
+		avatarObjectStorage,
+		userRepository,
+		organizationRepository,
+	)
+	var authenticatedUserResolver authhandler.AuthenticatedUserResolver
+	switch strings.TrimSpace(strings.ToLower(os.Getenv(authProviderEnvKey))) {
+	case authProviderStub:
+		authenticatedUserResolver, err = authinfra.NewStubAuthenticatedUserResolver("77777777-7777-7777-7777-777777777777")
+		if err != nil {
+			panic(err)
+		}
+	case authProviderCognito:
+		cognitoTokenVerifier, err := authinfra.NewCognitoTokenVerifierFromEnv()
+		if err != nil {
+			panic(err)
+		}
+		authenticatedUserResolver = authinfra.NewAuthenticatedUserResolver(
+			cognitoTokenVerifier,
+			authinfra.NewVerifiedTokenUserResolver(
+				authinfra.NewCognitoSubjectIDExtractor(),
+				userIDResolver,
+			),
+		)
+	default:
+		panic("AUTH_API_AUTH_PROVIDER must be one of: cognito, stub")
+	}
+	userHandler := handler.NewUserHandler(
+		getUserProfileUseCase,
+		updateMyProfileUseCase,
+		createMyAvatarUploadUseCase,
+		finalizeMyAvatarUploadUseCase,
+		authenticatedUserResolver,
+		avatarURLBuilder,
+	)
 	userPath, userConnectHandler := communityv1connect.NewUserServiceHandler(userHandler)
 	e.Any(userPath+"*", echo.WrapHandler(userConnectHandler))
 
@@ -80,6 +121,12 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	cancelMatchmakingUseCase := usecase.NewCancelMatchmakingUseCase(matchmakingRepository)
 	buddyRepository := buddyinfra.NewPostgresBuddyRepository(db)
 	createBuddyUseCase := usecase.NewCreateBuddyUseCase(buddyRepository, userRepository, matchmakingRepository)
+	buddyInviteRepository := buddyinfra.NewPostgresBuddyInviteRepository(db)
+	getMyBuddyInviteCodeUseCase := usecase.NewGetMyBuddyInviteCodeUseCase(buddyInviteRepository)
+	createBuddyByInviteCodeUseCase := usecase.NewCreateBuddyByInviteCodeUseCase(
+		buddyInviteRepository,
+		createBuddyUseCase,
+	)
 	deleteMyBuddyUseCase := usecase.NewDeleteMyBuddyUseCase(buddyRepository, matchmakingRepository)
 	getMyBuddyUseCase := usecase.NewGetMyBuddyUseCase(buddyRepository)
 	matchmakingHandler := handler.NewMatchmakingHandler(
@@ -88,10 +135,11 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 		startMatchmakingUseCase,
 		startMatchmakingV2UseCase,
 		cancelMatchmakingUseCase,
-		createBuddyUseCase,
+		getMyBuddyInviteCodeUseCase,
+		createBuddyByInviteCodeUseCase,
 		deleteMyBuddyUseCase,
 		getMyBuddyUseCase,
-		loginUserIDResolver,
+		authenticatedUserResolver,
 	)
 	matchmakingPath, matchmakingConnectHandler := matchmakingv1connect.NewMatchmakingServiceHandler(matchmakingHandler)
 	e.Any(matchmakingPath+"*", echo.WrapHandler(matchmakingConnectHandler))
@@ -150,7 +198,7 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 		listPartyParticipantsUseCase,
 		sendPartyMessageUseCase,
 		subscribeMyMessageEventsUseCase,
-		loginUserIDResolver,
+		authenticatedUserResolver,
 		avatarURLBuilder,
 	)
 	interactionPath, interactionConnectHandler := interactionv1connect.NewInteractionServiceHandler(interactionHandler)

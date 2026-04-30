@@ -9,20 +9,22 @@ import type {
 type UserSearchStore = {
   isFetching: boolean;
   query: string;
-  searchBy: SearchBy;
   searchErrorMessage: string | null;
+  searchBy: SearchBy;
   searchState: UserSearchState;
   users: AdminUserListItem[];
 };
 
+const initialUserSearchState: UserSearchState = {
+  mode: "all",
+};
+
 export const initialUserSearchStore: UserSearchStore = {
-  isFetching: false,
+  isFetching: true,
   query: "",
-  searchBy: "email",
   searchErrorMessage: null,
-  searchState: {
-    mode: "all",
-  },
+  searchBy: "email",
+  searchState: initialUserSearchState,
   users: [],
 };
 

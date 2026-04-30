@@ -1,0 +1,109 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+@user1Id = 33333333-3333-3333-3333-333333333331
+@presignedPostUrl =
+@avatarObjectKey =
+@avatarPolicy =
+@avatarXAmzAlgorithm =
+@avatarXAmzCredential =
+@avatarXAmzDate =
+@avatarXAmzSignature =
+@avatarXAmzSecurityToken =
+@avatarContentType = image/png
+@avatarFilePath = ./avatar.png
+
+// signed with:
+// BEARER_TOKEN_HS256_SECRET=meshica-local-dev-secret
+// BEARER_TOKEN_ISSUER=meshica-backend
+// BEARER_TOKEN_AUDIENCE=meshica-mobile
+// sub={{user1Id}}
+@user1BearerToken = test
+
+
+### CreateMyAvatarUpload Dev
+POST {{devBaseUrl}}/public.community.v1.UserService/CreateMyAvatarUpload
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "filename": "avatar.png",
+  "content_type": "image/png",
+  "size_bytes": 123456
+}
+
+### FinalizeMyAvatarUpload Dev
+POST {{devBaseUrl}}/public.community.v1.UserService/FinalizeMyAvatarUpload
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "object_key": "{{avatarObjectKey}}"
+}
+
+
+
+### CreateMyAvatarUpload Local
+POST {{baseUrl}}/public.community.v1.UserService/CreateMyAvatarUpload
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "filename": "avatar.png",
+  "content_type": "image/png",
+  "size_bytes": 123456
+}
+
+### UploadMyAvatarToS3
+// CreateMyAvatarUpload の response から上部の @presignedPostUrl / @avatarObjectKey / @avatarPolicy / x-amz-* を貼り替える。
+// formFields に x-amz-security-token がない場合は、その block だけ削除して実行する。
+POST {{presignedPostUrl}}
+Content-Type: multipart/form-data; boundary=----meshica-avatar-upload
+
+------meshica-avatar-upload
+Content-Disposition: form-data; name="key"
+
+{{avatarObjectKey}}
+------meshica-avatar-upload
+Content-Disposition: form-data; name="Content-Type"
+
+{{avatarContentType}}
+------meshica-avatar-upload
+Content-Disposition: form-data; name="policy"
+
+{{avatarPolicy}}
+------meshica-avatar-upload
+Content-Disposition: form-data; name="x-amz-algorithm"
+
+{{avatarXAmzAlgorithm}}
+------meshica-avatar-upload
+Content-Disposition: form-data; name="x-amz-credential"
+
+{{avatarXAmzCredential}}
+------meshica-avatar-upload
+Content-Disposition: form-data; name="x-amz-date"
+
+{{avatarXAmzDate}}
+------meshica-avatar-upload
+Content-Disposition: form-data; name="x-amz-signature"
+
+{{avatarXAmzSignature}}
+------meshica-avatar-upload
+Content-Disposition: form-data; name="x-amz-security-token"
+
+{{avatarXAmzSecurityToken}}
+------meshica-avatar-upload
+Content-Disposition: form-data; name="file"; filename="avatar.png"
+Content-Type: image/png
+
+< {{avatarFilePath}}
+------meshica-avatar-upload--
+
+### FinalizeMyAvatarUpload Local
+POST {{baseUrl}}/public.community.v1.UserService/FinalizeMyAvatarUpload
+Content-Type: application/json
+Authorization: Bearer {{user1BearerToken}}
+
+{
+  "object_key": "{{avatarObjectKey}}"
+}

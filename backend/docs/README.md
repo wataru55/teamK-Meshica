@@ -20,6 +20,9 @@
 | --- | --- |
 | `design-doc/start-login.md` | `IdentityService.StartLogin` の backend 観点仕様 |
 | `design-doc/buddy-invite.md` | 招待コード / QR によるバディ登録の backend 観点仕様 |
+| `design-doc/avatar-direct-upload.md` | S3 presigned POST による avatar 直接アップロードの backend 観点仕様 |
+| `design-doc/matchmaking-status-reset-after-match.md` | マッチ成立後に user の matchmaking status を `none` に戻す仕様変更 |
+| `design-doc/cancel-matchmaking-stream-close.md` | `CancelMatchmaking` 後に Start stream を閉じるための調査と対応方針 |
 
 ## MVP 機能に対する backend の責務
 

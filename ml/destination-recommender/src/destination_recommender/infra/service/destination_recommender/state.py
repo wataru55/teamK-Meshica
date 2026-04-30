@@ -18,6 +18,7 @@ class SearchNearbyDestinationState(TypedDict):
     end_at: datetime | None
     price_level: int | None
     max_destination_count: int | None
+    excluded_destination_names: list[str]
     center_latitude: float | None
     center_longitude: float | None
     include_food_types: list[str]

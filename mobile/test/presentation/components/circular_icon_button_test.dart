@@ -104,6 +104,50 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('keeps enabled colors when disabled style is preserved', (
+    WidgetTester tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var tapCount = 0;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        CircularIconButton(
+          icon: Icons.arrow_forward_rounded,
+          onPressed: () => tapCount += 1,
+          enabled: false,
+          keepEnabledStyle: true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(CircularIconButton));
+    await tester.pump();
+
+    final material = tester.widget<Material>(
+      find.descendant(
+        of: find.byType(CircularIconButton),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Material && widget.shape is CircleBorder,
+        ),
+      ),
+    );
+    final icon = tester.widget<Icon>(find.byIcon(Icons.arrow_forward_rounded));
+
+    expect(tapCount, 0);
+    expect(
+      tester
+          .getSemantics(find.byType(CircularIconButton))
+          .flagsCollection
+          .isEnabled,
+      Tristate.isFalse,
+    );
+    expect(material.color, AppColorTokens.light.brandPrimary);
+    expect(icon.color, AppColorTokens.light.onBrandPrimary);
+
+    semantics.dispose();
+  });
+
   testWidgets('treats a missing callback as disabled', (
     WidgetTester tester,
   ) async {

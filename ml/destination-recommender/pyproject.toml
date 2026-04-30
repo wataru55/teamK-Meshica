@@ -75,6 +75,7 @@ addopts = "--cov --cov-branch -v -s"
 pythonpath = ["src"]
 testpaths = ["tests"]
 markers = [
+    "e2e: marks tests that communicate with external services or full server paths",
     "slow: marks tests that are slow to run",
     "smoke: marks tests for essential functionality",
 ]

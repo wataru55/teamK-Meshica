@@ -2,26 +2,15 @@
 // @generated from file public/hello/v1/hello.proto (package public.hello.v1, syntax proto3)
 /* eslint-disable */
 
+import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type {
-  GenFile,
-  GenMessage,
-  GenService,
-} from "@bufbuild/protobuf/codegenv2";
-import {
-  fileDesc,
-  messageDesc,
-  serviceDesc,
-} from "@bufbuild/protobuf/codegenv2";
 
 /**
  * Describes the file public/hello/v1/hello.proto.
  */
-export const file_public_hello_v1_hello: GenFile =
-  /*@__PURE__*/
-  fileDesc(
-    "ChtwdWJsaWMvaGVsbG8vdjEvaGVsbG8ucHJvdG8SD3B1YmxpYy5oZWxsby52MSIfCg9TYXlIZWxsb1JlcXVlc3QSDAoEbmFtZRgBIAEoCSIjChBTYXlIZWxsb1Jlc3BvbnNlEg8KB21lc3NhZ2UYASABKAkyXwoMSGVsbG9TZXJ2aWNlEk8KCFNheUhlbGxvEiAucHVibGljLmhlbGxvLnYxLlNheUhlbGxvUmVxdWVzdBohLnB1YmxpYy5oZWxsby52MS5TYXlIZWxsb1Jlc3BvbnNlYgZwcm90bzM",
-  );
+export const file_public_hello_v1_hello: GenFile = /*@__PURE__*/
+  fileDesc("ChtwdWJsaWMvaGVsbG8vdjEvaGVsbG8ucHJvdG8SD3B1YmxpYy5oZWxsby52MSIfCg9TYXlIZWxsb1JlcXVlc3QSDAoEbmFtZRgBIAEoCSIjChBTYXlIZWxsb1Jlc3BvbnNlEg8KB21lc3NhZ2UYASABKAkyXwoMSGVsbG9TZXJ2aWNlEk8KCFNheUhlbGxvEiAucHVibGljLmhlbGxvLnYxLlNheUhlbGxvUmVxdWVzdBohLnB1YmxpYy5oZWxsby52MS5TYXlIZWxsb1Jlc3BvbnNlYgZwcm90bzM");
 
 /**
  * @generated from message public.hello.v1.SayHelloRequest
@@ -37,8 +26,7 @@ export type SayHelloRequest = Message<"public.hello.v1.SayHelloRequest"> & {
  * Describes the message public.hello.v1.SayHelloRequest.
  * Use `create(SayHelloRequestSchema)` to create a new message.
  */
-export const SayHelloRequestSchema: GenMessage<SayHelloRequest> =
-  /*@__PURE__*/
+export const SayHelloRequestSchema: GenMessage<SayHelloRequest> = /*@__PURE__*/
   messageDesc(file_public_hello_v1_hello, 0);
 
 /**
@@ -55,8 +43,7 @@ export type SayHelloResponse = Message<"public.hello.v1.SayHelloResponse"> & {
  * Describes the message public.hello.v1.SayHelloResponse.
  * Use `create(SayHelloResponseSchema)` to create a new message.
  */
-export const SayHelloResponseSchema: GenMessage<SayHelloResponse> =
-  /*@__PURE__*/
+export const SayHelloResponseSchema: GenMessage<SayHelloResponse> = /*@__PURE__*/
   messageDesc(file_public_hello_v1_hello, 1);
 
 /**
@@ -70,5 +57,6 @@ export const HelloService: GenService<{
     methodKind: "unary";
     input: typeof SayHelloRequestSchema;
     output: typeof SayHelloResponseSchema;
-  };
-}> = /*@__PURE__*/ serviceDesc(file_public_hello_v1_hello, 0);
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_public_hello_v1_hello, 0);

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	buddymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/model"
 	buddyrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/repository"
@@ -401,6 +402,7 @@ type stubBuddyMatchmakingRepository struct {
 	getMatchMakingStatusByUserID    func(ctx context.Context, userID matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error)
 	updateMatchMakingStatusByUserID func(ctx context.Context, userID matchmakingmodel.UserID, status matchmakingmodel.MatchMakingStatus) error
 	findActivePartyByUserID         func(ctx context.Context, userID matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error)
+	findActivePartyByUserIDSince    func(ctx context.Context, userID matchmakingmodel.UserID, since time.Time) (*matchmakingmodel.PartyID, error)
 	countWaitingUsers               func(ctx context.Context) (uint32, error)
 }
 
@@ -423,6 +425,17 @@ func (s stubBuddyMatchmakingRepository) FindActivePartyByUserID(ctx context.Cont
 		return nil, nil
 	}
 	return s.findActivePartyByUserID(ctx, userID)
+}
+
+func (s stubBuddyMatchmakingRepository) FindActivePartyByUserIDSince(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+	since time.Time,
+) (*matchmakingmodel.PartyID, error) {
+	if s.findActivePartyByUserIDSince == nil {
+		return nil, nil
+	}
+	return s.findActivePartyByUserIDSince(ctx, userID, since)
 }
 
 func (s stubBuddyMatchmakingRepository) CountWaitingUsers(ctx context.Context) (uint32, error) {

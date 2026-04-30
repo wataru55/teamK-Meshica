@@ -87,7 +87,7 @@ def build_servicer(
     grouping_name: str = _DEFAULT_GROUPING,
     repository: MatchCandidateRepository | None = None,
 ) -> MatchingServicer:
-    """gRPC Servicer を組み立てる。 """
+    """gRPC Servicer を組み立てる。"""
     policy = DEFAULT_SCORING_POLICY
     compatibility = CompatibilityScoringService(policy)
     harmony = GroupHarmonyService(compatibility)

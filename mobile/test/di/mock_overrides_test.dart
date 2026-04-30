@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
 import 'package:meshica_mobile_app/di/mock_overrides.dart';
+import 'package:meshica_mobile_app/domain/model/device_location.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
@@ -22,7 +23,11 @@ void main() {
 
     final currentUserId = container.read(currentUserIdProvider);
     final currentUserAvatarUrl = container.read(currentUserAvatarUrlProvider);
+    final chatRepository = container.read(chatRepositoryProvider);
     final authRepository = container.read(authRepositoryProvider);
+    final deviceLocationRepository = container.read(
+      deviceLocationRepositoryProvider,
+    );
     final historyRepository = container.read(historyRepositoryProvider);
     final matchmakingSessionRepository = container.read(
       matchmakingSessionRepositoryProvider,
@@ -45,6 +50,13 @@ void main() {
     final profile = await profileRepository.getUserProfile(
       userId: MockAppData.currentUserId,
     );
+    final chatMessages = await chatRepository.listPartyMessages(
+      partyId: MockAppData.sampleGroupId,
+      currentUserId: MockAppData.currentUserId,
+    );
+    final chatParticipants = await chatRepository.listPartyParticipants(
+      partyId: MockAppData.sampleGroupId,
+    );
     final loginRequest = await authRepository.startLogin(
       email: 'mock@cyberagent.co.jp',
     );
@@ -53,6 +65,8 @@ void main() {
       callbackUrl,
     );
     final accessToken = await authRepository.ensureValidAccessToken();
+    final deviceLocation = await deviceLocationRepository
+        .fetchCurrentDeviceLocation();
     final matchmakingStatus = await matchmakingRepository
         .getMyMatchmakingStatus();
     final userActivityStatus = await userActivityStatusRepository
@@ -63,11 +77,17 @@ void main() {
 
     expect(currentUserId, MockAppData.currentUserId);
     expect(currentUserAvatarUrl, MockAppData.currentUserAvatarUrl);
+    expect(chatMessages, isNotEmpty);
+    expect(chatParticipants, isNotEmpty);
     expect(histories, isNotEmpty);
     expect(partyId, MockAppData.sampleGroupId);
     expect(matchedParty.participants, isNotEmpty);
     expect(loginResult.session.userId, MockAppData.currentUserId);
     expect(accessToken, 'mock-access-token');
+    expect(
+      deviceLocation,
+      const DeviceLocation(latitude: 35.681236, longitude: 139.767125),
+    );
     expect(profile.isLoginUser, isTrue);
     expect(matchmakingStatus, MatchmakingStatus.waiting);
     expect(

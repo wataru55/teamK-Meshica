@@ -1,5 +1,7 @@
+import 'package:meshica_mobile_app/data/service/local_storage/local_storage_key.dart';
+
 /// 認証 session store が所有する SecureStorage key です。
-enum AuthSessionStorageKey {
+enum AuthSessionStorageKey with LocalStorageKey {
   sessionUserId,
   sessionAccessToken,
   sessionRefreshToken,
@@ -11,11 +13,10 @@ enum AuthSessionStorageKey {
   pendingAuthorizationEndpoint,
   pendingTokenEndpoint,
   pendingClientId,
-  pendingRedirectUri,
-}
+  pendingRedirectUri
+  ;
 
-/// [AuthSessionStorageKey] を実際の SecureStorage key 文字列へ変換します。
-extension AuthSessionStorageKeyValue on AuthSessionStorageKey {
+  @override
   String get value {
     return switch (this) {
       AuthSessionStorageKey.sessionUserId => 'auth.session.user_id',

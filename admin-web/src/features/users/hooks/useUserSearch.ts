@@ -68,7 +68,7 @@ function parseUserSearchInput(
     searchState: {
       mode: "search",
       query: parsedSearchInput.data.query,
-      searchBy,
+      searchBy: parsedSearchInput.data.searchBy,
     },
     success: true,
   };
@@ -84,7 +84,7 @@ function parseSearchByValue(value: string): SearchBy | null {
   return parsedSearchBy.data;
 }
 
-type UseUserSearchResult = {
+export type UseUserSearchResult = {
   isFetching: boolean;
   onQueryChange: (value: string) => void;
   onSearchByChange: (value: string) => void;
@@ -98,7 +98,7 @@ type UseUserSearchResult = {
 
 export function useUserSearch(store?: Store): UseUserSearchResult {
   const [searchStore, setSearchStore] = useAtom(userSearchStateAtom, { store });
-  const [, setAdminAuthState] = useAtom(adminAuthStateAtom, { store });
+  const [, setAdminAuthState] = useAtom(adminAuthStateAtom);
   const requestIdRef = useRef(0);
 
   const runUsersQuery = useCallback(
@@ -129,12 +129,12 @@ export function useUserSearch(store?: Store): UseUserSearchResult {
           return;
         }
 
-        applyAdminAuthErrorState(error, setAdminAuthState);
         setSearchStore((current) => ({
           ...current,
           isFetching: false,
           searchErrorMessage: getConnectErrorMessage(error),
         }));
+        applyAdminAuthErrorState(error, setAdminAuthState);
       }
     },
     [setAdminAuthState, setSearchStore],

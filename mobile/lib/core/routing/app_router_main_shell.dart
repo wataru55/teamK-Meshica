@@ -44,7 +44,12 @@ class MainShellRouteData extends StatefulShellRouteData {
     GoRouterState state,
     StatefulNavigationShell navigationShell,
   ) {
-    return MainTabScaffold(navigationShell: navigationShell);
+    return MainTabScaffold(
+      navigationShell: navigationShell,
+      onProfileTabLongPress: AppConfig.isProduction
+          ? null
+          : () => showDeveloperScreenModal(context),
+    );
   }
 }
 

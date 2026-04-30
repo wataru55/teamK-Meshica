@@ -76,7 +76,7 @@ async function runUserActivationToggle(
   await deactivateAdminUser(pendingActivation.userId);
 }
 
-type UseUserActivationToggleResult = {
+export type UseUserActivationToggleResult = {
   activationActionLabel: "Activate" | "Deactivate";
   activationErrorMessage: string | null;
   getActivationStatus: (userId: string) => UserStatus;
@@ -96,7 +96,7 @@ export function useUserActivationToggle(
     userActivationToggleStateAtom,
     { store },
   );
-  const [, setAdminAuthState] = useAtom(adminAuthStateAtom, { store });
+  const [, setAdminAuthState] = useAtom(adminAuthStateAtom);
 
   const onConfirmActivationToggle = useCallback(async () => {
     const pendingActivation = activationToggleStore.pendingActivation;
@@ -123,11 +123,11 @@ export function useUserActivationToggle(
         ),
       }));
     } catch (error) {
-      applyAdminAuthErrorState(error, setAdminAuthState);
       setActivationToggleStore((current) => ({
         ...current,
         activationErrorMessage: getConnectErrorMessage(error),
       }));
+      applyAdminAuthErrorState(error, setAdminAuthState);
     } finally {
       setActivationToggleStore((current) => ({
         ...current,

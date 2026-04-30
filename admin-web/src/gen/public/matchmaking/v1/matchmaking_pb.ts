@@ -2,205 +2,186 @@
 // @generated from file public/matchmaking/v1/matchmaking.proto (package public.matchmaking.v1, syntax proto3)
 /* eslint-disable */
 
-import type { Message } from "@bufbuild/protobuf";
-import type {
-  GenEnum,
-  GenFile,
-  GenMessage,
-  GenService,
-} from "@bufbuild/protobuf/codegenv2";
-import {
-  enumDesc,
-  fileDesc,
-  messageDesc,
-  serviceDesc,
-} from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file public/matchmaking/v1/matchmaking.proto.
  */
-export const file_public_matchmaking_v1_matchmaking: GenFile =
-  /*@__PURE__*/
-  fileDesc(
-    "CidwdWJsaWMvbWF0Y2htYWtpbmcvdjEvbWF0Y2htYWtpbmcucHJvdG8SFXB1YmxpYy5tYXRjaG1ha2luZy52MSIfCh1HZXRNeU1hdGNobWFraW5nU3RhdHVzUmVxdWVzdCJaCh5HZXRNeU1hdGNobWFraW5nU3RhdHVzUmVzcG9uc2USOAoGc3RhdHVzGAEgASgOMigucHVibGljLm1hdGNobWFraW5nLnYxLk1hdGNobWFraW5nU3RhdHVzIiUKI1N1YnNjcmliZU15TWF0Y2htYWtpbmdTdGF0dXNSZXF1ZXN0Iq8BCiRTdWJzY3JpYmVNeU1hdGNobWFraW5nU3RhdHVzUmVzcG9uc2USOAoGc3RhdHVzGAEgASgOMigucHVibGljLm1hdGNobWFraW5nLnYxLk1hdGNobWFraW5nU3RhdHVzEhEKCWhhc19idWRkeRgCIAEoCBIwCgVidWRkeRgDIAEoCzIcLnB1YmxpYy5tYXRjaG1ha2luZy52MS5CdWRkeUgAiAEBQggKBl9idWRkeSIZChdTdGFydE1hdGNobWFraW5nUmVxdWVzdCIsChhTdGFydE1hdGNobWFraW5nUmVzcG9uc2USEAoIcGFydHlfaWQYASABKAkiGgoYQ2FuY2VsTWF0Y2htYWtpbmdSZXF1ZXN0IhsKGUNhbmNlbE1hdGNobWFraW5nUmVzcG9uc2UiIgogU3Vic2NyaWJlV2FpdGluZ1VzZXJDb3VudFJlcXVlc3QibwohU3Vic2NyaWJlV2FpdGluZ1VzZXJDb3VudFJlc3BvbnNlEhoKEndhaXRpbmdfdXNlcl9jb3VudBgBIAEoDRIuCgpjb3VudGVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIwCgVCdWRkeRIQCghidWRkeV9pZBgBIAEoCRIVCg1idWRkeV91c2VyX2lkGAIgASgJIisKEkNyZWF0ZUJ1ZGR5UmVxdWVzdBIVCg1idWRkeV91c2VyX2lkGAEgASgJIkIKE0NyZWF0ZUJ1ZGR5UmVzcG9uc2USKwoFYnVkZHkYASABKAsyHC5wdWJsaWMubWF0Y2htYWtpbmcudjEuQnVkZHkiFgoURGVsZXRlTXlCdWRkeVJlcXVlc3QiFwoVRGVsZXRlTXlCdWRkeVJlc3BvbnNlKnQKEU1hdGNobWFraW5nU3RhdHVzEiIKHk1BVENITUFLSU5HX1NUQVRVU19VTlNQRUNJRklFRBAAEhsKF01BVENITUFLSU5HX1NUQVRVU19OT05FEAESHgoaTUFUQ0hNQUtJTkdfU1RBVFVTX1dBSVRJTkcQAjKMBwoSTWF0Y2htYWtpbmdTZXJ2aWNlEoUBChZHZXRNeU1hdGNobWFraW5nU3RhdHVzEjQucHVibGljLm1hdGNobWFraW5nLnYxLkdldE15TWF0Y2htYWtpbmdTdGF0dXNSZXF1ZXN0GjUucHVibGljLm1hdGNobWFraW5nLnYxLkdldE15TWF0Y2htYWtpbmdTdGF0dXNSZXNwb25zZRJ1ChBTdGFydE1hdGNobWFraW5nEi4ucHVibGljLm1hdGNobWFraW5nLnYxLlN0YXJ0TWF0Y2htYWtpbmdSZXF1ZXN0Gi8ucHVibGljLm1hdGNobWFraW5nLnYxLlN0YXJ0TWF0Y2htYWtpbmdSZXNwb25zZTABEnYKEUNhbmNlbE1hdGNobWFraW5nEi8ucHVibGljLm1hdGNobWFraW5nLnYxLkNhbmNlbE1hdGNobWFraW5nUmVxdWVzdBowLnB1YmxpYy5tYXRjaG1ha2luZy52MS5DYW5jZWxNYXRjaG1ha2luZ1Jlc3BvbnNlEpkBChxTdWJzY3JpYmVNeU1hdGNobWFraW5nU3RhdHVzEjoucHVibGljLm1hdGNobWFraW5nLnYxLlN1YnNjcmliZU15TWF0Y2htYWtpbmdTdGF0dXNSZXF1ZXN0GjsucHVibGljLm1hdGNobWFraW5nLnYxLlN1YnNjcmliZU15TWF0Y2htYWtpbmdTdGF0dXNSZXNwb25zZTABEpABChlTdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50EjcucHVibGljLm1hdGNobWFraW5nLnYxLlN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnRSZXF1ZXN0GjgucHVibGljLm1hdGNobWFraW5nLnYxLlN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnRSZXNwb25zZTABEmQKC0NyZWF0ZUJ1ZGR5EikucHVibGljLm1hdGNobWFraW5nLnYxLkNyZWF0ZUJ1ZGR5UmVxdWVzdBoqLnB1YmxpYy5tYXRjaG1ha2luZy52MS5DcmVhdGVCdWRkeVJlc3BvbnNlEmoKDURlbGV0ZU15QnVkZHkSKy5wdWJsaWMubWF0Y2htYWtpbmcudjEuRGVsZXRlTXlCdWRkeVJlcXVlc3QaLC5wdWJsaWMubWF0Y2htYWtpbmcudjEuRGVsZXRlTXlCdWRkeVJlc3BvbnNlYgZwcm90bzM",
-    [file_google_protobuf_timestamp],
-  );
+export const file_public_matchmaking_v1_matchmaking: GenFile = /*@__PURE__*/
+  fileDesc("CidwdWJsaWMvbWF0Y2htYWtpbmcvdjEvbWF0Y2htYWtpbmcucHJvdG8SFXB1YmxpYy5tYXRjaG1ha2luZy52MSIfCh1HZXRNeU1hdGNobWFraW5nU3RhdHVzUmVxdWVzdCJaCh5HZXRNeU1hdGNobWFraW5nU3RhdHVzUmVzcG9uc2USOAoGc3RhdHVzGAEgASgOMigucHVibGljLm1hdGNobWFraW5nLnYxLk1hdGNobWFraW5nU3RhdHVzIiUKI1N1YnNjcmliZU15TWF0Y2htYWtpbmdTdGF0dXNSZXF1ZXN0ItYBCiRTdWJzY3JpYmVNeU1hdGNobWFraW5nU3RhdHVzUmVzcG9uc2USOAoGc3RhdHVzGAEgASgOMigucHVibGljLm1hdGNobWFraW5nLnYxLk1hdGNobWFraW5nU3RhdHVzEjgKDGJ1ZGR5X3N0YXR1cxgCIAEoDjIiLnB1YmxpYy5tYXRjaG1ha2luZy52MS5CdWRkeVN0YXR1cxIwCgVidWRkeRgDIAEoCzIcLnB1YmxpYy5tYXRjaG1ha2luZy52MS5CdWRkeUgAiAEBQggKBl9idWRkeSIZChdTdGFydE1hdGNobWFraW5nUmVxdWVzdCIsChhTdGFydE1hdGNobWFraW5nUmVzcG9uc2USEAoIcGFydHlfaWQYASABKAkiGgoYQ2FuY2VsTWF0Y2htYWtpbmdSZXF1ZXN0IhsKGUNhbmNlbE1hdGNobWFraW5nUmVzcG9uc2UiRwogU3Vic2NyaWJlV2FpdGluZ1VzZXJDb3VudFJlcXVlc3QSEAoIbGF0aXR1ZGUYASABKAESEQoJbG9uZ2l0dWRlGAIgASgBIm8KIVN1YnNjcmliZVdhaXRpbmdVc2VyQ291bnRSZXNwb25zZRIaChJ3YWl0aW5nX3VzZXJfY291bnQYASABKA0SLgoKY291bnRlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiMAoFQnVkZHkSEAoIYnVkZHlfaWQYASABKAkSFQoNYnVkZHlfdXNlcl9pZBgCIAEoCSJAChlDcmVhdGVNeUludml0ZUNvZGVSZXF1ZXN0EhAKCGxhdGl0dWRlGAEgASgBEhEKCWxvbmdpdHVkZRgCIAEoASJaChpDcmVhdGVNeUludml0ZUNvZGVSZXNwb25zZRIMCgRjb2RlGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlMKHkNyZWF0ZUJ1ZGR5QnlJbnZpdGVDb2RlUmVxdWVzdBIMCgRjb2RlGAEgASgJEhAKCGxhdGl0dWRlGAIgASgBEhEKCWxvbmdpdHVkZRgDIAEoASJOCh9DcmVhdGVCdWRkeUJ5SW52aXRlQ29kZVJlc3BvbnNlEisKBWJ1ZGR5GAEgASgLMhwucHVibGljLm1hdGNobWFraW5nLnYxLkJ1ZGR5IhYKFERlbGV0ZU15QnVkZHlSZXF1ZXN0IhcKFURlbGV0ZU15QnVkZHlSZXNwb25zZSp0ChFNYXRjaG1ha2luZ1N0YXR1cxIiCh5NQVRDSE1BS0lOR19TVEFUVVNfVU5TUEVDSUZJRUQQABIbChdNQVRDSE1BS0lOR19TVEFUVVNfTk9ORRABEh4KGk1BVENITUFLSU5HX1NUQVRVU19XQUlUSU5HEAIqdQoLQnVkZHlTdGF0dXMSHAoYQlVERFlfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFQoRQlVERFlfU1RBVFVTX05PTkUQARIXChNCVUREWV9TVEFUVVNfRkFJTEVEEAISGAoUQlVERFlfU1RBVFVTX1NVQ0NFU1MQAzKlCQoSTWF0Y2htYWtpbmdTZXJ2aWNlEoUBChZHZXRNeU1hdGNobWFraW5nU3RhdHVzEjQucHVibGljLm1hdGNobWFraW5nLnYxLkdldE15TWF0Y2htYWtpbmdTdGF0dXNSZXF1ZXN0GjUucHVibGljLm1hdGNobWFraW5nLnYxLkdldE15TWF0Y2htYWtpbmdTdGF0dXNSZXNwb25zZRJ1ChBTdGFydE1hdGNobWFraW5nEi4ucHVibGljLm1hdGNobWFraW5nLnYxLlN0YXJ0TWF0Y2htYWtpbmdSZXF1ZXN0Gi8ucHVibGljLm1hdGNobWFraW5nLnYxLlN0YXJ0TWF0Y2htYWtpbmdSZXNwb25zZTABEncKElN0YXJ0TWF0Y2htYWtpbmdWMhIuLnB1YmxpYy5tYXRjaG1ha2luZy52MS5TdGFydE1hdGNobWFraW5nUmVxdWVzdBovLnB1YmxpYy5tYXRjaG1ha2luZy52MS5TdGFydE1hdGNobWFraW5nUmVzcG9uc2UwARJ2ChFDYW5jZWxNYXRjaG1ha2luZxIvLnB1YmxpYy5tYXRjaG1ha2luZy52MS5DYW5jZWxNYXRjaG1ha2luZ1JlcXVlc3QaMC5wdWJsaWMubWF0Y2htYWtpbmcudjEuQ2FuY2VsTWF0Y2htYWtpbmdSZXNwb25zZRKZAQocU3Vic2NyaWJlTXlNYXRjaG1ha2luZ1N0YXR1cxI6LnB1YmxpYy5tYXRjaG1ha2luZy52MS5TdWJzY3JpYmVNeU1hdGNobWFraW5nU3RhdHVzUmVxdWVzdBo7LnB1YmxpYy5tYXRjaG1ha2luZy52MS5TdWJzY3JpYmVNeU1hdGNobWFraW5nU3RhdHVzUmVzcG9uc2UwARKQAQoZU3Vic2NyaWJlV2FpdGluZ1VzZXJDb3VudBI3LnB1YmxpYy5tYXRjaG1ha2luZy52MS5TdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50UmVxdWVzdBo4LnB1YmxpYy5tYXRjaG1ha2luZy52MS5TdWJzY3JpYmVXYWl0aW5nVXNlckNvdW50UmVzcG9uc2UwARJ5ChJDcmVhdGVNeUludml0ZUNvZGUSMC5wdWJsaWMubWF0Y2htYWtpbmcudjEuQ3JlYXRlTXlJbnZpdGVDb2RlUmVxdWVzdBoxLnB1YmxpYy5tYXRjaG1ha2luZy52MS5DcmVhdGVNeUludml0ZUNvZGVSZXNwb25zZRKIAQoXQ3JlYXRlQnVkZHlCeUludml0ZUNvZGUSNS5wdWJsaWMubWF0Y2htYWtpbmcudjEuQ3JlYXRlQnVkZHlCeUludml0ZUNvZGVSZXF1ZXN0GjYucHVibGljLm1hdGNobWFraW5nLnYxLkNyZWF0ZUJ1ZGR5QnlJbnZpdGVDb2RlUmVzcG9uc2USagoNRGVsZXRlTXlCdWRkeRIrLnB1YmxpYy5tYXRjaG1ha2luZy52MS5EZWxldGVNeUJ1ZGR5UmVxdWVzdBosLnB1YmxpYy5tYXRjaG1ha2luZy52MS5EZWxldGVNeUJ1ZGR5UmVzcG9uc2ViBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message public.matchmaking.v1.GetMyMatchmakingStatusRequest
  */
-export type GetMyMatchmakingStatusRequest =
-  Message<"public.matchmaking.v1.GetMyMatchmakingStatusRequest"> & {};
+export type GetMyMatchmakingStatusRequest = Message<"public.matchmaking.v1.GetMyMatchmakingStatusRequest"> & {
+};
 
 /**
  * Describes the message public.matchmaking.v1.GetMyMatchmakingStatusRequest.
  * Use `create(GetMyMatchmakingStatusRequestSchema)` to create a new message.
  */
-export const GetMyMatchmakingStatusRequestSchema: GenMessage<GetMyMatchmakingStatusRequest> =
-  /*@__PURE__*/
+export const GetMyMatchmakingStatusRequestSchema: GenMessage<GetMyMatchmakingStatusRequest> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 0);
 
 /**
  * @generated from message public.matchmaking.v1.GetMyMatchmakingStatusResponse
  */
-export type GetMyMatchmakingStatusResponse =
-  Message<"public.matchmaking.v1.GetMyMatchmakingStatusResponse"> & {
-    /**
-     * @generated from field: public.matchmaking.v1.MatchmakingStatus status = 1;
-     */
-    status: MatchmakingStatus;
-  };
+export type GetMyMatchmakingStatusResponse = Message<"public.matchmaking.v1.GetMyMatchmakingStatusResponse"> & {
+  /**
+   * @generated from field: public.matchmaking.v1.MatchmakingStatus status = 1;
+   */
+  status: MatchmakingStatus;
+};
 
 /**
  * Describes the message public.matchmaking.v1.GetMyMatchmakingStatusResponse.
  * Use `create(GetMyMatchmakingStatusResponseSchema)` to create a new message.
  */
-export const GetMyMatchmakingStatusResponseSchema: GenMessage<GetMyMatchmakingStatusResponse> =
-  /*@__PURE__*/
+export const GetMyMatchmakingStatusResponseSchema: GenMessage<GetMyMatchmakingStatusResponse> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 1);
 
 /**
  * @generated from message public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest
  */
-export type SubscribeMyMatchmakingStatusRequest =
-  Message<"public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest"> & {};
+export type SubscribeMyMatchmakingStatusRequest = Message<"public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest"> & {
+};
 
 /**
  * Describes the message public.matchmaking.v1.SubscribeMyMatchmakingStatusRequest.
  * Use `create(SubscribeMyMatchmakingStatusRequestSchema)` to create a new message.
  */
-export const SubscribeMyMatchmakingStatusRequestSchema: GenMessage<SubscribeMyMatchmakingStatusRequest> =
-  /*@__PURE__*/
+export const SubscribeMyMatchmakingStatusRequestSchema: GenMessage<SubscribeMyMatchmakingStatusRequest> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 2);
 
 /**
  * @generated from message public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse
  */
-export type SubscribeMyMatchmakingStatusResponse =
-  Message<"public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse"> & {
-    /**
-     * @generated from field: public.matchmaking.v1.MatchmakingStatus status = 1;
-     */
-    status: MatchmakingStatus;
+export type SubscribeMyMatchmakingStatusResponse = Message<"public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse"> & {
+  /**
+   * @generated from field: public.matchmaking.v1.MatchmakingStatus status = 1;
+   */
+  status: MatchmakingStatus;
 
-    /**
-     * @generated from field: bool has_buddy = 2;
-     */
-    hasBuddy: boolean;
+  /**
+   * @generated from field: public.matchmaking.v1.BuddyStatus buddy_status = 2;
+   */
+  buddyStatus: BuddyStatus;
 
-    /**
-     * @generated from field: optional public.matchmaking.v1.Buddy buddy = 3;
-     */
-    buddy?: Buddy;
-  };
+  /**
+   * @generated from field: optional public.matchmaking.v1.Buddy buddy = 3;
+   */
+  buddy?: Buddy;
+};
 
 /**
  * Describes the message public.matchmaking.v1.SubscribeMyMatchmakingStatusResponse.
  * Use `create(SubscribeMyMatchmakingStatusResponseSchema)` to create a new message.
  */
-export const SubscribeMyMatchmakingStatusResponseSchema: GenMessage<SubscribeMyMatchmakingStatusResponse> =
-  /*@__PURE__*/
+export const SubscribeMyMatchmakingStatusResponseSchema: GenMessage<SubscribeMyMatchmakingStatusResponse> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 3);
 
 /**
  * @generated from message public.matchmaking.v1.StartMatchmakingRequest
  */
-export type StartMatchmakingRequest =
-  Message<"public.matchmaking.v1.StartMatchmakingRequest"> & {};
+export type StartMatchmakingRequest = Message<"public.matchmaking.v1.StartMatchmakingRequest"> & {
+};
 
 /**
  * Describes the message public.matchmaking.v1.StartMatchmakingRequest.
  * Use `create(StartMatchmakingRequestSchema)` to create a new message.
  */
-export const StartMatchmakingRequestSchema: GenMessage<StartMatchmakingRequest> =
-  /*@__PURE__*/
+export const StartMatchmakingRequestSchema: GenMessage<StartMatchmakingRequest> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 4);
 
 /**
  * @generated from message public.matchmaking.v1.StartMatchmakingResponse
  */
-export type StartMatchmakingResponse =
-  Message<"public.matchmaking.v1.StartMatchmakingResponse"> & {
-    /**
-     * @generated from field: string party_id = 1;
-     */
-    partyId: string;
-  };
+export type StartMatchmakingResponse = Message<"public.matchmaking.v1.StartMatchmakingResponse"> & {
+  /**
+   * @generated from field: string party_id = 1;
+   */
+  partyId: string;
+};
 
 /**
  * Describes the message public.matchmaking.v1.StartMatchmakingResponse.
  * Use `create(StartMatchmakingResponseSchema)` to create a new message.
  */
-export const StartMatchmakingResponseSchema: GenMessage<StartMatchmakingResponse> =
-  /*@__PURE__*/
+export const StartMatchmakingResponseSchema: GenMessage<StartMatchmakingResponse> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 5);
 
 /**
  * @generated from message public.matchmaking.v1.CancelMatchmakingRequest
  */
-export type CancelMatchmakingRequest =
-  Message<"public.matchmaking.v1.CancelMatchmakingRequest"> & {};
+export type CancelMatchmakingRequest = Message<"public.matchmaking.v1.CancelMatchmakingRequest"> & {
+};
 
 /**
  * Describes the message public.matchmaking.v1.CancelMatchmakingRequest.
  * Use `create(CancelMatchmakingRequestSchema)` to create a new message.
  */
-export const CancelMatchmakingRequestSchema: GenMessage<CancelMatchmakingRequest> =
-  /*@__PURE__*/
+export const CancelMatchmakingRequestSchema: GenMessage<CancelMatchmakingRequest> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 6);
 
 /**
  * @generated from message public.matchmaking.v1.CancelMatchmakingResponse
  */
-export type CancelMatchmakingResponse =
-  Message<"public.matchmaking.v1.CancelMatchmakingResponse"> & {};
+export type CancelMatchmakingResponse = Message<"public.matchmaking.v1.CancelMatchmakingResponse"> & {
+};
 
 /**
  * Describes the message public.matchmaking.v1.CancelMatchmakingResponse.
  * Use `create(CancelMatchmakingResponseSchema)` to create a new message.
  */
-export const CancelMatchmakingResponseSchema: GenMessage<CancelMatchmakingResponse> =
-  /*@__PURE__*/
+export const CancelMatchmakingResponseSchema: GenMessage<CancelMatchmakingResponse> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 7);
 
 /**
  * @generated from message public.matchmaking.v1.SubscribeWaitingUserCountRequest
  */
-export type SubscribeWaitingUserCountRequest =
-  Message<"public.matchmaking.v1.SubscribeWaitingUserCountRequest"> & {};
+export type SubscribeWaitingUserCountRequest = Message<"public.matchmaking.v1.SubscribeWaitingUserCountRequest"> & {
+  /**
+   * @generated from field: double latitude = 1;
+   */
+  latitude: number;
+
+  /**
+   * @generated from field: double longitude = 2;
+   */
+  longitude: number;
+};
 
 /**
  * Describes the message public.matchmaking.v1.SubscribeWaitingUserCountRequest.
  * Use `create(SubscribeWaitingUserCountRequestSchema)` to create a new message.
  */
-export const SubscribeWaitingUserCountRequestSchema: GenMessage<SubscribeWaitingUserCountRequest> =
-  /*@__PURE__*/
+export const SubscribeWaitingUserCountRequestSchema: GenMessage<SubscribeWaitingUserCountRequest> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 8);
 
 /**
  * @generated from message public.matchmaking.v1.SubscribeWaitingUserCountResponse
  */
-export type SubscribeWaitingUserCountResponse =
-  Message<"public.matchmaking.v1.SubscribeWaitingUserCountResponse"> & {
-    /**
-     * @generated from field: uint32 waiting_user_count = 1;
-     */
-    waitingUserCount: number;
+export type SubscribeWaitingUserCountResponse = Message<"public.matchmaking.v1.SubscribeWaitingUserCountResponse"> & {
+  /**
+   * @generated from field: uint32 waiting_user_count = 1;
+   */
+  waitingUserCount: number;
 
-    /**
-     * @generated from field: google.protobuf.Timestamp counted_at = 2;
-     */
-    countedAt?: Timestamp;
-  };
+  /**
+   * @generated from field: google.protobuf.Timestamp counted_at = 2;
+   */
+  countedAt?: Timestamp;
+};
 
 /**
  * Describes the message public.matchmaking.v1.SubscribeWaitingUserCountResponse.
  * Use `create(SubscribeWaitingUserCountResponseSchema)` to create a new message.
  */
-export const SubscribeWaitingUserCountResponseSchema: GenMessage<SubscribeWaitingUserCountResponse> =
-  /*@__PURE__*/
+export const SubscribeWaitingUserCountResponseSchema: GenMessage<SubscribeWaitingUserCountResponse> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 9);
 
 /**
@@ -224,75 +205,126 @@ export type Buddy = Message<"public.matchmaking.v1.Buddy"> & {
  * Describes the message public.matchmaking.v1.Buddy.
  * Use `create(BuddySchema)` to create a new message.
  */
-export const BuddySchema: GenMessage<Buddy> =
-  /*@__PURE__*/
+export const BuddySchema: GenMessage<Buddy> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 10);
 
 /**
- * @generated from message public.matchmaking.v1.CreateBuddyRequest
+ * @generated from message public.matchmaking.v1.CreateMyInviteCodeRequest
  */
-export type CreateBuddyRequest =
-  Message<"public.matchmaking.v1.CreateBuddyRequest"> & {
-    /**
-     * @generated from field: string buddy_user_id = 1;
-     */
-    buddyUserId: string;
-  };
+export type CreateMyInviteCodeRequest = Message<"public.matchmaking.v1.CreateMyInviteCodeRequest"> & {
+  /**
+   * @generated from field: double latitude = 1;
+   */
+  latitude: number;
+
+  /**
+   * @generated from field: double longitude = 2;
+   */
+  longitude: number;
+};
 
 /**
- * Describes the message public.matchmaking.v1.CreateBuddyRequest.
- * Use `create(CreateBuddyRequestSchema)` to create a new message.
+ * Describes the message public.matchmaking.v1.CreateMyInviteCodeRequest.
+ * Use `create(CreateMyInviteCodeRequestSchema)` to create a new message.
  */
-export const CreateBuddyRequestSchema: GenMessage<CreateBuddyRequest> =
-  /*@__PURE__*/
+export const CreateMyInviteCodeRequestSchema: GenMessage<CreateMyInviteCodeRequest> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 11);
 
 /**
- * @generated from message public.matchmaking.v1.CreateBuddyResponse
+ * @generated from message public.matchmaking.v1.CreateMyInviteCodeResponse
  */
-export type CreateBuddyResponse =
-  Message<"public.matchmaking.v1.CreateBuddyResponse"> & {
-    /**
-     * @generated from field: public.matchmaking.v1.Buddy buddy = 1;
-     */
-    buddy?: Buddy;
-  };
+export type CreateMyInviteCodeResponse = Message<"public.matchmaking.v1.CreateMyInviteCodeResponse"> & {
+  /**
+   * 6桁のコード、QRにも使用
+   *
+   * @generated from field: string code = 1;
+   */
+  code: string;
+
+  /**
+   * この招待コードが利用可能な期限。
+   *
+   * @generated from field: google.protobuf.Timestamp expires_at = 2;
+   */
+  expiresAt?: Timestamp;
+};
 
 /**
- * Describes the message public.matchmaking.v1.CreateBuddyResponse.
- * Use `create(CreateBuddyResponseSchema)` to create a new message.
+ * Describes the message public.matchmaking.v1.CreateMyInviteCodeResponse.
+ * Use `create(CreateMyInviteCodeResponseSchema)` to create a new message.
  */
-export const CreateBuddyResponseSchema: GenMessage<CreateBuddyResponse> =
-  /*@__PURE__*/
+export const CreateMyInviteCodeResponseSchema: GenMessage<CreateMyInviteCodeResponse> = /*@__PURE__*/
   messageDesc(file_public_matchmaking_v1_matchmaking, 12);
+
+/**
+ * @generated from message public.matchmaking.v1.CreateBuddyByInviteCodeRequest
+ */
+export type CreateBuddyByInviteCodeRequest = Message<"public.matchmaking.v1.CreateBuddyByInviteCodeRequest"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+
+  /**
+   * @generated from field: double latitude = 2;
+   */
+  latitude: number;
+
+  /**
+   * @generated from field: double longitude = 3;
+   */
+  longitude: number;
+};
+
+/**
+ * Describes the message public.matchmaking.v1.CreateBuddyByInviteCodeRequest.
+ * Use `create(CreateBuddyByInviteCodeRequestSchema)` to create a new message.
+ */
+export const CreateBuddyByInviteCodeRequestSchema: GenMessage<CreateBuddyByInviteCodeRequest> = /*@__PURE__*/
+  messageDesc(file_public_matchmaking_v1_matchmaking, 13);
+
+/**
+ * @generated from message public.matchmaking.v1.CreateBuddyByInviteCodeResponse
+ */
+export type CreateBuddyByInviteCodeResponse = Message<"public.matchmaking.v1.CreateBuddyByInviteCodeResponse"> & {
+  /**
+   * @generated from field: public.matchmaking.v1.Buddy buddy = 1;
+   */
+  buddy?: Buddy;
+};
+
+/**
+ * Describes the message public.matchmaking.v1.CreateBuddyByInviteCodeResponse.
+ * Use `create(CreateBuddyByInviteCodeResponseSchema)` to create a new message.
+ */
+export const CreateBuddyByInviteCodeResponseSchema: GenMessage<CreateBuddyByInviteCodeResponse> = /*@__PURE__*/
+  messageDesc(file_public_matchmaking_v1_matchmaking, 14);
 
 /**
  * @generated from message public.matchmaking.v1.DeleteMyBuddyRequest
  */
-export type DeleteMyBuddyRequest =
-  Message<"public.matchmaking.v1.DeleteMyBuddyRequest"> & {};
+export type DeleteMyBuddyRequest = Message<"public.matchmaking.v1.DeleteMyBuddyRequest"> & {
+};
 
 /**
  * Describes the message public.matchmaking.v1.DeleteMyBuddyRequest.
  * Use `create(DeleteMyBuddyRequestSchema)` to create a new message.
  */
-export const DeleteMyBuddyRequestSchema: GenMessage<DeleteMyBuddyRequest> =
-  /*@__PURE__*/
-  messageDesc(file_public_matchmaking_v1_matchmaking, 13);
+export const DeleteMyBuddyRequestSchema: GenMessage<DeleteMyBuddyRequest> = /*@__PURE__*/
+  messageDesc(file_public_matchmaking_v1_matchmaking, 15);
 
 /**
  * @generated from message public.matchmaking.v1.DeleteMyBuddyResponse
  */
-export type DeleteMyBuddyResponse =
-  Message<"public.matchmaking.v1.DeleteMyBuddyResponse"> & {};
+export type DeleteMyBuddyResponse = Message<"public.matchmaking.v1.DeleteMyBuddyResponse"> & {
+};
 
 /**
  * Describes the message public.matchmaking.v1.DeleteMyBuddyResponse.
  * Use `create(DeleteMyBuddyResponseSchema)` to create a new message.
  */
-export const DeleteMyBuddyResponseSchema: GenMessage<DeleteMyBuddyResponse> =
-  /*@__PURE__*/
-  messageDesc(file_public_matchmaking_v1_matchmaking, 14);
+export const DeleteMyBuddyResponseSchema: GenMessage<DeleteMyBuddyResponse> = /*@__PURE__*/
+  messageDesc(file_public_matchmaking_v1_matchmaking, 16);
 
 /**
  * @generated from enum public.matchmaking.v1.MatchmakingStatus
@@ -324,9 +356,47 @@ export enum MatchmakingStatus {
 /**
  * Describes the enum public.matchmaking.v1.MatchmakingStatus.
  */
-export const MatchmakingStatusSchema: GenEnum<MatchmakingStatus> =
-  /*@__PURE__*/
+export const MatchmakingStatusSchema: GenEnum<MatchmakingStatus> = /*@__PURE__*/
   enumDesc(file_public_matchmaking_v1_matchmaking, 0);
+
+/**
+ * @generated from enum public.matchmaking.v1.BuddyStatus
+ */
+export enum BuddyStatus {
+  /**
+   * サーバーが具体的な状態を詰めずに返した場合の異常系 fallback。
+   *
+   * @generated from enum value: BUDDY_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * バディ未設定。
+   *
+   * @generated from enum value: BUDDY_STATUS_NONE = 1;
+   */
+  NONE = 1,
+
+  /**
+   * バディ作成または取得に失敗した。
+   *
+   * @generated from enum value: BUDDY_STATUS_FAILED = 2;
+   */
+  FAILED = 2,
+
+  /**
+   * バディ設定済み。
+   *
+   * @generated from enum value: BUDDY_STATUS_SUCCESS = 3;
+   */
+  SUCCESS = 3,
+}
+
+/**
+ * Describes the enum public.matchmaking.v1.BuddyStatus.
+ */
+export const BuddyStatusSchema: GenEnum<BuddyStatus> = /*@__PURE__*/
+  enumDesc(file_public_matchmaking_v1_matchmaking, 1);
 
 /**
  * @generated from service public.matchmaking.v1.MatchmakingService
@@ -339,7 +409,7 @@ export const MatchmakingService: GenService<{
     methodKind: "unary";
     input: typeof GetMyMatchmakingStatusRequestSchema;
     output: typeof GetMyMatchmakingStatusResponseSchema;
-  };
+  },
   /**
    * @generated from rpc public.matchmaking.v1.MatchmakingService.StartMatchmaking
    */
@@ -347,7 +417,15 @@ export const MatchmakingService: GenService<{
     methodKind: "server_streaming";
     input: typeof StartMatchmakingRequestSchema;
     output: typeof StartMatchmakingResponseSchema;
-  };
+  },
+  /**
+   * @generated from rpc public.matchmaking.v1.MatchmakingService.StartMatchmakingV2
+   */
+  startMatchmakingV2: {
+    methodKind: "server_streaming";
+    input: typeof StartMatchmakingRequestSchema;
+    output: typeof StartMatchmakingResponseSchema;
+  },
   /**
    * @generated from rpc public.matchmaking.v1.MatchmakingService.CancelMatchmaking
    */
@@ -355,7 +433,7 @@ export const MatchmakingService: GenService<{
     methodKind: "unary";
     input: typeof CancelMatchmakingRequestSchema;
     output: typeof CancelMatchmakingResponseSchema;
-  };
+  },
   /**
    * @generated from rpc public.matchmaking.v1.MatchmakingService.SubscribeMyMatchmakingStatus
    */
@@ -363,7 +441,7 @@ export const MatchmakingService: GenService<{
     methodKind: "server_streaming";
     input: typeof SubscribeMyMatchmakingStatusRequestSchema;
     output: typeof SubscribeMyMatchmakingStatusResponseSchema;
-  };
+  },
   /**
    * @generated from rpc public.matchmaking.v1.MatchmakingService.SubscribeWaitingUserCount
    */
@@ -371,17 +449,25 @@ export const MatchmakingService: GenService<{
     methodKind: "server_streaming";
     input: typeof SubscribeWaitingUserCountRequestSchema;
     output: typeof SubscribeWaitingUserCountResponseSchema;
-  };
+  },
   /**
    * buddy機能
    *
-   * @generated from rpc public.matchmaking.v1.MatchmakingService.CreateBuddy
+   * @generated from rpc public.matchmaking.v1.MatchmakingService.CreateMyInviteCode
    */
-  createBuddy: {
+  createMyInviteCode: {
     methodKind: "unary";
-    input: typeof CreateBuddyRequestSchema;
-    output: typeof CreateBuddyResponseSchema;
-  };
+    input: typeof CreateMyInviteCodeRequestSchema;
+    output: typeof CreateMyInviteCodeResponseSchema;
+  },
+  /**
+   * @generated from rpc public.matchmaking.v1.MatchmakingService.CreateBuddyByInviteCode
+   */
+  createBuddyByInviteCode: {
+    methodKind: "unary";
+    input: typeof CreateBuddyByInviteCodeRequestSchema;
+    output: typeof CreateBuddyByInviteCodeResponseSchema;
+  },
   /**
    * @generated from rpc public.matchmaking.v1.MatchmakingService.DeleteMyBuddy
    */
@@ -389,5 +475,6 @@ export const MatchmakingService: GenService<{
     methodKind: "unary";
     input: typeof DeleteMyBuddyRequestSchema;
     output: typeof DeleteMyBuddyResponseSchema;
-  };
-}> = /*@__PURE__*/ serviceDesc(file_public_matchmaking_v1_matchmaking, 0);
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_public_matchmaking_v1_matchmaking, 0);

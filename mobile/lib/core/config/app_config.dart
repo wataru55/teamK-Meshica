@@ -20,7 +20,15 @@ abstract final class AppConfig {
       'AUTH_REDIRECT_URI is unavailable in mock mode. '
       'Override AuthRepository before starting login.';
 
+  static String get appMode => _appMode;
+
+  static String get apiBaseUrlValue => _apiBaseUrl;
+
+  static String get authRedirectUriValue => _authRedirectUri;
+
   static bool get isMock => _appMode == 'mock';
+
+  static bool get isProduction => _appMode == 'production';
 
   static String get apiBaseUrl {
     if (_apiBaseUrl.isNotEmpty) {

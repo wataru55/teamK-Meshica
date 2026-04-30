@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as dev;
 
 import 'package:connectrpc/connect.dart' as connect;
@@ -30,6 +31,12 @@ connect.Interceptor createLoggingInterceptor() {
         final response = await next(wrappedRequest);
         return _wrapResponse(url, response);
       } on connect.ConnectException catch (e, st) {
+        final streamFailure = _streamFailureResponse(wrappedRequest, e, st);
+        if (streamFailure != null) {
+          dev.log('✗ $url  [${e.code.name}] ${e.message}', name: 'connect');
+          return streamFailure;
+        }
+
         dev.log(
           '✗ $url  [${e.code.name}] ${e.message}',
           error: e,
@@ -37,7 +44,13 @@ connect.Interceptor createLoggingInterceptor() {
           name: 'connect',
         );
         rethrow;
-      } catch (e, st) {
+      } on Exception catch (e, st) {
+        final streamFailure = _streamFailureResponse(wrappedRequest, e, st);
+        if (streamFailure != null) {
+          dev.log('✗ $url  ${e.runtimeType}', name: 'connect');
+          return streamFailure;
+        }
+
         dev.log(
           '✗ $url  ${e.runtimeType}',
           error: e,
@@ -64,8 +77,17 @@ connect.Interceptor createConnectDebugLoggingInterceptor() {
 
       try {
         return await next(request);
-      } on Object catch (error) {
+      } on Exception catch (error, stackTrace) {
         _debugPrintConnectFailure(request, error);
+        final streamFailure = _streamFailureResponse(
+          request,
+          error,
+          stackTrace,
+        );
+        if (streamFailure != null) {
+          return streamFailure;
+        }
+
         rethrow;
       }
     };
@@ -108,8 +130,6 @@ connect.Response<I, O> _wrapResponse<I, O>(
         response.message.handleError((Object error, StackTrace st) {
           dev.log(
             '✗ $url  stream error: ${error.runtimeType}',
-            error: error,
-            stackTrace: st,
             name: 'connect',
           );
           Error.throwWithStackTrace(error, st);
@@ -117,6 +137,22 @@ connect.Response<I, O> _wrapResponse<I, O>(
         response.trailers,
       );
   }
+}
+
+connect.StreamResponse<I, O>? _streamFailureResponse<
+  I extends Object,
+  O extends Object
+>(connect.Request<I, O> request, Object error, StackTrace stackTrace) {
+  if (request is! connect.StreamRequest<I, O>) {
+    return null;
+  }
+
+  return connect.StreamResponse<I, O>(
+    request.spec,
+    connect.Headers(),
+    Stream<O>.error(error, stackTrace),
+    connect.Headers(),
+  );
 }
 
 void _debugPrintConnectRequest<I extends Object, O extends Object>(

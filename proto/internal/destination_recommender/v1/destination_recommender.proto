@@ -3,6 +3,8 @@ package internal.destination_recommender.v1;
 
 import "google/protobuf/timestamp.proto";
 
+option go_package = "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/destination_recommender/v1;destination_recommenderv1";
+
 service DestinationRecommenderService {
   rpc GetDestinationRecommendation(GetDestinationRecommendationRequest) returns (GetDestinationRecommendationResponse);
 }
@@ -13,6 +15,7 @@ message GetDestinationRecommendationRequest {
   google.protobuf.Timestamp end_at = 3; // 希望終了時刻 (UTC)
   int32 price_level = 4; // 希望価格レベル (1: 安い, 2: 普通, 3: 高い, 4: 最上級)
   int32 max_destination_count = 5; // 最大の推薦目的地数
+  repeated string excluded_destination_names = 6; // 候補から除外したい目的地名
 }
 
 message GetDestinationRecommendationResponse {

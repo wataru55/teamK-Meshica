@@ -5,10 +5,12 @@ import (
 	"errors"
 	"net/http"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 	communityv1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1"
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
+	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 )
 
@@ -29,7 +31,9 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 				}
 				return profile, nil
 			},
-		}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-1", nil }})
+		}, stubUpdateMyProfileUseCase{}, stubCreateMyAvatarUploadUseCase{}, stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+			return newCommunityUserIDForTest(t, "user-1"), nil
+		}})
 
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "user-1"})
 
@@ -69,7 +73,9 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 			execute: func(_ context.Context, _ usecase.GetUserProfileInput) (*communitymodel.UserProfile, error) {
 				return profile, nil
 			},
-		}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-1", nil }})
+		}, stubUpdateMyProfileUseCase{}, stubCreateMyAvatarUploadUseCase{}, stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+			return newCommunityUserIDForTest(t, "user-1"), nil
+		}})
 
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "user-2"})
 
@@ -90,7 +96,9 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 				t.Fatal("usecase should not be called when login user id is empty")
 				return nil, nil
 			},
-		}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "", nil }})
+		}, stubUpdateMyProfileUseCase{}, stubCreateMyAvatarUploadUseCase{}, stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+			return communitymodel.UserID{}, errors.New("login user id is required")
+		}})
 
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "user-1"})
 
@@ -101,7 +109,7 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 	t.Run("returns invalid argument on empty user id", func(t *testing.T) {
 		t.Parallel()
 
-		handler := newTestUserHandler(stubGetUserProfileUseCase{}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{})
+		handler := newTestUserHandler(stubGetUserProfileUseCase{}, stubUpdateMyProfileUseCase{}, stubCreateMyAvatarUploadUseCase{}, stubAuthenticatedUserResolver{})
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "   "})
 
 		_, err := handler.GetUserProfile(context.Background(), req)
@@ -115,7 +123,9 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 			execute: func(_ context.Context, _ usecase.GetUserProfileInput) (*communitymodel.UserProfile, error) {
 				return nil, communitymodel.ErrUserProfileNotFound
 			},
-		}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-1", nil }})
+		}, stubUpdateMyProfileUseCase{}, stubCreateMyAvatarUploadUseCase{}, stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+			return newCommunityUserIDForTest(t, "user-1"), nil
+		}})
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "user-404"})
 
 		_, err := handler.GetUserProfile(context.Background(), req)
@@ -129,7 +139,9 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 			execute: func(_ context.Context, _ usecase.GetUserProfileInput) (*communitymodel.UserProfile, error) {
 				return nil, errors.New("boom")
 			},
-		}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-1", nil }})
+		}, stubUpdateMyProfileUseCase{}, stubCreateMyAvatarUploadUseCase{}, stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+			return newCommunityUserIDForTest(t, "user-1"), nil
+		}})
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "user-1"})
 
 		_, err := handler.GetUserProfile(context.Background(), req)
@@ -143,7 +155,9 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 			execute: func(_ context.Context, _ usecase.GetUserProfileInput) (*communitymodel.UserProfile, error) {
 				return nil, communitymodel.ErrUserProfileForbidden
 			},
-		}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-1", nil }})
+		}, stubUpdateMyProfileUseCase{}, stubCreateMyAvatarUploadUseCase{}, stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+			return newCommunityUserIDForTest(t, "user-1"), nil
+		}})
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "user-2"})
 
 		_, err := handler.GetUserProfile(context.Background(), req)
@@ -158,12 +172,12 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 			execute: func(_ context.Context, _ usecase.GetUserProfileInput) (*communitymodel.UserProfile, error) {
 				return profile, nil
 			},
-		}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{
-			resolve: func(header http.Header) (string, error) {
+		}, stubUpdateMyProfileUseCase{}, stubCreateMyAvatarUploadUseCase{}, stubAuthenticatedUserResolver{
+			resolve: func(_ context.Context, header http.Header) (communitymodel.UserID, error) {
 				if header.Get("Authorization") == "Basic abc" {
-					return "", errors.New("authorization header must use bearer token")
+					return communitymodel.UserID{}, errors.New("authorization header must use bearer token")
 				}
-				return "", nil
+				return communitymodel.UserID{}, nil
 			},
 		})
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "user-1"})
@@ -181,7 +195,9 @@ func TestUserHandlerGetUserProfile(t *testing.T) {
 			execute: func(_ context.Context, _ usecase.GetUserProfileInput) (*communitymodel.UserProfile, error) {
 				return profile, nil
 			},
-		}, stubUpdateMyProfileUseCase{}, stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "", errors.New("resolver failed") }})
+		}, stubUpdateMyProfileUseCase{}, stubCreateMyAvatarUploadUseCase{}, stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+			return communitymodel.UserID{}, errors.New("resolver failed")
+		}})
 		req := connect.NewRequest(&communityv1.GetUserProfileRequest{UserId: "user-1"})
 
 		_, err := handler.GetUserProfile(context.Background(), req)
@@ -219,7 +235,10 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 					return profile, nil
 				},
 			},
-			stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-1", nil }},
+			stubCreateMyAvatarUploadUseCase{},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
 		)
 		name := "Updated Name"
 		bio := "updated bio"
@@ -246,7 +265,10 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 		handler := newTestUserHandler(
 			stubGetUserProfileUseCase{},
 			stubUpdateMyProfileUseCase{},
-			stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-1", nil }},
+			stubCreateMyAvatarUploadUseCase{},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
 		)
 		name := ""
 		req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{Name: &name})
@@ -261,7 +283,10 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 		handler := newTestUserHandler(
 			stubGetUserProfileUseCase{},
 			stubUpdateMyProfileUseCase{},
-			stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "", errors.New("resolver failed") }},
+			stubCreateMyAvatarUploadUseCase{},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return communitymodel.UserID{}, errors.New("resolver failed")
+			}},
 		)
 		req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{})
 
@@ -279,7 +304,10 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 					return nil, communitymodel.ErrUserNotFound
 				},
 			},
-			stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-404", nil }},
+			stubCreateMyAvatarUploadUseCase{},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-404"), nil
+			}},
 		)
 		req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{})
 
@@ -297,12 +325,158 @@ func TestUserHandlerUpdateMyProfile(t *testing.T) {
 					return nil, communitymodel.ErrInactiveUserProfileUpdate
 				},
 			},
-			stubLoginUserIDResolver{resolve: func(_ http.Header) (string, error) { return "user-1", nil }},
+			stubCreateMyAvatarUploadUseCase{},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
 		)
 		req := connect.NewRequest(&communityv1.UpdateMyProfileRequest{})
 
 		_, err := handler.UpdateMyProfile(context.Background(), req)
 		assertConnectErrorCode(t, err, connect.CodeFailedPrecondition)
+	})
+}
+
+func TestUserHandlerCreateMyAvatarUpload(t *testing.T) {
+	t.Parallel()
+
+	t.Run("returns presigned post fields", func(t *testing.T) {
+		t.Parallel()
+
+		expiresAt := time.Date(2026, 4, 27, 10, 5, 0, 0, time.UTC)
+		handler := newTestUserHandler(
+			stubGetUserProfileUseCase{},
+			stubUpdateMyProfileUseCase{},
+			stubCreateMyAvatarUploadUseCase{
+				execute: func(_ context.Context, input usecase.CreateMyAvatarUploadInput) (*usecase.CreateMyAvatarUploadOutput, error) {
+					if input.UserID.Value() != "user-1" {
+						t.Fatalf("expected user id %q, got %q", "user-1", input.UserID.Value())
+					}
+					if input.Filename != "avatar.png" {
+						t.Fatalf("expected filename %q, got %q", "avatar.png", input.Filename)
+					}
+					if input.ContentType != "image/png" {
+						t.Fatalf("expected content type %q, got %q", "image/png", input.ContentType)
+					}
+					if input.SizeBytes != 1234 {
+						t.Fatalf("expected size %d, got %d", 1234, input.SizeBytes)
+					}
+					return &usecase.CreateMyAvatarUploadOutput{
+						PresignedPostURL:   "https://bucket.s3.ap-northeast-1.amazonaws.com",
+						FormFields:         map[string]string{"key": "users/user-1/avatars/avatar.png"},
+						ObjectKey:          "users/user-1/avatars/avatar.png",
+						ExpiresAt:          expiresAt,
+						MaxSizeBytes:       5 * 1024 * 1024,
+						AllowedContentType: "image/png",
+					}, nil
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+
+		req := connect.NewRequest(&communityv1.CreateMyAvatarUploadRequest{
+			Filename:    "avatar.png",
+			ContentType: "image/png",
+			SizeBytes:   1234,
+		})
+
+		res, err := handler.CreateMyAvatarUpload(context.Background(), req)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got := res.Msg.GetPresignedPostUrl(); got != "https://bucket.s3.ap-northeast-1.amazonaws.com" {
+			t.Fatalf("expected presigned post url, got %q", got)
+		}
+		if got := res.Msg.GetFormFields()["key"]; got != "users/user-1/avatars/avatar.png" {
+			t.Fatalf("expected key form field, got %q", got)
+		}
+		if got := res.Msg.GetAllowedContentType(); got != "image/png" {
+			t.Fatalf("expected allowed content type %q, got %q", "image/png", got)
+		}
+	})
+
+	t.Run("returns invalid argument for invalid content type", func(t *testing.T) {
+		t.Parallel()
+
+		handler := newTestUserHandler(
+			stubGetUserProfileUseCase{},
+			stubUpdateMyProfileUseCase{},
+			stubCreateMyAvatarUploadUseCase{
+				execute: func(context.Context, usecase.CreateMyAvatarUploadInput) (*usecase.CreateMyAvatarUploadOutput, error) {
+					return nil, usecase.ErrAvatarUploadContentTypeNotAllowed
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+		req := connect.NewRequest(&communityv1.CreateMyAvatarUploadRequest{
+			ContentType: "text/plain",
+			SizeBytes:   1234,
+		})
+
+		_, err := handler.CreateMyAvatarUpload(context.Background(), req)
+		assertConnectErrorCode(t, err, connect.CodeInvalidArgument)
+	})
+}
+
+func TestUserHandlerFinalizeMyAvatarUpload(t *testing.T) {
+	t.Parallel()
+
+	t.Run("returns updated user", func(t *testing.T) {
+		t.Parallel()
+
+		profile := newTestUserProfile(t, "user-1", "org-1", "Meshica Taro", "users/user-1/avatars/avatar.png", "新卒研修")
+		handler := newTestUserHandlerWithFinalize(
+			stubFinalizeMyAvatarUploadUseCase{
+				execute: func(_ context.Context, input usecase.FinalizeMyAvatarUploadInput) (*communitymodel.UserProfile, error) {
+					if input.UserID.Value() != "user-1" {
+						t.Fatalf("expected user id %q, got %q", "user-1", input.UserID.Value())
+					}
+					if input.ObjectKey != "users/user-1/avatars/avatar.png" {
+						t.Fatalf("expected object key %q, got %q", "users/user-1/avatars/avatar.png", input.ObjectKey)
+					}
+					return profile, nil
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+
+		req := connect.NewRequest(&communityv1.FinalizeMyAvatarUploadRequest{
+			ObjectKey: "users/user-1/avatars/avatar.png",
+		})
+		res, err := handler.FinalizeMyAvatarUpload(context.Background(), req)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got := res.Msg.GetUser().GetAvatarUrl(); got != "https://example.jp/users/user-1/avatars/avatar.png" {
+			t.Fatalf("expected avatar url, got %q", got)
+		}
+	})
+
+	t.Run("returns permission denied for other user object key", func(t *testing.T) {
+		t.Parallel()
+
+		handler := newTestUserHandlerWithFinalize(
+			stubFinalizeMyAvatarUploadUseCase{
+				execute: func(context.Context, usecase.FinalizeMyAvatarUploadInput) (*communitymodel.UserProfile, error) {
+					return nil, usecase.ErrAvatarUploadObjectKeyForbidden
+				},
+			},
+			stubAuthenticatedUserResolver{resolve: func(_ context.Context, _ http.Header) (communitymodel.UserID, error) {
+				return newCommunityUserIDForTest(t, "user-1"), nil
+			}},
+		)
+		req := connect.NewRequest(&communityv1.FinalizeMyAvatarUploadRequest{
+			ObjectKey: "users/user-2/avatars/avatar.png",
+		})
+
+		_, err := handler.FinalizeMyAvatarUpload(context.Background(), req)
+		assertConnectErrorCode(t, err, connect.CodePermissionDenied)
 	})
 }
 
@@ -328,15 +502,54 @@ func (s stubUpdateMyProfileUseCase) Execute(ctx context.Context, input usecase.U
 	return s.execute(ctx, input)
 }
 
+type stubCreateMyAvatarUploadUseCase struct {
+	execute func(ctx context.Context, input usecase.CreateMyAvatarUploadInput) (*usecase.CreateMyAvatarUploadOutput, error)
+}
+
+func (s stubCreateMyAvatarUploadUseCase) Execute(ctx context.Context, input usecase.CreateMyAvatarUploadInput) (*usecase.CreateMyAvatarUploadOutput, error) {
+	if s.execute == nil {
+		return nil, nil
+	}
+	return s.execute(ctx, input)
+}
+
+type stubFinalizeMyAvatarUploadUseCase struct {
+	execute func(ctx context.Context, input usecase.FinalizeMyAvatarUploadInput) (*communitymodel.UserProfile, error)
+}
+
+func (s stubFinalizeMyAvatarUploadUseCase) Execute(ctx context.Context, input usecase.FinalizeMyAvatarUploadInput) (*communitymodel.UserProfile, error) {
+	if s.execute == nil {
+		return nil, nil
+	}
+	return s.execute(ctx, input)
+}
+
 func newTestUserHandler(
 	getUserProfileUseCase usecase.GetUserProfileUseCase,
 	updateMyProfileUseCase usecase.UpdateMyProfileUseCase,
-	loginUserIDResolver LoginUserIDResolver,
+	createMyAvatarUploadUseCase usecase.CreateMyAvatarUploadUseCase,
+	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
 ) *UserHandler {
 	return NewUserHandler(
 		getUserProfileUseCase,
 		updateMyProfileUseCase,
-		loginUserIDResolver,
+		createMyAvatarUploadUseCase,
+		stubFinalizeMyAvatarUploadUseCase{},
+		authenticatedUserResolver,
+		NewAvatarURLBuilder("https://example.jp"),
+	)
+}
+
+func newTestUserHandlerWithFinalize(
+	finalizeMyAvatarUploadUseCase usecase.FinalizeMyAvatarUploadUseCase,
+	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
+) *UserHandler {
+	return NewUserHandler(
+		stubGetUserProfileUseCase{},
+		stubUpdateMyProfileUseCase{},
+		stubCreateMyAvatarUploadUseCase{},
+		finalizeMyAvatarUploadUseCase,
+		authenticatedUserResolver,
 		NewAvatarURLBuilder("https://example.jp"),
 	)
 }
@@ -418,13 +631,13 @@ func newCommunityUserIDForTest(t *testing.T, value string) communitymodel.UserID
 	return id
 }
 
-type stubLoginUserIDResolver struct {
-	resolve func(header http.Header) (string, error)
+type stubAuthenticatedUserResolver struct {
+	resolve func(ctx context.Context, header http.Header) (communitymodel.UserID, error)
 }
 
-func (s stubLoginUserIDResolver) Resolve(header http.Header) (string, error) {
+func (s stubAuthenticatedUserResolver) Resolve(ctx context.Context, header http.Header) (communitymodel.UserID, error) {
 	if s.resolve == nil {
-		return "", nil
+		return communitymodel.UserID{}, nil
 	}
-	return s.resolve(header)
+	return s.resolve(ctx, header)
 }

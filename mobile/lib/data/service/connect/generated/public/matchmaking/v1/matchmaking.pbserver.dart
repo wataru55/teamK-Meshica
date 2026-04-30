@@ -34,8 +34,8 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
           $1.SubscribeMyMatchmakingStatusRequest request);
   $async.Future<$1.SubscribeWaitingUserCountResponse> subscribeWaitingUserCount(
       $pb.ServerContext ctx, $1.SubscribeWaitingUserCountRequest request);
-  $async.Future<$1.GetMyBuddyInviteCodeResponse> getMyBuddyInviteCode(
-      $pb.ServerContext ctx, $1.GetMyBuddyInviteCodeRequest request);
+  $async.Future<$1.CreateMyInviteCodeResponse> createMyInviteCode(
+      $pb.ServerContext ctx, $1.CreateMyInviteCodeRequest request);
   $async.Future<$1.CreateBuddyByInviteCodeResponse> createBuddyByInviteCode(
       $pb.ServerContext ctx, $1.CreateBuddyByInviteCodeRequest request);
   $async.Future<$1.DeleteMyBuddyResponse> deleteMyBuddy(
@@ -55,8 +55,8 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
         return $1.SubscribeMyMatchmakingStatusRequest();
       case 'SubscribeWaitingUserCount':
         return $1.SubscribeWaitingUserCountRequest();
-      case 'GetMyBuddyInviteCode':
-        return $1.GetMyBuddyInviteCodeRequest();
+      case 'CreateMyInviteCode':
+        return $1.CreateMyInviteCodeRequest();
       case 'CreateBuddyByInviteCode':
         return $1.CreateBuddyByInviteCodeRequest();
       case 'DeleteMyBuddy':
@@ -84,9 +84,8 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
       case 'SubscribeWaitingUserCount':
         return subscribeWaitingUserCount(
             ctx, request as $1.SubscribeWaitingUserCountRequest);
-      case 'GetMyBuddyInviteCode':
-        return getMyBuddyInviteCode(
-            ctx, request as $1.GetMyBuddyInviteCodeRequest);
+      case 'CreateMyInviteCode':
+        return createMyInviteCode(ctx, request as $1.CreateMyInviteCodeRequest);
       case 'CreateBuddyByInviteCode':
         return createBuddyByInviteCode(
             ctx, request as $1.CreateBuddyByInviteCodeRequest);

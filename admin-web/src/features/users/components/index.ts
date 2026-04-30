@@ -1,1 +1,1 @@
-export { UserManagementContainer } from "./userManagement/UserManagementContainer";
+export { UserManagementContainer } from "./userManagement";

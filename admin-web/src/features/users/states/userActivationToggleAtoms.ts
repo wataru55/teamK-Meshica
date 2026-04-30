@@ -7,16 +7,16 @@ import type {
 
 type UserActivationToggleStore = {
   activationErrorMessage: string | null;
-  activationOverrides: UserActivationOverrides;
   pendingActivation: PendingUserActivation | null;
   togglingActivationUserId: string | null;
+  activationOverrides: UserActivationOverrides;
 };
 
 export const initialUserActivationToggleStore: UserActivationToggleStore = {
   activationErrorMessage: null,
-  activationOverrides: {},
   pendingActivation: null,
   togglingActivationUserId: null,
+  activationOverrides: {},
 };
 
 export const userActivationToggleStateAtom = atom<UserActivationToggleStore>(

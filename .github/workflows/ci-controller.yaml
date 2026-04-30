@@ -19,8 +19,10 @@ jobs:
     outputs:
       mobile: ${{ steps.changes.outputs.mobile }}
       backend: ${{ steps.changes.outputs.backend }}
-      ml: ${{ steps.changes.outputs.ml }}
       admin-web: ${{ steps.changes.outputs.admin-web }}
+      destination-recommender: ${{ steps.changes.outputs.destination-recommender }}
+      topic-generator: ${{ steps.changes.outputs.topic-generator }}
+      match-maker-v2: ${{ steps.changes.outputs.match-maker-v2 }}
     steps:
       - uses: actions/checkout@v6
       - uses: dorny/paths-filter@v4
@@ -40,12 +42,18 @@ jobs:
             backend:
               - 'backend/**'
               - '.github/workflows/backend-ci.yaml'
-            ml:
-              - 'ml/**'
-              - '.github/workflows/ml-ci.yaml'
             admin-web:
               - 'admin-web/**'
               - '.github/workflows/admin-web-ci.yaml'
+            destination-recommender:
+              - 'ml/destination-recommender/**'
+              - '.github/workflows/destination-recommender-ci.yaml'
+            topic-generator:
+              - 'ml/topic-generator/**'
+              - '.github/workflows/topic-generator-ci.yaml'
+            match-maker-v2:
+              - 'ml/match-maker-v2/**'
+              - '.github/workflows/match-maker-v2-ci.yaml'
 
   # 2. 検知結果をもとに、対応するワークフローを呼び出す
   trigger-mobile-ci:
@@ -58,12 +66,22 @@ jobs:
     if: ${{ needs.detect-changes.outputs.backend == 'true' }}
     uses: ./.github/workflows/backend-ci.yaml
 
-  trigger-ml-ci:
-    needs: detect-changes
-    if: ${{ needs.detect-changes.outputs.ml == 'true' }}
-    uses: ./.github/workflows/ml-ci.yaml
-
   trigger-admin-web-ci:
     needs: detect-changes
     if: ${{ needs.detect-changes.outputs.admin-web == 'true' }}
     uses: ./.github/workflows/admin-web-ci.yaml
+
+  trigger-destination-recommender-ci:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.destination-recommender == 'true' }}
+    uses: ./.github/workflows/destination-recommender-ci.yaml
+
+  trigger-topic-generator-ci:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.topic-generator == 'true' }}
+    uses: ./.github/workflows/topic-generator-ci.yaml
+
+  trigger-match-maker-v2-ci:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.match-maker-v2 == 'true' }}
+    uses: ./.github/workflows/match-maker-v2-ci.yaml

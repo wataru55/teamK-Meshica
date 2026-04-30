@@ -72,6 +72,22 @@ describe("searchUsers", () => {
       searchBy: "name",
     });
   });
+
+  it("[正常系] userId検索を/api/users/searchへ送信する", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ users: [] }));
+
+    await api.searchUsers({
+      query: " user-1 ",
+      searchBy: "userId",
+    });
+
+    const [, init] = fetchMock.mock.calls[0] ?? [];
+
+    expect(JSON.parse(String(init?.body))).toEqual({
+      query: "user-1",
+      searchBy: "userId",
+    });
+  });
 });
 
 describe("activateAdminUser / deactivateAdminUser", () => {

@@ -2,6 +2,16 @@ part of 'app_router.dart';
 
 // メインシェルの外側にあるトップレベル導線。
 // タブ起点を問わず到達できる独立ページをここに集約する。
+@TypedGoRoute<AuthGateRoute>(path: AppRoutePaths.authGate)
+class AuthGateRoute extends GoRouteData with $AuthGateRoute {
+  const AuthGateRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AuthGatePage();
+  }
+}
+
 @TypedGoRoute<LoginRoute>(path: AppRoutePaths.login)
 class LoginRoute extends GoRouteData with $LoginRoute {
   const LoginRoute();

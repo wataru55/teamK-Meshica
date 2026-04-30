@@ -40,17 +40,13 @@ class TestEnvToServicer:
         servicer = build_servicer(resolved)
         assert isinstance(_extract_grouping(servicer), RandomGroupingAlgorithm)
 
-    def test_invalid_env_falls_back_to_random_in_wiring(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_invalid_env_falls_back_to_random_in_wiring(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("MATCHMAKER_GROUPING", "nonexistent")
         resolved = resolve_grouping_algorithm()
         servicer = build_servicer(resolved)
         assert isinstance(_extract_grouping(servicer), RandomGroupingAlgorithm)
 
-    def test_missing_env_defaults_to_random_in_wiring(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_missing_env_defaults_to_random_in_wiring(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("MATCHMAKER_GROUPING", raising=False)
         resolved = resolve_grouping_algorithm()
         servicer = build_servicer(resolved)

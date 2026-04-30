@@ -246,6 +246,8 @@ wiki のシーケンスを mobile 観点に落としたもの。認証フロー�
   - `access_token` は以降の認証付き RPC に付ける bearer token として利用する（付与点は `mobile/lib/data/service/connect/transport.dart` の `bearerToken` 解決経路）
   - Cognito token response の `expires_in` から `access_token_expires_at` を算出して保持する
   - `access_token` と `refresh_token` は mobile 側に保持する。両方とも OS の secure storage（iOS Keychain / Android Keystore）に置き、平文で保存しない（wiki 実装チェックリスト準拠）
+  - iOS Keychain はアンインストール後も残るため、`shared_preferences` と `SecureStorage` の両方に install id を保存し、`shared_preferences` 側だけが消えて `SecureStorage` 側に install id が残っている場合は再インストールとして `SecureStorage` を削除する
+  - legacy install id が両 storage に無い初回導入時は通常アップグレードと区別できないため削除せず、install id を作成して以後の再インストール検出に使う
   - `token_endpoint` と `client_id` は `authorization_url` から導出し、Refresh Token による再取得に必要な session metadata として保持する。`client_id` は secret ではないが、token と同じ `LoginSession` の所有下で扱う
   - `user_id` の保持先は `../reference/local_storage.md` の key ownership に従う
   - `id_token` は backend へ渡さず、必要な user 属性参照がある場合も Data 層の中間表現に留める

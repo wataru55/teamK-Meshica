@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"time"
 
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 	matchmakingrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/repository"
@@ -126,6 +127,33 @@ func (r *PostgresMatchmakingRepository) FindActivePartyByUserID(ctx context.Cont
 	return &id, nil
 }
 
+func (r *PostgresMatchmakingRepository) FindActivePartyByUserIDSince(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+	since time.Time,
+) (*matchmakingmodel.PartyID, error) {
+	var partyID string
+	err := r.db.GetContext(ctx, &partyID, `
+		SELECT p.id
+		FROM parties p
+		INNER JOIN party_memberships pm ON pm.party_id = p.id
+		WHERE pm.user_id = $1
+		  AND p.status = 'active'
+		  AND p.created_at >= $2
+		ORDER BY p.created_at DESC, p.id DESC
+		LIMIT 1
+	`, userID.Value(), since)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	id := matchmakingmodel.NewPartyID(partyID)
+	return &id, nil
+}
+
 func (r *PostgresMatchmakingRepository) CountWaitingUsers(ctx context.Context) (uint32, error) {
 	var count uint32
 	if err := r.db.GetContext(ctx, &count, `
@@ -199,7 +227,7 @@ func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, pa
 	if err != nil {
 		return err
 	}
-	matchedStatus, err := matchmakingmodel.NewMatchMakingStatus(matchmakingmodel.MatchMakingStatusMatched)
+	noneStatus, err := matchmakingmodel.NewMatchMakingStatus(matchmakingmodel.MatchMakingStatusNone)
 	if err != nil {
 		return err
 	}
@@ -229,7 +257,6 @@ func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, pa
 			`, domainParty.ID().Value(), user.ID().Value()); err != nil {
 				return err
 			}
-			user.ChangeMatchMakingStatus(matchedStatus)
 			matchedUserIDs = append(matchedUserIDs, user.ID().Value())
 		}
 
@@ -237,7 +264,7 @@ func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, pa
 			UPDATE users
 			SET match_making_status = $2
 			WHERE id = ANY($1)
-		`, pq.Array(matchedUserIDs), matchedStatus.Value()); err != nil {
+		`, pq.Array(matchedUserIDs), noneStatus.Value()); err != nil {
 			return err
 		}
 	}

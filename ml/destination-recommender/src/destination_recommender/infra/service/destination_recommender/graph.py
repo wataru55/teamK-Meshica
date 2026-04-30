@@ -14,6 +14,7 @@ from destination_recommender.infra.service.destination_recommender.nodes import 
 from destination_recommender.infra.service.destination_recommender.nodes import DestinationCenterNode
 from destination_recommender.infra.service.destination_recommender.nodes import DestinationRankerNode
 from destination_recommender.infra.service.destination_recommender.nodes import DestinationTypeSelectorNode
+from destination_recommender.infra.service.destination_recommender.nodes import ExcludedDestinationFilterNode
 from destination_recommender.infra.service.destination_recommender.nodes import SearchNearbyNode
 from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
 from destination_recommender.infra.service.destination_recommender.tools.llm import ILLM
@@ -28,6 +29,7 @@ def build_search_nearby_destination_graph(
     center_node: DestinationCenterNode,
     type_selector_node: DestinationTypeSelectorNode,
     search_nearby_node: SearchNearbyNode,
+    excluded_destination_filter_node: ExcludedDestinationFilterNode,
     dedupe_node: DestinationCandidatesDedupeNode,
     ranker_node: DestinationRankerNode,
 ):
@@ -42,6 +44,8 @@ def build_search_nearby_destination_graph(
         出力は使用するSearch Nearby APIのプロバイダーに対応したfood type（のリスト）
     search_nearby_node: SearchNearbyNode
         Search Nearby APIを使い、特定座標の目的地を検索するノード
+    excluded_destination_filter_node: ExcludedDestinationFilterNode
+        除外指定された目的地を検索結果から取り除くノード
     dedupe_node: DestinationCandidatesDedupeNode
         検索結果の重複排除を担当するノード
     ranker_node: DestinationRankerNode
@@ -63,6 +67,7 @@ def build_search_nearby_destination_graph(
                     "start_at": state["start_at"],
                     "end_at": state["end_at"],
                     "price_level": state["price_level"],
+                    "excluded_destination_names": state["excluded_destination_names"],
                     "center_latitude": state["center_latitude"],
                     "center_longitude": state["center_longitude"],
                     "food_type": food_type,
@@ -75,13 +80,15 @@ def build_search_nearby_destination_graph(
     builder.add_node("center", center_node.run)
     builder.add_node("type_selector", type_selector_node.run)
     builder.add_node("search_nearby", search_nearby_node.run)
+    builder.add_node("excluded_destination_filter", excluded_destination_filter_node.run)
     builder.add_node("dedupe", dedupe_node.run)
     builder.add_node("ranker", ranker_node.run)
 
     builder.add_edge(START, "center")
     builder.add_edge("center", "type_selector")
     builder.add_conditional_edges("type_selector", parallel_search_nearby, ["search_nearby"])
-    builder.add_edge(["search_nearby"], "dedupe")
+    builder.add_edge(["search_nearby"], "excluded_destination_filter")
+    builder.add_edge("excluded_destination_filter", "dedupe")
     builder.add_edge("dedupe", "ranker")
     builder.add_edge("ranker", END)
 
@@ -117,6 +124,7 @@ class DestinationRecommenderService(IDestinationRecommendService):
                 search_nearby=search_nearby_destination_tool,
                 radius=radius,
             ),
+            excluded_destination_filter_node=ExcludedDestinationFilterNode(),
             dedupe_node=DestinationCandidatesDedupeNode(),
             ranker_node=DestinationRankerNode(llm=llm),
         )
@@ -129,6 +137,7 @@ class DestinationRecommenderService(IDestinationRecommendService):
         end_at: datetime | None = None,
         price_level: int | None = None,
         max_destination_count: int | None = None,
+        excluded_destination_names: list[str] | None = None,
     ) -> list[Destination]:
         """エージェントを実行して目的地のレコメンドを行う
 
@@ -146,6 +155,8 @@ class DestinationRecommenderService(IDestinationRecommendService):
         max_destination_count: int | None
             レコメンドする目的地の最大数
             検索対象となる目的地の数が少なかった場合は、この数を下回る可能性がある
+        excluded_destination_names: list[str] | None
+            推薦候補から除外する目的地名
         Returns
         -------
         list[Destination]
@@ -154,7 +165,8 @@ class DestinationRecommenderService(IDestinationRecommendService):
         logger.info(
             f"DestinationRecommenderService.recommend: party_id={party_id}, len(users)={len(users)}, "
             f"start_at={start_at}, end_at={end_at}, price_level={price_level}, "
-            f"max_destination_count={max_destination_count}",
+            f"max_destination_count={max_destination_count}, "
+            f"excluded_destination_count={len(excluded_destination_names or [])}",
         )
         result = self._graph.invoke(
             {
@@ -164,6 +176,7 @@ class DestinationRecommenderService(IDestinationRecommendService):
                 "end_at": end_at,
                 "price_level": price_level,
                 "max_destination_count": max_destination_count,
+                "excluded_destination_names": excluded_destination_names or [],
                 "center_latitude": None,
                 "center_longitude": None,
                 "include_food_types": [],

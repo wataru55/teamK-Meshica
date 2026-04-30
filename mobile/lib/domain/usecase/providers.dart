@@ -1,8 +1,10 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/usecase/cancel_matchmaking_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/check_device_location_permission_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/complete_login_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/ensure_valid_access_token_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/fetch_current_device_location_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_my_activity_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_overall_matching_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/get_matched_party_use_case.dart';
@@ -10,11 +12,13 @@ import 'package:meshica_mobile_app/domain/usecase/get_user_profile_use_case.dart
 import 'package:meshica_mobile_app/domain/usecase/list_history_summaries_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/list_party_messages_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/load_chat_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/load_developer_storage_snapshot_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/logout_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/refresh_access_token_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_login_authorization_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/restore_login_session_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/send_party_message_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/set_developer_dummy_toggle_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/start_login_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/start_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/update_my_profile_use_case.dart';
@@ -75,6 +79,22 @@ final logoutUseCaseProvider = Provider<LogoutUseCase>((ref) {
   return LogoutUseCase(repository);
 });
 
+/// 開発者画面 storage snapshot 取得 use case の provider です。
+final loadDeveloperStorageSnapshotUseCaseProvider =
+    Provider<LoadDeveloperStorageSnapshotUseCase>((ref) {
+      final repository = ref.watch(developerSettingsRepositoryProvider);
+
+      return LoadDeveloperStorageSnapshotUseCase(repository);
+    });
+
+/// 開発者画面 dummy toggle 保存 use case の provider です。
+final setDeveloperDummyToggleUseCaseProvider =
+    Provider<SetDeveloperDummyToggleUseCase>((ref) {
+      final repository = ref.watch(developerSettingsRepositoryProvider);
+
+      return SetDeveloperDummyToggleUseCase(repository);
+    });
+
 /// 履歴一覧取得 use case の provider です。
 final listHistorySummariesUseCaseProvider =
     Provider<ListHistorySummariesUseCase>((ref) {
@@ -114,6 +134,22 @@ final fetchMyActivityStatusUseCaseProvider =
       final repository = ref.watch(userActivityStatusRepositoryProvider);
 
       return FetchMyActivityStatusUseCase(repository);
+    });
+
+/// 端末位置情報 permission 確認 use case の provider です。
+final checkDeviceLocationPermissionUseCaseProvider =
+    Provider<CheckDeviceLocationPermissionUseCase>((ref) {
+      final repository = ref.watch(deviceLocationRepositoryProvider);
+
+      return CheckDeviceLocationPermissionUseCase(repository);
+    });
+
+/// 端末現在地取得 use case の provider です。
+final fetchCurrentDeviceLocationUseCaseProvider =
+    Provider<FetchCurrentDeviceLocationUseCase>((ref) {
+      final repository = ref.watch(deviceLocationRepositoryProvider);
+
+      return FetchCurrentDeviceLocationUseCase(repository);
     });
 
 /// サービス全体集計値取得 use case の provider です。

@@ -1,6 +1,8 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/auth_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/developer_settings_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/device_location_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/history_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart';
@@ -16,6 +18,17 @@ final chatRepositoryProvider = Provider<ChatRepository>(
 /// 認証 Repository 実装を注入するための provider です。
 final authRepositoryProvider = Provider<AuthRepository>(
   (_) => throw StateError('AuthRepository not initialized'),
+);
+
+/// 開発者画面 Repository 実装を注入するための provider です。
+final developerSettingsRepositoryProvider =
+    Provider<DeveloperSettingsRepository>(
+      (_) => throw StateError('DeveloperSettingsRepository not initialized'),
+    );
+
+/// 端末現在地 Repository 実装を注入するための provider です。
+final deviceLocationRepositoryProvider = Provider<DeviceLocationRepository>(
+  (_) => throw StateError('DeviceLocationRepository not initialized'),
 );
 
 /// マッチメイキング Repository 実装を注入するための provider です。

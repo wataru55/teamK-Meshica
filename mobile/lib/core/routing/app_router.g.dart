@@ -8,6 +8,7 @@ part of 'app_router.dart';
 
 List<RouteBase> get $appRoutes => [
   $mainShellRouteData,
+  $authGateRoute,
   $loginRoute,
   $groupChatRoute,
   $userProfileRoute,
@@ -166,6 +167,29 @@ mixin $ProfileEditRoute on GoRouteData {
   @override
   void replace(BuildContext context) =>
       context.replace(location, extra: _self.$extra);
+}
+
+RouteBase get $authGateRoute =>
+    GoRouteData.$route(path: '/auth-gate', factory: $AuthGateRoute._fromState);
+
+mixin $AuthGateRoute on GoRouteData {
+  static AuthGateRoute _fromState(GoRouterState state) => const AuthGateRoute();
+
+  @override
+  String get location => GoRouteData.$location('/auth-gate');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
 }
 
 RouteBase get $loginRoute =>

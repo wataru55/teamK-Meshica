@@ -147,7 +147,8 @@ type User struct {
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Email         string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
 	Organization  *Organization          `protobuf:"bytes,4,opt,name=organization,proto3" json:"organization,omitempty"`
-	Departments   []*Department          `protobuf:"bytes,5,rep,name=departments,proto3" json:"departments,omitempty"`
+	IsActive      bool                   `protobuf:"varint,5,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
+	Departments   []*Department          `protobuf:"bytes,6,rep,name=departments,proto3" json:"departments,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -208,6 +209,13 @@ func (x *User) GetOrganization() *Organization {
 		return x.Organization
 	}
 	return nil
+}
+
+func (x *User) GetIsActive() bool {
+	if x != nil {
+		return x.IsActive
+	}
+	return false
 }
 
 func (x *User) GetDepartments() []*Department {
@@ -461,6 +469,7 @@ type SearchUsersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Search:
 	//
+	//	*SearchUsersRequest_UserId
 	//	*SearchUsersRequest_Email
 	//	*SearchUsersRequest_Name
 	Search        isSearchUsersRequest_Search `protobuf_oneof:"search"`
@@ -505,6 +514,15 @@ func (x *SearchUsersRequest) GetSearch() isSearchUsersRequest_Search {
 	return nil
 }
 
+func (x *SearchUsersRequest) GetUserId() string {
+	if x != nil {
+		if x, ok := x.Search.(*SearchUsersRequest_UserId); ok {
+			return x.UserId
+		}
+	}
+	return ""
+}
+
 func (x *SearchUsersRequest) GetEmail() string {
 	if x != nil {
 		if x, ok := x.Search.(*SearchUsersRequest_Email); ok {
@@ -527,13 +545,19 @@ type isSearchUsersRequest_Search interface {
 	isSearchUsersRequest_Search()
 }
 
+type SearchUsersRequest_UserId struct {
+	UserId string `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3,oneof"`
+}
+
 type SearchUsersRequest_Email struct {
-	Email string `protobuf:"bytes,1,opt,name=email,proto3,oneof"`
+	Email string `protobuf:"bytes,2,opt,name=email,proto3,oneof"`
 }
 
 type SearchUsersRequest_Name struct {
-	Name string `protobuf:"bytes,2,opt,name=name,proto3,oneof"`
+	Name string `protobuf:"bytes,3,opt,name=name,proto3,oneof"`
 }
+
+func (*SearchUsersRequest_UserId) isSearchUsersRequest_Search() {}
 
 func (*SearchUsersRequest_Email) isSearchUsersRequest_Search() {}
 
@@ -598,13 +622,14 @@ const file_public_admin_v1_admin_proto_rawDesc = "" +
 	"\tparent_id\x18\x03 \x01(\tH\x00R\bparentId\x88\x01\x01\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04nameB\f\n" +
 	"\n" +
-	"_parent_id\"\xc2\x01\n" +
+	"_parent_id\"\xdf\x01\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05email\x18\x03 \x01(\tR\x05email\x12A\n" +
-	"\forganization\x18\x04 \x01(\v2\x1d.public.admin.v1.OrganizationR\forganization\x12=\n" +
-	"\vdepartments\x18\x05 \x03(\v2\x1b.public.admin.v1.DepartmentR\vdepartments\".\n" +
+	"\forganization\x18\x04 \x01(\v2\x1d.public.admin.v1.OrganizationR\forganization\x12\x1b\n" +
+	"\tis_active\x18\x05 \x01(\bR\bisActive\x12=\n" +
+	"\vdepartments\x18\x06 \x03(\v2\x1b.public.admin.v1.DepartmentR\vdepartments\".\n" +
 	"\x13ActivateUserRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x16\n" +
 	"\x14ActivateUserResponse\"0\n" +
@@ -613,10 +638,11 @@ const file_public_admin_v1_admin_proto_rawDesc = "" +
 	"\x16DeactivateUserResponse\"\x14\n" +
 	"\x12GetAllUsersRequest\"B\n" +
 	"\x13GetAllUsersResponse\x12+\n" +
-	"\x05users\x18\x01 \x03(\v2\x15.public.admin.v1.UserR\x05users\"L\n" +
-	"\x12SearchUsersRequest\x12\x16\n" +
-	"\x05email\x18\x01 \x01(\tH\x00R\x05email\x12\x14\n" +
-	"\x04name\x18\x02 \x01(\tH\x00R\x04nameB\b\n" +
+	"\x05users\x18\x01 \x03(\v2\x15.public.admin.v1.UserR\x05users\"g\n" +
+	"\x12SearchUsersRequest\x12\x19\n" +
+	"\auser_id\x18\x01 \x01(\tH\x00R\x06userId\x12\x16\n" +
+	"\x05email\x18\x02 \x01(\tH\x00R\x05email\x12\x14\n" +
+	"\x04name\x18\x03 \x01(\tH\x00R\x04nameB\b\n" +
 	"\x06search\"B\n" +
 	"\x13SearchUsersResponse\x12+\n" +
 	"\x05users\x18\x01 \x03(\v2\x15.public.admin.v1.UserR\x05users2\x82\x03\n" +
@@ -681,6 +707,7 @@ func file_public_admin_v1_admin_proto_init() {
 	}
 	file_public_admin_v1_admin_proto_msgTypes[1].OneofWrappers = []any{}
 	file_public_admin_v1_admin_proto_msgTypes[9].OneofWrappers = []any{
+		(*SearchUsersRequest_UserId)(nil),
 		(*SearchUsersRequest_Email)(nil),
 		(*SearchUsersRequest_Name)(nil),
 	}

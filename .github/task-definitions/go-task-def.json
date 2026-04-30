@@ -47,6 +47,22 @@
           "value": "meshica-go-dev"
         },
         {
+          "name": "AUTH_API_AUTH_PROVIDER",
+          "value": "cognito"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "ap-northeast-1"
+        },
+        {
+          "name": "AVATAR_UPLOAD_BUCKET",
+          "value": "meshica-dev-image-assets"
+        },
+        {
+          "name": "AVATAR_URL_BASE",
+          "value": "https://api-dev.tech11-handson.ca26.ca-developers.io/images"
+        },
+        {
           "name": "AUTH_START_LOGIN_COGNITO_AUTHORIZATION_ENDPOINT",
           "value": "https://meshica-dev.auth.ap-northeast-1.amazoncognito.com/oauth2/authorize"
         },

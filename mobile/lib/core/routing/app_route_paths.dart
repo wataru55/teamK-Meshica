@@ -1,4 +1,5 @@
 abstract final class AppRoutePaths {
+  static const authGate = '/auth-gate';
   static const login = '/login';
   static const history = '/history';
   static const home = '/home';

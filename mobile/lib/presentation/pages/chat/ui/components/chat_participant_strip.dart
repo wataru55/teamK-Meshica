@@ -1,33 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
+import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
 import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
 
 /// 参加メンバーのプロフィール画像を横並びで表示するヘッダーです。
 class ChatParticipantStrip extends StatelessWidget {
   const ChatParticipantStrip({
     super.key,
-    required this.imageUrl,
-    required this.participantUserIds,
+    required this.participants,
   });
 
-  static const _baseAvatarSize = 64.0;
+  static const _baseAvatarSize = 54.0;
   static const _baseSpacing = 8.0;
-  static const _minAvatarSize = 40.0;
+  static const _minAvatarSize = 32.0;
   static const _minSpacing = 4.0;
 
-  final String imageUrl;
-  final List<String> participantUserIds;
+  final List<ChatParticipant> participants;
 
   @override
   Widget build(BuildContext context) {
-    if (participantUserIds.isEmpty) {
+    if (participants.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    final participantCount = participantUserIds.length;
+    final participantCount = participants.length;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 15, 18),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final referenceWidth =
@@ -46,18 +45,27 @@ class ChatParticipantStrip extends StatelessWidget {
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(participantCount, (index) {
+              final participant = participants[index];
+
               return Padding(
                 padding: EdgeInsets.only(
                   right: index == participantCount - 1 ? 0 : spacing,
                 ),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    UserProfileRoute(
-                      userId: participantUserIds[index],
-                    ).push<void>(context);
-                  },
-                  child: ProfileImageIcon(size: avatarSize, imageUrl: imageUrl),
+                child: Semantics(
+                  button: true,
+                  enabled: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      UserProfileRoute(
+                        userId: participant.userId,
+                      ).push<void>(context);
+                    },
+                    child: ProfileImageIcon(
+                      size: avatarSize,
+                      imageUrl: participant.avatarImageUrl,
+                    ),
+                  ),
                 ),
               );
             }),

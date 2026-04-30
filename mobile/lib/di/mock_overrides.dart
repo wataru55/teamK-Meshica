@@ -1,6 +1,9 @@
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
+import 'package:meshica_mobile_app/data/repository_impl/developer_settings_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_auth_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_chat_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_device_location_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_history_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_session_repository.dart';
@@ -23,10 +26,12 @@ final _mockCountedAt = google_pb.Timestamp.fromDateTime(
 /// モック起動時の依存実装を Provider override として組み立てます。
 Future<List<Override>> createMockOverrides() async {
   final sharedPreferences = await SharedPreferences.getInstance();
+  final chatRepository = MockChatRepository();
   final historyRepository = MockHistoryRepository();
   final matchmakingSessionRepository = MockMatchmakingSessionRepository();
   final profileRepository = MockProfileRepository();
   final authRepository = MockAuthRepository();
+  final deviceLocationRepository = MockDeviceLocationRepository();
   final matchmakingRepository = MockMatchmakingRepository();
   final userActivityStatusRepository = MockUserActivityStatusRepository();
   final overallMatchingStatusRepository = MockOverallMatchingStatusRepository();
@@ -40,8 +45,21 @@ Future<List<Override>> createMockOverrides() async {
     currentUserAvatarUrlProvider.overrideWithValue(
       MockAppData.currentUserAvatarUrl,
     ),
+    chatRepositoryProvider.overrideWithValue(chatRepository),
     historyRepositoryProvider.overrideWithValue(historyRepository),
     authRepositoryProvider.overrideWithValue(authRepository),
+    developerSettingsRepositoryProvider.overrideWith((ref) {
+      final preferencesDataSource = ref.watch(preferencesDataSourceProvider);
+      final secureStorage = ref.watch(secureStorageProvider);
+
+      return DeveloperSettingsRepositoryImpl(
+        preferencesDataSource: preferencesDataSource,
+        secureStorage: secureStorage,
+      );
+    }),
+    deviceLocationRepositoryProvider.overrideWithValue(
+      deviceLocationRepository,
+    ),
     matchmakingSessionRepositoryProvider.overrideWithValue(
       matchmakingSessionRepository,
     ),

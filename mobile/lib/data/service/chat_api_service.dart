@@ -1,3 +1,4 @@
+import 'package:connectrpc/connect.dart' as connect;
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.pb.dart';
 
 /// チャット関連 API の入出力を扱う service 契約です。
@@ -19,6 +20,7 @@ abstract interface class ChatApiService {
 
   /// ログイン中ユーザー向けの新着メッセージ event を購読します。
   Stream<PartyMessageEvent> subscribeMyMessageEvents(
-    SubscribeMyMessageEventsRequest request,
-  );
+    SubscribeMyMessageEventsRequest request, {
+    connect.AbortSignal? signal,
+  });
 }

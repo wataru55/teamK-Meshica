@@ -8,27 +8,33 @@ import (
 	communityv1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/community/v1/communityv1connect"
 	communitymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/model"
+	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 var userHandlerTracer = otel.Tracer("backend/src/handler/user")
 
 type UserHandler struct {
 	communityv1connect.UnimplementedUserServiceHandler
-	getUserProfileUseCase  usecase.GetUserProfileUseCase
-	updateMyProfileUseCase usecase.UpdateMyProfileUseCase
-	loginUserIDResolver    LoginUserIDResolver
-	avatarURLBuilder       AvatarURLBuilder
+	getUserProfileUseCase         usecase.GetUserProfileUseCase
+	updateMyProfileUseCase        usecase.UpdateMyProfileUseCase
+	createMyAvatarUploadUseCase   usecase.CreateMyAvatarUploadUseCase
+	finalizeMyAvatarUploadUseCase usecase.FinalizeMyAvatarUploadUseCase
+	authenticatedUserResolver     authhandler.AuthenticatedUserResolver
+	avatarURLBuilder              AvatarURLBuilder
 }
 
 func NewUserHandler(
 	getUserProfileUseCase usecase.GetUserProfileUseCase,
 	updateMyProfileUseCase usecase.UpdateMyProfileUseCase,
-	loginUserIDResolver LoginUserIDResolver,
+	createMyAvatarUploadUseCase usecase.CreateMyAvatarUploadUseCase,
+	finalizeMyAvatarUploadUseCase usecase.FinalizeMyAvatarUploadUseCase,
+	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
 	avatarURLBuilder AvatarURLBuilder,
 ) *UserHandler {
 	if avatarURLBuilder == nil {
@@ -36,10 +42,12 @@ func NewUserHandler(
 	}
 
 	return &UserHandler{
-		getUserProfileUseCase:  getUserProfileUseCase,
-		updateMyProfileUseCase: updateMyProfileUseCase,
-		loginUserIDResolver:    loginUserIDResolver,
-		avatarURLBuilder:       avatarURLBuilder,
+		getUserProfileUseCase:         getUserProfileUseCase,
+		updateMyProfileUseCase:        updateMyProfileUseCase,
+		createMyAvatarUploadUseCase:   createMyAvatarUploadUseCase,
+		finalizeMyAvatarUploadUseCase: finalizeMyAvatarUploadUseCase,
+		authenticatedUserResolver:     authenticatedUserResolver,
+		avatarURLBuilder:              avatarURLBuilder,
 	}
 }
 
@@ -61,11 +69,7 @@ func (h *UserHandler) GetUserProfile(
 		return nil, recordConnectError(span, connect.CodeInvalidArgument, err)
 	}
 
-	loginUserID, err := h.loginUserIDResolver.Resolve(req.Header())
-	if err != nil {
-		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
-	}
-	loginUserVO, err := communitymodel.NewUserID(loginUserID)
+	loginUserVO, err := h.authenticatedUserResolver.Resolve(ctx, req.Header())
 	if err != nil {
 		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
 	}
@@ -92,6 +96,120 @@ func (h *UserHandler) GetUserProfile(
 	})
 
 	return response, nil
+}
+
+func (h *UserHandler) CreateMyAvatarUpload(
+	ctx context.Context,
+	req *connect.Request[communityv1.CreateMyAvatarUploadRequest],
+) (*connect.Response[communityv1.CreateMyAvatarUploadResponse], error) {
+	ctx, span := userHandlerTracer.Start(ctx, "UserHandler.CreateMyAvatarUpload")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.community.v1.UserService"),
+		attribute.String("rpc.method", "CreateMyAvatarUpload"),
+		attribute.String("meshica.content_type", req.Msg.GetContentType()),
+		attribute.Int64("meshica.size_bytes", int64(req.Msg.GetSizeBytes())),
+	)
+
+	loginUserVO, err := h.authenticatedUserResolver.Resolve(ctx, req.Header())
+	if err != nil {
+		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
+	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", loginUserVO.Value()))
+
+	output, err := h.createMyAvatarUploadUseCase.Execute(ctx, usecase.CreateMyAvatarUploadInput{
+		UserID:      loginUserVO,
+		Filename:    req.Msg.GetFilename(),
+		ContentType: req.Msg.GetContentType(),
+		SizeBytes:   req.Msg.GetSizeBytes(),
+	})
+	if err != nil {
+		mappedErr := mapCreateMyAvatarUploadError(err)
+		span.RecordError(mappedErr)
+		span.SetStatus(codes.Error, mappedErr.Error())
+		return nil, mappedErr
+	}
+	span.SetAttributes(attribute.String("meshica.object_key", output.ObjectKey))
+
+	return connect.NewResponse(&communityv1.CreateMyAvatarUploadResponse{
+		PresignedPostUrl:   output.PresignedPostURL,
+		FormFields:         output.FormFields,
+		ObjectKey:          output.ObjectKey,
+		ExpiresAt:          timestamppb.New(output.ExpiresAt),
+		MaxSizeBytes:       output.MaxSizeBytes,
+		AllowedContentType: output.AllowedContentType,
+	}), nil
+}
+
+func mapCreateMyAvatarUploadError(err error) error {
+	switch {
+	case errors.Is(err, usecase.ErrAvatarUploadContentTypeRequired):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, usecase.ErrAvatarUploadContentTypeNotAllowed):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, usecase.ErrAvatarUploadSizeRequired):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, usecase.ErrAvatarUploadSizeTooLarge):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	default:
+		return connect.NewError(connect.CodeInternal, err)
+	}
+}
+
+func (h *UserHandler) FinalizeMyAvatarUpload(
+	ctx context.Context,
+	req *connect.Request[communityv1.FinalizeMyAvatarUploadRequest],
+) (*connect.Response[communityv1.FinalizeMyAvatarUploadResponse], error) {
+	ctx, span := userHandlerTracer.Start(ctx, "UserHandler.FinalizeMyAvatarUpload")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.community.v1.UserService"),
+		attribute.String("rpc.method", "FinalizeMyAvatarUpload"),
+		attribute.String("meshica.object_key", req.Msg.GetObjectKey()),
+	)
+
+	loginUserVO, err := h.authenticatedUserResolver.Resolve(ctx, req.Header())
+	if err != nil {
+		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
+	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", loginUserVO.Value()))
+
+	profile, err := h.finalizeMyAvatarUploadUseCase.Execute(ctx, usecase.FinalizeMyAvatarUploadInput{
+		UserID:    loginUserVO,
+		ObjectKey: req.Msg.GetObjectKey(),
+	})
+	if err != nil {
+		mappedErr := mapFinalizeMyAvatarUploadError(err)
+		span.RecordError(mappedErr)
+		span.SetStatus(codes.Error, mappedErr.Error())
+		return nil, mappedErr
+	}
+	span.SetAttributes(attribute.String("meshica.profile_user_id", profile.User.ID().Value()))
+
+	return connect.NewResponse(&communityv1.FinalizeMyAvatarUploadResponse{
+		User: h.newUserResponse(profile),
+	}), nil
+}
+
+func mapFinalizeMyAvatarUploadError(err error) error {
+	switch {
+	case errors.Is(err, usecase.ErrAvatarUploadObjectKeyRequired):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, usecase.ErrAvatarUploadObjectKeyForbidden):
+		return connect.NewError(connect.CodePermissionDenied, err)
+	case errors.Is(err, usecase.ErrAvatarUploadObjectNotFound):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, usecase.ErrAvatarUploadObjectInvalid):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, communitymodel.ErrInactiveUserProfileUpdate):
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, communitymodel.ErrUserNotFound):
+		return connect.NewError(connect.CodeNotFound, err)
+	default:
+		return connect.NewError(connect.CodeInternal, err)
+	}
 }
 
 func recordConnectError(span trace.Span, code connect.Code, err error) error {
@@ -129,11 +247,7 @@ func (h *UserHandler) UpdateMyProfile(
 		attribute.Bool("meshica.has_bio", req.Msg.Bio != nil),
 	)
 
-	loginUserID, err := h.loginUserIDResolver.Resolve(req.Header())
-	if err != nil {
-		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
-	}
-	loginUserVO, err := communitymodel.NewUserID(loginUserID)
+	loginUserVO, err := h.authenticatedUserResolver.Resolve(ctx, req.Header())
 	if err != nil {
 		return nil, recordConnectError(span, connect.CodeUnauthenticated, err)
 	}

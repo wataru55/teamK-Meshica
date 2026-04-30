@@ -23,10 +23,15 @@ const (
 )
 
 type GetDestinationRecommendationRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PartyId       string                 `protobuf:"bytes,1,opt,name=party_id,json=partyId,proto3" json:"party_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                    protoimpl.MessageState `protogen:"open.v1"`
+	PartyId                  string                 `protobuf:"bytes,1,opt,name=party_id,json=partyId,proto3" json:"party_id,omitempty"`
+	StartAt                  *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`                                                      // 希望出発時刻 (UTC)
+	EndAt                    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=end_at,json=endAt,proto3" json:"end_at,omitempty"`                                                            // 希望終了時刻 (UTC)
+	PriceLevel               int32                  `protobuf:"varint,4,opt,name=price_level,json=priceLevel,proto3" json:"price_level,omitempty"`                                            // 希望価格レベル (1: 安い, 2: 普通, 3: 高い, 4: 最上級)
+	MaxDestinationCount      int32                  `protobuf:"varint,5,opt,name=max_destination_count,json=maxDestinationCount,proto3" json:"max_destination_count,omitempty"`               // 最大の推薦目的地数
+	ExcludedDestinationNames []string               `protobuf:"bytes,6,rep,name=excluded_destination_names,json=excludedDestinationNames,proto3" json:"excluded_destination_names,omitempty"` // 候補から除外したい目的地名
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *GetDestinationRecommendationRequest) Reset() {
@@ -64,6 +69,41 @@ func (x *GetDestinationRecommendationRequest) GetPartyId() string {
 		return x.PartyId
 	}
 	return ""
+}
+
+func (x *GetDestinationRecommendationRequest) GetStartAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartAt
+	}
+	return nil
+}
+
+func (x *GetDestinationRecommendationRequest) GetEndAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndAt
+	}
+	return nil
+}
+
+func (x *GetDestinationRecommendationRequest) GetPriceLevel() int32 {
+	if x != nil {
+		return x.PriceLevel
+	}
+	return 0
+}
+
+func (x *GetDestinationRecommendationRequest) GetMaxDestinationCount() int32 {
+	if x != nil {
+		return x.MaxDestinationCount
+	}
+	return 0
+}
+
+func (x *GetDestinationRecommendationRequest) GetExcludedDestinationNames() []string {
+	if x != nil {
+		return x.ExcludedDestinationNames
+	}
+	return nil
 }
 
 type GetDestinationRecommendationResponse struct {
@@ -124,7 +164,7 @@ type Destination struct {
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Latitude      float32                `protobuf:"fixed32,3,opt,name=latitude,proto3" json:"latitude,omitempty"`
 	Longitude     float32                `protobuf:"fixed32,4,opt,name=longitude,proto3" json:"longitude,omitempty"`
-	Url           string                 `protobuf:"bytes,5,opt,name=url,proto3" json:"url,omitempty"`
+	Url           string                 `protobuf:"bytes,5,opt,name=url,proto3" json:"url,omitempty"` // Google MapsのURL (https://www.google.com/maps/place/...)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -198,9 +238,15 @@ var File_internal_destination_recommender_v1_destination_recommender_proto proto
 
 const file_internal_destination_recommender_v1_destination_recommender_proto_rawDesc = "" +
 	"\n" +
-	"Ainternal/destination_recommender/v1/destination_recommender.proto\x12#internal.destination_recommender.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"@\n" +
+	"Ainternal/destination_recommender/v1/destination_recommender.proto\x12#internal.destination_recommender.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbd\x02\n" +
 	"#GetDestinationRecommendationRequest\x12\x19\n" +
-	"\bparty_id\x18\x01 \x01(\tR\apartyId\"\xb6\x01\n" +
+	"\bparty_id\x18\x01 \x01(\tR\apartyId\x125\n" +
+	"\bstart_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\astartAt\x121\n" +
+	"\x06end_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x05endAt\x12\x1f\n" +
+	"\vprice_level\x18\x04 \x01(\x05R\n" +
+	"priceLevel\x122\n" +
+	"\x15max_destination_count\x18\x05 \x01(\x05R\x13maxDestinationCount\x12<\n" +
+	"\x1aexcluded_destination_names\x18\x06 \x03(\tR\x18excludedDestinationNames\"\xb6\x01\n" +
 	"$GetDestinationRecommendationResponse\x12T\n" +
 	"\fdestinations\x18\x01 \x03(\v20.internal.destination_recommender.v1.DestinationR\fdestinations\x128\n" +
 	"\ttimestamp\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\"\x81\x01\n" +
@@ -233,15 +279,17 @@ var file_internal_destination_recommender_v1_destination_recommender_proto_goTyp
 	(*timestamppb.Timestamp)(nil),                // 3: google.protobuf.Timestamp
 }
 var file_internal_destination_recommender_v1_destination_recommender_proto_depIdxs = []int32{
-	2, // 0: internal.destination_recommender.v1.GetDestinationRecommendationResponse.destinations:type_name -> internal.destination_recommender.v1.Destination
-	3, // 1: internal.destination_recommender.v1.GetDestinationRecommendationResponse.timestamp:type_name -> google.protobuf.Timestamp
-	0, // 2: internal.destination_recommender.v1.DestinationRecommenderService.GetDestinationRecommendation:input_type -> internal.destination_recommender.v1.GetDestinationRecommendationRequest
-	1, // 3: internal.destination_recommender.v1.DestinationRecommenderService.GetDestinationRecommendation:output_type -> internal.destination_recommender.v1.GetDestinationRecommendationResponse
-	3, // [3:4] is the sub-list for method output_type
-	2, // [2:3] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 0: internal.destination_recommender.v1.GetDestinationRecommendationRequest.start_at:type_name -> google.protobuf.Timestamp
+	3, // 1: internal.destination_recommender.v1.GetDestinationRecommendationRequest.end_at:type_name -> google.protobuf.Timestamp
+	2, // 2: internal.destination_recommender.v1.GetDestinationRecommendationResponse.destinations:type_name -> internal.destination_recommender.v1.Destination
+	3, // 3: internal.destination_recommender.v1.GetDestinationRecommendationResponse.timestamp:type_name -> google.protobuf.Timestamp
+	0, // 4: internal.destination_recommender.v1.DestinationRecommenderService.GetDestinationRecommendation:input_type -> internal.destination_recommender.v1.GetDestinationRecommendationRequest
+	1, // 5: internal.destination_recommender.v1.DestinationRecommenderService.GetDestinationRecommendation:output_type -> internal.destination_recommender.v1.GetDestinationRecommendationResponse
+	5, // [5:6] is the sub-list for method output_type
+	4, // [4:5] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_internal_destination_recommender_v1_destination_recommender_proto_init() }

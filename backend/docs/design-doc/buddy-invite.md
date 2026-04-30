@@ -79,6 +79,9 @@ message Buddy {
 - `CreateBuddyByInviteCode` でバディ作成に成功した場合、その `code` は使用済みにする。
 - 使用済みコードは再利用しない。バディ解除後に再度バディ登録画面を開いた場合は、新しい `code` を発行する。
 
+MVP では期限内に同じ招待コードを表示する UX を優先し、`code` は平文で保存する。
+平文保存のリスクは短い有効期限、成功時の `consumed_at` 更新、ログに code を出さない運用で抑える。
+
 Flutter は `expires_at` を見て画面上の期限切れ表示や再取得 UI を出してよいが、最終的な期限判定は backend が行う。
 
 ### 招待コード利用
@@ -137,7 +140,7 @@ Flutter は以下を行わない。
 ```text
 buddy_invites
 - id
-- code_hash
+- code
 - owner_user_id
 - expires_at
 - consumed_at
@@ -145,13 +148,14 @@ buddy_invites
 - updated_at
 ```
 
-6 桁コードは総当たりされやすいため、可能なら平文保存せず hash 化して保存する。
+MVP では平文 `code` を保存する。
+本番運用でより強い秘匿が必要になった場合は、検索用 hash と再表示用 encrypted code の併用を再検討する。
 
 Repository 案:
 
 ```go
 type BuddyInviteRepository interface {
-    FindActiveByCode(ctx context.Context, code string) (*BuddyInvite, error)
+    FindByCode(ctx context.Context, code string) (*BuddyInvite, error)
     FindReusableByOwnerUserID(ctx context.Context, userID UserID) (*BuddyInvite, error)
     Create(ctx context.Context, invite *BuddyInvite) error
     Consume(ctx context.Context, inviteID BuddyInviteID) error
@@ -179,7 +183,7 @@ MVP では `consumed_at` を後回しにできるが、使い回しを禁止す�
 
 - 招待コードには有効期限を設ける。例: 5 分から 30 分。
 - 6 桁コードは推測されやすいため、試行回数制限を検討する。
-- 本番では `code_hash` で検索できる形にし、平文コードを DB に残さない。
+- MVP では `code` を平文保存するため、アプリログや監査ログに code を出さない。
 - QR には `code` のみを入れる。最終的な信頼判断は backend で行う。
 - 招待コードの発行、利用、失敗は監査しやすい粒度でログに残す。
 

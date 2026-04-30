@@ -88,6 +88,12 @@ variable "cognito_domain_prefix" {
   default     = "meshica-dev"
 }
 
+variable "auth_api_auth_provider" {
+  type        = string
+  description = "API 認証方式。cognito か stub を指定"
+  default     = "cognito"
+}
+
 variable "cognito_callback_urls" {
   type        = list(string)
   description = "Cognito Hosted UI の callback URLs"

@@ -2,28 +2,15 @@
 // @generated from file public/auth/v1/identity.proto (package public.auth.v1, syntax proto3)
 /* eslint-disable */
 
+import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type {
-  GenEnum,
-  GenFile,
-  GenMessage,
-  GenService,
-} from "@bufbuild/protobuf/codegenv2";
-import {
-  enumDesc,
-  fileDesc,
-  messageDesc,
-  serviceDesc,
-} from "@bufbuild/protobuf/codegenv2";
 
 /**
  * Describes the file public/auth/v1/identity.proto.
  */
-export const file_public_auth_v1_identity: GenFile =
-  /*@__PURE__*/
-  fileDesc(
-    "Ch1wdWJsaWMvYXV0aC92MS9pZGVudGl0eS5wcm90bxIOcHVibGljLmF1dGgudjEiGwoISWRlbnRpdHkSDwoHdXNlcl9pZBgBIAEoCSKMAQoRU3RhcnRMb2dpblJlcXVlc3QSDQoFZW1haWwYASABKAkSGwoTcGtjZV9jb2RlX2NoYWxsZW5nZRgCIAEoCRJLChpwa2NlX2NvZGVfY2hhbGxlbmdlX21ldGhvZBgDIAEoDjInLnB1YmxpYy5hdXRoLnYxLlBrY2VDb2RlQ2hhbGxlbmdlTWV0aG9kIi8KElN0YXJ0TG9naW5SZXNwb25zZRIZChFhdXRob3JpemF0aW9uX3VybBgBIAEoCSIVChNTeW5jSWRlbnRpdHlSZXF1ZXN0IlcKFFN5bmNJZGVudGl0eVJlc3BvbnNlEioKCGlkZW50aXR5GAEgASgLMhgucHVibGljLmF1dGgudjEuSWRlbnRpdHkSEwoLaXNfbmV3X3VzZXIYAiABKAgqagoXUGtjZUNvZGVDaGFsbGVuZ2VNZXRob2QSKgomUEtDRV9DT0RFX0NIQUxMRU5HRV9NRVRIT0RfVU5TUEVDSUZJRUQQABIjCh9QS0NFX0NPREVfQ0hBTExFTkdFX01FVEhPRF9TMjU2EAEywQEKD0lkZW50aXR5U2VydmljZRJTCgpTdGFydExvZ2luEiEucHVibGljLmF1dGgudjEuU3RhcnRMb2dpblJlcXVlc3QaIi5wdWJsaWMuYXV0aC52MS5TdGFydExvZ2luUmVzcG9uc2USWQoMU3luY0lkZW50aXR5EiMucHVibGljLmF1dGgudjEuU3luY0lkZW50aXR5UmVxdWVzdBokLnB1YmxpYy5hdXRoLnYxLlN5bmNJZGVudGl0eVJlc3BvbnNlYgZwcm90bzM",
-  );
+export const file_public_auth_v1_identity: GenFile = /*@__PURE__*/
+  fileDesc("Ch1wdWJsaWMvYXV0aC92MS9pZGVudGl0eS5wcm90bxIOcHVibGljLmF1dGgudjEiGwoISWRlbnRpdHkSDwoHdXNlcl9pZBgBIAEoCSIiChFTdGFydExvZ2luUmVxdWVzdBINCgVlbWFpbBgBIAEoCSJaChJTdGFydExvZ2luUmVzcG9uc2USGQoRYXV0aG9yaXphdGlvbl91cmwYASABKAkSFgoOdG9rZW5fZW5kcG9pbnQYAiABKAkSEQoJY2xpZW50X2lkGAMgASgJIhUKE1N5bmNJZGVudGl0eVJlcXVlc3QiVwoUU3luY0lkZW50aXR5UmVzcG9uc2USKgoIaWRlbnRpdHkYASABKAsyGC5wdWJsaWMuYXV0aC52MS5JZGVudGl0eRITCgtpc19uZXdfdXNlchgCIAEoCDLBAQoPSWRlbnRpdHlTZXJ2aWNlElMKClN0YXJ0TG9naW4SIS5wdWJsaWMuYXV0aC52MS5TdGFydExvZ2luUmVxdWVzdBoiLnB1YmxpYy5hdXRoLnYxLlN0YXJ0TG9naW5SZXNwb25zZRJZCgxTeW5jSWRlbnRpdHkSIy5wdWJsaWMuYXV0aC52MS5TeW5jSWRlbnRpdHlSZXF1ZXN0GiQucHVibGljLmF1dGgudjEuU3luY0lkZW50aXR5UmVzcG9uc2ViBnByb3RvMw");
 
 /**
  * @generated from message public.auth.v1.Identity
@@ -39,8 +26,7 @@ export type Identity = Message<"public.auth.v1.Identity"> & {
  * Describes the message public.auth.v1.Identity.
  * Use `create(IdentitySchema)` to create a new message.
  */
-export const IdentitySchema: GenMessage<Identity> =
-  /*@__PURE__*/
+export const IdentitySchema: GenMessage<Identity> = /*@__PURE__*/
   messageDesc(file_public_auth_v1_identity, 0);
 
 /**
@@ -51,104 +37,76 @@ export type StartLoginRequest = Message<"public.auth.v1.StartLoginRequest"> & {
    * @generated from field: string email = 1;
    */
   email: string;
-
-  /**
-   * @generated from field: string pkce_code_challenge = 2;
-   */
-  pkceCodeChallenge: string;
-
-  /**
-   * @generated from field: public.auth.v1.PkceCodeChallengeMethod pkce_code_challenge_method = 3;
-   */
-  pkceCodeChallengeMethod: PkceCodeChallengeMethod;
 };
 
 /**
  * Describes the message public.auth.v1.StartLoginRequest.
  * Use `create(StartLoginRequestSchema)` to create a new message.
  */
-export const StartLoginRequestSchema: GenMessage<StartLoginRequest> =
-  /*@__PURE__*/
+export const StartLoginRequestSchema: GenMessage<StartLoginRequest> = /*@__PURE__*/
   messageDesc(file_public_auth_v1_identity, 1);
 
 /**
  * @generated from message public.auth.v1.StartLoginResponse
  */
-export type StartLoginResponse =
-  Message<"public.auth.v1.StartLoginResponse"> & {
-    /**
-     * @generated from field: string authorization_url = 1;
-     */
-    authorizationUrl: string;
-  };
+export type StartLoginResponse = Message<"public.auth.v1.StartLoginResponse"> & {
+  /**
+   * @generated from field: string authorization_url = 1;
+   */
+  authorizationUrl: string;
+
+  /**
+   * @generated from field: string token_endpoint = 2;
+   */
+  tokenEndpoint: string;
+
+  /**
+   * @generated from field: string client_id = 3;
+   */
+  clientId: string;
+};
 
 /**
  * Describes the message public.auth.v1.StartLoginResponse.
  * Use `create(StartLoginResponseSchema)` to create a new message.
  */
-export const StartLoginResponseSchema: GenMessage<StartLoginResponse> =
-  /*@__PURE__*/
+export const StartLoginResponseSchema: GenMessage<StartLoginResponse> = /*@__PURE__*/
   messageDesc(file_public_auth_v1_identity, 2);
 
 /**
  * @generated from message public.auth.v1.SyncIdentityRequest
  */
-export type SyncIdentityRequest =
-  Message<"public.auth.v1.SyncIdentityRequest"> & {};
+export type SyncIdentityRequest = Message<"public.auth.v1.SyncIdentityRequest"> & {
+};
 
 /**
  * Describes the message public.auth.v1.SyncIdentityRequest.
  * Use `create(SyncIdentityRequestSchema)` to create a new message.
  */
-export const SyncIdentityRequestSchema: GenMessage<SyncIdentityRequest> =
-  /*@__PURE__*/
+export const SyncIdentityRequestSchema: GenMessage<SyncIdentityRequest> = /*@__PURE__*/
   messageDesc(file_public_auth_v1_identity, 3);
 
 /**
  * @generated from message public.auth.v1.SyncIdentityResponse
  */
-export type SyncIdentityResponse =
-  Message<"public.auth.v1.SyncIdentityResponse"> & {
-    /**
-     * @generated from field: public.auth.v1.Identity identity = 1;
-     */
-    identity?: Identity;
+export type SyncIdentityResponse = Message<"public.auth.v1.SyncIdentityResponse"> & {
+  /**
+   * @generated from field: public.auth.v1.Identity identity = 1;
+   */
+  identity?: Identity;
 
-    /**
-     * @generated from field: bool is_new_user = 2;
-     */
-    isNewUser: boolean;
-  };
+  /**
+   * @generated from field: bool is_new_user = 2;
+   */
+  isNewUser: boolean;
+};
 
 /**
  * Describes the message public.auth.v1.SyncIdentityResponse.
  * Use `create(SyncIdentityResponseSchema)` to create a new message.
  */
-export const SyncIdentityResponseSchema: GenMessage<SyncIdentityResponse> =
-  /*@__PURE__*/
+export const SyncIdentityResponseSchema: GenMessage<SyncIdentityResponse> = /*@__PURE__*/
   messageDesc(file_public_auth_v1_identity, 4);
-
-/**
- * @generated from enum public.auth.v1.PkceCodeChallengeMethod
- */
-export enum PkceCodeChallengeMethod {
-  /**
-   * @generated from enum value: PKCE_CODE_CHALLENGE_METHOD_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * @generated from enum value: PKCE_CODE_CHALLENGE_METHOD_S256 = 1;
-   */
-  S256 = 1,
-}
-
-/**
- * Describes the enum public.auth.v1.PkceCodeChallengeMethod.
- */
-export const PkceCodeChallengeMethodSchema: GenEnum<PkceCodeChallengeMethod> =
-  /*@__PURE__*/
-  enumDesc(file_public_auth_v1_identity, 0);
 
 /**
  * @generated from service public.auth.v1.IdentityService
@@ -161,7 +119,7 @@ export const IdentityService: GenService<{
     methodKind: "unary";
     input: typeof StartLoginRequestSchema;
     output: typeof StartLoginResponseSchema;
-  };
+  },
   /**
    * @generated from rpc public.auth.v1.IdentityService.SyncIdentity
    */
@@ -169,5 +127,6 @@ export const IdentityService: GenService<{
     methodKind: "unary";
     input: typeof SyncIdentityRequestSchema;
     output: typeof SyncIdentityResponseSchema;
-  };
-}> = /*@__PURE__*/ serviceDesc(file_public_auth_v1_identity, 0);
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_public_auth_v1_identity, 0);

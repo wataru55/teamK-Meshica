@@ -55,9 +55,14 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final TranslationsCommonJa common = TranslationsCommonJa.internal(_root);
   late final TranslationsTabsJa tabs = TranslationsTabsJa.internal(_root);
   late final TranslationsLoginJa login = TranslationsLoginJa.internal(_root);
+  late final TranslationsAuthGateJa authGate = TranslationsAuthGateJa.internal(_root);
   late final TranslationsHomeJa home = TranslationsHomeJa.internal(_root);
   late final TranslationsMatchmakingJa matchmaking = TranslationsMatchmakingJa.internal(_root);
+  late final TranslationsChatJa chat = TranslationsChatJa.internal(_root);
   late final TranslationsProfileJa profile = TranslationsProfileJa.internal(_root);
+  late final TranslationsDeveloperScreenJa developerScreen = TranslationsDeveloperScreenJa.internal(
+    _root,
+  );
   late final TranslationsHistoryJa history = TranslationsHistoryJa.internal(_root);
   late final TranslationsProfileEditJa profileEdit = TranslationsProfileEditJa.internal(_root);
   late final TranslationsPreviewJa preview = TranslationsPreviewJa.internal(_root);
@@ -140,12 +145,49 @@ class TranslationsLoginJa {
   /// ja: 'メールアドレスを入力'
   String get emailHint => 'メールアドレスを入力';
 
+  /// ja: 'ログインする'
+  String get cta => 'ログインする';
+
+  /// ja: 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。'
+  String get failureMessage => 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。';
+
   /// ja: '入力内容を確認してください'
   String get validationTitle => '入力内容を確認してください';
 
   late final TranslationsLoginValidationJa validation = TranslationsLoginValidationJa.internal(
     _root,
   );
+  late final TranslationsLoginStatusJa status = TranslationsLoginStatusJa.internal(_root);
+}
+
+// Path: authGate
+class TranslationsAuthGateJa {
+  TranslationsAuthGateJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'ログイン状態を確認しています'
+  String get checkingSession => 'ログイン状態を確認しています';
+
+  /// ja: 'ログイン状態を更新しています'
+  String get refreshing => 'ログイン状態を更新しています';
+
+  /// ja: 'ホームへ移動しています'
+  String get authenticated => 'ホームへ移動しています';
+
+  /// ja: 'ログイン画面へ移動しています'
+  String get unauthenticated => 'ログイン画面へ移動しています';
+
+  /// ja: 'ログイン状態を確認できませんでした'
+  String get failureTitle => 'ログイン状態を確認できませんでした';
+
+  /// ja: 'ネットワーク接続を確認して、もう一度お試しください。'
+  String get failureMessage => 'ネットワーク接続を確認して、もう一度お試しください。';
+
+  /// ja: '再ログインする'
+  String get loginAgain => '再ログインする';
 }
 
 // Path: home
@@ -199,6 +241,32 @@ class TranslationsMatchmakingJa {
   );
 }
 
+// Path: chat
+class TranslationsChatJa {
+  TranslationsChatJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'メッセージを入力'
+  String get messageHint => 'メッセージを入力';
+
+  /// ja: 'チャットを再接続中'
+  String get reconnecting => 'チャットを再接続中';
+
+  /// ja: '過去のメッセージを読み込めませんでした'
+  String get loadMoreFailed => '過去のメッセージを読み込めませんでした';
+
+  late final TranslationsChatMissingPartyJa missingParty = TranslationsChatMissingPartyJa.internal(
+    _root,
+  );
+  late final TranslationsChatMissingCurrentUserJa missingCurrentUser =
+      TranslationsChatMissingCurrentUserJa.internal(_root);
+  late final TranslationsChatRecommendationsJa recommendations =
+      TranslationsChatRecommendationsJa.internal(_root);
+}
+
 // Path: profile
 class TranslationsProfileJa {
   TranslationsProfileJa.internal(this._root);
@@ -217,6 +285,45 @@ class TranslationsProfileJa {
 
   /// ja: '所属'
   String get organization => '所属';
+}
+
+// Path: developerScreen
+class TranslationsDeveloperScreenJa {
+  TranslationsDeveloperScreenJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'Developer'
+  String get title => 'Developer';
+
+  /// ja: '非 production 環境でアプリ状態を確認するための画面です。'
+  String get description => '非 production 環境でアプリ状態を確認するための画面です。';
+
+  late final TranslationsDeveloperScreenUnavailableJa unavailable =
+      TranslationsDeveloperScreenUnavailableJa.internal(_root);
+  late final TranslationsDeveloperScreenFailureJa failure =
+      TranslationsDeveloperScreenFailureJa.internal(_root);
+  late final TranslationsDeveloperScreenSectionsJa sections =
+      TranslationsDeveloperScreenSectionsJa.internal(_root);
+  late final TranslationsDeveloperScreenFieldsJa fields =
+      TranslationsDeveloperScreenFieldsJa.internal(_root);
+  late final TranslationsDeveloperScreenValuesJa values =
+      TranslationsDeveloperScreenValuesJa.internal(_root);
+  late final TranslationsDeveloperScreenActionsJa actions =
+      TranslationsDeveloperScreenActionsJa.internal(_root);
+  late final TranslationsDeveloperScreenDummyToggleJa dummyToggle =
+      TranslationsDeveloperScreenDummyToggleJa.internal(_root);
+  late final TranslationsDeveloperScreenEmptyJa empty = TranslationsDeveloperScreenEmptyJa.internal(
+    _root,
+  );
+  late final TranslationsDeveloperScreenPreferenceTypesJa preferenceTypes =
+      TranslationsDeveloperScreenPreferenceTypesJa.internal(_root);
+  late final TranslationsDeveloperScreenSecureStorageJa secureStorage =
+      TranslationsDeveloperScreenSecureStorageJa.internal(_root);
+  late final TranslationsDeveloperScreenSnackBarJa snackBar =
+      TranslationsDeveloperScreenSnackBarJa.internal(_root);
 }
 
 // Path: history
@@ -346,6 +453,27 @@ class TranslationsLoginValidationJa {
   String get invalidFormat => '社員番号@cyberagent.email の形式で入力してください。';
 }
 
+// Path: login.status
+class TranslationsLoginStatusJa {
+  TranslationsLoginStatusJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'ログインを開始しています'
+  String get starting => 'ログインを開始しています';
+
+  /// ja: '認証画面を開いています'
+  String get redirecting => '認証画面を開いています';
+
+  /// ja: 'ログイン情報を確認しています'
+  String get completing => 'ログイン情報を確認しています';
+
+  /// ja: 'ログインが完了しました'
+  String get success => 'ログインが完了しました';
+}
+
 // Path: home.buddy
 class TranslationsHomeBuddyJa {
   TranslationsHomeBuddyJa.internal(this._root);
@@ -412,6 +540,51 @@ class TranslationsMatchmakingMatchedJa {
   String get message => '素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！';
 }
 
+// Path: chat.missingParty
+class TranslationsChatMissingPartyJa {
+  TranslationsChatMissingPartyJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'チャットを表示できません'
+  String get title => 'チャットを表示できません';
+
+  /// ja: 'チャットルームの情報を確認できません。履歴やマッチ結果から再度開いてください。'
+  String get description => 'チャットルームの情報を確認できません。履歴やマッチ結果から再度開いてください。';
+}
+
+// Path: chat.missingCurrentUser
+class TranslationsChatMissingCurrentUserJa {
+  TranslationsChatMissingCurrentUserJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'チャットを表示できません'
+  String get title => 'チャットを表示できません';
+
+  /// ja: 'ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。'
+  String get description => 'ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。';
+}
+
+// Path: chat.recommendations
+class TranslationsChatRecommendationsJa {
+  TranslationsChatRecommendationsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'お店の再レコメンド'
+  String get restaurant => 'お店の再レコメンド';
+
+  /// ja: '話題のレコメンド'
+  String get topic => '話題のレコメンド';
+}
+
 // Path: profile.missingCurrentUser
 class TranslationsProfileMissingCurrentUserJa {
   TranslationsProfileMissingCurrentUserJa.internal(this._root);
@@ -425,6 +598,215 @@ class TranslationsProfileMissingCurrentUserJa {
 
   /// ja: 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。'
   String get description => 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。';
+}
+
+// Path: developerScreen.unavailable
+class TranslationsDeveloperScreenUnavailableJa {
+  TranslationsDeveloperScreenUnavailableJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '開発者画面は利用できません'
+  String get title => '開発者画面は利用できません';
+
+  /// ja: 'production 環境では開発者向け情報の表示と設定変更を無効にしています。'
+  String get description => 'production 環境では開発者向け情報の表示と設定変更を無効にしています。';
+}
+
+// Path: developerScreen.failure
+class TranslationsDeveloperScreenFailureJa {
+  TranslationsDeveloperScreenFailureJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '開発者情報を読み込めませんでした'
+  String get title => '開発者情報を読み込めませんでした';
+
+  /// ja: '端末内の状態を確認できませんでした。時間をおいて再試行してください。'
+  String get description => '端末内の状態を確認できませんでした。時間をおいて再試行してください。';
+}
+
+// Path: developerScreen.sections
+class TranslationsDeveloperScreenSectionsJa {
+  TranslationsDeveloperScreenSectionsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'Dart Defines'
+  String get dartDefines => 'Dart Defines';
+
+  /// ja: '起動時に dart-define から読み込まれた設定値です。'
+  String get dartDefinesDescription => '起動時に dart-define から読み込まれた設定値です。';
+
+  /// ja: 'Provider Values'
+  String get providerValues => 'Provider Values';
+
+  /// ja: '現在の Provider から解決できるユーザー情報です。'
+  String get providerValuesDescription => '現在の Provider から解決できるユーザー情報です。';
+
+  /// ja: 'Local Storage'
+  String get localStorage => 'Local Storage';
+
+  /// ja: 'PreferencesStorage の値と SecureStorage の安全な状態だけを表示します。'
+  String get localStorageDescription => 'PreferencesStorage の値と SecureStorage の安全な状態だけを表示します。';
+
+  /// ja: 'PreferencesStorage'
+  String get preferences => 'PreferencesStorage';
+
+  /// ja: 'SecureStorage'
+  String get secureStorage => 'SecureStorage';
+}
+
+// Path: developerScreen.fields
+class TranslationsDeveloperScreenFieldsJa {
+  TranslationsDeveloperScreenFieldsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'current user ID'
+  String get currentUserId => 'current user ID';
+
+  /// ja: 'current avatar URL'
+  String get currentUserAvatarUrl => 'current avatar URL';
+
+  /// ja: 'session user ID'
+  String get sessionUserId => 'session user ID';
+
+  /// ja: 'key'
+  String get preferenceKey => 'key';
+
+  /// ja: 'value'
+  String get preferenceValue => 'value';
+}
+
+// Path: developerScreen.values
+class TranslationsDeveloperScreenValuesJa {
+  TranslationsDeveloperScreenValuesJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '未設定'
+  String get unset => '未設定';
+
+  /// ja: '未解決'
+  String get unresolved => '未解決';
+}
+
+// Path: developerScreen.actions
+class TranslationsDeveloperScreenActionsJa {
+  TranslationsDeveloperScreenActionsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'コピー'
+  String get copy => 'コピー';
+
+  /// ja: 'キーをコピー'
+  String get copyKey => 'キーをコピー';
+
+  /// ja: '値をコピー'
+  String get copyValue => '値をコピー';
+}
+
+// Path: developerScreen.dummyToggle
+class TranslationsDeveloperScreenDummyToggleJa {
+  TranslationsDeveloperScreenDummyToggleJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'developer.dummy_toggle.enabled'
+  String get title => 'developer.dummy_toggle.enabled';
+
+  /// ja: '保存導線の検証用です。他 feature の挙動は変更しません。'
+  String get description => '保存導線の検証用です。他 feature の挙動は変更しません。';
+}
+
+// Path: developerScreen.empty
+class TranslationsDeveloperScreenEmptyJa {
+  TranslationsDeveloperScreenEmptyJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '保存済みの non-sensitive な値はありません。'
+  String get preferences => '保存済みの non-sensitive な値はありません。';
+
+  /// ja: '保存済みの secure state はありません。'
+  String get secureStorage => '保存済みの secure state はありません。';
+}
+
+// Path: developerScreen.preferenceTypes
+class TranslationsDeveloperScreenPreferenceTypesJa {
+  TranslationsDeveloperScreenPreferenceTypesJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'bool'
+  String get boolValue => 'bool';
+
+  /// ja: 'int'
+  String get intValue => 'int';
+
+  /// ja: 'double'
+  String get doubleValue => 'double';
+
+  /// ja: 'String'
+  String get stringValue => 'String';
+
+  /// ja: 'StringList'
+  String get stringListValue => 'StringList';
+
+  /// ja: 'unsupported'
+  String get unsupported => 'unsupported';
+}
+
+// Path: developerScreen.secureStorage
+class TranslationsDeveloperScreenSecureStorageJa {
+  TranslationsDeveloperScreenSecureStorageJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '{{present}} / {{total}} keys'
+  String detail({required Object present, required Object total}) => '${present} / ${total} keys';
+
+  late final TranslationsDeveloperScreenSecureStorageGroupsJa groups =
+      TranslationsDeveloperScreenSecureStorageGroupsJa.internal(_root);
+  late final TranslationsDeveloperScreenSecureStorageStatusJa status =
+      TranslationsDeveloperScreenSecureStorageStatusJa.internal(_root);
+}
+
+// Path: developerScreen.snackBar
+class TranslationsDeveloperScreenSnackBarJa {
+  TranslationsDeveloperScreenSnackBarJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'コピーしました'
+  String get copied => 'コピーしました';
+
+  /// ja: '保存しました'
+  String get saved => '保存しました';
 }
 
 // Path: history.filters
@@ -577,6 +959,42 @@ class TranslationsPreviewProfileImageIconJa {
   String get smallDescription => '一覧やカード内でも使いやすいように小さいサイズでも確認できます。';
 }
 
+// Path: developerScreen.secureStorage.groups
+class TranslationsDeveloperScreenSecureStorageGroupsJa {
+  TranslationsDeveloperScreenSecureStorageGroupsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'session credential'
+  String get sessionCredential => 'session credential';
+
+  /// ja: 'pending auth flow'
+  String get pendingAuthFlow => 'pending auth flow';
+
+  /// ja: 'install guard'
+  String get installGuard => 'install guard';
+}
+
+// Path: developerScreen.secureStorage.status
+class TranslationsDeveloperScreenSecureStorageStatusJa {
+  TranslationsDeveloperScreenSecureStorageStatusJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'exists'
+  String get exists => 'exists';
+
+  /// ja: 'empty'
+  String get empty => 'empty';
+
+  /// ja: 'unknown'
+  String get unknown => 'unknown';
+}
+
 /// The flat map containing all translations for locale <ja>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -609,9 +1027,22 @@ extension on Translations {
       'tabs.profile' => 'プロフィール',
       'login.heading' => 'もう、飯か',
       'login.emailHint' => 'メールアドレスを入力',
+      'login.cta' => 'ログインする',
+      'login.failureMessage' => 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。',
       'login.validationTitle' => '入力内容を確認してください',
       'login.validation.emptyEmail' => 'メールアドレスを入力してください。',
       'login.validation.invalidFormat' => '社員番号@cyberagent.email の形式で入力してください。',
+      'login.status.starting' => 'ログインを開始しています',
+      'login.status.redirecting' => '認証画面を開いています',
+      'login.status.completing' => 'ログイン情報を確認しています',
+      'login.status.success' => 'ログインが完了しました',
+      'authGate.checkingSession' => 'ログイン状態を確認しています',
+      'authGate.refreshing' => 'ログイン状態を更新しています',
+      'authGate.authenticated' => 'ホームへ移動しています',
+      'authGate.unauthenticated' => 'ログイン画面へ移動しています',
+      'authGate.failureTitle' => 'ログイン状態を確認できませんでした',
+      'authGate.failureMessage' => 'ネットワーク接続を確認して、もう一度お試しください。',
+      'authGate.loginAgain' => '再ログインする',
       'home.heroTitle' => '素敵なランチの出会いを',
       'home.waitingCount' => ({required Object count}) => '現在 ${count} 名が待機中',
       'home.loadingCount' => '待機人数を確認中',
@@ -630,12 +1061,66 @@ extension on Translations {
       'matchmaking.matched.headline' => 'Matched!!',
       'matchmaking.matched.semantics' => 'Matched!!',
       'matchmaking.matched.message' => '素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！',
+      'chat.messageHint' => 'メッセージを入力',
+      'chat.reconnecting' => 'チャットを再接続中',
+      'chat.loadMoreFailed' => '過去のメッセージを読み込めませんでした',
+      'chat.missingParty.title' => 'チャットを表示できません',
+      'chat.missingParty.description' => 'チャットルームの情報を確認できません。履歴やマッチ結果から再度開いてください。',
+      'chat.missingCurrentUser.title' => 'チャットを表示できません',
+      'chat.missingCurrentUser.description' => 'ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。',
+      'chat.recommendations.restaurant' => 'お店の再レコメンド',
+      'chat.recommendations.topic' => '話題のレコメンド',
       'profile.missingCurrentUser.title' => 'プロフィールを表示できません',
       'profile.missingCurrentUser.description' =>
         'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。',
       'profile.bioPlaceholder' => '自己紹介はまだ設定されていません。',
       'profile.workInfo' => '勤務情報',
       'profile.organization' => '所属',
+      'developerScreen.title' => 'Developer',
+      'developerScreen.description' => '非 production 環境でアプリ状態を確認するための画面です。',
+      'developerScreen.unavailable.title' => '開発者画面は利用できません',
+      'developerScreen.unavailable.description' => 'production 環境では開発者向け情報の表示と設定変更を無効にしています。',
+      'developerScreen.failure.title' => '開発者情報を読み込めませんでした',
+      'developerScreen.failure.description' => '端末内の状態を確認できませんでした。時間をおいて再試行してください。',
+      'developerScreen.sections.dartDefines' => 'Dart Defines',
+      'developerScreen.sections.dartDefinesDescription' => '起動時に dart-define から読み込まれた設定値です。',
+      'developerScreen.sections.providerValues' => 'Provider Values',
+      'developerScreen.sections.providerValuesDescription' => '現在の Provider から解決できるユーザー情報です。',
+      'developerScreen.sections.localStorage' => 'Local Storage',
+      'developerScreen.sections.localStorageDescription' =>
+        'PreferencesStorage の値と SecureStorage の安全な状態だけを表示します。',
+      'developerScreen.sections.preferences' => 'PreferencesStorage',
+      'developerScreen.sections.secureStorage' => 'SecureStorage',
+      'developerScreen.fields.currentUserId' => 'current user ID',
+      'developerScreen.fields.currentUserAvatarUrl' => 'current avatar URL',
+      'developerScreen.fields.sessionUserId' => 'session user ID',
+      'developerScreen.fields.preferenceKey' => 'key',
+      'developerScreen.fields.preferenceValue' => 'value',
+      'developerScreen.values.unset' => '未設定',
+      'developerScreen.values.unresolved' => '未解決',
+      'developerScreen.actions.copy' => 'コピー',
+      'developerScreen.actions.copyKey' => 'キーをコピー',
+      'developerScreen.actions.copyValue' => '値をコピー',
+      'developerScreen.dummyToggle.title' => 'developer.dummy_toggle.enabled',
+      'developerScreen.dummyToggle.description' => '保存導線の検証用です。他 feature の挙動は変更しません。',
+      'developerScreen.empty.preferences' => '保存済みの non-sensitive な値はありません。',
+      'developerScreen.empty.secureStorage' => '保存済みの secure state はありません。',
+      'developerScreen.preferenceTypes.boolValue' => 'bool',
+      'developerScreen.preferenceTypes.intValue' => 'int',
+      'developerScreen.preferenceTypes.doubleValue' => 'double',
+      'developerScreen.preferenceTypes.stringValue' => 'String',
+      'developerScreen.preferenceTypes.stringListValue' => 'StringList',
+      'developerScreen.preferenceTypes.unsupported' => 'unsupported',
+      'developerScreen.secureStorage.detail' =>
+        ({required Object present, required Object total}) => '${present} / ${total} keys',
+      'developerScreen.secureStorage.groups.sessionCredential' => 'session credential',
+      'developerScreen.secureStorage.groups.pendingAuthFlow' => 'pending auth flow',
+      'developerScreen.secureStorage.groups.installGuard' => 'install guard',
+      'developerScreen.secureStorage.status.exists' => 'exists',
+      'developerScreen.secureStorage.status.empty' => 'empty',
+      'developerScreen.secureStorage.status.unknown' => 'unknown',
+      'developerScreen.snackBar.copied' => 'コピーしました',
+      'developerScreen.snackBar.saved' => '保存しました',
       'history.title' => 'マッチ履歴',
       'history.description' => '参加したグループチャットを確認できます',
       'history.empty' => 'まだ履歴はありません',

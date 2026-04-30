@@ -41,6 +41,57 @@ final class PermissionException extends AppException {
   });
 }
 
+/// 端末の現在地取得に失敗した理由です。
+enum DeviceLocationFailureReason {
+  /// 位置情報権限が拒否されました。
+  permissionDenied,
+
+  /// 端末の位置情報サービスが無効です。
+  serviceDisabled,
+
+  /// 現在地取得がタイムアウトしました。
+  timeout,
+
+  /// 位置情報を利用できない、または原因を特定できない失敗です。
+  unavailable,
+}
+
+/// 端末の現在地取得に失敗した場合の例外です。
+final class DeviceLocationException extends AppException {
+  const DeviceLocationException({
+    required this.reason,
+    required super.message,
+    super.cause,
+    super.stackTrace,
+  });
+
+  /// 失敗理由に対応する安定したログ向け message で例外を生成します。
+  factory DeviceLocationException.fromReason({
+    required DeviceLocationFailureReason reason,
+    required Object cause,
+    required StackTrace stackTrace,
+  }) {
+    return DeviceLocationException(
+      reason: reason,
+      message: switch (reason) {
+        DeviceLocationFailureReason.permissionDenied =>
+          'device location permission denied',
+        DeviceLocationFailureReason.serviceDisabled =>
+          'device location service disabled',
+        DeviceLocationFailureReason.timeout =>
+          'device location request timed out',
+        DeviceLocationFailureReason.unavailable =>
+          'device location unavailable',
+      },
+      cause: cause,
+      stackTrace: stackTrace,
+    );
+  }
+
+  /// 呼び出し元が UI state へ写像するための失敗分類です。
+  final DeviceLocationFailureReason reason;
+}
+
 /// 要求したリソースが存在しない場合の例外です。
 final class NotFoundException extends AppException {
   const NotFoundException({

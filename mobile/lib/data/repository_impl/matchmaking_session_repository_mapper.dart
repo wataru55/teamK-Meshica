@@ -5,13 +5,8 @@ import 'package:meshica_mobile_app/domain/model/matched_party.dart';
 /// `StartMatchmakingResponse` から、マッチ済みの party ID を安全に取り出す拡張です。
 extension MatchmakingSessionStartResponseMapper on StartMatchmakingResponse {
   String? toMatchedPartyIdOrNull() {
-    if (!hasPartyId()) {
-      return null;
-    }
     if (partyId.isEmpty) {
-      throw StateError(
-        'StartMatchmakingResponse.partyId must not be empty when set',
-      );
+      return null;
     }
 
     return partyId;
@@ -37,17 +32,17 @@ extension PartyParticipantsResponseMapper on ListPartyParticipantsResponse {
 /// 参加者一覧レスポンス内の `User` を `MatchedPartyParticipant` に変換する拡張です。
 extension PartyParticipantUserMapper on User {
   MatchedPartyParticipant toMatchedPartyParticipant() {
-    if (!hasId() || id.isEmpty) {
+    if (id.isEmpty) {
       throw StateError('ListPartyParticipantsResponse.users.id is required');
     }
-    if (!hasName() || name.isEmpty) {
+    if (name.isEmpty) {
       throw StateError('ListPartyParticipantsResponse.users.name is required');
     }
 
     return MatchedPartyParticipant(
       userId: id,
       name: name,
-      avatarImageUrl: hasAvatarUrl() ? avatarUrl : null,
+      avatarImageUrl: avatarUrl.isEmpty ? null : avatarUrl,
     );
   }
 }

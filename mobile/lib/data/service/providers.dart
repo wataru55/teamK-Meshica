@@ -11,6 +11,8 @@ import 'package:meshica_mobile_app/data/service/connect/generated/public/auth/v1
 import 'package:meshica_mobile_app/data/service/connect/generated/public/community/v1/user.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.connect.client.dart';
+import 'package:meshica_mobile_app/data/service/device_location_service.dart';
+import 'package:meshica_mobile_app/data/service/device_location_service_geolocator.dart';
 import 'package:meshica_mobile_app/data/service/history_api_service.dart';
 import 'package:meshica_mobile_app/data/service/history_api_service_connect.dart';
 import 'package:meshica_mobile_app/data/service/identity_api_service.dart';
@@ -35,6 +37,8 @@ export 'auth_token_service_oauth2.dart';
 export 'chat_api_service.dart';
 export 'chat_api_service_connect.dart';
 export 'connect/connect_providers.dart';
+export 'device_location_service.dart';
+export 'device_location_service_geolocator.dart';
 export 'history_api_service.dart';
 export 'history_api_service_connect.dart';
 export 'identity_api_service.dart';
@@ -42,6 +46,7 @@ export 'identity_api_service_connect.dart';
 export 'local_storage/auth_session_store.dart';
 export 'local_storage/flutter_secure_storage_adapter.dart';
 export 'local_storage/preferences_data_source.dart';
+export 'local_storage/secure_storage_install_guard.dart';
 export 'local_storage/shared_preferences_storage.dart';
 export 'matchmaking_api_service.dart';
 export 'matchmaking_api_service_connect.dart';
@@ -92,6 +97,11 @@ final authAccessTokenResolverProvider = Provider<AuthAccessTokenResolver>((
   final tokenService = ref.watch(authTokenServiceProvider);
 
   return AuthAccessTokenResolver(sessionStore, tokenService);
+});
+
+/// 端末現在地 service の実装を返します。
+final deviceLocationServiceProvider = Provider<DeviceLocationService>((ref) {
+  return const GeolocatorDeviceLocationService();
 });
 
 /// 履歴 API service の実装を返します（Unary transport を使います）。
