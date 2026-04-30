@@ -28,6 +28,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 - `../../../docs/RELIABILITY.md`
 - `../reference/DESIGN.md`
 - `../../../proto/public/community/v1/user.proto`
+- `logout.md`（自分プロフィール画面に暫定配置するログアウト導線の正本）
 
 ## 5. 今回扱う機能範囲
 
@@ -118,6 +119,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 - `organization` は読取専用の情報ブロックとして表示する
 - avatar は表示のみとし、現行 proto に avatar 更新 API が追加されるまでは編集ボタンを出さない
 - 初回プロフィール入力でも専用の作成画面は追加せず、`EditProfilePage` を流用する
+- `ProfilePage` の自分画面（`is_login_user = true` の `success` 状態）には**ログアウト導線**を暫定配置する。表示条件、確認ダイアログ、失敗時の挙動など仕様の正本は `logout.md` を参照する
 
 ## 10. backend への依存
 
@@ -162,6 +164,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - `bio` 未設定時にプレースホルダー表示になる
   - `avatar_url` 未設定時にプレースホルダー表示へフォールバックする
   - `error` で共通エラー UI と再試行 CTA が表示される
+  - ログアウト導線の表示条件 / 動作テストは `logout.md` §12 を正とする（`is_login_user = true` の `success` でのみ表示、他状態では非表示）
 - `EditProfilePage`
   - 初期値がプロフィール情報で埋まる
   - `name` と `bio` が編集可能である
