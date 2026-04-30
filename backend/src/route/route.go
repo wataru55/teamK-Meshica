@@ -2,6 +2,7 @@ package route
 
 import (
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/interaction/v1/interactionv1connect"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/matchmaking/v1/matchmakingv1connect"
 	communityrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/repository"
+	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler"
 	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
@@ -20,6 +22,7 @@ import (
 	communityinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/community"
 	interactioninfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/interaction"
 	matchmakinginfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/matchmaking"
+	mlinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/ml"
 	storageinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/storage"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 	"github.com/jmoiron/sqlx"
@@ -27,9 +30,14 @@ import (
 )
 
 const (
-	authProviderEnvKey  = "AUTH_API_AUTH_PROVIDER"
-	authProviderStub    = "stub"
-	authProviderCognito = "cognito"
+	authProviderEnvKey                   = "AUTH_API_AUTH_PROVIDER"
+	authProviderStub                     = "stub"
+	authProviderCognito                  = "cognito"
+	destinationRecommenderProviderEnvKey = "DESTINATION_RECOMMENDER_PROVIDER"
+	destinationRecommenderEndpointEnvKey = "DESTINATION_RECOMMENDER_ENDPOINT"
+	destinationRecommenderProviderGRPC   = "grpc"
+	destinationRecommenderProviderMock   = "mock"
+	destinationRecommendationBotUserID   = "00000000-0000-0000-0000-0000000000b0"
 )
 
 func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
@@ -195,4 +203,61 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	interactionPath, interactionConnectHandler := interactionv1connect.NewInteractionServiceHandler(interactionHandler)
 	e.Any(interactionPath+"*", echo.WrapHandler(interactionConnectHandler))
 
+	destinationRecommender, err := newDestinationRecommenderFromEnv()
+	if err != nil {
+		panic(err)
+	}
+	destinationRecommendationNotifier, err := usecase.NewDestinationRecommendationBotNotifier(
+		interactioninfra.NewDestinationRecommendationBotMessageSender(
+			messageRepository,
+			interactioninfra.NewMessageIDGenerator(),
+		),
+		interactionmodel.NewBot(
+			interactionmodel.NewBotID(destinationRecommendationBotUserID),
+			mustBotUserName("目的地レコメンド Bot"),
+		),
+	)
+	if err != nil {
+		panic(err)
+	}
+	requestDestinationRecommendationUseCase, err := usecase.NewRequestDestinationRecommendationUseCase(
+		partyRepository,
+		interactionmodel.NewRecommendationRateLimitPolicy(60_000),
+		interactioninfra.NewPostgresDestinationRecommendationRequestRepository(db),
+		interactioninfra.NewDestinationRecommendationRequestIDGenerator(),
+		destinationRecommender,
+		destinationRecommendationNotifier,
+	)
+	if err != nil {
+		panic(err)
+	}
+	destinationRecommendationHandler := handler.NewDestinationRecommendationHandler(
+		requestDestinationRecommendationUseCase,
+		authenticatedUserResolver,
+	)
+	destinationRecommendationPath, destinationRecommendationConnectHandler := interactionv1connect.NewDestinationRecommendationServiceHandler(destinationRecommendationHandler)
+	e.Any(destinationRecommendationPath+"*", echo.WrapHandler(destinationRecommendationConnectHandler))
+}
+
+func newDestinationRecommenderFromEnv() (usecase.DestinationRecommender, error) {
+	switch strings.TrimSpace(strings.ToLower(os.Getenv(destinationRecommenderProviderEnvKey))) {
+	case "", destinationRecommenderProviderMock:
+		return mlinfra.NewMockDestinationRecommender(), nil
+	case destinationRecommenderProviderGRPC:
+		endpoint := strings.TrimSpace(os.Getenv(destinationRecommenderEndpointEnvKey))
+		if endpoint == "" {
+			return nil, errors.New("DESTINATION_RECOMMENDER_ENDPOINT is required when DESTINATION_RECOMMENDER_PROVIDER=grpc")
+		}
+		return mlinfra.NewGRPCDestinationRecommender(endpoint)
+	default:
+		return nil, errors.New("DESTINATION_RECOMMENDER_PROVIDER must be one of: grpc, mock")
+	}
+}
+
+func mustBotUserName(value string) interactionmodel.UserName {
+	name, err := interactionmodel.NewUserName(value)
+	if err != nil {
+		panic(err)
+	}
+	return name
 }
