@@ -20,6 +20,7 @@ jobs:
       mobile: ${{ steps.changes.outputs.mobile }}
       backend: ${{ steps.changes.outputs.backend }}
       ml: ${{ steps.changes.outputs.ml }}
+      admin-web: ${{ steps.changes.outputs.admin-web }}
     steps:
       - uses: actions/checkout@v6
       - uses: dorny/paths-filter@v4
@@ -42,6 +43,9 @@ jobs:
             ml:
               - 'ml/**'
               - '.github/workflows/ml-ci.yaml'
+            admin-web:
+              - 'admin-web/**'
+              - '.github/workflows/admin-web-ci.yaml'
 
   # 2. 検知結果をもとに、対応するワークフローを呼び出す
   trigger-mobile-ci:
@@ -58,3 +62,8 @@ jobs:
     needs: detect-changes
     if: ${{ needs.detect-changes.outputs.ml == 'true' }}
     uses: ./.github/workflows/ml-ci.yaml
+
+  trigger-admin-web-ci:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.admin-web == 'true' }}
+    uses: ./.github/workflows/admin-web-ci.yaml
