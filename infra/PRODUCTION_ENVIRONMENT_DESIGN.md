@@ -112,9 +112,9 @@ Meshica の本番環境を AWS 上に構築するための設計方針を定義�
 | ECR repository | `meshica-dev-*` | `meshica-prod-*` |
 | image tag | `latest` | immutable tag / digest 推奨 |
 | frontdoor record | `api-dev` | `api` または zone apex。prod domain は `dev` を外す |
-| `alb_domain_name` | dev ALB origin FQDN | prod ALB origin FQDN |
+| `alb_domain_name` | 空文字、または dev ALB origin FQDN | 初期は空文字。`https-only` 移行時に prod ALB origin FQDN を設定 |
 | `route53_zone_name` | dev 用 zone | prod 用 zone |
-| `api_origin_protocol_policy` | `http-only` | `https-only` 推奨 |
+| `api_origin_protocol_policy` | `http-only` | 初期は `http-only`。公開後に `https-only` へ移行検討 |
 | CloudFront price class | `PriceClass_200` | 要件次第。国内中心なら `PriceClass_200`、全世界なら `PriceClass_All` |
 | WAF Bot Control | `false` | `false`。初期は dev と同じ |
 | WAF rate limit | `2000` | `2000`。初期は dev と同じ |
@@ -191,8 +191,9 @@ prod の ECS / ALB / Aurora / security group は `prod` state 側で新規作成
 推奨:
 
 - viewer TLS は CloudFront の ACM 証明書を us-east-1 で発行する
-- ALB origin は CloudFront managed prefix list からの 443 のみ許可する
-- CloudFront から ALB への接続は `https-only` を推奨する
+- ALB origin は CloudFront managed prefix list からのみ許可する
+- CloudFront から ALB への接続は初期 `http-only` とし、初回構築の ACM / ALB HTTPS listener 複雑性を下げる
+- 公開後に CloudFront から ALB への接続を `https-only` へ上げる場合は、ALB 用 ACM 証明書と prod ALB origin FQDN を追加する
 - ALB は origin verify header を要求し、直接アクセスを拒否する
 - WAF managed rules は dev と同様に有効化する
 - Bot Control は初期 `false` とし、dev と同じ設定にする
@@ -415,7 +416,7 @@ prod の Aurora `allowed_security_group_ids` は、初期構築では Go ECS sec
 レビューで決める事項:
 
 - 本番 FQDN と Route53 hosted zone の最終値
-- CloudFront から ALB への origin protocol を `https-only` にするための ALB certificate 運用
+- CloudFront から ALB への origin protocol を将来 `https-only` にするか、その場合の ALB certificate 運用
 - CloudFront / WAF / ALB access logs の保存先と保持期間
 - Bastion を本番に作るか、ECS task / SSM / migration runner に寄せるか
 - Terraform state bucket / lock の本番運用

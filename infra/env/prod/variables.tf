@@ -1,13 +1,13 @@
 variable "manage_alb_certificate" {
   type        = bool
   description = "ALB 用の ACM 証明書を Terraform で発行・検証するか"
-  default     = true
+  default     = false
 }
 
 variable "alb_domain_name" {
   type        = string
   description = "ALB に割り当てる ACM 証明書の FQDN"
-  default     = "alb.tech11-handson.ca26.ca-developers.io"
+  default     = ""
 }
 
 variable "route53_zone_name" {
@@ -37,7 +37,7 @@ variable "cloudfront_price_class" {
 variable "api_origin_protocol_policy" {
   type        = string
   description = "CloudFront から ALB へ接続する際のプロトコル"
-  default     = "https-only"
+  default     = "http-only"
 }
 
 variable "waf_rate_limit" {
@@ -118,6 +118,7 @@ variable "cognito_login_callback_urls" {
   type        = list(string)
   description = "Cognito Hosted UI の login callback URLs"
   default = [
+    "http://localhost:3000/api/auth/callback",
     "https://tech11-handson.ca26.ca-developers.io/auth/callback",
     "meshica://auth/callback",
   ]
@@ -127,6 +128,7 @@ variable "cognito_logout_callback_urls" {
   type        = list(string)
   description = "Cognito Hosted UI の logout callback URLs"
   default = [
+    "http://localhost:3000/api/auth/logout",
     "https://tech11-handson.ca26.ca-developers.io/auth/logout",
     "meshica://auth/logout",
   ]
