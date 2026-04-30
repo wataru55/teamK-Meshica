@@ -112,6 +112,7 @@ func (h *MatchmakingHandler) StartMatchmaking(
 	for {
 		select {
 		case <-ctx.Done():
+			h.cancelMatchmakingOnStreamClose(userID)
 			return nil
 		case <-ticker.C:
 			result, err := h.startMatchmakingUseCase.Watch(ctx, input)
@@ -159,6 +160,7 @@ func (h *MatchmakingHandler) StartMatchmakingV2(
 	for {
 		select {
 		case <-ctx.Done():
+			h.cancelMatchmakingOnStreamClose(userID)
 			return nil
 		case <-ticker.C:
 			result, err := h.startMatchmakingV2UseCase.Watch(ctx, input)
@@ -419,6 +421,12 @@ func (h *MatchmakingHandler) clearBuddyStatusFailureOnSubscribeClose(userID matc
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	_ = h.buddyStatusFailureUseCase.Clear(ctx, buddymodel.NewUserID(userID.Value()))
+}
+
+func (h *MatchmakingHandler) cancelMatchmakingOnStreamClose(userID matchmakingmodel.UserID) {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	_ = h.cancelMatchmakingUseCase.Execute(ctx, userID)
 }
 
 func mapBuddyError(err error) error {
