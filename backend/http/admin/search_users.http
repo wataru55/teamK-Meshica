@@ -1,0 +1,100 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+@systemAdminSeedUserId = 33333333-3333-3333-3333-333333333331
+@sameOrgUserId = 33333333-3333-3333-3333-333333333332
+@otherOrgUserId = 33333333-3333-3333-3333-333333333333
+@notFoundUserId = 99999999-9999-9999-9999-999999999999
+@userEmail = taro.tanaka@cyberagent.co.jp
+@userName = 田中 太郎
+
+// AUTH_API_AUTH_PROVIDER=stub の local backend では Authorization header は実質使われず、
+// backend/src/route/route.go の StubAuthenticatedUserResolver が返す user_id で実行されます。
+// Cognito 認証で試す場合は、admin 権限を持つ users.auth_id に紐づく Access Token を指定してください。
+@adminAccessToken = REPLACE_WITH_ADMIN_COGNITO_ACCESS_TOKEN
+
+### SearchUsers Local by user_id
+POST {{baseUrl}}/public.admin.v1.AdminService/SearchUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "{{systemAdminSeedUserId}}"
+}
+
+### SearchUsers Local by email
+POST {{baseUrl}}/public.admin.v1.AdminService/SearchUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "email": "{{userEmail}}"
+}
+
+### SearchUsers Local by name
+POST {{baseUrl}}/public.admin.v1.AdminService/SearchUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "name": "{{userName}}"
+}
+
+### SearchUsers Local not found
+POST {{baseUrl}}/public.admin.v1.AdminService/SearchUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "{{notFoundUserId}}"
+}
+
+### SearchUsers Local invalid empty criteria
+POST {{baseUrl}}/public.admin.v1.AdminService/SearchUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{}
+
+### SearchUsers Dev by user_id
+POST {{devBaseUrl}}/public.admin.v1.AdminService/SearchUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "{{systemAdminSeedUserId}}"
+}
+
+### SearchUsers Dev by email
+POST {{devBaseUrl}}/public.admin.v1.AdminService/SearchUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "email": "{{userEmail}}"
+}
+
+### SearchUsers Dev by name
+POST {{devBaseUrl}}/public.admin.v1.AdminService/SearchUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "name": "{{userName}}"
+}

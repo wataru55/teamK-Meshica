@@ -1,0 +1,25 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+// AUTH_API_AUTH_PROVIDER=stub の local backend では Authorization header は実質使われず、
+// backend/src/route/route.go の StubAuthenticatedUserResolver が返す user_id で実行されます。
+// Cognito 認証で試す場合は、admin 権限を持つ users.auth_id に紐づく Access Token を指定してください。
+@adminAccessToken = REPLACE_WITH_ADMIN_COGNITO_ACCESS_TOKEN
+
+### ListUsers Local
+POST {{baseUrl}}/public.admin.v1.AdminService/ListUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{}
+
+### ListUsers Dev
+POST {{devBaseUrl}}/public.admin.v1.AdminService/ListUsers
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{}
