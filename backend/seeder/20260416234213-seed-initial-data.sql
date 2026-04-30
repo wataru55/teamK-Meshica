@@ -2,14 +2,14 @@
 INSERT INTO organizations (id, name, domain)
 VALUES
     (
-        '11111111-1111-1111-1111-111111111111',
-        'サイバーエージェント',
-        'cyberagent.co.jp'
+        '11111111-1111-1111-1111-111111111112',
+        'ローカルテスト会社',
+        'local-test.example.com'
     ),
     (
-        '11111111-1111-1111-1111-111111111112',
-        '他組織サンプル',
-        'other.example.com'
+        '11111111-1111-1111-1111-111111111113',
+        'ローカル別組織',
+        'local-other.example.com'
     );
 
 INSERT INTO parties (id, status)
@@ -49,9 +49,9 @@ VALUES
     (
         '33333333-3333-3333-3333-333333333331',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         '田中 太郎',
-        'taro.tanaka@cyberagent.co.jp',
+        'taro.tanaka@local-test.example.com',
         '/avatars/taro-tanaka.png',
         ST_GeogFromText('SRID=4326;POINT(139.7036 35.6595)'),
         'matched',
@@ -63,9 +63,9 @@ VALUES
     (
         '33333333-3333-3333-3333-333333333332',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         '佐藤 花子',
-        'hanako.sato@cyberagent.co.jp',
+        'hanako.sato@local-test.example.com',
         '/avatars/hanako-sato.png',
         ST_GeogFromText('SRID=4326;POINT(139.7671 35.6812)'),
         'matched',
@@ -77,9 +77,9 @@ VALUES
     (
         '33333333-3333-3333-3333-333333333333',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3',
-        '11111111-1111-1111-1111-111111111112',
+        '11111111-1111-1111-1111-111111111113',
         '鈴木 次郎',
-        'jiro.suzuki@other.example.com',
+        'jiro.suzuki@local-other.example.com',
         NULL,
         NULL,
         'waiting',
@@ -106,9 +106,9 @@ INSERT INTO users (
 VALUES (
     '77777777-7777-7777-7777-777777777777',
     'ffffffff-ffff-ffff-ffff-ffffffffffff',
-    '11111111-1111-1111-1111-111111111111',
+    '11111111-1111-1111-1111-111111111112',
     'テストユーザ',
-    'local-auth-default-sysadmin@cyberagent.co.jp',
+    'local-auth-default-sysadmin@local-test.example.com',
     NULL,
     ST_GeogFromText('SRID=4326;POINT(139.7454 35.6580)'),
     'none',
@@ -148,9 +148,9 @@ VALUES
     (
         '33333333-3333-3333-3333-333333333334',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa4',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         '二度目ましてユーザA',
-        'second-time-a@cyberagent.co.jp',
+        'second-time-a@local-test.example.com',
         NULL,
         ST_GeogFromText('SRID=4326;POINT(139.7110 35.6896)'),
         'matched',
@@ -162,9 +162,9 @@ VALUES
     (
         '33333333-3333-3333-3333-333333333335',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa5',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         '二度目ましてユーザB',
-        'second-time-b@cyberagent.co.jp',
+        'second-time-b@local-test.example.com',
         NULL,
         NULL,
         'matched',
@@ -176,9 +176,9 @@ VALUES
     (
         '33333333-3333-3333-3333-333333333336',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa6',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         '二度目ましてユーザC',
-        'second-time-c@cyberagent.co.jp',
+        'second-time-c@local-test.example.com',
         NULL,
         ST_GeogFromText('SRID=4326;POINT(139.7006 35.6895)'),
         'matched',
@@ -190,9 +190,9 @@ VALUES
     (
         '33333333-3333-3333-3333-333333333337',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa7',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         '初めましてユーザA',
-        'first-time-a@cyberagent.co.jp',
+        'first-time-a@local-test.example.com',
         NULL,
         NULL,
         'matched',
@@ -204,9 +204,9 @@ VALUES
     (
         '33333333-3333-3333-3333-333333333338',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa8',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         '初めましてユーザB',
-        'first-time-b@cyberagent.co.jp',
+        'first-time-b@local-test.example.com',
         NULL,
         ST_GeogFromText('SRID=4326;POINT(139.7745 35.7023)'),
         'matched',
@@ -218,9 +218,9 @@ VALUES
     (
         '33333333-3333-3333-3333-333333333339',
         'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa9',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         '初めましてユーザC',
-        'first-time-c@cyberagent.co.jp',
+        'first-time-c@local-test.example.com',
         NULL,
         NULL,
         'matched',
@@ -240,22 +240,22 @@ INSERT INTO departments (
 VALUES
     (
         '44444444-4444-4444-4444-444444444441',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         '開発本部',
         NULL,
         1
     ),
     (
         '44444444-4444-4444-4444-444444444442',
-        '11111111-1111-1111-1111-111111111111',
+        '11111111-1111-1111-1111-111111111112',
         'AI事業部',
         '44444444-4444-4444-4444-444444444441',
         2
     ),
     (
         '44444444-4444-4444-4444-444444444443',
-        '11111111-1111-1111-1111-111111111112',
-        '他組織開発部',
+        '11111111-1111-1111-1111-111111111113',
+        'ローカル別組織開発部',
         NULL,
         1
     );
@@ -462,6 +462,6 @@ WHERE id IN (
 
 DELETE FROM organizations
 WHERE id IN (
-    '11111111-1111-1111-1111-111111111111',
-    '11111111-1111-1111-1111-111111111112'
+    '11111111-1111-1111-1111-111111111112',
+    '11111111-1111-1111-1111-111111111113'
 );
