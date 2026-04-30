@@ -110,10 +110,18 @@ final historyApiServiceProvider = Provider<HistoryApiService>((ref) {
   return ConnectHistoryApiService(InteractionServiceClient(transport));
 });
 
-/// マッチメイキング状態 API service の実装を返します（Unary transport を使います）。
+/// マッチメイキング / バディ API service の実装を返します。
+///
+/// unary RPC と server streaming RPC で HTTP/2 connection を共有しないよう、
+/// それぞれ専用の transport から `MatchmakingServiceClient` を作ります。
 final matchmakingApiServiceProvider = Provider<MatchmakingApiService>((ref) {
-  final transport = ref.watch(connectUnaryTransportProvider);
-  return ConnectMatchmakingApiService(MatchmakingServiceClient(transport));
+  final unaryTransport = ref.watch(connectUnaryTransportProvider);
+  final streamingTransport = ref.watch(connectStreamingTransportProvider);
+
+  return ConnectMatchmakingApiService(
+    unaryClient: MatchmakingServiceClient(unaryTransport),
+    streamingClient: MatchmakingServiceClient(streamingTransport),
+  );
 });
 
 /// マッチメイキング待機セッション API service の実装を返します。

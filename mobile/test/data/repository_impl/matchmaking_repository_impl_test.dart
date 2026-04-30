@@ -103,4 +103,35 @@ final class FakeMatchmakingApiService implements MatchmakingApiService {
 
     return handler(request);
   }
+
+  @override
+  Stream<matchmaking_pb.SubscribeMyMatchmakingStatusResponse>
+  subscribeMyMatchmakingStatus(
+    matchmaking_pb.SubscribeMyMatchmakingStatusRequest request, {
+    connect.AbortSignal? signal,
+  }) {
+    throw UnimplementedError('subscribeMyMatchmakingStatus is not set');
+  }
+
+  @override
+  Future<matchmaking_pb.CreateMyInviteCodeResponse> createMyInviteCode(
+    matchmaking_pb.CreateMyInviteCodeRequest request,
+  ) {
+    throw UnimplementedError('createMyInviteCode is not set');
+  }
+
+  @override
+  Future<matchmaking_pb.CreateBuddyByInviteCodeResponse>
+  createBuddyByInviteCode(
+    matchmaking_pb.CreateBuddyByInviteCodeRequest request,
+  ) {
+    throw UnimplementedError('createBuddyByInviteCode is not set');
+  }
+
+  @override
+  Future<matchmaking_pb.DeleteMyBuddyResponse> deleteMyBuddy(
+    matchmaking_pb.DeleteMyBuddyRequest request,
+  ) {
+    throw UnimplementedError('deleteMyBuddy is not set');
+  }
 }
