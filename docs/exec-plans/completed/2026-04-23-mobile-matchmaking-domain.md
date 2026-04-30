@@ -16,7 +16,7 @@
 
 - `MatchmakingPage` の UI state 結線
 - `MatchmakingService` / `InteractionService` を使う data 層実装
-- `HomePage` の `GetMyMatchmakingStatus` 系 repository / use case
+- `HomePage` の `SubscribeMyMatchmakingStatus` 系 repository / use case
 - avatar preload、自分を中央へ寄せる並び替え
 - backend / proto の変更
 
@@ -26,7 +26,7 @@
 - 実装対象の UI は `mobile/lib/presentation/pages/matchmaking/ui/matchmaking_page.dart` を正とし、未参照の `mobile/lib/pages/matchmaking_page.dart` は触らない
 - `StartMatchmaking` の domain 返り値は `Stream<String>` に正規化し、emit 値は `partyId` のみとする
 - `ListPartyParticipantsResponse.users` が 0 件だった場合の contract error 化は、後続の data 層実装で担保する
-- `getMyMatchmakingStatus` 系の domain 契約はホーム画面側の別タスクとして維持する
+- `subscribeMyMatchmakingStatus` 系の domain 契約はホーム画面側の別タスクとして維持する
 
 ## 実施ステップ
 

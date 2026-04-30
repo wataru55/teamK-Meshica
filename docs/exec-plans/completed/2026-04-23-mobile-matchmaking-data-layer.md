@@ -14,7 +14,7 @@
 ## スコープ外
 
 - `MatchmakingPage` の controller / state / UI 結線
-- `HomePage` 向け `GetMyMatchmakingStatus` の domain / data 追加
+- `HomePage` 向け `SubscribeMyMatchmakingStatus` の domain / data 追加
 - avatar preload、画面遷移、chat 側 repository の追加
 - 例外種別ごとに `MatchmakingPage` の復帰導線を出し分ける UI 仕様整理
 

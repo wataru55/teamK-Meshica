@@ -7,7 +7,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 ## 1. このタスクの目的
 
 - ホーム画面のマッチ開始 CTA から、マッチ成立後のグループチャット導線までを 1 本のユーザージャーニーとして固定する
-- `MatchmakingService.GetMyMatchmakingStatus`、`StartMatchmaking` の stream、`CancelMatchmaking`、`InteractionService.ListPartyParticipants` を使った mobile 側の状態遷移を明文化する
+- `MatchmakingService.SubscribeMyMatchmakingStatus`、`StartMatchmaking` の stream、`CancelMatchmaking`、`InteractionService.ListPartyParticipants` を使った mobile 側の状態遷移を明文化する
 
 ## 2. 今回の担当領域
 
@@ -49,9 +49,9 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 ## 6. 画面一覧
 
 - `HomePage`（`lib/presentation/pages/home/ui/home_page.dart`）
-  - 画面 Appear 時に `MatchmakingServiceClient.getMyMatchmakingStatus(GetMyMatchmakingStatusRequest())` を 1 回実行する
-  - `GetMyMatchmakingStatusResponse.status == WAITING` の場合は、ホーム画面を描画しきる前に `MatchmakingRoute` へ自動遷移する
-  - `GetMyMatchmakingStatusResponse.status == NONE` の場合のみ、マッチ開始 CTA 押下で `MatchmakingRoute().push<void>(context)` を呼ぶ
+  - 画面 Appear 時に `MatchmakingServiceClient.subscribeMyMatchmakingStatus(SubscribeMyMatchmakingStatusRequest())` の購読を開始する
+  - `SubscribeMyMatchmakingStatusResponse.status == WAITING` の場合は、ホーム画面を描画しきる前に `MatchmakingRoute` へ自動遷移する
+  - `SubscribeMyMatchmakingStatusResponse.status == NONE` の場合のみ、マッチ開始 CTA 押下で `MatchmakingRoute().push<void>(context)` を呼ぶ
   - `StartMatchmaking` の実行責務は `MatchmakingPage` 側に置く
 - `MatchmakingPage`（`lib/presentation/pages/matchmaking/ui/matchmaking_page.dart`）
   - 画面 Appear を契機に `MatchmakingServiceClient.startMatchmaking(StartMatchmakingRequest())` を開始する
@@ -69,9 +69,9 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 ## 7. ユーザージャーニー
 
 1. ユーザーが `HomePage` を開く、または `HomePage` に戻る
-2. `HomePage` の Appear を契機に `MatchmakingServiceClient.getMyMatchmakingStatus(GetMyMatchmakingStatusRequest())` を 1 回実行する
-3. `GetMyMatchmakingStatusResponse.status == NONE` の場合、ユーザーが `HomePage` のマッチ開始 CTA を押す
-4. `GetMyMatchmakingStatusResponse.status == WAITING` の場合、ホーム画面を描画しきる前に `MatchmakingRoute` へ自動遷移する
+2. `HomePage` の Appear を契機に `MatchmakingServiceClient.subscribeMyMatchmakingStatus(SubscribeMyMatchmakingStatusRequest())` の購読を開始する
+3. `SubscribeMyMatchmakingStatusResponse.status == NONE` の場合、ユーザーが `HomePage` のマッチ開始 CTA を押す
+4. `SubscribeMyMatchmakingStatusResponse.status == WAITING` の場合、ホーム画面を描画しきる前に `MatchmakingRoute` へ自動遷移する
 5. `MatchmakingRoute` へ遷移し、`MatchmakingPage` の初期化を開始する
 6. `MatchmakingPage` の Appear を契機に `MatchmakingServiceClient.startMatchmaking(StartMatchmakingRequest())` を開始し、stream を購読する
 7. `party_id` をまだ受け取っていない間は Searching 状態を表示する
@@ -82,7 +82,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 12. `ListPartyParticipantsResponse.users` を受け取ったら、各 `User.avatar_url` を読み込み、画面表示に必要なアバターを準備する
 13. 参加者情報取得と avatar 読み込みが完了した時点で通信を終了し、画面を Matched 状態へ切り替える
 14. waiting 中に `StartMatchmaking` の subscribe が通信断や app lifecycle 変更で切断されても、mobile はそれを backend 側の待機終了とは扱わない
-15. `MatchmakingPage` が再び Appear した場合は `startMatchmaking` を再実行して既存待機フローへの再接続を試み、`HomePage` に戻った場合は `getMyMatchmakingStatus` を再取得して `WAITING` なら再び `MatchmakingRoute` へ自動遷移する
+15. `MatchmakingPage` が再び Appear した場合は `startMatchmaking` を再実行して既存待機フローへの再接続を試み、`HomePage` に戻った場合は `subscribeMyMatchmakingStatus` の最新 status で再同期し、`WAITING` なら再び `MatchmakingRoute` へ自動遷移する
 16. Matched 状態では、参加メンバー全員のアバターを表示し、キャンセルボタンを非表示にする
 17. ユーザーが `グループチャットへ` ボタンを押す
 18. `GroupChatRoute(groupId: partyId)` でチャット画面へ遷移する
@@ -93,7 +93,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 
 - `searching`
   - `StartMatchmaking` まだ `party_id`, `ListPartyParticipants` と avatar 読み込みが完了していない状態
-  - `HomePage` の `GetMyMatchmakingStatus == WAITING` による自動遷移で入ってきた場合も同じ Searching 状態として扱う
+  - `HomePage` の `SubscribeMyMatchmakingStatus == WAITING` による自動遷移で入ってきた場合も同じ Searching 状態として扱う
   - 見出しは `Searching...` を表示する
   - 中央にはログイン中ユーザーのアバターを表示する
   - 周囲のメンバースロットは未確定プレースホルダーとして表示する
@@ -118,7 +118,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
     - avatar 読み込みに必要な初期化
   - エラー UI は `ErrorStateView` を表示し、下部 CTA からホームへ戻れる状態にする
   - error 発生時は進行中の stream 購読を終了し、ユーザーがホームへ戻れる状態にする
-  - stream 購読中の通信失敗でも `CancelMatchmaking` は自動発火しない。ユーザーが `HomePage` に戻った時点で `GetMyMatchmakingStatus` により backend 側の待機状態を再同期する
+  - stream 購読中の通信失敗でも `CancelMatchmaking` は自動発火しない。ユーザーが `HomePage` に戻った時点で `SubscribeMyMatchmakingStatus` により backend 側の待機状態を再同期する
 - `empty`
   - 発生しない扱い
   - `ListPartyParticipantsResponse.users` が 0 件のときは empty ではなく想定外レスポンスとして error に倒す
@@ -140,18 +140,18 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 ## 10. backend への依存
 
 - 必要な API
-  - `MatchmakingService.GetMyMatchmakingStatus(GetMyMatchmakingStatusRequest)`
+  - `MatchmakingService.SubscribeMyMatchmakingStatus(SubscribeMyMatchmakingStatusRequest) returns (stream SubscribeMyMatchmakingStatusResponse)`
   - `MatchmakingService.StartMatchmaking(StartMatchmakingRequest) returns (stream StartMatchmakingResponse)`
   - `MatchmakingService.CancelMatchmaking(CancelMatchmakingRequest)`
   - `InteractionService.ListPartyParticipants(ListPartyParticipantsRequest)`
 - 生成 client 上の呼び出し
-  - `MatchmakingServiceClient.getMyMatchmakingStatus(GetMyMatchmakingStatusRequest input)`
+  - `MatchmakingServiceClient.subscribeMyMatchmakingStatus(SubscribeMyMatchmakingStatusRequest input)`
   - `MatchmakingServiceClient.startMatchmaking(StartMatchmakingRequest input)`
   - `MatchmakingServiceClient.cancelMatchmaking(CancelMatchmakingRequest input)`
   - `InteractionServiceClient.listPartyParticipants(ListPartyParticipantsRequest input)`
 - 必要な request / response
-  - `GetMyMatchmakingStatusRequest`
-  - `GetMyMatchmakingStatusResponse.status`
+  - `SubscribeMyMatchmakingStatusRequest`
+  - `SubscribeMyMatchmakingStatusResponse.status`
   - `StartMatchmakingRequest`
   - `StartMatchmakingResponse.party_id`
   - `CancelMatchmakingRequest`
@@ -175,7 +175,7 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 
 ## 11. 実装方針
 
-- `HomePage` は `GetMyMatchmakingStatus` による再同期と `MatchmakingRoute` への遷移を担当し、`StartMatchmaking` の I/O は `MatchmakingPage` 側へ閉じ込める
+- `HomePage` は `SubscribeMyMatchmakingStatus` による再同期と `MatchmakingRoute` への遷移を担当し、`StartMatchmaking` の I/O は `MatchmakingPage` 側へ閉じ込める
 - `MatchmakingPage` 直下で stream を直接扱い続けるのではなく、Repository / UseCase / Controller に購読開始、cancel、participants 取得、avatar preload の責務を分ける
 - 画面 state は少なくとも次の情報を 1 つの state に集約する
   - `phase`（`searching` / `matched` / `error`）
