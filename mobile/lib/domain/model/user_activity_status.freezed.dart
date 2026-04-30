@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserActivityStatus {
 
- MatchmakingStatus get matchmakingStatus;
+ MatchmakingStatus get matchmakingStatus; MyBuddy get myBuddy;
 /// Create a copy of UserActivityStatus
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $UserActivityStatusCopyWith<UserActivityStatus> get copyWith => _$UserActivitySt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserActivityStatus&&(identical(other.matchmakingStatus, matchmakingStatus) || other.matchmakingStatus == matchmakingStatus));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserActivityStatus&&(identical(other.matchmakingStatus, matchmakingStatus) || other.matchmakingStatus == matchmakingStatus)&&(identical(other.myBuddy, myBuddy) || other.myBuddy == myBuddy));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,matchmakingStatus);
+int get hashCode => Object.hash(runtimeType,matchmakingStatus,myBuddy);
 
 @override
 String toString() {
-  return 'UserActivityStatus(matchmakingStatus: $matchmakingStatus)';
+  return 'UserActivityStatus(matchmakingStatus: $matchmakingStatus, myBuddy: $myBuddy)';
 }
 
 
@@ -45,11 +45,8 @@ abstract mixin class $UserActivityStatusCopyWith<$Res>  {
   factory $UserActivityStatusCopyWith(UserActivityStatus value, $Res Function(UserActivityStatus) _then) = _$UserActivityStatusCopyWithImpl;
 @useResult
 $Res call({
- MatchmakingStatus matchmakingStatus
+ MatchmakingStatus matchmakingStatus, MyBuddy myBuddy
 });
-
-
-
 
 }
 /// @nodoc
@@ -62,13 +59,13 @@ class _$UserActivityStatusCopyWithImpl<$Res>
 
 /// Create a copy of UserActivityStatus
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? matchmakingStatus = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? matchmakingStatus = null,Object? myBuddy = null,}) {
   return _then(_self.copyWith(
 matchmakingStatus: null == matchmakingStatus ? _self.matchmakingStatus : matchmakingStatus // ignore: cast_nullable_to_non_nullable
-as MatchmakingStatus,
+as MatchmakingStatus,myBuddy: null == myBuddy ? _self.myBuddy : myBuddy // ignore: cast_nullable_to_non_nullable
+as MyBuddy,
   ));
 }
-
 }
 
 
@@ -150,10 +147,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MatchmakingStatus matchmakingStatus)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MatchmakingStatus matchmakingStatus,  MyBuddy myBuddy)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserActivityStatus() when $default != null:
-return $default(_that.matchmakingStatus);case _:
+return $default(_that.matchmakingStatus,_that.myBuddy);case _:
   return orElse();
 
 }
@@ -171,10 +168,10 @@ return $default(_that.matchmakingStatus);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MatchmakingStatus matchmakingStatus)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MatchmakingStatus matchmakingStatus,  MyBuddy myBuddy)  $default,) {final _that = this;
 switch (_that) {
 case _UserActivityStatus():
-return $default(_that.matchmakingStatus);case _:
+return $default(_that.matchmakingStatus,_that.myBuddy);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -191,10 +188,10 @@ return $default(_that.matchmakingStatus);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MatchmakingStatus matchmakingStatus)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MatchmakingStatus matchmakingStatus,  MyBuddy myBuddy)?  $default,) {final _that = this;
 switch (_that) {
 case _UserActivityStatus() when $default != null:
-return $default(_that.matchmakingStatus);case _:
+return $default(_that.matchmakingStatus,_that.myBuddy);case _:
   return null;
 
 }
@@ -206,10 +203,11 @@ return $default(_that.matchmakingStatus);case _:
 
 
 class _UserActivityStatus extends UserActivityStatus {
-  const _UserActivityStatus({required this.matchmakingStatus}): super._();
+  const _UserActivityStatus({required this.matchmakingStatus, this.myBuddy = const MyBuddy.none()}): super._();
   
 
 @override final  MatchmakingStatus matchmakingStatus;
+@override@JsonKey() final  MyBuddy myBuddy;
 
 /// Create a copy of UserActivityStatus
 /// with the given fields replaced by the non-null parameter values.
@@ -221,16 +219,16 @@ _$UserActivityStatusCopyWith<_UserActivityStatus> get copyWith => __$UserActivit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserActivityStatus&&(identical(other.matchmakingStatus, matchmakingStatus) || other.matchmakingStatus == matchmakingStatus));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserActivityStatus&&(identical(other.matchmakingStatus, matchmakingStatus) || other.matchmakingStatus == matchmakingStatus)&&(identical(other.myBuddy, myBuddy) || other.myBuddy == myBuddy));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,matchmakingStatus);
+int get hashCode => Object.hash(runtimeType,matchmakingStatus,myBuddy);
 
 @override
 String toString() {
-  return 'UserActivityStatus(matchmakingStatus: $matchmakingStatus)';
+  return 'UserActivityStatus(matchmakingStatus: $matchmakingStatus, myBuddy: $myBuddy)';
 }
 
 
@@ -241,11 +239,8 @@ abstract mixin class _$UserActivityStatusCopyWith<$Res> implements $UserActivity
   factory _$UserActivityStatusCopyWith(_UserActivityStatus value, $Res Function(_UserActivityStatus) _then) = __$UserActivityStatusCopyWithImpl;
 @override @useResult
 $Res call({
- MatchmakingStatus matchmakingStatus
+ MatchmakingStatus matchmakingStatus, MyBuddy myBuddy
 });
-
-
-
 
 }
 /// @nodoc
@@ -258,14 +253,13 @@ class __$UserActivityStatusCopyWithImpl<$Res>
 
 /// Create a copy of UserActivityStatus
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? matchmakingStatus = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? matchmakingStatus = null,Object? myBuddy = null,}) {
   return _then(_UserActivityStatus(
 matchmakingStatus: null == matchmakingStatus ? _self.matchmakingStatus : matchmakingStatus // ignore: cast_nullable_to_non_nullable
-as MatchmakingStatus,
+as MatchmakingStatus,myBuddy: null == myBuddy ? _self.myBuddy : myBuddy // ignore: cast_nullable_to_non_nullable
+as MyBuddy,
   ));
 }
-
-
 }
 
 // dart format on

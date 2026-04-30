@@ -43,7 +43,7 @@ mobile のホーム画面に重ねる page-level state、backend 結線、ドメ
 | `success (waiting)` | `MatchmakingStatus.waiting` | ホーム本文を見せず `MatchmakingRoute` へ 1 回だけ自動遷移 |
 | `success (buddy failed)` | `MyBuddyStatus.failed` への遷移エッジ | 未連携カードと CTA は維持しつつ、`AppSuccessSnackBar` の error variant で 1 回だけ通知（観測点は本書 §9 Home Controller） |
 | `reconnecting` | 初回成功後に片方の stream が失敗 | 最後の値を維持し、再接続中表示を出す（待機人数側のみバッジ近傍に文言。activity 側は再接続中も現行 UI のまま、ユーザー向け表示は出さない） |
-| `error` | 初回取得前の通信失敗、`unknown`、待機人数初回失敗 | 本文領域を error + 再試行 CTA に差し替える |
+| `error` | 初回取得前の通信失敗、待機人数初回失敗 | 本文領域を error + 再試行 CTA に差し替える |
 
 ## 4. ユーザージャーニー
 
@@ -75,7 +75,7 @@ mobile のホーム画面に重ねる page-level state、backend 結線、ドメ
 - `status` mapping:
   - `NONE` -> `MatchmakingStatus.none`
   - `WAITING` -> `MatchmakingStatus.waiting`
-  - `UNSPECIFIED` / 未知値 -> `MatchmakingStatus.unknown`
+  - `UNSPECIFIED` / 未知値 -> `UnknownDomainException`
 - `buddy_status` / `buddy` mapping は `buddy.md` の `MyBuddy` 契約に従う
 - buddy fields の contract error は `watchMyBuddy()` 側だけに流し、HomePage の page-level error にはしない
 
@@ -92,7 +92,7 @@ mobile のホーム画面に重ねる page-level state、backend 結線、ドメ
 
 ## 7. ドメインモデル
 
-- `MatchmakingStatus` (`lib/domain/model/matchmaking_status.dart`): `none`, `waiting`, `unknown`
+- `MatchmakingStatus` (`lib/domain/model/matchmaking_status.dart`): `none`, `waiting`
 - `UserActivityStatus` (`lib/domain/model/user_activity_status.dart`): `MatchmakingStatus matchmakingStatus`, `MyBuddy myBuddy`
 - `OverallMatchingStatus` (`lib/domain/model/overall_matching_status.dart`): `int waitingUserCount`, `DateTime lastUpdatedAt`
 - `HomePageState` (`lib/presentation/pages/home/state/home_page_state.dart`): `activityStatus`, `overallStatus`, `isActivityStatusReconnecting`, `isWaitingCountReconnecting`
@@ -114,7 +114,7 @@ mobile のホーム画面に重ねる page-level state、backend 結線、ドメ
 - 初回値が両方揃ったら `AsyncValue.data`、初回成功前に失敗したら `AsyncValue.error`
 - 初回成功後の stream error では最後の値を保持し、該当する reconnecting flag を `true` にして再接続する
 - `MatchmakingStatus.waiting` の自動遷移は `ref.listen` で 1 回だけ発火する
-- `MatchmakingStatus.unknown` は View 側 data 分岐で error UI に倒す
+- `status` の contract error は Repository 境界で例外にし、初回取得前なら page-level error UI に倒す
 - `HomePageState.activityStatus.myBuddy.status` の `failed` 遷移エッジを `ref.listen` で観測し、`AppSuccessSnackBar` の error variant を 1 回出す（同一 `failed` の再 emit では出さない）。SnackBar 観測点は Home Controller 側に置き、buddy view Controller 側では観測しない
 - buddy view-local error（profile join、buddy contract violation）は Home Controller では保持しない
 
@@ -154,7 +154,7 @@ lib/
 
 ## 11. テスト観点
 
-- `MatchmakingStatus` mapper が `NONE` / `WAITING` / `UNSPECIFIED` / 未知値を変換できる
+- `MatchmakingStatus` mapper が `NONE` / `WAITING` を変換し、`UNSPECIFIED` / 未知値を例外にできる
 - `UserActivityStatusRepositoryImpl` が `subscribeMyMatchmakingStatus` を継続購読し、status と valid buddy を `UserActivityStatus` に詰める
 - buddy invalid response で `watchMyActivityStatus()` は最後の valid buddy を維持し、`watchMyBuddy()` は `ValidationException` を emit する
 - `OverallMatchingStatusRepositoryImpl` が待機人数と `counted_at` を domain model に変換する
