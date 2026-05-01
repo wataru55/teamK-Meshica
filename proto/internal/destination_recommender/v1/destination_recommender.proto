@@ -9,13 +9,17 @@ service DestinationRecommenderService {
   rpc GetDestinationRecommendation(GetDestinationRecommendationRequest) returns (GetDestinationRecommendationResponse);
 }
 
+message PlaceID {
+  string value = 1;
+}
+
 message GetDestinationRecommendationRequest {
   string party_id = 1;
   google.protobuf.Timestamp start_at = 2; // 希望出発時刻 (UTC)
   google.protobuf.Timestamp end_at = 3; // 希望終了時刻 (UTC)
   int32 price_level = 4; // 希望価格レベル (1: 安い, 2: 普通, 3: 高い, 4: 最上級)
   int32 max_destination_count = 5; // 最大の推薦目的地数
-  repeated string excluded_destination_names = 6; // 候補から除外したい目的地名
+  repeated PlaceID blacklist = 6; // 候補から除外したい目的地名
 }
 
 message GetDestinationRecommendationResponse {
@@ -24,9 +28,10 @@ message GetDestinationRecommendationResponse {
 }
 
 message Destination {
-  int32 rank = 1;
-  string name = 2;
-  float latitude = 3;
-  float longitude = 4;
-  string url = 5; // Google MapsのURL (https://www.google.com/maps/place/...)
+  PlaceID id = 1;
+  int32 rank = 2;
+  string name = 3;
+  float latitude = 4;
+  float longitude = 5;
+  string url = 6; // Google MapsのURL (https://www.google.com/maps/place/...)
 }
