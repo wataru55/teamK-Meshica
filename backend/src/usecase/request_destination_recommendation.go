@@ -41,14 +41,6 @@ type DestinationRecommendationIDGenerator interface {
 	NewDestinationRecommendationRequestID() (interactionmodel.DestinationRecommendationRequestID, error)
 }
 
-type DestinationRecommender interface {
-	Recommend(
-		ctx context.Context,
-		partyID interactionmodel.PartyID,
-		requesterID interactionmodel.UserID,
-	) ([]interactionmodel.Destination, error)
-}
-
 type DestinationRecommendationNotificationInput struct {
 	PartyID      interactionmodel.PartyID
 	Status       RequestDestinationRecommendationStatus
@@ -167,10 +159,15 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 		return err
 	}
 
-	destinations, err := u.recommender.Recommend(ctx, input.PartyID, input.RequesterID)
+	destinations, err := u.recommender.Recommend(ctx, DestinationRecommendationInput{
+		PartyID:                 input.PartyID,
+		RequesterID:             input.RequesterID,
+		MaxDestinationCount:     interactionmodel.PartyDestinationRecommendationMaxDestinationCount,
+		BlacklistDestinationIDs: recommendation.RecommendedDestinationIDs(),
+	})
 	if err != nil {
 		_ = recommendation.RecordRecommendationFailure(requestID)
-		_ = u.repository.Save(ctx, recommendation)
+		_ = u.repository.Save(ctx, recommendation, nil)
 		_ = u.notifier.Execute(ctx, DestinationRecommendationNotificationInput{
 			PartyID: input.PartyID,
 			Status:  RequestDestinationRecommendationStatusFailed,
@@ -180,7 +177,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 
 	if err := recommendation.RecordRecommendationResult(requestID, destinationIDsFromDestinations(destinations)); err != nil {
 		_ = recommendation.RecordRecommendationFailure(requestID)
-		_ = u.repository.Save(ctx, recommendation)
+		_ = u.repository.Save(ctx, recommendation, nil)
 		_ = u.notifier.Execute(ctx, DestinationRecommendationNotificationInput{
 			PartyID: input.PartyID,
 			Status:  RequestDestinationRecommendationStatusFailed,
@@ -189,7 +186,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 	}
 
 	if len(destinations) == 0 {
-		if err := u.repository.Save(ctx, recommendation); err != nil {
+		if err := u.repository.Save(ctx, recommendation, nil); err != nil {
 			return err
 		}
 		if err := u.notifier.Execute(ctx, DestinationRecommendationNotificationInput{
@@ -201,7 +198,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 		return onStatus(RequestDestinationRecommendationStatusNoDestinationFound)
 	}
 
-	if err := u.repository.Save(ctx, recommendation); err != nil {
+	if err := u.repository.Save(ctx, recommendation, destinations); err != nil {
 		return err
 	}
 	if err := u.notifier.Execute(ctx, DestinationRecommendationNotificationInput{

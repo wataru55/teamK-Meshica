@@ -1,6 +1,9 @@
 package model
 
-const PartyDestinationRecommendationMaxRequestCount = 5
+const (
+	PartyDestinationRecommendationMaxRequestCount     = 5
+	PartyDestinationRecommendationMaxDestinationCount = 5
+)
 
 type PartyDestinationRecommendation struct {
 	partyID                     PartyID

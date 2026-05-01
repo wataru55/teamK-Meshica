@@ -368,10 +368,10 @@ func TestNewBotMessagePlanCopiesDestinations(t *testing.T) {
 	}
 
 	destinations := []Destination{
-		NewDestination(NewDestinationID("dest-a"), "A", "https://example.com/a"),
+		NewDestination(NewDestinationID("dest-a"), "A", 35.0, 139.0, "https://example.com/a"),
 	}
 	plan := NewBotMessagePlan(kind, destinations)
-	destinations[0] = NewDestination(NewDestinationID("dest-b"), "B", "https://example.com/b")
+	destinations[0] = NewDestination(NewDestinationID("dest-b"), "B", 35.0, 139.0, "https://example.com/b")
 
 	got := plan.Destinations()
 	if len(got) != 1 {

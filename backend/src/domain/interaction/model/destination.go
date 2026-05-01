@@ -1,16 +1,20 @@
 package model
 
 type Destination struct {
-	id   DestinationID
-	name string
-	url  string
+	id        DestinationID
+	name      string
+	latitude  float64
+	longitude float64
+	url       string
 }
 
-func NewDestination(id DestinationID, name string, url string) Destination {
+func NewDestination(id DestinationID, name string, latitude float64, longitude float64, url string) Destination {
 	return Destination{
-		id:   id,
-		name: name,
-		url:  url,
+		id:        id,
+		name:      name,
+		latitude:  latitude,
+		longitude: longitude,
+		url:       url,
 	}
 }
 
@@ -20,6 +24,14 @@ func (d Destination) ID() DestinationID {
 
 func (d Destination) Name() string {
 	return d.name
+}
+
+func (d Destination) Latitude() float64 {
+	return d.latitude
+}
+
+func (d Destination) Longitude() float64 {
+	return d.longitude
 }
 
 func (d Destination) URL() string {

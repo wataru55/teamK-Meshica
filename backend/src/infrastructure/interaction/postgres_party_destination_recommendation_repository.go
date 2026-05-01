@@ -74,6 +74,7 @@ ORDER BY r.requested_at ASC, r.id ASC, rd.display_order ASC
 func (r *PostgresPartyDestinationRecommendationRepository) Save(
 	ctx context.Context,
 	recommendation *interactionmodel.PartyDestinationRecommendation,
+	recommendedDestinations []interactionmodel.Destination,
 ) error {
 	if recommendation == nil {
 		return nil
@@ -84,6 +85,10 @@ func (r *PostgresPartyDestinationRecommendationRepository) Save(
 		return err
 	}
 	defer tx.Rollback()
+
+	if err := upsertDestinations(ctx, tx, recommendedDestinations); err != nil {
+		return err
+	}
 
 	for _, request := range recommendation.Requests() {
 		outcomeValue, include, err := destinationRecommendationOutcomeValueFromRequestStatus(request.Status())
@@ -103,6 +108,49 @@ func (r *PostgresPartyDestinationRecommendationRepository) Save(
 	}
 
 	return tx.Commit()
+}
+
+func upsertDestinations(
+	ctx context.Context,
+	tx *sqlx.Tx,
+	destinations []interactionmodel.Destination,
+) error {
+	const query = `
+INSERT INTO destinations (
+	id,
+	name,
+	latitude,
+	longitude,
+	url
+) VALUES (
+	$1,
+	$2,
+	$3,
+	$4,
+	$5
+)
+ON CONFLICT (id) DO UPDATE SET
+	name = EXCLUDED.name,
+	latitude = EXCLUDED.latitude,
+	longitude = EXCLUDED.longitude,
+	url = EXCLUDED.url,
+	updated_at = CURRENT_TIMESTAMP
+`
+
+	for _, destination := range destinations {
+		if _, err := tx.ExecContext(
+			ctx,
+			query,
+			destination.ID().Value(),
+			destination.Name(),
+			destination.Latitude(),
+			destination.Longitude(),
+			destination.URL(),
+		); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func destinationRecommendationRequestsFromRows(

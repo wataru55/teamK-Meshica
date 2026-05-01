@@ -61,6 +61,7 @@ interaction context では、party の参加者と chat 操作に関する認可
 保証していること:
 
 - 1 party の目的地レコメンド request は最大 5 回まで
+- 1 回の目的地レコメンドで取得する destination は最大 5 件まで
 - 直近 request から 1 分未満の追加 request は受け付けない
 - 同じ `DestinationRecommendationRequestID` の request を二重保持しない
 - `requested` status の request だけが結果確定または失敗確定できる
@@ -194,7 +195,7 @@ human participant である `User` とは分離して扱う。
 ### Destination Recommendation
 
 - `Destination`
-  - 目的地の stable id、`name`、`url`
+  - 目的地の stable id、`name`、`latitude`、`longitude`、`url`
 - `DestinationRecommendationOutcome`
   - 許可値: `succeeded / no_destination_found / rate_limited / failed`
 - `DestinationRecommendationRequestStatus`
@@ -254,4 +255,4 @@ human participant である `User` とは分離して扱う。
 ## 現状の限界 / 未実装
 
 - `Party` に最大参加人数などの制約はまだない
-- `PartyDestinationRecommendation` repository は request に紐づく destination id の復元に対応しているが、`destinations` table の保存はまだ別責務として残っている
+- `PartyDestinationRecommendation` repository は `Destination` を aggregate として扱わず、推薦結果表示用の参照データとして同一 transaction 内で `destinations` table に upsert する

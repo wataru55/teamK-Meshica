@@ -9,5 +9,9 @@ type PartyDestinationRecommendationRepository interface {
 		ctx context.Context,
 		partyID interactionmodel.PartyID,
 	) (*interactionmodel.PartyDestinationRecommendation, error)
-	Save(ctx context.Context, recommendation *interactionmodel.PartyDestinationRecommendation) error
+	Save(
+		ctx context.Context,
+		recommendation *interactionmodel.PartyDestinationRecommendation,
+		recommendedDestinations []interactionmodel.Destination,
+	) error
 }

@@ -32,14 +32,16 @@ import (
 )
 
 const (
-	authProviderEnvKey                   = "AUTH_API_AUTH_PROVIDER"
-	authProviderStub                     = "stub"
-	authProviderCognito                  = "cognito"
-	destinationRecommenderProviderEnvKey = "DESTINATION_RECOMMENDER_PROVIDER"
-	destinationRecommenderEndpointEnvKey = "DESTINATION_RECOMMENDER_ENDPOINT"
-	destinationRecommenderProviderGRPC   = "grpc"
-	destinationRecommenderProviderMock   = "mock"
-	destinationRecommendationBotUserID   = "00000000-0000-0000-0000-0000000000b0"
+	authProviderEnvKey                    = "AUTH_API_AUTH_PROVIDER"
+	authProviderStub                      = "stub"
+	authProviderCognito                   = "cognito"
+	destinationRecommenderProviderEnvKey  = "DESTINATION_RECOMMENDER_PROVIDER"
+	destinationRecommenderProviderGRPC    = "grpc"
+	destinationRecommenderProviderStub    = "stub"
+	destinationRecommenderProviderMock    = "mock"
+	destinationRecommenderEndpointEnvKey  = "DESTINATION_RECOMMENDER_ENDPOINT"
+	defaultDestinationRecommenderEndpoint = "matchmaker:50051"
+	destinationRecommendationBotUserID    = "00000000-0000-0000-0000-0000000000b0"
 )
 
 func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
@@ -258,16 +260,16 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 
 func newDestinationRecommenderFromEnv() (usecase.DestinationRecommender, error) {
 	switch strings.TrimSpace(strings.ToLower(os.Getenv(destinationRecommenderProviderEnvKey))) {
-	case "", destinationRecommenderProviderMock:
-		return mlinfra.NewMockDestinationRecommender(), nil
-	case destinationRecommenderProviderGRPC:
+	case "", destinationRecommenderProviderGRPC:
 		endpoint := strings.TrimSpace(os.Getenv(destinationRecommenderEndpointEnvKey))
 		if endpoint == "" {
-			return nil, errors.New("DESTINATION_RECOMMENDER_ENDPOINT is required when DESTINATION_RECOMMENDER_PROVIDER=grpc")
+			endpoint = defaultDestinationRecommenderEndpoint
 		}
 		return mlinfra.NewGRPCDestinationRecommender(endpoint)
+	case destinationRecommenderProviderStub, destinationRecommenderProviderMock:
+		return mlinfra.NewMockDestinationRecommender(), nil
 	default:
-		return nil, errors.New("DESTINATION_RECOMMENDER_PROVIDER must be one of: grpc, mock")
+		return nil, errors.New("DESTINATION_RECOMMENDER_PROVIDER must be one of: grpc, stub")
 	}
 }
 
