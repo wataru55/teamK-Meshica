@@ -3,17 +3,20 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i4;
+import 'dart:async' as _i5;
 
-import 'package:meshica_mobile_app/domain/model/my_buddy.dart' as _i5;
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart' as _i6;
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart'
-    as _i7;
+    as _i8;
+import 'package:meshica_mobile_app/domain/model/profile.dart' as _i3;
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart'
     as _i2;
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart'
-    as _i6;
+    as _i7;
+import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart'
+    as _i9;
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart'
-    as _i3;
+    as _i4;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -37,62 +40,110 @@ class _FakeUserActivityStatus_0 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
+class _FakeProfile_1 extends _i1.SmartFake implements _i3.Profile {
+  _FakeProfile_1(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
 /// A class which mocks [UserActivityStatusRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockUserActivityStatusRepository extends _i1.Mock
-    implements _i3.UserActivityStatusRepository {
+    implements _i4.UserActivityStatusRepository {
   @override
-  _i4.Future<_i2.UserActivityStatus> getMyActivityStatus() =>
+  _i5.Future<_i2.UserActivityStatus> getMyActivityStatus() =>
       (super.noSuchMethod(
             Invocation.method(#getMyActivityStatus, []),
-            returnValue: _i4.Future<_i2.UserActivityStatus>.value(
+            returnValue: _i5.Future<_i2.UserActivityStatus>.value(
               _FakeUserActivityStatus_0(
                 this,
                 Invocation.method(#getMyActivityStatus, []),
               ),
             ),
-            returnValueForMissingStub: _i4.Future<_i2.UserActivityStatus>.value(
+            returnValueForMissingStub: _i5.Future<_i2.UserActivityStatus>.value(
               _FakeUserActivityStatus_0(
                 this,
                 Invocation.method(#getMyActivityStatus, []),
               ),
             ),
           )
-          as _i4.Future<_i2.UserActivityStatus>);
+          as _i5.Future<_i2.UserActivityStatus>);
 
   @override
-  _i4.Stream<_i2.UserActivityStatus> watchMyActivityStatus() =>
+  _i5.Stream<_i2.UserActivityStatus> watchMyActivityStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchMyActivityStatus, []),
-            returnValue: _i4.Stream<_i2.UserActivityStatus>.empty(),
+            returnValue: _i5.Stream<_i2.UserActivityStatus>.empty(),
             returnValueForMissingStub:
-                _i4.Stream<_i2.UserActivityStatus>.empty(),
+                _i5.Stream<_i2.UserActivityStatus>.empty(),
           )
-          as _i4.Stream<_i2.UserActivityStatus>);
+          as _i5.Stream<_i2.UserActivityStatus>);
 
   @override
-  _i4.Stream<_i5.MyBuddy> watchMyBuddy() =>
+  _i5.Stream<_i6.MyBuddy> watchMyBuddy() =>
       (super.noSuchMethod(
             Invocation.method(#watchMyBuddy, []),
-            returnValue: _i4.Stream<_i5.MyBuddy>.empty(),
-            returnValueForMissingStub: _i4.Stream<_i5.MyBuddy>.empty(),
+            returnValue: _i5.Stream<_i6.MyBuddy>.empty(),
+            returnValueForMissingStub: _i5.Stream<_i6.MyBuddy>.empty(),
           )
-          as _i4.Stream<_i5.MyBuddy>);
+          as _i5.Stream<_i6.MyBuddy>);
 }
 
 /// A class which mocks [OverallMatchingStatusRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockOverallMatchingStatusRepository extends _i1.Mock
-    implements _i6.OverallMatchingStatusRepository {
+    implements _i7.OverallMatchingStatusRepository {
   @override
-  _i4.Stream<_i7.OverallMatchingStatus> watchOverallMatchingStatus() =>
+  _i5.Stream<_i8.OverallMatchingStatus> watchOverallMatchingStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchOverallMatchingStatus, []),
-            returnValue: _i4.Stream<_i7.OverallMatchingStatus>.empty(),
+            returnValue: _i5.Stream<_i8.OverallMatchingStatus>.empty(),
             returnValueForMissingStub:
-                _i4.Stream<_i7.OverallMatchingStatus>.empty(),
+                _i5.Stream<_i8.OverallMatchingStatus>.empty(),
           )
-          as _i4.Stream<_i7.OverallMatchingStatus>);
+          as _i5.Stream<_i8.OverallMatchingStatus>);
+}
+
+/// A class which mocks [ProfileRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockProfileRepository extends _i1.Mock implements _i9.ProfileRepository {
+  @override
+  _i5.Future<_i3.Profile> getUserProfile({required String? userId}) =>
+      (super.noSuchMethod(
+            Invocation.method(#getUserProfile, [], {#userId: userId}),
+            returnValue: _i5.Future<_i3.Profile>.value(
+              _FakeProfile_1(
+                this,
+                Invocation.method(#getUserProfile, [], {#userId: userId}),
+              ),
+            ),
+            returnValueForMissingStub: _i5.Future<_i3.Profile>.value(
+              _FakeProfile_1(
+                this,
+                Invocation.method(#getUserProfile, [], {#userId: userId}),
+              ),
+            ),
+          )
+          as _i5.Future<_i3.Profile>);
+
+  @override
+  _i5.Future<_i3.Profile> updateMyProfile(_i3.ProfileUpdateInput? input) =>
+      (super.noSuchMethod(
+            Invocation.method(#updateMyProfile, [input]),
+            returnValue: _i5.Future<_i3.Profile>.value(
+              _FakeProfile_1(
+                this,
+                Invocation.method(#updateMyProfile, [input]),
+              ),
+            ),
+            returnValueForMissingStub: _i5.Future<_i3.Profile>.value(
+              _FakeProfile_1(
+                this,
+                Invocation.method(#updateMyProfile, [input]),
+              ),
+            ),
+          )
+          as _i5.Future<_i3.Profile>);
 }

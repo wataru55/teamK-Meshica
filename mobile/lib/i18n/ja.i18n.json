@@ -66,7 +66,14 @@
       "title": "バディ機能",
       "description": "親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。",
       "cta": "バディを組む",
-      "failed": "バディ連携に失敗しました。もう一度お試しください。"
+      "failed": "バディ連携に失敗しました。もう一度お試しください。",
+      "linkedLabel": "バディ済み",
+      "unlink": "解除",
+      "profileLoading": "バディ情報を読み込んでいます",
+      "profileUnavailable": "バディ情報を読み込めません",
+      "profileLoadFailed": "バディ情報を読み込めません。",
+      "profileRetry": "再読み込み",
+      "contractError": "バディ情報を確認できません。時間をおいて再度お試しください。"
     },
     "matchStart": {
       "label": "マッチングを開始"

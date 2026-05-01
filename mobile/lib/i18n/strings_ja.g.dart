@@ -525,6 +525,27 @@ class TranslationsHomeBuddyJa {
 
   /// ja: 'バディ連携に失敗しました。もう一度お試しください。'
   String get failed => 'バディ連携に失敗しました。もう一度お試しください。';
+
+  /// ja: 'バディ済み'
+  String get linkedLabel => 'バディ済み';
+
+  /// ja: '解除'
+  String get unlink => '解除';
+
+  /// ja: 'バディ情報を読み込んでいます'
+  String get profileLoading => 'バディ情報を読み込んでいます';
+
+  /// ja: 'バディ情報を読み込めません'
+  String get profileUnavailable => 'バディ情報を読み込めません';
+
+  /// ja: 'バディ情報を読み込めません。'
+  String get profileLoadFailed => 'バディ情報を読み込めません。';
+
+  /// ja: '再読み込み'
+  String get profileRetry => '再読み込み';
+
+  /// ja: 'バディ情報を確認できません。時間をおいて再度お試しください。'
+  String get contractError => 'バディ情報を確認できません。時間をおいて再度お試しください。';
 }
 
 // Path: home.matchStart
@@ -1220,6 +1241,13 @@ extension on Translations {
       'home.buddy.description' => '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。',
       'home.buddy.cta' => 'バディを組む',
       'home.buddy.failed' => 'バディ連携に失敗しました。もう一度お試しください。',
+      'home.buddy.linkedLabel' => 'バディ済み',
+      'home.buddy.unlink' => '解除',
+      'home.buddy.profileLoading' => 'バディ情報を読み込んでいます',
+      'home.buddy.profileUnavailable' => 'バディ情報を読み込めません',
+      'home.buddy.profileLoadFailed' => 'バディ情報を読み込めません。',
+      'home.buddy.profileRetry' => '再読み込み',
+      'home.buddy.contractError' => 'バディ情報を確認できません。時間をおいて再度お試しください。',
       'home.matchStart.label' => 'マッチングを開始',
       'matchmaking.openChat' => 'グループチャットへ',
       'matchmaking.error.timeoutTitle' => '接続がタイムアウトしました',

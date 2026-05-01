@@ -45,7 +45,7 @@ final class HomePageControllerProvider
 }
 
 String _$homePageControllerHash() =>
-    r'544e1226852ecdb2eec9fbf444b9069e70ac83d8';
+    r'e1a1b922989bd382959c749cb2e7e9d7b9f19457';
 
 /// `HomePage` の初期ロード、待機人数購読、再試行を扱う controller です。
 

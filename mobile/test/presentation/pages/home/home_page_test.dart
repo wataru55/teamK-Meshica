@@ -7,12 +7,17 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
+import 'package:meshica_mobile_app/domain/model/buddy_info.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
+import 'package:meshica_mobile_app/domain/model/organization_model.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
+import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
@@ -25,6 +30,7 @@ import '../../../test_i18n.dart';
 @GenerateNiceMocks([
   MockSpec<UserActivityStatusRepository>(),
   MockSpec<OverallMatchingStatusRepository>(),
+  MockSpec<ProfileRepository>(),
 ])
 import 'home_page_test.mocks.dart';
 
@@ -229,6 +235,144 @@ void main() {
 
       expect(find.text(t.home.buddy.failed), findsOneWidget);
     });
+
+    testWidgets('バディ連携済み状態ではプロフィールを join して linked card を表示する', (
+      tester,
+    ) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final profileRepository = MockProfileRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(userActivityStatusRepository.watchMyBuddy()).thenAnswer(
+        (_) => Stream.value(const MyBuddy.success(buddy: _buddyInfo)),
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(profileRepository.getUserProfile(userId: _buddyUserId)).thenAnswer(
+        (_) async => _buddyProfile,
+      );
+
+      await tester.pumpWidget(
+        buildLocalizedTestApp(
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+            profileRepositoryProvider.overrideWithValue(profileRepository),
+          ],
+          child: const HomePage(),
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(
+          matchmakingStatus: MatchmakingStatus.none,
+          myBuddy: MyBuddy.success(buddy: _buddyInfo),
+        ),
+      );
+      await _pumpHomePage(tester);
+
+      expect(find.text(t.home.buddy.linkedLabel), findsOneWidget);
+      expect(find.text(_buddyProfile.name), findsOneWidget);
+      expect(find.text(_buddyProfile.organization.name), findsOneWidget);
+      expect(find.text(t.home.buddy.unlink), findsOneWidget);
+      verify(profileRepository.getUserProfile(userId: _buddyUserId)).called(1);
+    });
+
+    testWidgets('プロフィール取得失敗でも linked card を維持して再読み込み CTA を表示する', (
+      tester,
+    ) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final profileRepository = MockProfileRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(userActivityStatusRepository.watchMyBuddy()).thenAnswer(
+        (_) => Stream.value(const MyBuddy.success(buddy: _buddyInfo)),
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(profileRepository.getUserProfile(userId: _buddyUserId)).thenThrow(
+        const NetworkException(message: 'profile failed'),
+      );
+
+      await tester.pumpWidget(
+        buildLocalizedTestApp(
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+            profileRepositoryProvider.overrideWithValue(profileRepository),
+          ],
+          child: const HomePage(),
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(
+          matchmakingStatus: MatchmakingStatus.none,
+          myBuddy: MyBuddy.success(buddy: _buddyInfo),
+        ),
+      );
+      await _pumpHomePage(tester);
+
+      expect(find.text(t.home.buddy.linkedLabel), findsOneWidget);
+      expect(find.text(t.home.buddy.profileLoadFailed), findsOneWidget);
+      expect(find.text(t.home.buddy.profileRetry), findsOneWidget);
+      expect(find.text(t.home.buddy.unlink), findsOneWidget);
+    });
+
+    testWidgets('buddy contract error は page-level error にせずカード近傍に表示する', (
+      tester,
+    ) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      final buddyController = _stubBuddyStream(userActivityStatusRepository);
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+
+      await tester.pumpWidget(
+        buildLocalizedTestApp(
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+          ],
+          child: const HomePage(),
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      buddyController.addError(
+        const ValidationException(message: 'invalid buddy contract'),
+      );
+      await tester.pump();
+
+      expect(find.text(t.home.matchStart.label), findsOneWidget);
+      expect(find.text(t.home.buddy.contractError), findsOneWidget);
+    });
   });
 }
 
@@ -267,6 +411,15 @@ StreamController<UserActivityStatus> _stubActivityStatusStream(
   return controller;
 }
 
+StreamController<MyBuddy> _stubBuddyStream(
+  MockUserActivityStatusRepository repository,
+) {
+  final controller = StreamController<MyBuddy>();
+  when(repository.watchMyBuddy()).thenAnswer((_) => controller.stream);
+  addTearDown(controller.close);
+  return controller;
+}
+
 class _RouterTestApp extends StatelessWidget {
   const _RouterTestApp({required this.router, required this.overrides});
 
@@ -298,4 +451,18 @@ const _matchmakingPlaceholderText = 'Matchmaking Placeholder';
 final _overallStatus = OverallMatchingStatus(
   waitingUserCount: 248,
   lastUpdatedAt: DateTime(2026, 4, 23, 12, 34),
+);
+
+const _buddyUserId = 'buddy-user-1';
+
+const _buddyInfo = BuddyInfo(
+  buddyId: 'buddy-relationship-1',
+  buddyUserId: _buddyUserId,
+);
+
+const _buddyProfile = Profile(
+  userId: _buddyUserId,
+  name: '佐藤 花子',
+  organization: OrganizationModel(id: 'org-1', name: 'Creative Center'),
+  isLoginUser: false,
 );

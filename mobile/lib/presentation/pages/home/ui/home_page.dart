@@ -6,10 +6,14 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/error_state_view.dart';
 import 'package:meshica_mobile_app/presentation/components/primary_button.dart';
+import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/extension/home_page_state_badge_text.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/state/buddy_view_controller.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/state/buddy_view_state.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/ui/hooks/use_home_page_effects.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
@@ -49,6 +53,7 @@ class HomePage extends HookConsumerWidget {
         return _HomePageContent(
           badgeText: data.waitingCountText,
           badgeStatusText: data.badgeStatusText,
+          myBuddy: data.activityStatus.myBuddy,
           // TODO(miura): バディ実装後に onPressed を実装
           onBuddyPressed: () {},
         );
@@ -152,11 +157,13 @@ class _HomePageContent extends StatelessWidget {
   const _HomePageContent({
     required this.badgeText,
     required this.badgeStatusText,
+    required this.myBuddy,
     required this.onBuddyPressed,
   });
 
   final String badgeText;
   final String badgeStatusText;
+  final MyBuddy myBuddy;
   final VoidCallback onBuddyPressed;
 
   @override
@@ -198,6 +205,7 @@ class _HomePageContent extends StatelessWidget {
                   SizedBox(height: metrics.ctaToCardSpacing),
                   _BuddyCard(
                     metrics: metrics,
+                    myBuddy: myBuddy,
                     isEnabled: true,
                     onPressed: onBuddyPressed,
                   ),
