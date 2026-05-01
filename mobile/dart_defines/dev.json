@@ -1,5 +1,7 @@
 {
   "APP_MODE": "dev",
   "API_BASE_URL": "https://...",
-  "AUTH_REDIRECT_URI": "meshica-dev://auth/callback"
+  "AUTH_REDIRECT_URI": "meshica-dev://auth/callback",
+  "AUTH_LOGOUT_REDIRECT_URI": "meshica-dev://auth/logout",
+  "COGNITO_URL": "https://meshica-dev.auth.ap-northeast-1.amazoncognito.com"
 }

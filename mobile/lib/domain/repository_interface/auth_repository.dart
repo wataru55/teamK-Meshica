@@ -1,6 +1,7 @@
 import 'package:meshica_mobile_app/domain/model/auth_identity.dart';
 import 'package:meshica_mobile_app/domain/model/login_authorization_request.dart';
 import 'package:meshica_mobile_app/domain/model/login_session.dart';
+import 'package:meshica_mobile_app/domain/model/logout_authorization_request.dart';
 
 /// ログイン開始、callback 完了、session 復元を扱う domain 契約です。
 abstract interface class AuthRepository {
@@ -9,6 +10,9 @@ abstract interface class AuthRepository {
 
   /// システムブラウザを開き、Cognito callback URL を受け取ります。
   Future<Uri> requestAuthorization(LoginAuthorizationRequest request);
+
+  /// システムブラウザを開き、Cognito logout callback URL を受け取ります。
+  Future<Uri> requestLogout(LogoutAuthorizationRequest request);
 
   /// Cognito callback URL を検証し、token 交換と identity 同期を完了します。
   Future<LoginResult> completeAuthorizationCallback(Uri callbackUrl);

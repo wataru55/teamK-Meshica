@@ -3,6 +3,7 @@ import 'package:meshica_mobile_app/data/repository_impl/fake/mock_repository_lat
 import 'package:meshica_mobile_app/domain/model/auth_identity.dart';
 import 'package:meshica_mobile_app/domain/model/login_authorization_request.dart';
 import 'package:meshica_mobile_app/domain/model/login_session.dart';
+import 'package:meshica_mobile_app/domain/model/logout_authorization_request.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/auth_repository.dart';
 
 /// mock build でログイン導線を成功応答にする Repository 実装です。
@@ -30,6 +31,13 @@ final class MockAuthRepository implements AuthRepository {
 
     // mock build では外部ブラウザを開かず、Hosted UI 完了後の callback だけを再現する。
     return Uri.parse('meshica-dev://auth/callback?code=mock-code&state=mock');
+  }
+
+  @override
+  Future<Uri> requestLogout(LogoutAuthorizationRequest request) async {
+    await Future<void>.delayed(mockRepositoryLatency);
+
+    return Uri.parse('meshica-dev://auth/logout');
   }
 
   @override

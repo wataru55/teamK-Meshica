@@ -22,7 +22,10 @@ part 'app_router_top_level_routes.dart';
 
 // ルーターのエントリーポイント。
 // 実際のRoute定義は階層と役割ごとのpartファイルに分割して可読性を保つ。
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 final GoRouter appRouter = GoRouter(
+  navigatorKey: rootNavigatorKey,
   routes: $appRoutes,
   initialLocation: AppRoutePaths.authGate,
 );

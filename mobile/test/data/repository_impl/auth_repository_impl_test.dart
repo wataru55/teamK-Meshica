@@ -7,8 +7,10 @@ import 'package:meshica_mobile_app/data/service/auth_token_service.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/auth/v1/identity.pb.dart';
 import 'package:meshica_mobile_app/data/service/identity_api_service.dart';
 import 'package:meshica_mobile_app/data/service/local_storage/auth_session_store.dart';
+import 'package:meshica_mobile_app/data/service/local_storage/secure_storage_install_guard.dart';
 import 'package:meshica_mobile_app/domain/model/login_authorization_request.dart';
 import 'package:meshica_mobile_app/domain/model/login_session.dart';
+import 'package:meshica_mobile_app/domain/model/logout_authorization_request.dart';
 import 'package:meshica_mobile_app/domain/model/pending_login_transaction.dart';
 
 void main() {
@@ -126,6 +128,17 @@ void main() {
         expect(store.pendingTransaction, isNull);
       },
     );
+
+    test('logoutはsecure storage全体を現在installとして削除する', () async {
+      final secureStorageResetter = _FakeSecureStorageResetter();
+      final repository = _createRepository(
+        secureStorageResetter: secureStorageResetter,
+      );
+
+      await repository.logout();
+
+      expect(secureStorageResetter.clearCount, 1);
+    });
   });
 
   group('異常系', () {
@@ -166,6 +179,7 @@ AuthRepositoryImpl _createRepository({
   _FakeIdentityApiService? identityApiService,
   _FakeAuthTokenService? tokenService,
   _InMemoryAuthSessionStore? store,
+  _FakeSecureStorageResetter? secureStorageResetter,
 }) {
   final resolvedStore = store ?? _InMemoryAuthSessionStore();
   final resolvedTokenService = tokenService ?? _FakeAuthTokenService();
@@ -175,6 +189,8 @@ AuthRepositoryImpl _createRepository({
     tokenService: resolvedTokenService,
     browserService: const _FakeAuthBrowserService(),
     sessionStore: resolvedStore,
+    secureStorageResetter:
+        secureStorageResetter ?? _FakeSecureStorageResetter(),
     accessTokenResolver: AuthAccessTokenResolver(
       resolvedStore,
       resolvedTokenService,
@@ -196,6 +212,15 @@ PendingLoginTransaction _createPendingTransaction({
     clientId: 'client-1',
     redirectUri: redirectUri,
   );
+}
+
+final class _FakeSecureStorageResetter implements SecureStorageResetter {
+  var clearCount = 0;
+
+  @override
+  Future<void> clearSecureStorageForCurrentInstall() async {
+    clearCount++;
+  }
 }
 
 final class _InMemoryAuthSessionStore implements AuthSessionStore {
@@ -356,5 +381,10 @@ final class _FakeAuthBrowserService implements AuthBrowserService {
   @override
   Future<Uri> authenticate(LoginAuthorizationRequest request) async {
     return Uri.parse('meshica-dev://auth/callback?code=code-1&state=state-1');
+  }
+
+  @override
+  Future<Uri> logout(LogoutAuthorizationRequest request) async {
+    return Uri.parse('meshica-dev://auth/logout');
   }
 }

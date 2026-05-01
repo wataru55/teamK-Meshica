@@ -9,6 +9,8 @@ import 'package:meshica_mobile_app/domain/model/auth_identity.dart' as _i3;
 import 'package:meshica_mobile_app/domain/model/login_authorization_request.dart'
     as _i2;
 import 'package:meshica_mobile_app/domain/model/login_session.dart' as _i4;
+import 'package:meshica_mobile_app/domain/model/logout_authorization_request.dart'
+    as _i7;
 import 'package:meshica_mobile_app/domain/repository_interface/auth_repository.dart'
     as _i5;
 import 'package:mockito/mockito.dart' as _i1;
@@ -92,6 +94,19 @@ class MockAuthRepository extends _i1.Mock implements _i5.AuthRepository {
                 this,
                 Invocation.method(#requestAuthorization, [request]),
               ),
+            ),
+          )
+          as _i6.Future<Uri>);
+
+  @override
+  _i6.Future<Uri> requestLogout(_i7.LogoutAuthorizationRequest? request) =>
+      (super.noSuchMethod(
+            Invocation.method(#requestLogout, [request]),
+            returnValue: _i6.Future<Uri>.value(
+              _FakeUri_1(this, Invocation.method(#requestLogout, [request])),
+            ),
+            returnValueForMissingStub: _i6.Future<Uri>.value(
+              _FakeUri_1(this, Invocation.method(#requestLogout, [request])),
             ),
           )
           as _i6.Future<Uri>);

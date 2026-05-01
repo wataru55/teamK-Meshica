@@ -7,9 +7,11 @@ import 'package:meshica_mobile_app/data/service/auth_token_service.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/auth/v1/identity.pb.dart';
 import 'package:meshica_mobile_app/data/service/identity_api_service.dart';
 import 'package:meshica_mobile_app/data/service/local_storage/auth_session_store.dart';
+import 'package:meshica_mobile_app/data/service/local_storage/secure_storage_install_guard.dart';
 import 'package:meshica_mobile_app/domain/model/auth_identity.dart';
 import 'package:meshica_mobile_app/domain/model/login_authorization_request.dart';
 import 'package:meshica_mobile_app/domain/model/login_session.dart';
+import 'package:meshica_mobile_app/domain/model/logout_authorization_request.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/auth_repository.dart';
 
 /// 認証 API、Cognito token endpoint、secure storage を束ねる Repository 実装です。
@@ -19,12 +21,14 @@ final class AuthRepositoryImpl implements AuthRepository {
     required AuthTokenService tokenService,
     required AuthBrowserService browserService,
     required AuthSessionStore sessionStore,
+    required SecureStorageResetter secureStorageResetter,
     required AuthAccessTokenResolver accessTokenResolver,
     required Uri redirectUri,
   }) : _identityApiService = identityApiService,
        _tokenService = tokenService,
        _browserService = browserService,
        _sessionStore = sessionStore,
+       _secureStorageResetter = secureStorageResetter,
        _accessTokenResolver = accessTokenResolver,
        _redirectUri = redirectUri;
 
@@ -32,6 +36,7 @@ final class AuthRepositoryImpl implements AuthRepository {
   final AuthTokenService _tokenService;
   final AuthBrowserService _browserService;
   final AuthSessionStore _sessionStore;
+  final SecureStorageResetter _secureStorageResetter;
   final AuthAccessTokenResolver _accessTokenResolver;
   final Uri _redirectUri;
 
@@ -71,6 +76,15 @@ final class AuthRepositoryImpl implements AuthRepository {
       return await _browserService.authenticate(request);
     } on Exception catch (e, st) {
       await _sessionStore.clearPendingTransaction();
+      throw mapAuthRepositoryException(e, st);
+    }
+  }
+
+  @override
+  Future<Uri> requestLogout(LogoutAuthorizationRequest request) async {
+    try {
+      return await _browserService.logout(request);
+    } on Exception catch (e, st) {
       throw mapAuthRepositoryException(e, st);
     }
   }
@@ -151,8 +165,7 @@ final class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> logout() async {
     try {
-      await _sessionStore.clearSession();
-      await _sessionStore.clearPendingTransaction();
+      await _secureStorageResetter.clearSecureStorageForCurrentInstall();
     } on Exception catch (e, st) {
       throw mapAuthRepositoryException(e, st);
     }

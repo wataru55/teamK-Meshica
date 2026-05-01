@@ -64,6 +64,58 @@ void main() {
       expect(secureStorage.clearCount, 1);
     });
 
+    test('現在installのsecure storage削除ではinstall idを維持する', () async {
+      final preferencesStorage = await _createPreferencesStorage({
+        PreferencesStorageKey.secureStorageInstallGuardInstallId.value:
+            'install-1',
+      });
+      final secureStorage = _InMemorySecureStorage({
+        'legacy_token': 'token',
+        SecureStorageInstallGuardKey.installId.value: 'install-1',
+      });
+      final guard = SecureStorageInstallGuard(
+        preferencesStorage: preferencesStorage,
+        secureStorage: secureStorage,
+        createInstallId: () => 'unused-install',
+      );
+
+      await guard.clearSecureStorageForCurrentInstall();
+
+      expect(await secureStorage.readAll(), <String, String>{
+        SecureStorageInstallGuardKey.installId.value: 'install-1',
+      });
+      expect(
+        preferencesStorage.readString(
+          PreferencesStorageKey.secureStorageInstallGuardInstallId.value,
+        ),
+        'install-1',
+      );
+      expect(secureStorage.clearCount, 1);
+    });
+
+    test('install id未保存のsecure storage削除ではinstall idを作成する', () async {
+      final preferencesStorage = await _createPreferencesStorage();
+      final secureStorage = _InMemorySecureStorage({'legacy_token': 'token'});
+      final guard = SecureStorageInstallGuard(
+        preferencesStorage: preferencesStorage,
+        secureStorage: secureStorage,
+        createInstallId: () => 'install-1',
+      );
+
+      await guard.clearSecureStorageForCurrentInstall();
+
+      expect(await secureStorage.readAll(), <String, String>{
+        SecureStorageInstallGuardKey.installId.value: 'install-1',
+      });
+      expect(
+        preferencesStorage.readString(
+          PreferencesStorageKey.secureStorageInstallGuardInstallId.value,
+        ),
+        'install-1',
+      );
+      expect(secureStorage.clearCount, 1);
+    });
+
     test('同じinstall idが保存済みならsecure storageを削除しない', () async {
       final preferencesStorage = await _createPreferencesStorage({
         PreferencesStorageKey.secureStorageInstallGuardInstallId.value:

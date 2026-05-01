@@ -23,6 +23,7 @@ import 'package:meshica_mobile_app/domain/usecase/logout_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/pick_local_image_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/refresh_access_token_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_login_authorization_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/request_logout_authorization_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/restore_login_session_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/send_party_message_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/set_developer_dummy_toggle_use_case.dart';
@@ -47,6 +48,14 @@ final requestLoginAuthorizationUseCaseProvider =
       final repository = ref.watch(authRepositoryProvider);
 
       return RequestLoginAuthorizationUseCase(repository);
+    });
+
+/// システムブラウザ logout use case の provider です。
+final requestLogoutAuthorizationUseCaseProvider =
+    Provider<RequestLogoutAuthorizationUseCase>((ref) {
+      final repository = ref.watch(authRepositoryProvider);
+
+      return RequestLogoutAuthorizationUseCase(repository);
     });
 
 /// ログイン完了 use case の provider です。

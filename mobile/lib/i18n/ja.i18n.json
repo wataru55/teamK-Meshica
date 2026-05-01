@@ -113,7 +113,14 @@
     },
     "bioPlaceholder": "自己紹介はまだ設定されていません。",
     "workInfo": "勤務情報",
-    "organization": "所属"
+    "organization": "所属",
+    "logout": {
+      "button": "ログアウト",
+      "confirmTitle": "ログアウトしますか？",
+      "confirmMessage": "この端末のログイン情報を削除します。再度利用するにはログインが必要です。",
+      "confirmAction": "ログアウト",
+      "failureTitle": "ログアウトできませんでした"
+    }
   },
   "developerScreen": {
     "title": "Developer",

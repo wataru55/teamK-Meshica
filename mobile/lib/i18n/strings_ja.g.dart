@@ -286,6 +286,8 @@ class TranslationsProfileJa {
 
   /// ja: '所属'
   String get organization => '所属';
+
+  late final TranslationsProfileLogoutJa logout = TranslationsProfileLogoutJa.internal(_root);
 }
 
 // Path: developerScreen
@@ -622,6 +624,30 @@ class TranslationsProfileMissingCurrentUserJa {
 
   /// ja: 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。'
   String get description => 'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。';
+}
+
+// Path: profile.logout
+class TranslationsProfileLogoutJa {
+  TranslationsProfileLogoutJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'ログアウト'
+  String get button => 'ログアウト';
+
+  /// ja: 'ログアウトしますか？'
+  String get confirmTitle => 'ログアウトしますか？';
+
+  /// ja: 'この端末のログイン情報を削除します。再度利用するにはログインが必要です。'
+  String get confirmMessage => 'この端末のログイン情報を削除します。再度利用するにはログインが必要です。';
+
+  /// ja: 'ログアウト'
+  String get confirmAction => 'ログアウト';
+
+  /// ja: 'ログアウトできませんでした'
+  String get failureTitle => 'ログアウトできませんでした';
 }
 
 // Path: developerScreen.unavailable
@@ -1165,6 +1191,11 @@ extension on Translations {
       'profile.bioPlaceholder' => '自己紹介はまだ設定されていません。',
       'profile.workInfo' => '勤務情報',
       'profile.organization' => '所属',
+      'profile.logout.button' => 'ログアウト',
+      'profile.logout.confirmTitle' => 'ログアウトしますか？',
+      'profile.logout.confirmMessage' => 'この端末のログイン情報を削除します。再度利用するにはログインが必要です。',
+      'profile.logout.confirmAction' => 'ログアウト',
+      'profile.logout.failureTitle' => 'ログアウトできませんでした',
       'developerScreen.title' => 'Developer',
       'developerScreen.description' => '非 production 環境でアプリ状態を確認するための画面です。',
       'developerScreen.unavailable.title' => '開発者画面は利用できません',

@@ -239,7 +239,8 @@ wiki のシーケンスを mobile 観点に落としたもの。認証フロー�
   - `scope` は mobile で付与しない。server 返却の `authorization_url` に含まれる場合は既存 query として保持する
   - `redirect_uri` は dart-define の `AUTH_REDIRECT_URI` で管理し、`AppConfig.authRedirectUri` は `String` として公開する。利用側で `Uri.parse(AppConfig.authRedirectUri)` に変換する
   - `AUTH_REDIRECT_URI` は dev / staging では `meshica-dev://auth/callback`、production では `meshica://auth/callback` を設定する。mock は認証を skip するため不要とし、validate 対象外にする
-  - non-mock では `AUTH_REDIRECT_URI` 未設定を `AppConfig.validate()` で起動時エラーにする
+  - Hosted UI logout の callback は dart-define の `AUTH_LOGOUT_REDIRECT_URI` で管理し、dev / staging では `meshica-dev://auth/logout`、production では `meshica://auth/logout` を設定する
+  - non-mock では `AUTH_REDIRECT_URI` / `AUTH_LOGOUT_REDIRECT_URI` 未設定を `AppConfig.validate()` で起動時エラーにする
   - `StartLoginResponse.authorization_url` は mobile-owned query parameter（`code_challenge` / `code_challenge_method` / `redirect_uri` / `state`）を含まない前提とする。既に含まれている場合は契約違反としてログイン失敗扱いにする
   - callback の `state` は mobile client が保存済み `state` と照合する。backend は `state` の正当性確認を担当しない
   - 生成した `state` は `code_verifier` と同じ pending login transaction として `SecureStorage` に保存する。永続 `LoginSession` には含めず、login 完了 / キャンセル / `state` 不一致 / token exchange 失敗 / `SyncIdentity` 失敗のいずれでも削除する
@@ -329,8 +330,9 @@ wiki のシーケンスを mobile 観点に落としたもの。認証フロー�
   - `StartLogin` に `email` のみを渡し、PKCE / redirect / state を request body に含めない
   - `code_challenge` が `code_verifier` の SHA-256 ハッシュを Base64URL エンコードした値である
   - dart-define の `AUTH_REDIRECT_URI` を `AppConfig.authRedirectUri` から `String` として取得し、利用側で `Uri` に変換できる
-  - non-mock で `AUTH_REDIRECT_URI` が未設定なら `AppConfig.validate()` が失敗する
-  - mock では認証を skip し、`AUTH_REDIRECT_URI` が不要である
+  - dart-define の `AUTH_LOGOUT_REDIRECT_URI` を `AppConfig.authLogoutRedirectUri` から `String` として取得し、Hosted UI logout の `logout_uri` に使える
+  - non-mock で `AUTH_REDIRECT_URI` / `AUTH_LOGOUT_REDIRECT_URI` が未設定なら `AppConfig.validate()` が失敗する
+  - mock では認証を skip し、`AUTH_REDIRECT_URI` / `AUTH_LOGOUT_REDIRECT_URI` が不要である
   - dev / staging では `meshica-dev://auth/callback`、production では `meshica://auth/callback` を `redirect_uri` として使う
   - `flutter_web_auth_2.callbackUrlScheme` を `AUTH_REDIRECT_URI` の scheme から導出できる
   - `state` を安全な乱数で生成し、pending login transaction として `code_verifier` と一緒に `SecureStorage` へ保存できる

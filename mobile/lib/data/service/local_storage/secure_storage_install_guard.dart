@@ -1,13 +1,31 @@
 import 'dart:math';
 
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/local_storage/local_storage.dart';
+import 'package:meshica_mobile_app/data/service/local_storage/flutter_secure_storage_adapter.dart';
 import 'package:meshica_mobile_app/data/service/local_storage/preferences_storage_key.dart';
 import 'package:meshica_mobile_app/data/service/local_storage/secure_storage_install_guard_key.dart';
+import 'package:meshica_mobile_app/data/service/local_storage/shared_preferences_storage.dart';
 
 typedef InstallIdFactory = String Function();
 
+/// secure storage 全体を現在 install として安全に削除する契約です。
+abstract interface class SecureStorageResetter {
+  Future<void> clearSecureStorageForCurrentInstall();
+}
+
+/// 再インストール検出と同じ secure storage resetter を返します。
+final secureStorageInstallGuardProvider = Provider<SecureStorageInstallGuard>((
+  ref,
+) {
+  return SecureStorageInstallGuard(
+    preferencesStorage: ref.watch(preferencesStorageProvider),
+    secureStorage: ref.watch(secureStorageProvider),
+  );
+});
+
 /// 再インストール後に iOS Keychain へ残る secure storage 値を初回起動で削除します。
-final class SecureStorageInstallGuard {
+final class SecureStorageInstallGuard implements SecureStorageResetter {
   SecureStorageInstallGuard({
     required PreferencesStorage preferencesStorage,
     required SecureStorage secureStorage,
@@ -48,8 +66,24 @@ final class SecureStorageInstallGuard {
       return;
     }
 
+    await _clearSecureStorageWithInstallId(_createInstallId());
+  }
+
+  /// 現在 install のまま secure storage 全体を削除し、install guard key だけ復元します。
+  @override
+  Future<void> clearSecureStorageForCurrentInstall() async {
+    final installId =
+        _preferencesStorage.readString(
+          PreferencesStorageKey.secureStorageInstallGuardInstallId.value,
+        ) ??
+        _createInstallId();
+
+    await _clearSecureStorageWithInstallId(installId);
+  }
+
+  Future<void> _clearSecureStorageWithInstallId(String installId) async {
     await _secureStorage.clear();
-    await _writeInstallId(_createInstallId());
+    await _writeInstallId(installId);
   }
 
   Future<void> _writeInstallId(String installId) async {

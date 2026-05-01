@@ -9,14 +9,23 @@ part of 'chat_page_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// `ChatPage` の初期取得、購読、送信、追加取得を扱う controller です。
+// TODO(wataru): 履歴画面でも新着検知と lastMessage 更新ができるように、
+// message event の購読を app/session scope の provider へ切り出す。
+// この controller は shared provider を partyId で filter して使う。
 
 @ProviderFor(ChatPageController)
 final chatPageControllerProvider = ChatPageControllerFamily._();
 
 /// `ChatPage` の初期取得、購読、送信、追加取得を扱う controller です。
+// TODO(wataru): 履歴画面でも新着検知と lastMessage 更新ができるように、
+// message event の購読を app/session scope の provider へ切り出す。
+// この controller は shared provider を partyId で filter して使う。
 final class ChatPageControllerProvider
     extends $AsyncNotifierProvider<ChatPageController, ChatPageState> {
   /// `ChatPage` の初期取得、購読、送信、追加取得を扱う controller です。
+  // TODO(wataru): 履歴画面でも新着検知と lastMessage 更新ができるように、
+  // message event の購読を app/session scope の provider へ切り出す。
+  // この controller は shared provider を partyId で filter して使う。
   ChatPageControllerProvider._({
     required ChatPageControllerFamily super.from,
     required ({String partyId, String currentUserId}) super.argument,
@@ -54,9 +63,12 @@ final class ChatPageControllerProvider
 }
 
 String _$chatPageControllerHash() =>
-    r'8a6a3838b8bbb25b250f15917d115923f9c07985';
+    r'36edeb92c1aff7ec77b13923e1a8c8bb39897101';
 
 /// `ChatPage` の初期取得、購読、送信、追加取得を扱う controller です。
+// TODO(wataru): 履歴画面でも新着検知と lastMessage 更新ができるように、
+// message event の購読を app/session scope の provider へ切り出す。
+// この controller は shared provider を partyId で filter して使う。
 
 final class ChatPageControllerFamily extends $Family
     with
@@ -77,6 +89,9 @@ final class ChatPageControllerFamily extends $Family
       );
 
   /// `ChatPage` の初期取得、購読、送信、追加取得を扱う controller です。
+  // TODO(wataru): 履歴画面でも新着検知と lastMessage 更新ができるように、
+  // message event の購読を app/session scope の provider へ切り出す。
+  // この controller は shared provider を partyId で filter して使う。
 
   ChatPageControllerProvider call({
     required String partyId,
@@ -91,6 +106,9 @@ final class ChatPageControllerFamily extends $Family
 }
 
 /// `ChatPage` の初期取得、購読、送信、追加取得を扱う controller です。
+// TODO(wataru): 履歴画面でも新着検知と lastMessage 更新ができるように、
+// message event の購読を app/session scope の provider へ切り出す。
+// この controller は shared provider を partyId で filter して使う。
 
 abstract class _$ChatPageController extends $AsyncNotifier<ChatPageState> {
   late final _$args = ref.$arg as ({String partyId, String currentUserId});

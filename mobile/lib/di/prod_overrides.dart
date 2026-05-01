@@ -48,6 +48,9 @@ Future<List<Override>> createProdOverrides() async {
       final tokenService = ref.watch(authTokenServiceProvider);
       final browserService = ref.watch(authBrowserServiceProvider);
       final sessionStore = ref.watch(authSessionStoreProvider);
+      final secureStorageResetter = ref.watch(
+        secureStorageInstallGuardProvider,
+      );
       final accessTokenResolver = ref.watch(authAccessTokenResolverProvider);
 
       return AuthRepositoryImpl(
@@ -55,6 +58,7 @@ Future<List<Override>> createProdOverrides() async {
         tokenService: tokenService,
         browserService: browserService,
         sessionStore: sessionStore,
+        secureStorageResetter: secureStorageResetter,
         accessTokenResolver: accessTokenResolver,
         redirectUri: Uri.parse(AppConfig.authRedirectUri),
       );

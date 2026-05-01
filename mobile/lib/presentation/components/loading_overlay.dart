@@ -28,17 +28,18 @@ class LoadingOverlay extends StatelessWidget {
     return Stack(
       children: [
         child,
-        Positioned.fill(
-          child: IgnorePointer(
-            ignoring: !isLoading,
-            child: AnimatedOpacity(
-              opacity: isLoading ? 1 : 0,
-              duration: _transitionDuration,
-              curve: Curves.easeOutCubic,
-              child: _LoadingOverlayLayer(alignment: alignment),
+        if (isLoading)
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: false,
+              child: AnimatedOpacity(
+                opacity: 1,
+                duration: _transitionDuration,
+                curve: Curves.easeOutCubic,
+                child: _LoadingOverlayLayer(alignment: alignment),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
