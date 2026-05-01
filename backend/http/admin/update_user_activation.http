@@ -1,0 +1,95 @@
+@baseUrl = http://localhost:8080
+@devBaseUrl = https://api-dev.tech11-handson.ca26.ca-developers.io
+
+@sameOrgUserId = 33333333-3333-3333-3333-333333333332
+@otherOrgUserId = 33333333-3333-3333-3333-333333333333
+@notFoundUserId = 99999999-9999-9999-9999-999999999999
+
+// AUTH_API_AUTH_PROVIDER=stub の local backend では Authorization header は実質使われず、
+// backend/src/route/route.go の StubAuthenticatedUserResolver が返す user_id で実行されます。
+// Cognito 認証で試す場合は、admin 権限を持つ users.auth_id に紐づく Access Token を指定してください。
+@adminAccessToken = REPLACE_WITH_ADMIN_COGNITO_ACCESS_TOKEN
+
+### UpdateUserActivation Local deactivate same organization user
+POST {{baseUrl}}/public.admin.v1.AdminService/UpdateUserActivation
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "{{sameOrgUserId}}",
+  "is_active": true
+}
+
+### UpdateUserActivation Local reactivate same organization user
+POST {{baseUrl}}/public.admin.v1.AdminService/UpdateUserActivation
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "{{sameOrgUserId}}",
+  "is_active": true
+}
+
+### UpdateUserActivation Local deactivate other organization user
+POST {{baseUrl}}/public.admin.v1.AdminService/UpdateUserActivation
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "{{otherOrgUserId}}",
+  "is_active": false
+}
+
+### UpdateUserActivation Local not found
+POST {{baseUrl}}/public.admin.v1.AdminService/UpdateUserActivation
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "{{notFoundUserId}}",
+  "is_active": false
+}
+
+### UpdateUserActivation Local invalid empty user_id
+POST {{baseUrl}}/public.admin.v1.AdminService/UpdateUserActivation
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "",
+  "is_active": false
+}
+
+### UpdateUserActivation Dev deactivate same organization user
+POST {{devBaseUrl}}/public.admin.v1.AdminService/UpdateUserActivation
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "{{sameOrgUserId}}",
+  "is_active": false
+}
+
+### UpdateUserActivation Dev reactivate same organization user
+POST {{devBaseUrl}}/public.admin.v1.AdminService/UpdateUserActivation
+Content-Type: application/json
+Accept: application/json
+Accept-Encoding: identity
+Authorization: Bearer {{adminAccessToken}}
+
+{
+  "user_id": "{{sameOrgUserId}}",
+  "is_active": true
+}

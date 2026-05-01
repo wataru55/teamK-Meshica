@@ -73,74 +73,6 @@ func (x *Organization) GetName() string {
 	return ""
 }
 
-type Department struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	OrganizationId string                 `protobuf:"bytes,2,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
-	ParentId       *string                `protobuf:"bytes,3,opt,name=parent_id,json=parentId,proto3,oneof" json:"parent_id,omitempty"`
-	Name           string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *Department) Reset() {
-	*x = Department{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Department) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Department) ProtoMessage() {}
-
-func (x *Department) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Department.ProtoReflect.Descriptor instead.
-func (*Department) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *Department) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *Department) GetOrganizationId() string {
-	if x != nil {
-		return x.OrganizationId
-	}
-	return ""
-}
-
-func (x *Department) GetParentId() string {
-	if x != nil && x.ParentId != nil {
-		return *x.ParentId
-	}
-	return ""
-}
-
-func (x *Department) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -148,14 +80,13 @@ type User struct {
 	Email         string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
 	Organization  *Organization          `protobuf:"bytes,4,opt,name=organization,proto3" json:"organization,omitempty"`
 	IsActive      bool                   `protobuf:"varint,5,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
-	Departments   []*Department          `protobuf:"bytes,6,rep,name=departments,proto3" json:"departments,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *User) Reset() {
 	*x = User{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[2]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -167,7 +98,7 @@ func (x *User) String() string {
 func (*User) ProtoMessage() {}
 
 func (x *User) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[2]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -180,7 +111,7 @@ func (x *User) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{2}
+	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *User) GetId() string {
@@ -218,35 +149,29 @@ func (x *User) GetIsActive() bool {
 	return false
 }
 
-func (x *User) GetDepartments() []*Department {
-	if x != nil {
-		return x.Departments
-	}
-	return nil
-}
-
-type ActivateUserRequest struct {
+type UpdateUserActivationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	IsActive      bool                   `protobuf:"varint,2,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ActivateUserRequest) Reset() {
-	*x = ActivateUserRequest{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[3]
+func (x *UpdateUserActivationRequest) Reset() {
+	*x = UpdateUserActivationRequest{}
+	mi := &file_public_admin_v1_admin_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ActivateUserRequest) String() string {
+func (x *UpdateUserActivationRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ActivateUserRequest) ProtoMessage() {}
+func (*UpdateUserActivationRequest) ProtoMessage() {}
 
-func (x *ActivateUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[3]
+func (x *UpdateUserActivationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_public_admin_v1_admin_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -257,39 +182,46 @@ func (x *ActivateUserRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ActivateUserRequest.ProtoReflect.Descriptor instead.
-func (*ActivateUserRequest) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{3}
+// Deprecated: Use UpdateUserActivationRequest.ProtoReflect.Descriptor instead.
+func (*UpdateUserActivationRequest) Descriptor() ([]byte, []int) {
+	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *ActivateUserRequest) GetUserId() string {
+func (x *UpdateUserActivationRequest) GetUserId() string {
 	if x != nil {
 		return x.UserId
 	}
 	return ""
 }
 
-type ActivateUserResponse struct {
+func (x *UpdateUserActivationRequest) GetIsActive() bool {
+	if x != nil {
+		return x.IsActive
+	}
+	return false
+}
+
+type UpdateUserActivationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ActivateUserResponse) Reset() {
-	*x = ActivateUserResponse{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[4]
+func (x *UpdateUserActivationResponse) Reset() {
+	*x = UpdateUserActivationResponse{}
+	mi := &file_public_admin_v1_admin_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ActivateUserResponse) String() string {
+func (x *UpdateUserActivationResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ActivateUserResponse) ProtoMessage() {}
+func (*UpdateUserActivationResponse) ProtoMessage() {}
 
-func (x *ActivateUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[4]
+func (x *UpdateUserActivationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_public_admin_v1_admin_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -300,9 +232,9 @@ func (x *ActivateUserResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ActivateUserResponse.ProtoReflect.Descriptor instead.
-func (*ActivateUserResponse) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{4}
+// Deprecated: Use UpdateUserActivationResponse.ProtoReflect.Descriptor instead.
+func (*UpdateUserActivationResponse) Descriptor() ([]byte, []int) {
+	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{3}
 }
 
 type DeactivateUserRequest struct {
@@ -314,7 +246,7 @@ type DeactivateUserRequest struct {
 
 func (x *DeactivateUserRequest) Reset() {
 	*x = DeactivateUserRequest{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[5]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -326,7 +258,7 @@ func (x *DeactivateUserRequest) String() string {
 func (*DeactivateUserRequest) ProtoMessage() {}
 
 func (x *DeactivateUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[5]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -339,7 +271,7 @@ func (x *DeactivateUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeactivateUserRequest.ProtoReflect.Descriptor instead.
 func (*DeactivateUserRequest) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{5}
+	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *DeactivateUserRequest) GetUserId() string {
@@ -357,7 +289,7 @@ type DeactivateUserResponse struct {
 
 func (x *DeactivateUserResponse) Reset() {
 	*x = DeactivateUserResponse{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[6]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -369,7 +301,7 @@ func (x *DeactivateUserResponse) String() string {
 func (*DeactivateUserResponse) ProtoMessage() {}
 
 func (x *DeactivateUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[6]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -382,30 +314,30 @@ func (x *DeactivateUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeactivateUserResponse.ProtoReflect.Descriptor instead.
 func (*DeactivateUserResponse) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{6}
+	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{5}
 }
 
-type GetAllUsersRequest struct {
+type ListUsersRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetAllUsersRequest) Reset() {
-	*x = GetAllUsersRequest{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[7]
+func (x *ListUsersRequest) Reset() {
+	*x = ListUsersRequest{}
+	mi := &file_public_admin_v1_admin_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetAllUsersRequest) String() string {
+func (x *ListUsersRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetAllUsersRequest) ProtoMessage() {}
+func (*ListUsersRequest) ProtoMessage() {}
 
-func (x *GetAllUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[7]
+func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_public_admin_v1_admin_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -416,33 +348,33 @@ func (x *GetAllUsersRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetAllUsersRequest.ProtoReflect.Descriptor instead.
-func (*GetAllUsersRequest) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{7}
+// Deprecated: Use ListUsersRequest.ProtoReflect.Descriptor instead.
+func (*ListUsersRequest) Descriptor() ([]byte, []int) {
+	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{6}
 }
 
-type GetAllUsersResponse struct {
+type ListUsersResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Users         []*User                `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetAllUsersResponse) Reset() {
-	*x = GetAllUsersResponse{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[8]
+func (x *ListUsersResponse) Reset() {
+	*x = ListUsersResponse{}
+	mi := &file_public_admin_v1_admin_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetAllUsersResponse) String() string {
+func (x *ListUsersResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetAllUsersResponse) ProtoMessage() {}
+func (*ListUsersResponse) ProtoMessage() {}
 
-func (x *GetAllUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[8]
+func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_public_admin_v1_admin_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -453,12 +385,12 @@ func (x *GetAllUsersResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetAllUsersResponse.ProtoReflect.Descriptor instead.
-func (*GetAllUsersResponse) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{8}
+// Deprecated: Use ListUsersResponse.ProtoReflect.Descriptor instead.
+func (*ListUsersResponse) Descriptor() ([]byte, []int) {
+	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *GetAllUsersResponse) GetUsers() []*User {
+func (x *ListUsersResponse) GetUsers() []*User {
 	if x != nil {
 		return x.Users
 	}
@@ -469,6 +401,7 @@ type SearchUsersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Search:
 	//
+	//	*SearchUsersRequest_UserId
 	//	*SearchUsersRequest_Email
 	//	*SearchUsersRequest_Name
 	Search        isSearchUsersRequest_Search `protobuf_oneof:"search"`
@@ -478,7 +411,7 @@ type SearchUsersRequest struct {
 
 func (x *SearchUsersRequest) Reset() {
 	*x = SearchUsersRequest{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[9]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -490,7 +423,7 @@ func (x *SearchUsersRequest) String() string {
 func (*SearchUsersRequest) ProtoMessage() {}
 
 func (x *SearchUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[9]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -503,7 +436,7 @@ func (x *SearchUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchUsersRequest.ProtoReflect.Descriptor instead.
 func (*SearchUsersRequest) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{9}
+	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SearchUsersRequest) GetSearch() isSearchUsersRequest_Search {
@@ -511,6 +444,15 @@ func (x *SearchUsersRequest) GetSearch() isSearchUsersRequest_Search {
 		return x.Search
 	}
 	return nil
+}
+
+func (x *SearchUsersRequest) GetUserId() string {
+	if x != nil {
+		if x, ok := x.Search.(*SearchUsersRequest_UserId); ok {
+			return x.UserId
+		}
+	}
+	return ""
 }
 
 func (x *SearchUsersRequest) GetEmail() string {
@@ -535,13 +477,19 @@ type isSearchUsersRequest_Search interface {
 	isSearchUsersRequest_Search()
 }
 
+type SearchUsersRequest_UserId struct {
+	UserId string `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3,oneof"`
+}
+
 type SearchUsersRequest_Email struct {
-	Email string `protobuf:"bytes,1,opt,name=email,proto3,oneof"`
+	Email string `protobuf:"bytes,2,opt,name=email,proto3,oneof"`
 }
 
 type SearchUsersRequest_Name struct {
-	Name string `protobuf:"bytes,2,opt,name=name,proto3,oneof"`
+	Name string `protobuf:"bytes,3,opt,name=name,proto3,oneof"`
 }
+
+func (*SearchUsersRequest_UserId) isSearchUsersRequest_Search() {}
 
 func (*SearchUsersRequest_Email) isSearchUsersRequest_Search() {}
 
@@ -556,7 +504,7 @@ type SearchUsersResponse struct {
 
 func (x *SearchUsersResponse) Reset() {
 	*x = SearchUsersResponse{}
-	mi := &file_public_admin_v1_admin_proto_msgTypes[10]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -568,7 +516,7 @@ func (x *SearchUsersResponse) String() string {
 func (*SearchUsersResponse) ProtoMessage() {}
 
 func (x *SearchUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_public_admin_v1_admin_proto_msgTypes[10]
+	mi := &file_public_admin_v1_admin_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -581,7 +529,7 @@ func (x *SearchUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchUsersResponse.ProtoReflect.Descriptor instead.
 func (*SearchUsersResponse) Descriptor() ([]byte, []int) {
-	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{10}
+	return file_public_admin_v1_admin_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SearchUsersResponse) GetUsers() []*User {
@@ -598,41 +546,33 @@ const file_public_admin_v1_admin_proto_rawDesc = "" +
 	"\x1bpublic/admin/v1/admin.proto\x12\x0fpublic.admin.v1\"K\n" +
 	"\fOrganization\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"\x89\x01\n" +
-	"\n" +
-	"Department\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
-	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x12 \n" +
-	"\tparent_id\x18\x03 \x01(\tH\x00R\bparentId\x88\x01\x01\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04nameB\f\n" +
-	"\n" +
-	"_parent_id\"\xdf\x01\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\xa0\x01\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05email\x18\x03 \x01(\tR\x05email\x12A\n" +
 	"\forganization\x18\x04 \x01(\v2\x1d.public.admin.v1.OrganizationR\forganization\x12\x1b\n" +
-	"\tis_active\x18\x05 \x01(\bR\bisActive\x12=\n" +
-	"\vdepartments\x18\x06 \x03(\v2\x1b.public.admin.v1.DepartmentR\vdepartments\".\n" +
-	"\x13ActivateUserRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x16\n" +
-	"\x14ActivateUserResponse\"0\n" +
+	"\tis_active\x18\x05 \x01(\bR\bisActive\"S\n" +
+	"\x1bUpdateUserActivationRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
+	"\tis_active\x18\x02 \x01(\bR\bisActive\"\x1e\n" +
+	"\x1cUpdateUserActivationResponse\"0\n" +
 	"\x15DeactivateUserRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x18\n" +
-	"\x16DeactivateUserResponse\"\x14\n" +
-	"\x12GetAllUsersRequest\"B\n" +
-	"\x13GetAllUsersResponse\x12+\n" +
-	"\x05users\x18\x01 \x03(\v2\x15.public.admin.v1.UserR\x05users\"L\n" +
-	"\x12SearchUsersRequest\x12\x16\n" +
-	"\x05email\x18\x01 \x01(\tH\x00R\x05email\x12\x14\n" +
-	"\x04name\x18\x02 \x01(\tH\x00R\x04nameB\b\n" +
+	"\x16DeactivateUserResponse\"\x12\n" +
+	"\x10ListUsersRequest\"@\n" +
+	"\x11ListUsersResponse\x12+\n" +
+	"\x05users\x18\x01 \x03(\v2\x15.public.admin.v1.UserR\x05users\"g\n" +
+	"\x12SearchUsersRequest\x12\x19\n" +
+	"\auser_id\x18\x01 \x01(\tH\x00R\x06userId\x12\x16\n" +
+	"\x05email\x18\x02 \x01(\tH\x00R\x05email\x12\x14\n" +
+	"\x04name\x18\x03 \x01(\tH\x00R\x04nameB\b\n" +
 	"\x06search\"B\n" +
 	"\x13SearchUsersResponse\x12+\n" +
-	"\x05users\x18\x01 \x03(\v2\x15.public.admin.v1.UserR\x05users2\x82\x03\n" +
-	"\fAdminService\x12[\n" +
-	"\fActivateUser\x12$.public.admin.v1.ActivateUserRequest\x1a%.public.admin.v1.ActivateUserResponse\x12a\n" +
-	"\x0eDeactivateUser\x12&.public.admin.v1.DeactivateUserRequest\x1a'.public.admin.v1.DeactivateUserResponse\x12X\n" +
-	"\vGetAllUsers\x12#.public.admin.v1.GetAllUsersRequest\x1a$.public.admin.v1.GetAllUsersResponse\x12X\n" +
+	"\x05users\x18\x01 \x03(\v2\x15.public.admin.v1.UserR\x05users2\xb1\x02\n" +
+	"\fAdminService\x12s\n" +
+	"\x14UpdateUserActivation\x12,.public.admin.v1.UpdateUserActivationRequest\x1a-.public.admin.v1.UpdateUserActivationResponse\x12R\n" +
+	"\tListUsers\x12!.public.admin.v1.ListUsersRequest\x1a\".public.admin.v1.ListUsersResponse\x12X\n" +
 	"\vSearchUsers\x12#.public.admin.v1.SearchUsersRequest\x1a$.public.admin.v1.SearchUsersResponseB\xd6\x01\n" +
 	"\x13com.public.admin.v1B\n" +
 	"AdminProtoP\x01ZSgithub.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/admin/v1;adminv1\xa2\x02\x03PAX\xaa\x02\x0fPublic.Admin.V1\xca\x02\x10Public_\\Admin\\V1\xe2\x02\x1cPublic_\\Admin\\V1\\GPBMetadata\xea\x02\x11Public::Admin::V1b\x06proto3"
@@ -649,38 +589,34 @@ func file_public_admin_v1_admin_proto_rawDescGZIP() []byte {
 	return file_public_admin_v1_admin_proto_rawDescData
 }
 
-var file_public_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_public_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_public_admin_v1_admin_proto_goTypes = []any{
-	(*Organization)(nil),           // 0: public.admin.v1.Organization
-	(*Department)(nil),             // 1: public.admin.v1.Department
-	(*User)(nil),                   // 2: public.admin.v1.User
-	(*ActivateUserRequest)(nil),    // 3: public.admin.v1.ActivateUserRequest
-	(*ActivateUserResponse)(nil),   // 4: public.admin.v1.ActivateUserResponse
-	(*DeactivateUserRequest)(nil),  // 5: public.admin.v1.DeactivateUserRequest
-	(*DeactivateUserResponse)(nil), // 6: public.admin.v1.DeactivateUserResponse
-	(*GetAllUsersRequest)(nil),     // 7: public.admin.v1.GetAllUsersRequest
-	(*GetAllUsersResponse)(nil),    // 8: public.admin.v1.GetAllUsersResponse
-	(*SearchUsersRequest)(nil),     // 9: public.admin.v1.SearchUsersRequest
-	(*SearchUsersResponse)(nil),    // 10: public.admin.v1.SearchUsersResponse
+	(*Organization)(nil),                 // 0: public.admin.v1.Organization
+	(*User)(nil),                         // 1: public.admin.v1.User
+	(*UpdateUserActivationRequest)(nil),  // 2: public.admin.v1.UpdateUserActivationRequest
+	(*UpdateUserActivationResponse)(nil), // 3: public.admin.v1.UpdateUserActivationResponse
+	(*DeactivateUserRequest)(nil),        // 4: public.admin.v1.DeactivateUserRequest
+	(*DeactivateUserResponse)(nil),       // 5: public.admin.v1.DeactivateUserResponse
+	(*ListUsersRequest)(nil),             // 6: public.admin.v1.ListUsersRequest
+	(*ListUsersResponse)(nil),            // 7: public.admin.v1.ListUsersResponse
+	(*SearchUsersRequest)(nil),           // 8: public.admin.v1.SearchUsersRequest
+	(*SearchUsersResponse)(nil),          // 9: public.admin.v1.SearchUsersResponse
 }
 var file_public_admin_v1_admin_proto_depIdxs = []int32{
-	0,  // 0: public.admin.v1.User.organization:type_name -> public.admin.v1.Organization
-	1,  // 1: public.admin.v1.User.departments:type_name -> public.admin.v1.Department
-	2,  // 2: public.admin.v1.GetAllUsersResponse.users:type_name -> public.admin.v1.User
-	2,  // 3: public.admin.v1.SearchUsersResponse.users:type_name -> public.admin.v1.User
-	3,  // 4: public.admin.v1.AdminService.ActivateUser:input_type -> public.admin.v1.ActivateUserRequest
-	5,  // 5: public.admin.v1.AdminService.DeactivateUser:input_type -> public.admin.v1.DeactivateUserRequest
-	7,  // 6: public.admin.v1.AdminService.GetAllUsers:input_type -> public.admin.v1.GetAllUsersRequest
-	9,  // 7: public.admin.v1.AdminService.SearchUsers:input_type -> public.admin.v1.SearchUsersRequest
-	4,  // 8: public.admin.v1.AdminService.ActivateUser:output_type -> public.admin.v1.ActivateUserResponse
-	6,  // 9: public.admin.v1.AdminService.DeactivateUser:output_type -> public.admin.v1.DeactivateUserResponse
-	8,  // 10: public.admin.v1.AdminService.GetAllUsers:output_type -> public.admin.v1.GetAllUsersResponse
-	10, // 11: public.admin.v1.AdminService.SearchUsers:output_type -> public.admin.v1.SearchUsersResponse
-	8,  // [8:12] is the sub-list for method output_type
-	4,  // [4:8] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	0, // 0: public.admin.v1.User.organization:type_name -> public.admin.v1.Organization
+	1, // 1: public.admin.v1.ListUsersResponse.users:type_name -> public.admin.v1.User
+	1, // 2: public.admin.v1.SearchUsersResponse.users:type_name -> public.admin.v1.User
+	2, // 3: public.admin.v1.AdminService.UpdateUserActivation:input_type -> public.admin.v1.UpdateUserActivationRequest
+	6, // 4: public.admin.v1.AdminService.ListUsers:input_type -> public.admin.v1.ListUsersRequest
+	8, // 5: public.admin.v1.AdminService.SearchUsers:input_type -> public.admin.v1.SearchUsersRequest
+	3, // 6: public.admin.v1.AdminService.UpdateUserActivation:output_type -> public.admin.v1.UpdateUserActivationResponse
+	7, // 7: public.admin.v1.AdminService.ListUsers:output_type -> public.admin.v1.ListUsersResponse
+	9, // 8: public.admin.v1.AdminService.SearchUsers:output_type -> public.admin.v1.SearchUsersResponse
+	6, // [6:9] is the sub-list for method output_type
+	3, // [3:6] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_public_admin_v1_admin_proto_init() }
@@ -688,8 +624,8 @@ func file_public_admin_v1_admin_proto_init() {
 	if File_public_admin_v1_admin_proto != nil {
 		return
 	}
-	file_public_admin_v1_admin_proto_msgTypes[1].OneofWrappers = []any{}
-	file_public_admin_v1_admin_proto_msgTypes[9].OneofWrappers = []any{
+	file_public_admin_v1_admin_proto_msgTypes[8].OneofWrappers = []any{
+		(*SearchUsersRequest_UserId)(nil),
 		(*SearchUsersRequest_Email)(nil),
 		(*SearchUsersRequest_Name)(nil),
 	}
@@ -699,7 +635,7 @@ func file_public_admin_v1_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_public_admin_v1_admin_proto_rawDesc), len(file_public_admin_v1_admin_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

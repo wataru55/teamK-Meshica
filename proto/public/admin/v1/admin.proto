@@ -3,38 +3,30 @@ syntax = "proto3";
 package public.admin.v1;
 
 service AdminService {
-  rpc ActivateUser(ActivateUserRequest) returns (ActivateUserResponse);
-  rpc DeactivateUser(DeactivateUserRequest) returns (DeactivateUserResponse);
-  rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse);
-  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);  // 完全一致検索
+  rpc UpdateUserActivation(UpdateUserActivationRequest) returns (UpdateUserActivationResponse);
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse); // 完全一致検索
 }
 
 message Organization {
-    string organization_id = 1;
-    string name = 2;
-}
-
-message Department {
-    string id = 1;
-    string organization_id = 2;
-    optional string parent_id = 3;
-    string name = 4;
+  string organization_id = 1;
+  string name = 2;
 }
 
 message User {
-    string id = 1;
-    string name = 2;
-    string email = 3;
-    Organization organization = 4;
-    bool is_active = 5;
-    repeated Department departments = 6;
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  Organization organization = 4;
+  bool is_active = 5;
 }
 
-message ActivateUserRequest {
+message UpdateUserActivationRequest {
   string user_id = 1;
+  bool is_active = 2;
 }
 
-message ActivateUserResponse {}
+message UpdateUserActivationResponse {}
 
 
 message DeactivateUserRequest {
@@ -43,16 +35,17 @@ message DeactivateUserRequest {
 
 message DeactivateUserResponse {}
 
-message GetAllUsersRequest {}
+message ListUsersRequest {}
 
-message GetAllUsersResponse {
+message ListUsersResponse {
   repeated User users = 1;
 }
 
 message SearchUsersRequest {
   oneof search {
-    string email = 1;
-    string name = 2;
+    string user_id = 1;
+    string email = 2;
+    string name = 3;
   }
 }
 

@@ -33,15 +33,11 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AdminServiceActivateUserProcedure is the fully-qualified name of the AdminService's ActivateUser
-	// RPC.
-	AdminServiceActivateUserProcedure = "/public.admin.v1.AdminService/ActivateUser"
-	// AdminServiceDeactivateUserProcedure is the fully-qualified name of the AdminService's
-	// DeactivateUser RPC.
-	AdminServiceDeactivateUserProcedure = "/public.admin.v1.AdminService/DeactivateUser"
-	// AdminServiceGetAllUsersProcedure is the fully-qualified name of the AdminService's GetAllUsers
-	// RPC.
-	AdminServiceGetAllUsersProcedure = "/public.admin.v1.AdminService/GetAllUsers"
+	// AdminServiceUpdateUserActivationProcedure is the fully-qualified name of the AdminService's
+	// UpdateUserActivation RPC.
+	AdminServiceUpdateUserActivationProcedure = "/public.admin.v1.AdminService/UpdateUserActivation"
+	// AdminServiceListUsersProcedure is the fully-qualified name of the AdminService's ListUsers RPC.
+	AdminServiceListUsersProcedure = "/public.admin.v1.AdminService/ListUsers"
 	// AdminServiceSearchUsersProcedure is the fully-qualified name of the AdminService's SearchUsers
 	// RPC.
 	AdminServiceSearchUsersProcedure = "/public.admin.v1.AdminService/SearchUsers"
@@ -49,9 +45,8 @@ const (
 
 // AdminServiceClient is a client for the public.admin.v1.AdminService service.
 type AdminServiceClient interface {
-	ActivateUser(context.Context, *connect.Request[v1.ActivateUserRequest]) (*connect.Response[v1.ActivateUserResponse], error)
-	DeactivateUser(context.Context, *connect.Request[v1.DeactivateUserRequest]) (*connect.Response[v1.DeactivateUserResponse], error)
-	GetAllUsers(context.Context, *connect.Request[v1.GetAllUsersRequest]) (*connect.Response[v1.GetAllUsersResponse], error)
+	UpdateUserActivation(context.Context, *connect.Request[v1.UpdateUserActivationRequest]) (*connect.Response[v1.UpdateUserActivationResponse], error)
+	ListUsers(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error)
 	SearchUsers(context.Context, *connect.Request[v1.SearchUsersRequest]) (*connect.Response[v1.SearchUsersResponse], error)
 }
 
@@ -66,22 +61,16 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 	baseURL = strings.TrimRight(baseURL, "/")
 	adminServiceMethods := v1.File_public_admin_v1_admin_proto.Services().ByName("AdminService").Methods()
 	return &adminServiceClient{
-		activateUser: connect.NewClient[v1.ActivateUserRequest, v1.ActivateUserResponse](
+		updateUserActivation: connect.NewClient[v1.UpdateUserActivationRequest, v1.UpdateUserActivationResponse](
 			httpClient,
-			baseURL+AdminServiceActivateUserProcedure,
-			connect.WithSchema(adminServiceMethods.ByName("ActivateUser")),
+			baseURL+AdminServiceUpdateUserActivationProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("UpdateUserActivation")),
 			connect.WithClientOptions(opts...),
 		),
-		deactivateUser: connect.NewClient[v1.DeactivateUserRequest, v1.DeactivateUserResponse](
+		listUsers: connect.NewClient[v1.ListUsersRequest, v1.ListUsersResponse](
 			httpClient,
-			baseURL+AdminServiceDeactivateUserProcedure,
-			connect.WithSchema(adminServiceMethods.ByName("DeactivateUser")),
-			connect.WithClientOptions(opts...),
-		),
-		getAllUsers: connect.NewClient[v1.GetAllUsersRequest, v1.GetAllUsersResponse](
-			httpClient,
-			baseURL+AdminServiceGetAllUsersProcedure,
-			connect.WithSchema(adminServiceMethods.ByName("GetAllUsers")),
+			baseURL+AdminServiceListUsersProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("ListUsers")),
 			connect.WithClientOptions(opts...),
 		),
 		searchUsers: connect.NewClient[v1.SearchUsersRequest, v1.SearchUsersResponse](
@@ -95,25 +84,19 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 
 // adminServiceClient implements AdminServiceClient.
 type adminServiceClient struct {
-	activateUser   *connect.Client[v1.ActivateUserRequest, v1.ActivateUserResponse]
-	deactivateUser *connect.Client[v1.DeactivateUserRequest, v1.DeactivateUserResponse]
-	getAllUsers    *connect.Client[v1.GetAllUsersRequest, v1.GetAllUsersResponse]
-	searchUsers    *connect.Client[v1.SearchUsersRequest, v1.SearchUsersResponse]
+	updateUserActivation *connect.Client[v1.UpdateUserActivationRequest, v1.UpdateUserActivationResponse]
+	listUsers            *connect.Client[v1.ListUsersRequest, v1.ListUsersResponse]
+	searchUsers          *connect.Client[v1.SearchUsersRequest, v1.SearchUsersResponse]
 }
 
-// ActivateUser calls public.admin.v1.AdminService.ActivateUser.
-func (c *adminServiceClient) ActivateUser(ctx context.Context, req *connect.Request[v1.ActivateUserRequest]) (*connect.Response[v1.ActivateUserResponse], error) {
-	return c.activateUser.CallUnary(ctx, req)
+// UpdateUserActivation calls public.admin.v1.AdminService.UpdateUserActivation.
+func (c *adminServiceClient) UpdateUserActivation(ctx context.Context, req *connect.Request[v1.UpdateUserActivationRequest]) (*connect.Response[v1.UpdateUserActivationResponse], error) {
+	return c.updateUserActivation.CallUnary(ctx, req)
 }
 
-// DeactivateUser calls public.admin.v1.AdminService.DeactivateUser.
-func (c *adminServiceClient) DeactivateUser(ctx context.Context, req *connect.Request[v1.DeactivateUserRequest]) (*connect.Response[v1.DeactivateUserResponse], error) {
-	return c.deactivateUser.CallUnary(ctx, req)
-}
-
-// GetAllUsers calls public.admin.v1.AdminService.GetAllUsers.
-func (c *adminServiceClient) GetAllUsers(ctx context.Context, req *connect.Request[v1.GetAllUsersRequest]) (*connect.Response[v1.GetAllUsersResponse], error) {
-	return c.getAllUsers.CallUnary(ctx, req)
+// ListUsers calls public.admin.v1.AdminService.ListUsers.
+func (c *adminServiceClient) ListUsers(ctx context.Context, req *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error) {
+	return c.listUsers.CallUnary(ctx, req)
 }
 
 // SearchUsers calls public.admin.v1.AdminService.SearchUsers.
@@ -123,9 +106,8 @@ func (c *adminServiceClient) SearchUsers(ctx context.Context, req *connect.Reque
 
 // AdminServiceHandler is an implementation of the public.admin.v1.AdminService service.
 type AdminServiceHandler interface {
-	ActivateUser(context.Context, *connect.Request[v1.ActivateUserRequest]) (*connect.Response[v1.ActivateUserResponse], error)
-	DeactivateUser(context.Context, *connect.Request[v1.DeactivateUserRequest]) (*connect.Response[v1.DeactivateUserResponse], error)
-	GetAllUsers(context.Context, *connect.Request[v1.GetAllUsersRequest]) (*connect.Response[v1.GetAllUsersResponse], error)
+	UpdateUserActivation(context.Context, *connect.Request[v1.UpdateUserActivationRequest]) (*connect.Response[v1.UpdateUserActivationResponse], error)
+	ListUsers(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error)
 	SearchUsers(context.Context, *connect.Request[v1.SearchUsersRequest]) (*connect.Response[v1.SearchUsersResponse], error)
 }
 
@@ -136,22 +118,16 @@ type AdminServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	adminServiceMethods := v1.File_public_admin_v1_admin_proto.Services().ByName("AdminService").Methods()
-	adminServiceActivateUserHandler := connect.NewUnaryHandler(
-		AdminServiceActivateUserProcedure,
-		svc.ActivateUser,
-		connect.WithSchema(adminServiceMethods.ByName("ActivateUser")),
+	adminServiceUpdateUserActivationHandler := connect.NewUnaryHandler(
+		AdminServiceUpdateUserActivationProcedure,
+		svc.UpdateUserActivation,
+		connect.WithSchema(adminServiceMethods.ByName("UpdateUserActivation")),
 		connect.WithHandlerOptions(opts...),
 	)
-	adminServiceDeactivateUserHandler := connect.NewUnaryHandler(
-		AdminServiceDeactivateUserProcedure,
-		svc.DeactivateUser,
-		connect.WithSchema(adminServiceMethods.ByName("DeactivateUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	adminServiceGetAllUsersHandler := connect.NewUnaryHandler(
-		AdminServiceGetAllUsersProcedure,
-		svc.GetAllUsers,
-		connect.WithSchema(adminServiceMethods.ByName("GetAllUsers")),
+	adminServiceListUsersHandler := connect.NewUnaryHandler(
+		AdminServiceListUsersProcedure,
+		svc.ListUsers,
+		connect.WithSchema(adminServiceMethods.ByName("ListUsers")),
 		connect.WithHandlerOptions(opts...),
 	)
 	adminServiceSearchUsersHandler := connect.NewUnaryHandler(
@@ -162,12 +138,10 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 	)
 	return "/public.admin.v1.AdminService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case AdminServiceActivateUserProcedure:
-			adminServiceActivateUserHandler.ServeHTTP(w, r)
-		case AdminServiceDeactivateUserProcedure:
-			adminServiceDeactivateUserHandler.ServeHTTP(w, r)
-		case AdminServiceGetAllUsersProcedure:
-			adminServiceGetAllUsersHandler.ServeHTTP(w, r)
+		case AdminServiceUpdateUserActivationProcedure:
+			adminServiceUpdateUserActivationHandler.ServeHTTP(w, r)
+		case AdminServiceListUsersProcedure:
+			adminServiceListUsersHandler.ServeHTTP(w, r)
 		case AdminServiceSearchUsersProcedure:
 			adminServiceSearchUsersHandler.ServeHTTP(w, r)
 		default:
@@ -179,16 +153,12 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 // UnimplementedAdminServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAdminServiceHandler struct{}
 
-func (UnimplementedAdminServiceHandler) ActivateUser(context.Context, *connect.Request[v1.ActivateUserRequest]) (*connect.Response[v1.ActivateUserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.admin.v1.AdminService.ActivateUser is not implemented"))
+func (UnimplementedAdminServiceHandler) UpdateUserActivation(context.Context, *connect.Request[v1.UpdateUserActivationRequest]) (*connect.Response[v1.UpdateUserActivationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.admin.v1.AdminService.UpdateUserActivation is not implemented"))
 }
 
-func (UnimplementedAdminServiceHandler) DeactivateUser(context.Context, *connect.Request[v1.DeactivateUserRequest]) (*connect.Response[v1.DeactivateUserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.admin.v1.AdminService.DeactivateUser is not implemented"))
-}
-
-func (UnimplementedAdminServiceHandler) GetAllUsers(context.Context, *connect.Request[v1.GetAllUsersRequest]) (*connect.Response[v1.GetAllUsersResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.admin.v1.AdminService.GetAllUsers is not implemented"))
+func (UnimplementedAdminServiceHandler) ListUsers(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("public.admin.v1.AdminService.ListUsers is not implemented"))
 }
 
 func (UnimplementedAdminServiceHandler) SearchUsers(context.Context, *connect.Request[v1.SearchUsersRequest]) (*connect.Response[v1.SearchUsersResponse], error) {
