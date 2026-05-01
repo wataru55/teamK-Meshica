@@ -46,6 +46,12 @@ mobile のホーム画面に重ねる page-level state、backend 結線、ドメ
 | `reconnecting` | 初回成功後に片方の stream が失敗 | 最後の値を維持し、再接続中表示を出す（待機人数側のみバッジ近傍に文言。activity 側は再接続中も現行 UI のまま、ユーザー向け表示は出さない） |
 | `error` | 初回取得前の通信失敗、待機人数初回失敗 | 本文領域を error + 再試行 CTA に差し替える |
 
+- `HomePage`（`lib/presentation/pages/home/ui/home_page.dart`）
+  - `StatefulShellRoute` の中央タブ配下（`/home`）
+  - Appear 時に `getMyMatchmakingStatus` を 1 回実行し、status に応じて現行 UI 描画または `MatchmakingRoute` への自動遷移を切り替える
+  - マッチ開始 CTA 押下は現行どおり `MatchmakingRoute().push` を呼ぶ（`StartMatchmaking` 発火は `matchmaking-mvp.md` 所有）
+  - message event の購読責務は持たない。認証済み main shell の `MessageEventsLifecycle` が session scope の共有購読を維持する
+
 ## 4. ユーザージャーニー
 
 1. ホームタブを開く
@@ -155,14 +161,73 @@ lib/
 
 ## 11. テスト観点
 
-- `MatchmakingStatus` mapper が `NONE` / `WAITING` を変換し、`UNSPECIFIED` / 未知値を例外にできる
-- `UserActivityStatusRepositoryImpl` が `subscribeMyMatchmakingStatus` を継続購読し、status と valid buddy を `UserActivityStatus` に詰める
-- buddy invalid response で `watchMyActivityStatus()` は最後の valid buddy を維持し、`watchMyBuddy()` は `ValidationException` を emit する
-- `OverallMatchingStatusRepositoryImpl` が待機人数と `counted_at` を domain model に変換する
-- 初回値が両方揃うまで loading、初回失敗では error になる
-- 後続 stream failure では最後の値を維持して reconnecting 表示になる（待機人数のみバッジ近傍に補助文言を出し、activity 側は表示を変えない）
-- `waiting` 受信時に `MatchmakingRoute` へ 1 回だけ遷移する
-- 待機人数バッジが state 由来で更新され、数値がハードコードされていない
-- 待機人数購読開始時に位置情報 permission / 取得が失敗した場合、page-level error と再試行 CTA に倒れる
-- `MyBuddyStatus.failed` の遷移エッジで Home Controller が SnackBar を 1 回発火する（同一 `failed` の再 emit では発火しない）
-- page-level loading / error が buddy action failure を巻き取らない
+- `HomePage` は `StatelessWidget` → `HookConsumerWidget` に差し替え、現行 UI 構造と `_HomePageLayoutMetrics` は維持する
+- Controller が `FetchMyActivityStatusUseCase` を 1 回実行し、`FetchOverallMatchingStatusUseCase` の stream 購読を開始する。初回表示は両方の初回値が揃った時点で `HomePageState` を組み立てる
+- View は `AsyncValue.when` で loading / error / data を分岐。data 分岐内で `matchmakingStatus == MatchmakingStatus.unknown` を error UI に倒す
+- `WAITING` 時の自動遷移は `ref.listen` 経由で `MatchmakingRoute().push`（戻りで `HomePage` に戻れる形）。Controller 側で発火を 1 回に抑制してループを防ぐ
+- 再試行 CTA は Controller の再試行メソッドから `getMyMatchmakingStatus` と待機人数 stream 購読を再開する
+- マッチ開始 CTA は現行のハンドラを保ち、`loading` / `error` 時のみ無効化
+- バディカード CTA は UI 構造を残して `onPressed: () {}` を維持
+- 待機人数バッジは `_HeroCopy` の固定文言「現在 248 名が待機中」をやめ、`overallStatus.waitingUserCount` 由来の派生値へ差し替える。バッジ近傍に `overallStatus.lastUpdatedAt` 由来の最終更新時刻と再接続状態を表示する
+- 待機人数 stream は初回表示成功後に失敗した場合でも最後の値を保持し、Controller で自動再接続する
+- `HomePageController` は `SubscribeMyMessageEvents` を扱わない。home 表示中も message event を受け続ける必要があるため、購読寿命は `MainShellRouteData` 配下の `MessageEventsLifecycle` が支える
+- 画面表示中の再フェッチ（pull to refresh、resume hook）は扱わない
+
+## 16. テスト観点
+
+### ユニット
+
+- `MatchmakingStatusMapper.toDomain()` が `NONE` / `WAITING` / `UNSPECIFIED` / 未知値を正しく変換する
+- `MatchmakingRepositoryImpl` が成功時に DomainModel を返し、失敗時に `mapRepositoryException` 経由で `AppException` を throw する
+- `UserActivityStatusRepositoryImpl` が matchmaking 結果を `UserActivityStatus` に詰めて返す
+- `OverallMatchingStatusRepositoryImpl` が `subscribeWaitingUserCount()` を継続購読し、各イベントを `OverallMatchingStatus(waitingUserCount: ...)` へ変換する
+- `OverallMatchingStatusRepositoryImpl` が API 由来の最終更新時刻を `OverallMatchingStatus.lastUpdatedAt` へ正規化する
+- `OverallMatchingStatusRepositoryMapper` が `waitingUserCount` 未設定時に `ValidationException` を投げる
+- 2 UseCase が Repository の戻り値をそのまま返す（待機人数側は stream を返す）
+- Mock Repository 群が interface の全メソッドを実装し最小 stub 値を返す
+
+### Controller / Widget
+
+- Appear 時に `FetchMyActivityStatusUseCase` が 1 回実行され、`FetchOverallMatchingStatusUseCase` の stream 購読が開始される
+- 初回の activity status と待機人数が揃った時点で `AsyncValue.data(HomePageState)`、いずれかが初回成功前に失敗したら `AsyncValue.error`
+- 再試行で activity status 取得と待機人数 stream 購読が再開される
+- `loading` 時にマッチ開始 CTA とバディ CTA が操作不可
+- `none` で現行 UI が描画される
+- `waiting` で `MatchmakingRoute` へ 1 度だけ遷移し、戻ったあと遷移ループしない
+- `waiting` 中に通常コンテンツがユーザーに見えない
+- `unknown` と初回成功前の通信失敗で error 表示と再試行 CTA
+- マッチ開始 CTA 押下で `MatchmakingRoute().push` が発火し、`StartMatchmaking` / `CancelMatchmaking` は発火しない
+- バディカード CTA 押下で遷移や RPC が発生しない
+- バッジが `overallStatus.waitingUserCount` 由来で描画され、数値が presentation にハードコードされていない
+- stream の後続イベントで待機人数バッジが更新される
+- stream が初回表示成功後に失敗した場合、最後の値と最終更新時刻を維持したまま再接続中表示へ切り替わり、自動再接続後に更新が再開する
+
+## 17. 今回やらないこと
+
+- 現行 UI の作り直し
+- バディ機能の結線
+- `StartMatchmaking` / `CancelMatchmaking` の発火
+- deep link / analytics / pull to refresh / foreground resume 再フェッチ
+- bottom navigation やシェル構造の変更
+
+## 18. エージェントに渡す指示の骨子
+
+```text
+前提:
+- ホーム画面の mobile 仕様は mobile/docs/design-doc/home.md を正とする
+- 進捗・未確定事項・実施ステップは docs/exec-plans/active/2026-04-22-mobile-home-page.md を参照する
+- UI は mobile/lib/presentation/pages/home/ui/ 配下に実装済みなので作り直さない
+- マッチメイキング参加後は mobile/docs/design-doc/matchmaking-mvp.md を参照する
+- 編集可能なのは mobile/ 配下のみ
+- backend / ml は別担当
+
+やってほしいこと:
+1. MatchmakingStatus / UserActivityStatus / OverallMatchingStatus DomainModel と mapper を追加する
+2. MatchmakingApiService / OverallMatchingStatusApiService / 3 つの Repository / 2 つの UseCase を profile の構造に倣って追加する
+3. data/repository_impl/fake/ に Mock を同時に追加し、di/mock_overrides.dart に override を結線する
+4. HomePage を HookConsumerWidget へ差し替え、AsyncValue<HomePageState> を AsyncValue.when で分岐する
+5. waiting 受信時に MatchmakingRoute への自動遷移を 1 度だけ発火させる
+6. 待機人数バッジは overallStatus.waitingUserCount 由来で描画し、数値は presentation にハードコードしない
+7. バディカードの onPressed は空ハンドラのままにする
+8. backend 依存や未確定事項は exec-plan の未確定事項に追記する
+```

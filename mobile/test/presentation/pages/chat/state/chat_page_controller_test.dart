@@ -10,6 +10,7 @@ import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.d
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/state/chat_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/state/chat_page_state.dart';
+import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_id_provider.dart';
 
 void main() {
   group('ChatPageController', () {
@@ -26,7 +27,10 @@ void main() {
         ],
       );
       container = ProviderContainer(
-        overrides: [chatRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          chatRepositoryProvider.overrideWithValue(repository),
+          currentUserIdProvider.overrideWithValue('user-1'),
+        ],
       );
       provider = chatPageControllerProvider(
         partyId: 'party-1',

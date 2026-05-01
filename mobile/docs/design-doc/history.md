@@ -44,6 +44,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 
 - `HistoryPage`
   - 画面 Appear 時に `listParties` を発火する
+  - session scope の共有 message events provider を監視し、最新メッセージを履歴セルへ反映する
   - 取得した履歴一覧を一覧表示する
   - セル押下で `party.id` を使ってチャット画面へ遷移する
 
@@ -57,6 +58,8 @@ mobile 観点で履歴画面を定義するドキュメントです。
 6. `party.id` を使って対象チャット画面へ遷移する
 7. データが 0 件なら empty、取得失敗なら error を表示し、再試行できるようにする
 8. `success` / `empty` 状態では、一覧領域を下方向へ引くと `ListParties` を再実行できる
+9. 共有 message events provider が `PartyMessageEvent.message` を受信したら、`message.party_id` が既存履歴に一致するセルの last message を更新し、そのセルを先頭へ移動する
+10. 未知の `party_id` の event、または message event stream の再接続成功時は、`ListParties` を再実行して backend 契約由来の一覧へ同期する
 
 ## 8. 画面・状態
 
@@ -80,6 +83,8 @@ mobile 観点で履歴画面を定義するドキュメントです。
   - 日付バッジの月 / 日表示、および最新メッセージ日時の表示文言への整形は mobile 側で行う
   - 最新メッセージ日時は、当日なら `今日`、前日なら `昨日`、それ以外は日付で表示する
   - 一覧を下方向へ引くと `ListParties` を再実行できる
+  - 共有 message events provider から既存 party の新着 message を受け取った場合、`lastMessage.content` と `lastMessage.sentAt` を更新し、対象セルを先頭へ移動する
+  - 未知 party の新着 message、または message event stream の再接続成功時は `ListParties` を再実行する
 - `empty`
   - `parties` が 0 件のときは、履歴がまだないことが分かる empty 表示を出す
   - empty 時は、履歴が空であることが分かる簡単な UI を表示する
@@ -115,6 +120,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 
 - 必要な API
   - `InteractionService.ListParties(ListPartiesRequest)`
+  - `InteractionService.SubscribeMyMessageEvents(SubscribeMyMessageEventsRequest)`（session scope の共有 provider が 1 本だけ購読）
 - 生成 client 上の呼び出し
   - `InteractionServiceClient.listParties(ListPartiesRequest input)`
 - 必要な request / response
@@ -124,6 +130,9 @@ mobile 観点で履歴画面を定義するドキュメントです。
   - `ListPartiesResponse.PartySummary.party.created_at_unix_ms`
   - `ListPartiesResponse.PartySummary.last_message.content`
   - `ListPartiesResponse.PartySummary.last_message.updated_at_unix_ms`
+  - `PartyMessageEvent.message.party_id`
+  - `PartyMessageEvent.message.content`
+  - `PartyMessageEvent.message.updated_at_unix_ms`
 - mobile 側の扱い
   - 初期表示時の request は追加パラメータなしの `ListPartiesRequest()` とする
   - MVP では `ListPartiesRequest` に `limit` 指定がない前提で、履歴一覧は全件取得する
@@ -133,6 +142,8 @@ mobile 観点で履歴画面を定義するドキュメントです。
   - 表示に必要な文字列整形は `presentation` 層で担当する
   - `last_message` が未設定の party も表示対象に含め、本文欄には `チャットを開始しましょう！` を表示する
   - `last_message.updated_at_unix_ms` は `今日` / `昨日` / 日付 のいずれかへ整形して表示する
+  - 新着 message event の `party_id` が既存履歴に一致する場合は、`Message.content` と `Message.updated_at_unix_ms` を `HistorySummary.lastMessage` へ反映する
+  - 新着 message event の `party_id` が既存履歴に存在しない場合、mobile 側で履歴セルを合成せず `ListParties` を再取得する
 
 ## 11. 実装方針
 
@@ -141,6 +152,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 - Appear 後は `success` / `empty` 状態で pull-to-refresh による再取得を許可する
 - generated protobuf 型は `data` 層に閉じ込め、Presentation から直接参照しない
 - proto 契約から DomainModel へ変換する責務は Repository / Mapper 層へ寄せる
+- message event stream の購読と再接続は `presentation/shared/message_events/` の shared provider が担当し、`HistoryPageController` は provider state を listen して表示中の履歴一覧へ反映する
 - TODO: 履歴一覧の取得は、`limit` を追加するだけでは解決しない。最後のメッセージが新しい順でソートされた後に新規メッセージが来ると順序がずれるため、ページング方式と並び順整合の扱いを backend / mobile で再設計する
 - TODO: 上記を整理するまでは、MVP として履歴一覧は全件 fetch を採用する
 - DomainModel `HistorySummary` は少なくとも次の情報を持つ
@@ -171,13 +183,16 @@ mobile 観点で履歴画面を定義するドキュメントです。
 - API 失敗時にエラーダイアログと再試行ボタンが表示される
 - 再試行ボタン押下で `ListParties` が再実行される
 - `success` / `empty` 状態で pull-to-refresh により `ListParties` が再実行される
+- 既存 party の message event で対象セルの最新メッセージが更新され、先頭へ移動する
+- 未知 party の message event で `ListParties` が再実行される
+- message event stream の再接続成功時に `ListParties` が再実行される
 
 ## 13. 今回やらないこと
 
 - 履歴一覧のページネーション
 - 未読件数表示
 - 参加者一覧や参加者アバターの表示
-- `SubscribePartyMessages` を使った履歴一覧のリアルタイム更新
+- party 個別購読 API を使った履歴一覧のリアルタイム更新
 - フィルターチップの backend 連携
 
 ## 14. 未確定事項

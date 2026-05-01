@@ -1,59 +1,47 @@
 import 'dart:async';
-import 'dart:developer' as dev;
 
 import 'package:meshica_mobile_app/domain/model/chat_message.dart';
 import 'package:meshica_mobile_app/domain/usecase/providers.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/state/chat_page_state.dart';
+import 'package:meshica_mobile_app/presentation/shared/message_events/message_events_controller.dart';
+import 'package:meshica_mobile_app/presentation/shared/message_events/message_events_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'chat_page_controller.g.dart';
 
 const _chatMessagePageSize = 50;
-const _chatStreamReconnectDelay = Duration(seconds: 1);
 
 /// `ChatPageController` の自動リトライを無効化します。
 Duration? _disableAutoRetry(int _, Object _) => null;
 
 /// `ChatPage` の初期取得、購読、送信、追加取得を扱う controller です。
-// TODO(wataru): 履歴画面でも新着検知と lastMessage 更新ができるように、
-// message event の購読を app/session scope の provider へ切り出す。
-// この controller は shared provider を partyId で filter して使う。
 @Riverpod(retry: _disableAutoRetry)
 class ChatPageController extends _$ChatPageController {
-  // onDispose 時に _cancelMessageEventsSubscription 経由で破棄している。
-  // ignore: cancel_subscriptions
-  StreamSubscription<ChatMessage>? _messageEventsSubscription;
-  Timer? _messageEventsReconnectTimer;
   Future<void>? _loadMoreOperation;
   final List<ChatMessage> _pendingMessageEvents = <ChatMessage>[];
   bool _hasPendingMessageEventsFlushListener = false;
+  bool _hasMessageEventsListener = false;
+  int _lastHandledMessageEventSequence = 0;
   ChatStreamStatus _streamStatus = ChatStreamStatus.connecting;
 
-  /// チャット画面の初期状態を取得し、メッセージイベントの購読を開始します。
+  /// チャット画面の初期状態を取得し、共有メッセージイベント購読を監視します。
   @override
   Future<ChatPageState> build({
     required String partyId,
     required String currentUserId,
   }) async {
     _ensurePendingMessageEventsFlushListener();
-    ref.onDispose(() {
-      _messageEventsReconnectTimer?.cancel();
-      _cancelMessageEventsSubscription().ignore();
-    });
+    _ensureMessageEventsListener();
 
-    _startMessageEventsSubscription(isReconnect: false);
     return _loadInitialState();
   }
 
   /// 初期取得と購読をまとめてやり直します。
   Future<void> retry() async {
-    _messageEventsReconnectTimer?.cancel();
-    await _cancelMessageEventsSubscription();
     _pendingMessageEvents.clear();
     _streamStatus = ChatStreamStatus.connecting;
 
     state = const AsyncLoading<ChatPageState>();
-    _startMessageEventsSubscription(isReconnect: false);
     state = await AsyncValue.guard(_loadInitialState);
   }
 
@@ -253,66 +241,44 @@ class ChatPageController extends _$ChatPageController {
     );
   }
 
-  /// メッセージイベント stream を購読し、再接続時は取りこぼし分を補完します。
-  void _startMessageEventsSubscription({required bool isReconnect}) {
-    if (!ref.mounted) {
-      return;
-    }
-    if (_messageEventsSubscription != null) {
+  /// session scope の共有メッセージイベントを監視します。
+  void _ensureMessageEventsListener() {
+    if (_hasMessageEventsListener) {
       return;
     }
 
-    _messageEventsReconnectTimer?.cancel();
-    _streamStatus = isReconnect
-        ? ChatStreamStatus.reconnecting
-        : ChatStreamStatus.connecting;
-    _setStreamStatus(_streamStatus);
+    _hasMessageEventsListener = true;
+    ref.listen<MessageEventsState>(
+      messageEventsControllerProvider,
+      _handleMessageEventsState,
+      fireImmediately: true,
+    );
+  }
 
-    try {
-      final stream = ref
-          .read(watchMyMessageEventsUseCaseProvider)
-          .execute(currentUserId: currentUserId);
+  /// 共有購読状態を chat 画面状態へ反映します。
+  void _handleMessageEventsState(
+    MessageEventsState? previous,
+    MessageEventsState next,
+  ) {
+    final streamStatus = next.status.toChatStreamStatus();
+    _streamStatus = streamStatus;
+    _setStreamStatus(streamStatus);
 
-      _messageEventsSubscription = stream.listen(
-        _handleMessageEvent,
-        onError: _handleMessageEventsError,
-        onDone: _handleMessageEventsDone,
-        cancelOnError: true,
-      );
-    } on Exception catch (error, stackTrace) {
-      _handleMessageEventsError(error, stackTrace);
-      return;
-    }
-
-    _streamStatus = ChatStreamStatus.connected;
-    _setStreamStatus(_streamStatus);
-
-    if (isReconnect) {
+    if (previous?.status == MessageEventsStatus.reconnecting &&
+        next.status == MessageEventsStatus.connected) {
       _catchUpLatestMessages().ignore();
     }
-  }
 
-  /// stream の失敗を画面状態へ閉じ込め、背景例外として漏らさず再接続へ寄せます。
-  void _handleMessageEventsError(Object _, StackTrace _) {
-    _messageEventsSubscription = null;
-    if (!ref.mounted) {
+    final latestMessage = next.latestMessage;
+    if (latestMessage == null ||
+        next.eventSequence <= _lastHandledMessageEventSequence) {
       return;
     }
 
-    _scheduleMessageEventsReconnect();
-  }
-
-  /// stream が正常終了した場合も、長寿命購読として再接続へ寄せます。
-  void _handleMessageEventsDone() {
-    _messageEventsSubscription = null;
-    _scheduleMessageEventsReconnect();
-  }
-
-  /// stream から届いた同一 party のメッセージを状態に反映します。
-  void _handleMessageEvent(ChatMessage message) {
+    _lastHandledMessageEventSequence = next.eventSequence;
     _mergeIncomingMessages(
-      <ChatMessage>[message],
-      streamStatus: ChatStreamStatus.connected,
+      <ChatMessage>[latestMessage],
+      streamStatus: streamStatus,
     );
   }
 
@@ -340,30 +306,6 @@ class ChatPageController extends _$ChatPageController {
         messageListUpdateSource: ChatMessageListUpdateSource.appended,
       ),
     );
-  }
-
-  /// stream 切断時に一定時間後の再接続を予約します。
-  void _scheduleMessageEventsReconnect() {
-    if (!ref.mounted) {
-      return;
-    }
-
-    _streamStatus = ChatStreamStatus.reconnecting;
-    _setStreamStatus(ChatStreamStatus.reconnecting);
-    _messageEventsReconnectTimer?.cancel();
-    _messageEventsReconnectTimer = Timer(_chatStreamReconnectDelay, () {
-      _restartMessageEventsSubscription().ignore();
-    });
-  }
-
-  /// 既存購読を破棄してからメッセージイベント stream へ再接続します。
-  Future<void> _restartMessageEventsSubscription() async {
-    await _cancelMessageEventsSubscription();
-    if (!ref.mounted) {
-      return;
-    }
-
-    _startMessageEventsSubscription(isReconnect: true);
   }
 
   /// 再接続直後に最新メッセージを取得し、切断中の取りこぼしを補完します。
@@ -441,21 +383,16 @@ class ChatPageController extends _$ChatPageController {
 
     state = AsyncValue.data(currentState.copyWith(streamStatus: streamStatus));
   }
+}
 
-  Future<void> _cancelMessageEventsSubscription() async {
-    final subscription = _messageEventsSubscription;
-    _messageEventsSubscription = null;
-    try {
-      await subscription?.cancel();
-    } on Exception catch (error, stackTrace) {
-      dev.log(
-        'Failed to cancel message events subscription',
-        name: 'chat',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      // 購読停止の失敗よりも、画面を落とさないことを優先します。
-    }
+extension on MessageEventsStatus {
+  ChatStreamStatus toChatStreamStatus() {
+    return switch (this) {
+      MessageEventsStatus.connected => ChatStreamStatus.connected,
+      MessageEventsStatus.reconnecting => ChatStreamStatus.reconnecting,
+      MessageEventsStatus.idle ||
+      MessageEventsStatus.connecting => ChatStreamStatus.connecting,
+    };
   }
 }
 

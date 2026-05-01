@@ -4,7 +4,7 @@
 //
 
 import "package:connectrpc/connect.dart" as connect;
-import "destination-recommendation.pb.dart" as publicinteractionv1destination-recommendation;
+import "destination-recommendation.pb.dart" as publicinteractionv1destination_recommendation;
 
 abstract final class DestinationRecommendationService {
   /// Fully-qualified name of the DestinationRecommendationService service.
@@ -13,7 +13,7 @@ abstract final class DestinationRecommendationService {
   static const requestDestinationRecommendation = connect.Spec(
     '/$name/RequestDestinationRecommendation',
     connect.StreamType.server,
-    publicinteractionv1destination-recommendation.RequestDestinationRecommendationRequest.new,
-    publicinteractionv1destination-recommendation.RequestDestinationRecommendationResponse.new,
+    publicinteractionv1destination_recommendation.RequestDestinationRecommendationRequest.new,
+    publicinteractionv1destination_recommendation.RequestDestinationRecommendationResponse.new,
   );
 }

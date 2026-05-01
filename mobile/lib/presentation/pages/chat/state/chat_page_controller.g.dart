@@ -54,7 +54,7 @@ final class ChatPageControllerProvider
 }
 
 String _$chatPageControllerHash() =>
-    r'2c0ea15590b60d6514a275534211156c3e4bd389';
+    r'8a6a3838b8bbb25b250f15917d115923f9c07985';
 
 /// `ChatPage` の初期取得、購読、送信、追加取得を扱う controller です。
 

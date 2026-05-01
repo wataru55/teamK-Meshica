@@ -13,6 +13,7 @@ import 'package:meshica_mobile_app/presentation/pages/login/ui/login_page.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/ui/matchmaking_page.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile/ui/page/profile_page.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/ui/page/profile_edit_page.dart';
+import 'package:meshica_mobile_app/presentation/shared/message_events/message_events_lifecycle.dart';
 
 part 'app_router.g.dart';
 part 'app_router_main_shell.dart';
