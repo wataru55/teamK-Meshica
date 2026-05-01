@@ -24,21 +24,30 @@ class UserRepository(IUserRepository):
                     """
                     SELECT
                         users.id,
-                        users.bio,
-                        users.latitude,
-                        users.longitude
+                        COALESCE(users.bio, '') AS bio,
+                        ST_Y(CAST(users.location AS geometry)) AS latitude,
+                        ST_X(CAST(users.location AS geometry)) AS longitude
                     FROM users
                     INNER JOIN party_memberships
                         ON party_memberships.user_id = users.id
                     WHERE party_memberships.party_id = :party_id
                         AND users.is_active = TRUE
+                        AND users.location IS NOT NULL
                     ORDER BY party_memberships.created_at, users.created_at
                     """
                 ),
                 {"party_id": party_id},
             ).fetchall()
             logger.info(f"UserRepository.get_users_by_party_id completed: party_id={party_id}, len(users)={len(users)}")
-            return [User(id=user.id, bio=user.bio, latitude=user.latitude, longitude=user.longitude) for user in users]
+            return [
+                User(
+                    id=str(user.id),
+                    bio=user.bio,
+                    latitude=float(user.latitude),
+                    longitude=float(user.longitude),
+                )
+                for user in users
+            ]
 
 
 def _build_user_repository(

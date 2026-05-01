@@ -30,6 +30,7 @@ class ExcludedDestinationFilterNode:
             rating=destination.rating,
             rating_count=destination.rating_count,
             review=destination.review,
+            place_id=destination.place_id,
         )
 
     def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationState:
@@ -41,7 +42,10 @@ class ExcludedDestinationFilterNode:
             return cast(SearchNearbyDestinationState, {"candidates": Overwrite(state["candidates"])})
 
         candidates = [
-            candidate for candidate in state["candidates"] if self._normalize_name(candidate.name) not in excluded_names
+            candidate
+            for candidate in state["candidates"]
+            if self._normalize_name(candidate.name) not in excluded_names
+            and self._normalize_name(candidate.place_id) not in excluded_names
         ]
         filtered_candidates = [
             self._copy_destination(destination, rank) for rank, destination in enumerate(candidates, start=1)

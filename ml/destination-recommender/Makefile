@@ -1,3 +1,4 @@
+-include ../../backend/.env.local
 -include .env
 
 .PHONY: help install format lint check test test-unit test-e2e test-slow test-smoke dev docker-build docker-run docker-call docker-logs docker-stop push
@@ -5,6 +6,9 @@
 CONTAINER_NAME := destination-recommender
 DOCKER_RUN_NAME ?= $(CONTAINER_NAME)-local
 LOCAL_IMAGE_NAME ?= $(CONTAINER_NAME):local
+DOCKER_NETWORK ?= $(notdir $(abspath ../..))_meshica-network
+DOCKER_NETWORK_OPTION := $(if $(DOCKER_NETWORK),--network $(DOCKER_NETWORK),)
+DOCKER_DB_HOST ?= $(if $(filter 127.0.0.1 localhost,$(DB_HOST)),postgres,$(DB_HOST))
 PLATFORM ?= linux/arm64
 HOST ?= 0.0.0.0
 PORT ?= 50051
@@ -17,7 +21,7 @@ LLM_MODEL_NAME ?= claude-opus-4-7
 LLM_MAX_TOKENS ?= 8192
 LLM_TIMEOUT_SECONDS ?= 30
 SHORT_SHA := $(shell git rev-parse --short HEAD)
-PARTY_ID ?= debug-party
+PARTY_ID ?= 22222222-2222-2222-2222-222222222221
 START_AT ?= 2026-04-22T03:00:00Z
 END_AT ?= 2026-04-22T04:00:00Z
 PRICE_LEVEL ?= 2
@@ -84,9 +88,16 @@ docker-build:
 docker-run:
 	docker run --rm \
 		--name $(DOCKER_RUN_NAME) \
+		$(DOCKER_NETWORK_OPTION) \
 		-p $(PORT):$(PORT) \
 		-e GOOGLE_MAPS_API_KEY=$(GOOGLE_MAPS_API_KEY) \
 		-e ANTHROPIC_API_KEY=$(ANTHROPIC_API_KEY) \
+		-e DB_HOST=$(DOCKER_DB_HOST) \
+		-e DB_PORT=$(DB_PORT) \
+		-e DB_USER=$(DB_USER) \
+		-e DB_PASSWORD=$(DB_PASSWORD) \
+		-e DB_NAME=$(DB_NAME) \
+		-e DB_SSLMODE=$(DB_SSLMODE) \
 		$(LOCAL_IMAGE_NAME) \
 		-m destination_recommender.cmd.main \
 		--host 0.0.0.0 \

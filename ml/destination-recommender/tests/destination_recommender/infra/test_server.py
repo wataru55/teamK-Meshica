@@ -33,6 +33,7 @@ class FakeDestinationRecommendService:
                 rating=None,
                 rating_count=None,
                 review=None,
+                place_id="google-place-id-1",
             )
         ]
 
@@ -52,10 +53,15 @@ class TestDestinationRecommenderServicer:
         response = servicer.GetDestinationRecommendation(
             destination_recommender_pb2.GetDestinationRecommendationRequest(
                 party_id="party-1",
-                excluded_destination_names=[" 渋谷ラーメン ", "", "渋谷寿司"],
+                blacklist=[
+                    destination_recommender_pb2.PlaceID(value=" 渋谷ラーメン "),
+                    destination_recommender_pb2.PlaceID(value=""),
+                    destination_recommender_pb2.PlaceID(value="渋谷寿司"),
+                ],
             ),
             FakeContext(),
         )
 
         assert service.received_excluded_destination_names == ["渋谷ラーメン", "渋谷寿司"]
         assert [destination.name for destination in response.destinations] == ["渋谷カフェ"]
+        assert [destination.id.value for destination in response.destinations] == ["google-place-id-1"]

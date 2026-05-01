@@ -96,6 +96,7 @@ class DestinationRankerNode:
                     rating=destination.rating,
                     rating_count=destination.rating_count,
                     review=destination.review,
+                    place_id=destination.place_id,
                 )
             )
             seen_names.add(destination.name)
@@ -114,6 +115,7 @@ class DestinationRankerNode:
                     rating=candidate.rating,
                     rating_count=candidate.rating_count,
                     review=candidate.review,
+                    place_id=candidate.place_id,
                 )
             )
             seen_names.add(candidate.name)
@@ -148,6 +150,7 @@ class DestinationRankerNode:
                 rating=candidate.rating,
                 rating_count=candidate.rating_count,
                 review=candidate.review,
+                place_id=candidate.place_id,
             )
             for rank, candidate in enumerate(candidates, start=1)
         ]

@@ -34,6 +34,12 @@ PROJECT_ID=meshica
 REPOSITORY_NAME=destination-recommender
 GOOGLE_MAPS_API_KEY=your-google-maps-api-key
 ANTHROPIC_API_KEY=your-anthropic-api-key
+DB_HOST=...
+DB_PORT=...
+DB_USER=...
+DB_PASSWORD=...
+DB_NAME=...
+DB_SSLMODE=disable
 ```
 
 ユーザー取得には SQLAlchemy 経由のデータベース接続を使用します。
@@ -41,3 +47,8 @@ ANTHROPIC_API_KEY=your-anthropic-api-key
 ```makefile
 USER_REPOSITORY_PROVIDER=sqlalchemy
 ```
+
+`make docker-run` は `../../backend/.env.local` と `ml/destination-recommender/.env` を読み込みます。
+ローカルの `docker-compose.yaml` で起動した PostgreSQL に接続する場合、デフォルトでは `<repo名>_meshica-network` に参加します。
+`DB_HOST` が `127.0.0.1` または `localhost` の場合、Docker 実行時は `postgres` に変換します。
+別の DB に接続する場合は `DB_HOST` などの DB 環境変数を上書きしてください。

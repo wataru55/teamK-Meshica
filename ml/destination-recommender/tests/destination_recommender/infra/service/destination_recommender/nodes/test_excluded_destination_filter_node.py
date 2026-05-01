@@ -20,6 +20,7 @@ def _destination(name: str, rank: int) -> Destination:
         rating=None,
         rating_count=None,
         review=None,
+        place_id=f"place-id-{rank}",
     )
 
 
@@ -60,6 +61,27 @@ class TestExcludedDestinationFilterNode:
         assert [(candidate.rank, candidate.name) for candidate in _unwrap_candidates(result)] == [
             (1, "渋谷カフェ"),
         ]
+        assert [candidate.place_id for candidate in _unwrap_candidates(result)] == ["place-id-2"]
+
+    def test_run_removes_excluded_place_ids(self) -> None:
+        """[正常系] 除外Place IDを取り除く"""
+        node = ExcludedDestinationFilterNode()
+
+        result = node.run(
+            _state(
+                candidates=[
+                    _destination("渋谷ラーメン", 1),
+                    _destination("渋谷カフェ", 2),
+                    _destination("渋谷寿司", 3),
+                ],
+                excluded_destination_names=[" place-id-1 ", "place-id-3"],
+            )
+        )
+
+        assert [(candidate.rank, candidate.name) for candidate in _unwrap_candidates(result)] == [
+            (1, "渋谷カフェ"),
+        ]
+        assert [candidate.place_id for candidate in _unwrap_candidates(result)] == ["place-id-2"]
 
     def test_run_keeps_candidates_when_excluded_destination_names_are_empty(self) -> None:
         """[正常系] 除外なしなら候補を保つ"""

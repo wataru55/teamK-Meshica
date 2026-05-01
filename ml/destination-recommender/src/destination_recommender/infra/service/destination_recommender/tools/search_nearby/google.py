@@ -27,7 +27,7 @@ class GooglePlacesNearbyDestination:
     _DEFAULT_LANGUAGE_CODE: str = "ja"
     _DEFAULT_RANK_PREFERENCE: str = "DISTANCE"
     _DEFAULT_FIELD_MASK: str = (
-        "places.displayName,places.location,places.googleMapsUri,places.primaryType,"
+        "places.id,places.displayName,places.location,places.googleMapsUri,places.primaryType,"
         "places.rating,places.userRatingCount,places.priceLevel,places.reviewSummary,"
         "places.utcOffsetMinutes,places.currentOpeningHours,places.regularOpeningHours"
     )
@@ -467,6 +467,7 @@ class GooglePlacesNearbyDestination:
                 rating=float(rating) if isinstance(rating, int | float) else None,
                 rating_count=int(rating_count) if isinstance(rating_count, int | float) else None,
                 review=((place.get("reviewSummary") or {}).get("text") or {}).get("text"),
+                place_id=str(place.get("id") or ""),
             )
             if start_at is not None and end_at is not None:
                 if not self._destination_opening_hours_contains_window(destination, start_at, end_at):

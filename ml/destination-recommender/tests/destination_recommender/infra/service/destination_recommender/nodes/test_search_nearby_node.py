@@ -17,6 +17,7 @@ def _destination(name: str, rank: int) -> Destination:
         rating=4.0,
         rating_count=10,
         review="review",
+        place_id=f"place-id-{rank}",
     )
 
 
@@ -82,3 +83,4 @@ class TestSearchNearbyNode:
             (1, "渋谷カフェ"),
             (2, "渋谷喫茶"),
         ]
+        assert [candidate.place_id for candidate in result["candidates"]] == ["place-id-99", "place-id-100"]

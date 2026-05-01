@@ -23,6 +23,7 @@ class FakeResponse:
 
 def _place(name: str, price_level: str = "PRICE_LEVEL_MODERATE", **overrides: Any) -> dict[str, Any]:
     place = {
+        "id": f"place-id-{name}",
         "displayName": {"text": name},
         "googleMapsUri": f"https://maps.example.com/{name}",
         "location": {"latitude": 35.0, "longitude": 139.0},
@@ -106,9 +107,11 @@ class TestGooglePlacesNearbyDestination:
         assert received_request["json"]["includedPrimaryTypes"] == ["cafe"]
         assert received_request["json"]["maxResultCount"] == 3
         assert received_request["headers"]["X-Goog-Api-Key"] == "api-key"
+        assert "places.id" in received_request["headers"]["X-Goog-FieldMask"]
         assert [(destination.rank, destination.name) for destination in destinations] == [
             (1, "渋谷カフェ"),
         ]
+        assert destinations[0].place_id == "place-id-渋谷カフェ"
         assert destinations[0].rating == 4.2
         assert destinations[0].rating_count == 120
         assert destinations[0].review == "落ち着いた店です"

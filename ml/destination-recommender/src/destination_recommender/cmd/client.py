@@ -93,7 +93,10 @@ def main() -> None:
         party_id=args.party_id,
         price_level=args.price_level,
         max_destination_count=args.max_destination_count,
-        excluded_destination_names=_parse_excluded_destination_names(args.excluded_destination_names),
+        blacklist=[
+            destination_recommender_pb2.PlaceID(value=destination_name)
+            for destination_name in _parse_excluded_destination_names(args.excluded_destination_names)
+        ],
     )
     if args.start_at and args.end_at:
         start_at = Timestamp()

@@ -1,8 +1,8 @@
 import argparse
 import os
-from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
+from sqlalchemy.engine import URL
 
 from destination_recommender.infra.server import build_server
 from destination_recommender.utils.logger import get_logger
@@ -12,11 +12,8 @@ logger = get_logger(__name__)
 load_dotenv()
 
 GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY")
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_HOST = os.getenv("DB_HOST")
-DB_PORT = os.getenv("DB_PORT")
-DB_NAME = os.getenv("DB_NAME")
+
+_REQUIRED_DATABASE_ENV_KEYS = ("DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT", "DB_NAME")
 
 
 def parse_args() -> argparse.Namespace:
@@ -43,21 +40,35 @@ def parse_args() -> argparse.Namespace:
 
 def build_database_url() -> str | None:
     """分割された DB 設定から SQLAlchemy 用の DATABASE_URL を組み立てる"""
-    db_config = {
-        "DB_USER": DB_USER,
-        "DB_PASSWORD": DB_PASSWORD,
-        "DB_HOST": DB_HOST,
-        "DB_PORT": DB_PORT,
-        "DB_NAME": DB_NAME,
-    }
-    if all(value is None for value in db_config.values()):
+    raw_db_config = {key: os.getenv(key) for key in _REQUIRED_DATABASE_ENV_KEYS}
+    if all(value is None for value in raw_db_config.values()):
         return None
 
-    missing_keys = [key for key, value in db_config.items() if not value]
+    missing_keys = [key for key, value in raw_db_config.items() if not value]
     if missing_keys:
         raise ValueError(f"missing database config: {', '.join(missing_keys)}")
 
-    return f"mysql+pymysql://{quote_plus(DB_USER)}:{quote_plus(DB_PASSWORD)}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    db_config = {key: value for key, value in raw_db_config.items() if value}
+    try:
+        db_port = int(db_config["DB_PORT"])
+    except ValueError as exc:
+        raise ValueError("DB_PORT must be an integer") from exc
+
+    query = {}
+    db_sslmode = os.getenv("DB_SSLMODE")
+    if db_sslmode:
+        query["sslmode"] = db_sslmode
+
+    database_url = URL.create(
+        "postgresql+psycopg",
+        username=db_config["DB_USER"],
+        password=db_config["DB_PASSWORD"],
+        host=db_config["DB_HOST"],
+        port=db_port,
+        database=db_config["DB_NAME"],
+        query=query,
+    )
+    return database_url.render_as_string(hide_password=False)
 
 
 def main() -> None:

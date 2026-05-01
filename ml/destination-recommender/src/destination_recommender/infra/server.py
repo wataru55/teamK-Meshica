@@ -35,9 +35,7 @@ class DestinationRecommenderServicer(destination_recommender_pb2_grpc.Destinatio
         price_level = request.price_level if request.price_level > 0 else None
         max_destination_count = request.max_destination_count if request.max_destination_count > 0 else None
         excluded_destination_names = [
-            destination_name.strip()
-            for destination_name in request.excluded_destination_names
-            if destination_name.strip()
+            place_id.value.strip() for place_id in request.blacklist if place_id.value.strip()
         ]
         if (start_at is None) != (end_at is None):
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "start_at and end_at must be set together")
@@ -76,6 +74,7 @@ class DestinationRecommenderServicer(destination_recommender_pb2_grpc.Destinatio
         timestamp.FromDatetime(datetime.now(UTC))
         destinations: list[destination_recommender_pb2.Destination] = [
             destination_recommender_pb2.Destination(
+                id=destination_recommender_pb2.PlaceID(value=destination.place_id),
                 rank=destination.rank,
                 name=destination.name,
                 latitude=destination.latitude,

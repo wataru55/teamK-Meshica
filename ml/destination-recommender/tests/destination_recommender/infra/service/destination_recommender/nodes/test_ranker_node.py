@@ -21,6 +21,7 @@ def _destination(name: str, rank: int) -> Destination:
         rating=4.0,
         rating_count=100,
         review="review",
+        place_id=f"place-id-{rank}",
     )
 
 
@@ -95,6 +96,7 @@ class TestDestinationRankerNode:
             (1, "渋谷喫茶"),
             (2, "渋谷カフェ"),
         ]
+        assert [destination.place_id for destination in result["destinations"]] == ["place-id-2", "place-id-1"]
         assert llm.received_prompt is not None
         assert "渋谷カフェ" in llm.received_prompt
         assert llm.received_kwargs is not None
@@ -121,3 +123,4 @@ class TestDestinationRankerNode:
             (1, "渋谷カフェ"),
             (2, "渋谷喫茶"),
         ]
+        assert [destination.place_id for destination in result["destinations"]] == ["place-id-1", "place-id-2"]

@@ -144,7 +144,10 @@ def _get_destination_recommendation(
             destination_recommender_pb2.GetDestinationRecommendationRequest(
                 party_id=party_id,
                 max_destination_count=max_destination_count,
-                excluded_destination_names=excluded_destination_names,
+                blacklist=[
+                    destination_recommender_pb2.PlaceID(value=destination_name)
+                    for destination_name in excluded_destination_names
+                ],
             ),
             timeout=timeout_seconds,
         )
@@ -205,7 +208,14 @@ class TestDestinationRecommenderE2E:
         )
 
         destination_rows = [
-            (destination.rank, destination.name, destination.latitude, destination.longitude, destination.url)
+            (
+                destination.rank,
+                destination.name,
+                destination.latitude,
+                destination.longitude,
+                destination.url,
+                destination.id.value,
+            )
             for destination in response.destinations
         ]
         print(
@@ -218,8 +228,9 @@ class TestDestinationRecommenderE2E:
                             "latitude": latitude,
                             "longitude": longitude,
                             "url": url,
+                            "place_id": place_id,
                         }
-                        for rank, name, latitude, longitude, url in destination_rows
+                        for rank, name, latitude, longitude, url, place_id in destination_rows
                     ]
                 },
                 ensure_ascii=False,
@@ -233,8 +244,9 @@ class TestDestinationRecommenderE2E:
         assert [rank for rank, *_ in destination_rows] == sorted(rank for rank, *_ in destination_rows)
         assert all(rank >= 1 for rank, *_ in destination_rows)
         assert all(name.strip() for _, name, *_ in destination_rows)
-        assert all(latitude and longitude for _, _, latitude, longitude, _ in destination_rows)
-        assert all(url.startswith("https://") for *_, url in destination_rows)
+        assert all(latitude and longitude for _, _, latitude, longitude, *_ in destination_rows)
+        assert all(url.startswith("https://") for *_, url, _ in destination_rows)
+        assert all(place_id.strip() for *_, place_id in destination_rows)
         assert all(name not in excluded_destination_names for _, name, *_ in destination_rows)
         assert not any("fallback triggered" in record.getMessage() for record in caplog.records), (
             "実LLM疎通に失敗して fallback destinations が返っている可能性があります"

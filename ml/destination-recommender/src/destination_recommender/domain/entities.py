@@ -65,3 +65,4 @@ class Destination:
     rating: float | None
     rating_count: int | None
     review: str | None
+    place_id: str = ""

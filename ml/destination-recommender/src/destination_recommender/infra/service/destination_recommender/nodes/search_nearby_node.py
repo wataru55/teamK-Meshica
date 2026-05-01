@@ -28,6 +28,7 @@ class SearchNearbyNode:
             rating=destination.rating,
             rating_count=destination.rating_count,
             review=destination.review,
+            place_id=destination.place_id,
         )
 
     def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationState:
