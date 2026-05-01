@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
+import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_message_text.dart';
 
 /// 左側に表示する受信メッセージの吹き出しです。
 class ChatIncomingMessage extends StatelessWidget {
@@ -10,12 +11,14 @@ class ChatIncomingMessage extends StatelessWidget {
     required this.sentTimeLabel,
     this.senderImageUrl,
     this.onSenderPressed,
+    this.onUrlPressed,
   });
 
   final String message;
   final String sentTimeLabel;
   final String? senderImageUrl;
   final VoidCallback? onSenderPressed;
+  final ValueChanged<Uri>? onUrlPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +52,17 @@ class ChatIncomingMessage extends StatelessWidget {
                       horizontal: 12,
                       vertical: 8,
                     ),
-                    child: Text(message, style: textStyle),
+                    child: ChatMessageText(
+                      message: message,
+                      style: textStyle,
+                      linkStyle: textStyle?.copyWith(
+                        color: colors.brandPrimary,
+                        fontWeight: FontWeight.w700,
+                        decoration: TextDecoration.underline,
+                        decorationColor: colors.brandPrimary,
+                      ),
+                      onUrlPressed: onUrlPressed,
+                    ),
                   ),
                 ),
               ),
@@ -97,10 +110,12 @@ class ChatOutgoingMessage extends StatelessWidget {
     super.key,
     required this.message,
     required this.sentTimeLabel,
+    this.onUrlPressed,
   });
 
   final String message;
   final String sentTimeLabel;
+  final ValueChanged<Uri>? onUrlPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +143,16 @@ class ChatOutgoingMessage extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(message, style: textStyle),
+              child: ChatMessageText(
+                message: message,
+                style: textStyle,
+                linkStyle: textStyle?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  decoration: TextDecoration.underline,
+                  decorationColor: colors.onBrandPrimary,
+                ),
+                onUrlPressed: onUrlPressed,
+              ),
             ),
           ),
         ),

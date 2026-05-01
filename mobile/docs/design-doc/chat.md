@@ -115,6 +115,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - 会話本文はスクロール可能な一覧で表示する
 - 過去メッセージの追加取得は、一覧先頭への到達をトリガーに行う無限スクロールで実装する
 - 自分のメッセージは右寄せ、他ユーザーのメッセージは左寄せで表示する
+- メッセージ本文に `http://`、`https://`、`www.` で始まる URL が含まれる場合は、該当範囲をハイライトし、タップで外部ブラウザまたは対応アプリを開く
 - 自分メッセージ判定は `Message.sender_id` とログイン中ユーザー ID の比較で行う
 - ログイン中ユーザー ID は mobile 側の認証情報 Provider から取得する
 - 画面下部にはメッセージ入力欄と送信ボタンを固定表示する
@@ -222,6 +223,7 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - `loading` 中は会話履歴の代わりにローディング表示が出る
 - `success` 時に `ListPartyMessagesResponse.messages` を時系列順へ正規化した本文が描画される
 - `Message.sender_id` に応じて自分メッセージと他ユーザーメッセージの UI が切り替わる
+- メッセージ本文内の URL がハイライトされ、タップで外部ブラウザまたは対応アプリを開く
 - `listPartyParticipants` が発火し、MVP では参加メンバーアイコンに stub avatar が使われる
 - 共有 message events provider で受信した `PartyMessageEvent.message` のうち、現在表示中の `partyId` に一致するものが会話一覧へ反映される
 - `sendPartyMessage` 成功レスポンスの `message` が会話一覧へ即時反映される

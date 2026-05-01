@@ -20,6 +20,7 @@ import 'package:meshica_mobile_app/domain/usecase/list_party_messages_use_case.d
 import 'package:meshica_mobile_app/domain/usecase/load_chat_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/load_developer_storage_snapshot_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/logout_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/open_external_url_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/pick_local_image_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/refresh_access_token_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_destination_recommendation_use_case.dart';
@@ -115,6 +116,13 @@ final setDeveloperDummyToggleUseCaseProvider =
 
       return SetDeveloperDummyToggleUseCase(repository);
     });
+
+/// 外部 URL 起動 use case の provider です。
+final openExternalUrlUseCaseProvider = Provider<OpenExternalUrlUseCase>((ref) {
+  final repository = ref.watch(externalUrlLauncherRepositoryProvider);
+
+  return OpenExternalUrlUseCase(repository);
+});
 
 /// 端末画像 picker 起動 use case の provider です。
 final pickLocalImageUseCaseProvider = Provider<PickLocalImageUseCase>((ref) {

@@ -6,6 +6,7 @@ import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.d
 import 'package:meshica_mobile_app/domain/repository_interface/destination_recommendation_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/developer_settings_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/device_location_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/external_url_launcher_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/history_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/image_upload_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/local_image_picker_repository.dart';
@@ -43,6 +44,12 @@ final developerSettingsRepositoryProvider =
 final deviceLocationRepositoryProvider = Provider<DeviceLocationRepository>(
   (_) => throw StateError('DeviceLocationRepository not initialized'),
 );
+
+/// 外部 URL 起動 Repository 実装を注入するための provider です。
+final externalUrlLauncherRepositoryProvider =
+    Provider<ExternalUrlLauncherRepository>(
+      (_) => throw StateError('ExternalUrlLauncherRepository not initialized'),
+    );
 
 /// バディ Repository 実装を注入するための provider です。
 final buddyRepositoryProvider = Provider<BuddyRepository>(

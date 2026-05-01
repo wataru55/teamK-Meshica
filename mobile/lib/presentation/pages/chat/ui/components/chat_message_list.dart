@@ -12,12 +12,14 @@ class ChatMessageList extends StatelessWidget {
     required this.participantsByUserId,
     required this.scrollController,
     this.onParticipantPressed,
+    this.onUrlPressed,
   });
 
   final List<ChatMessage> messages;
   final Map<String, ChatParticipant> participantsByUserId;
   final ScrollController scrollController;
   final ValueChanged<String>? onParticipantPressed;
+  final ValueChanged<Uri>? onUrlPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +37,7 @@ class ChatMessageList extends StatelessWidget {
             key: ValueKey(message.messageId),
             message: message.content,
             sentTimeLabel: message.sentTimeLabel,
+            onUrlPressed: onUrlPressed,
           );
         }
 
@@ -44,6 +47,7 @@ class ChatMessageList extends StatelessWidget {
           message: message.content,
           sentTimeLabel: message.sentTimeLabel,
           senderImageUrl: participant?.avatarImageUrl,
+          onUrlPressed: onUrlPressed,
           onSenderPressed: onParticipantPressed == null
               ? null
               : () => onParticipantPressed!(message.senderId),

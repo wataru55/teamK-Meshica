@@ -8,6 +8,7 @@ import 'package:meshica_mobile_app/data/repository_impl/chat_repository_impl.dar
 import 'package:meshica_mobile_app/data/repository_impl/destination_recommendation_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/developer_settings_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/device_location_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/external_url_launcher_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/image_upload_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/local_image_picker_repository_impl.dart';
@@ -83,6 +84,9 @@ Future<List<Override>> createProdOverrides() async {
       final service = ref.watch(deviceLocationServiceProvider);
 
       return DeviceLocationRepositoryImpl(service);
+    }),
+    externalUrlLauncherRepositoryProvider.overrideWith((ref) {
+      return ExternalUrlLauncherRepositoryImpl();
     }),
     buddyRepositoryProvider.overrideWith((ref) {
       final apiService = ref.watch(matchmakingApiServiceProvider);

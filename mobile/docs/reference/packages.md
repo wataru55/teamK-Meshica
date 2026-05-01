@@ -31,6 +31,7 @@
 | `shared_preferences` | 端末内に軽量な設定値やフラグを保存するためのパッケージ。 |
 | `flutter_secure_storage` | token や session credential などの機密値を OS の安全な保存領域に保持するためのパッケージ。 |
 | `oauth2` | Cognito Authorization Code Flow + PKCE の query parameter 生成、callback `state` 検証、token exchange を扱うためのパッケージ。 |
+| `url_launcher` | チャット本文などに含まれる URL を外部ブラウザまたは対応アプリで開くためのパッケージ。 |
 | `pretty_qr_code` | バディ招待コードを raw 6 文字 uppercase hex payload の QR として描画するためのパッケージ。 |
 
 ## dev_dependencies

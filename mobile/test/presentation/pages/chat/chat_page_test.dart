@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/misc.dart';
@@ -8,6 +9,7 @@ import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
 import 'package:meshica_mobile_app/domain/model/destination_recommendation_outcome.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/destination_recommendation_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/external_url_launcher_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_message_list.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/page/chat_page.dart';
@@ -231,6 +233,49 @@ void main() {
       expect(tester.testTextInput.isVisible, isFalse);
     });
 
+    testWidgets('メッセージ内URL押下時に外部URL起動へ渡す', (WidgetTester tester) async {
+      _configureSurfaceSize(tester);
+      final repository = _FakeChatRepository(
+        messages: [
+          _message(0).copyWith(content: 'https://example.com/lunch'),
+        ],
+        participants: const [
+          ChatParticipant(userId: 'user-1', name: 'Taro'),
+          ChatParticipant(userId: 'user-2', name: 'Hanako'),
+        ],
+      );
+      final externalUrlLauncherRepository =
+          _FakeExternalUrlLauncherRepository();
+      addTearDown(repository.close);
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(repository),
+            externalUrlLauncherRepositoryProvider.overrideWithValue(
+              externalUrlLauncherRepository,
+            ),
+            currentUserIdProvider.overrideWithValue('user-1'),
+          ],
+          child: const ChatPage(groupId: 'party-1'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final text = tester.widget<Text>(find.text('https://example.com/lunch'));
+      final rootSpan = text.textSpan! as TextSpan;
+      final linkSpan = rootSpan.children!.single as TextSpan;
+      final recognizer = linkSpan.recognizer! as TapGestureRecognizer;
+
+      recognizer.onTap!();
+      await tester.pump();
+
+      expect(
+        externalUrlLauncherRepository.openedUrls,
+        [Uri.parse('https://example.com/lunch')],
+      );
+    });
+
     testWidgets('送信成功時に入力欄を空にしてキーボードを閉じる', (
       WidgetTester tester,
     ) async {
@@ -441,6 +486,16 @@ final class _FakeChatRepository implements ChatRepository {
   @override
   Stream<ChatMessage> watchMyMessageEvents({required String currentUserId}) {
     return _messageEventsController.stream;
+  }
+}
+
+final class _FakeExternalUrlLauncherRepository
+    implements ExternalUrlLauncherRepository {
+  final List<Uri> openedUrls = <Uri>[];
+
+  @override
+  Future<void> open(Uri url) async {
+    openedUrls.add(url);
   }
 }
 

@@ -13,6 +13,7 @@ import 'package:meshica_mobile_app/presentation/components/placeholder_page_scaf
 import 'package:meshica_mobile_app/presentation/extension/widget_ref_ex.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/hooks/use_chat_page_effects.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/state/chat_page_controller.dart';
+import 'package:meshica_mobile_app/presentation/pages/chat/state/open_external_url_action.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/state/request_destination_recommendation_action.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_bottom_area.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_message_list.dart';
@@ -66,6 +67,7 @@ class ChatPage extends HookConsumerWidget {
       context,
       requestDestinationRecommendationActionProvider,
     );
+    ref.handleAsyncValue<void>(context, openExternalUrlActionProvider);
     final messageController = useTextEditingController();
     final messageFocusNode = useFocusNode();
     final scrollController = useScrollController();
@@ -165,6 +167,15 @@ class ChatPage extends HookConsumerWidget {
                             onParticipantPressed: (userId) {
                               UserProfileRoute(userId: userId).push<void>(
                                 context,
+                              );
+                            },
+                            onUrlPressed: (url) {
+                              unawaited(
+                                ref
+                                    .read(
+                                      openExternalUrlActionProvider.notifier,
+                                    )
+                                    .run(url),
                               );
                             },
                           ),
