@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HomePageState {
 
- UserActivityStatus get activityStatus; OverallMatchingStatus get overallStatus;/// 初回表示成功後に待機人数 stream の再接続中かどうかです。
+ UserActivityStatus get activityStatus; OverallMatchingStatus get overallStatus;/// 初回表示成功後に activity status stream の再接続中かどうかです。
+ bool get isActivityStatusReconnecting;/// 初回表示成功後に待機人数 stream の再接続中かどうかです。
  bool get isWaitingCountReconnecting;
 /// Create a copy of HomePageState
 /// with the given fields replaced by the non-null parameter values.
@@ -26,16 +27,16 @@ $HomePageStateCopyWith<HomePageState> get copyWith => _$HomePageStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomePageState&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus)&&(identical(other.overallStatus, overallStatus) || other.overallStatus == overallStatus)&&(identical(other.isWaitingCountReconnecting, isWaitingCountReconnecting) || other.isWaitingCountReconnecting == isWaitingCountReconnecting));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomePageState&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus)&&(identical(other.overallStatus, overallStatus) || other.overallStatus == overallStatus)&&(identical(other.isActivityStatusReconnecting, isActivityStatusReconnecting) || other.isActivityStatusReconnecting == isActivityStatusReconnecting)&&(identical(other.isWaitingCountReconnecting, isWaitingCountReconnecting) || other.isWaitingCountReconnecting == isWaitingCountReconnecting));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,activityStatus,overallStatus,isWaitingCountReconnecting);
+int get hashCode => Object.hash(runtimeType,activityStatus,overallStatus,isActivityStatusReconnecting,isWaitingCountReconnecting);
 
 @override
 String toString() {
-  return 'HomePageState(activityStatus: $activityStatus, overallStatus: $overallStatus, isWaitingCountReconnecting: $isWaitingCountReconnecting)';
+  return 'HomePageState(activityStatus: $activityStatus, overallStatus: $overallStatus, isActivityStatusReconnecting: $isActivityStatusReconnecting, isWaitingCountReconnecting: $isWaitingCountReconnecting)';
 }
 
 
@@ -46,7 +47,7 @@ abstract mixin class $HomePageStateCopyWith<$Res>  {
   factory $HomePageStateCopyWith(HomePageState value, $Res Function(HomePageState) _then) = _$HomePageStateCopyWithImpl;
 @useResult
 $Res call({
- UserActivityStatus activityStatus, OverallMatchingStatus overallStatus, bool isWaitingCountReconnecting
+ UserActivityStatus activityStatus, OverallMatchingStatus overallStatus, bool isActivityStatusReconnecting, bool isWaitingCountReconnecting
 });
 
 
@@ -63,11 +64,12 @@ class _$HomePageStateCopyWithImpl<$Res>
 
 /// Create a copy of HomePageState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? activityStatus = null,Object? overallStatus = null,Object? isWaitingCountReconnecting = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? activityStatus = null,Object? overallStatus = null,Object? isActivityStatusReconnecting = null,Object? isWaitingCountReconnecting = null,}) {
   return _then(_self.copyWith(
 activityStatus: null == activityStatus ? _self.activityStatus : activityStatus // ignore: cast_nullable_to_non_nullable
 as UserActivityStatus,overallStatus: null == overallStatus ? _self.overallStatus : overallStatus // ignore: cast_nullable_to_non_nullable
-as OverallMatchingStatus,isWaitingCountReconnecting: null == isWaitingCountReconnecting ? _self.isWaitingCountReconnecting : isWaitingCountReconnecting // ignore: cast_nullable_to_non_nullable
+as OverallMatchingStatus,isActivityStatusReconnecting: null == isActivityStatusReconnecting ? _self.isActivityStatusReconnecting : isActivityStatusReconnecting // ignore: cast_nullable_to_non_nullable
+as bool,isWaitingCountReconnecting: null == isWaitingCountReconnecting ? _self.isWaitingCountReconnecting : isWaitingCountReconnecting // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -171,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( UserActivityStatus activityStatus,  OverallMatchingStatus overallStatus,  bool isWaitingCountReconnecting)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( UserActivityStatus activityStatus,  OverallMatchingStatus overallStatus,  bool isActivityStatusReconnecting,  bool isWaitingCountReconnecting)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomePageState() when $default != null:
-return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountReconnecting);case _:
+return $default(_that.activityStatus,_that.overallStatus,_that.isActivityStatusReconnecting,_that.isWaitingCountReconnecting);case _:
   return orElse();
 
 }
@@ -192,10 +194,10 @@ return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountRec
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( UserActivityStatus activityStatus,  OverallMatchingStatus overallStatus,  bool isWaitingCountReconnecting)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( UserActivityStatus activityStatus,  OverallMatchingStatus overallStatus,  bool isActivityStatusReconnecting,  bool isWaitingCountReconnecting)  $default,) {final _that = this;
 switch (_that) {
 case _HomePageState():
-return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountReconnecting);case _:
+return $default(_that.activityStatus,_that.overallStatus,_that.isActivityStatusReconnecting,_that.isWaitingCountReconnecting);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +214,10 @@ return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountRec
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( UserActivityStatus activityStatus,  OverallMatchingStatus overallStatus,  bool isWaitingCountReconnecting)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( UserActivityStatus activityStatus,  OverallMatchingStatus overallStatus,  bool isActivityStatusReconnecting,  bool isWaitingCountReconnecting)?  $default,) {final _that = this;
 switch (_that) {
 case _HomePageState() when $default != null:
-return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountReconnecting);case _:
+return $default(_that.activityStatus,_that.overallStatus,_that.isActivityStatusReconnecting,_that.isWaitingCountReconnecting);case _:
   return null;
 
 }
@@ -227,11 +229,13 @@ return $default(_that.activityStatus,_that.overallStatus,_that.isWaitingCountRec
 
 
 class _HomePageState extends HomePageState {
-  const _HomePageState({required this.activityStatus, required this.overallStatus, this.isWaitingCountReconnecting = false}): super._();
+  const _HomePageState({required this.activityStatus, required this.overallStatus, this.isActivityStatusReconnecting = false, this.isWaitingCountReconnecting = false}): super._();
   
 
 @override final  UserActivityStatus activityStatus;
 @override final  OverallMatchingStatus overallStatus;
+/// 初回表示成功後に activity status stream の再接続中かどうかです。
+@override@JsonKey() final  bool isActivityStatusReconnecting;
 /// 初回表示成功後に待機人数 stream の再接続中かどうかです。
 @override@JsonKey() final  bool isWaitingCountReconnecting;
 
@@ -245,16 +249,16 @@ _$HomePageStateCopyWith<_HomePageState> get copyWith => __$HomePageStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomePageState&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus)&&(identical(other.overallStatus, overallStatus) || other.overallStatus == overallStatus)&&(identical(other.isWaitingCountReconnecting, isWaitingCountReconnecting) || other.isWaitingCountReconnecting == isWaitingCountReconnecting));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomePageState&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus)&&(identical(other.overallStatus, overallStatus) || other.overallStatus == overallStatus)&&(identical(other.isActivityStatusReconnecting, isActivityStatusReconnecting) || other.isActivityStatusReconnecting == isActivityStatusReconnecting)&&(identical(other.isWaitingCountReconnecting, isWaitingCountReconnecting) || other.isWaitingCountReconnecting == isWaitingCountReconnecting));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,activityStatus,overallStatus,isWaitingCountReconnecting);
+int get hashCode => Object.hash(runtimeType,activityStatus,overallStatus,isActivityStatusReconnecting,isWaitingCountReconnecting);
 
 @override
 String toString() {
-  return 'HomePageState(activityStatus: $activityStatus, overallStatus: $overallStatus, isWaitingCountReconnecting: $isWaitingCountReconnecting)';
+  return 'HomePageState(activityStatus: $activityStatus, overallStatus: $overallStatus, isActivityStatusReconnecting: $isActivityStatusReconnecting, isWaitingCountReconnecting: $isWaitingCountReconnecting)';
 }
 
 
@@ -265,7 +269,7 @@ abstract mixin class _$HomePageStateCopyWith<$Res> implements $HomePageStateCopy
   factory _$HomePageStateCopyWith(_HomePageState value, $Res Function(_HomePageState) _then) = __$HomePageStateCopyWithImpl;
 @override @useResult
 $Res call({
- UserActivityStatus activityStatus, OverallMatchingStatus overallStatus, bool isWaitingCountReconnecting
+ UserActivityStatus activityStatus, OverallMatchingStatus overallStatus, bool isActivityStatusReconnecting, bool isWaitingCountReconnecting
 });
 
 
@@ -282,11 +286,12 @@ class __$HomePageStateCopyWithImpl<$Res>
 
 /// Create a copy of HomePageState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? activityStatus = null,Object? overallStatus = null,Object? isWaitingCountReconnecting = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? activityStatus = null,Object? overallStatus = null,Object? isActivityStatusReconnecting = null,Object? isWaitingCountReconnecting = null,}) {
   return _then(_HomePageState(
 activityStatus: null == activityStatus ? _self.activityStatus : activityStatus // ignore: cast_nullable_to_non_nullable
 as UserActivityStatus,overallStatus: null == overallStatus ? _self.overallStatus : overallStatus // ignore: cast_nullable_to_non_nullable
-as OverallMatchingStatus,isWaitingCountReconnecting: null == isWaitingCountReconnecting ? _self.isWaitingCountReconnecting : isWaitingCountReconnecting // ignore: cast_nullable_to_non_nullable
+as OverallMatchingStatus,isActivityStatusReconnecting: null == isActivityStatusReconnecting ? _self.isActivityStatusReconnecting : isActivityStatusReconnecting // ignore: cast_nullable_to_non_nullable
+as bool,isWaitingCountReconnecting: null == isWaitingCountReconnecting ? _self.isWaitingCountReconnecting : isWaitingCountReconnecting // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

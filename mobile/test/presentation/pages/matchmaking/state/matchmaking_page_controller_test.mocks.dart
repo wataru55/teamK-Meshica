@@ -6,18 +6,19 @@
 import 'dart:async' as _i5;
 
 import 'package:meshica_mobile_app/domain/model/matched_party.dart' as _i2;
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart' as _i7;
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart'
-    as _i8;
+    as _i9;
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart'
     as _i3;
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart'
     as _i4;
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart'
-    as _i7;
+    as _i8;
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart'
     as _i6;
 import 'package:meshica_mobile_app/presentation/shared/image_preload/avatar_image_preloader.dart'
-    as _i9;
+    as _i10;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -112,29 +113,48 @@ class MockUserActivityStatusRepository extends _i1.Mock
             ),
           )
           as _i5.Future<_i3.UserActivityStatus>);
+
+  @override
+  _i5.Stream<_i3.UserActivityStatus> watchMyActivityStatus() =>
+      (super.noSuchMethod(
+            Invocation.method(#watchMyActivityStatus, []),
+            returnValue: _i5.Stream<_i3.UserActivityStatus>.empty(),
+            returnValueForMissingStub:
+                _i5.Stream<_i3.UserActivityStatus>.empty(),
+          )
+          as _i5.Stream<_i3.UserActivityStatus>);
+
+  @override
+  _i5.Stream<_i7.MyBuddy> watchMyBuddy() =>
+      (super.noSuchMethod(
+            Invocation.method(#watchMyBuddy, []),
+            returnValue: _i5.Stream<_i7.MyBuddy>.empty(),
+            returnValueForMissingStub: _i5.Stream<_i7.MyBuddy>.empty(),
+          )
+          as _i5.Stream<_i7.MyBuddy>);
 }
 
 /// A class which mocks [OverallMatchingStatusRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockOverallMatchingStatusRepository extends _i1.Mock
-    implements _i7.OverallMatchingStatusRepository {
+    implements _i8.OverallMatchingStatusRepository {
   @override
-  _i5.Stream<_i8.OverallMatchingStatus> watchOverallMatchingStatus() =>
+  _i5.Stream<_i9.OverallMatchingStatus> watchOverallMatchingStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchOverallMatchingStatus, []),
-            returnValue: _i5.Stream<_i8.OverallMatchingStatus>.empty(),
+            returnValue: _i5.Stream<_i9.OverallMatchingStatus>.empty(),
             returnValueForMissingStub:
-                _i5.Stream<_i8.OverallMatchingStatus>.empty(),
+                _i5.Stream<_i9.OverallMatchingStatus>.empty(),
           )
-          as _i5.Stream<_i8.OverallMatchingStatus>);
+          as _i5.Stream<_i9.OverallMatchingStatus>);
 }
 
 /// A class which mocks [AvatarImagePreloader].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockAvatarImagePreloader extends _i1.Mock
-    implements _i9.AvatarImagePreloader {
+    implements _i10.AvatarImagePreloader {
   @override
   _i5.Future<void> preloadNetworkImages(List<String>? urls) =>
       (super.noSuchMethod(

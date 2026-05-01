@@ -216,15 +216,13 @@ void main() {
           events.add('subscription');
         },
       );
+      final activityStatusController = StreamController<UserActivityStatus>();
       addTearDown(startController.close);
+      addTearDown(activityStatusController.close);
 
       when(
-        userActivityStatusRepository.getMyActivityStatus(),
-      ).thenAnswer(
-        (_) async => const UserActivityStatus(
-          matchmakingStatus: MatchmakingStatus.waiting,
-        ),
-      );
+        userActivityStatusRepository.watchMyActivityStatus(),
+      ).thenAnswer((_) => activityStatusController.stream);
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
       ).thenAnswer((_) => Stream.value(_overallStatus));
@@ -257,7 +255,11 @@ void main() {
         fireImmediately: true,
       );
       addTearDown(homeSubscription.close);
-      await container.read(homePageControllerProvider.notifier).load();
+      unawaited(container.read(homePageControllerProvider.notifier).load());
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.waiting),
+      );
+      await _flushAsyncTasks();
       expect(
         container
             .read(homePageControllerProvider)

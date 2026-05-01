@@ -4,6 +4,11 @@ import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 
+enum AppSuccessSnackBarVariant {
+  success,
+  error,
+}
+
 /// 成功完了を伝える共通 SnackBar。
 ///
 /// 非同期処理の成功時に、ブランドトーンを崩さず軽やかに完了を伝える。
@@ -11,16 +16,32 @@ import 'package:meshica_mobile_app/i18n/strings.g.dart';
 class AppSuccessSnackBar extends StatelessWidget {
   const AppSuccessSnackBar({
     required this.message,
-    this.icon = Icons.check_rounded,
+    this.icon,
+    this.variant = AppSuccessSnackBarVariant.success,
     super.key,
   });
 
   final String message;
-  final IconData icon;
+  final IconData? icon;
+  final AppSuccessSnackBarVariant variant;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final iconColor = switch (variant) {
+      AppSuccessSnackBarVariant.success => colors.brandPrimary,
+      AppSuccessSnackBarVariant.error => colors.statusDangerForeground,
+    };
+    final iconForegroundColor = switch (variant) {
+      AppSuccessSnackBarVariant.success => colors.onBrandPrimary,
+      AppSuccessSnackBarVariant.error => colors.statusDangerSurface,
+    };
+    final resolvedIcon =
+        icon ??
+        switch (variant) {
+          AppSuccessSnackBarVariant.success => Icons.check_rounded,
+          AppSuccessSnackBarVariant.error => Icons.warning_rounded,
+        };
     final bodyText =
         Theme.of(context).textTheme.bodyLarge ??
         const TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
@@ -29,12 +50,12 @@ class AppSuccessSnackBar extends StatelessWidget {
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.brandPrimary,
+            color: iconColor,
             shape: BoxShape.circle,
           ),
           child: Padding(
             padding: const EdgeInsets.all(10),
-            child: Icon(icon, size: 22, color: colors.onBrandPrimary),
+            child: Icon(resolvedIcon, size: 22, color: iconForegroundColor),
           ),
         ),
         const SizedBox(width: 16),
@@ -55,11 +76,16 @@ SnackBar buildAppSuccessSnackBar(
   BuildContext context, {
   required String message,
   Duration duration = const Duration(seconds: 3),
+  AppSuccessSnackBarVariant variant = AppSuccessSnackBarVariant.success,
 }) {
   final colors = context.appColors;
+  final borderColor = switch (variant) {
+    AppSuccessSnackBarVariant.success => colors.brandPrimary,
+    AppSuccessSnackBarVariant.error => colors.statusDangerForeground,
+  };
 
   return SnackBar(
-    content: AppSuccessSnackBar(message: message),
+    content: AppSuccessSnackBar(message: message, variant: variant),
     duration: duration,
     behavior: SnackBarBehavior.floating,
     elevation: 0,
@@ -69,7 +95,7 @@ SnackBar buildAppSuccessSnackBar(
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(28),
-      side: BorderSide(color: colors.brandPrimary.withValues(alpha: 0.18)),
+      side: BorderSide(color: borderColor.withValues(alpha: 0.18)),
     ),
   );
 }
@@ -78,13 +104,19 @@ void showAppSuccessSnackBar(
   BuildContext context, {
   required String message,
   Duration duration = const Duration(seconds: 3),
+  AppSuccessSnackBarVariant variant = AppSuccessSnackBarVariant.success,
 }) {
   final messenger = ScaffoldMessenger.of(context);
 
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
-      buildAppSuccessSnackBar(context, message: message, duration: duration),
+      buildAppSuccessSnackBar(
+        context,
+        message: message,
+        duration: duration,
+        variant: variant,
+      ),
     );
 }
 

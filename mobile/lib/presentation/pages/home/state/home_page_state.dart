@@ -15,6 +15,9 @@ abstract class HomePageState with _$HomePageState {
     required UserActivityStatus activityStatus,
     required OverallMatchingStatus overallStatus,
 
+    /// 初回表示成功後に activity status stream の再接続中かどうかです。
+    @Default(false) bool isActivityStatusReconnecting,
+
     /// 初回表示成功後に待機人数 stream の再接続中かどうかです。
     @Default(false) bool isWaitingCountReconnecting,
   }) = _HomePageState;

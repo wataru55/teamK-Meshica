@@ -1,3 +1,5 @@
+// ignore_for_file: close_sinks
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -5,9 +7,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/misc.dart';
-import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
@@ -34,10 +36,9 @@ void main() {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
-      final activityStatusCompleter = Completer<UserActivityStatus>();
-      when(
-        userActivityStatusRepository.getMyActivityStatus(),
-      ).thenAnswer((_) => activityStatusCompleter.future);
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
       ).thenAnswer((_) => Stream.value(_overallStatus));
@@ -60,7 +61,7 @@ void main() {
       expect(find.text(t.home.loadingStatus), findsOneWidget);
       expect(find.text(t.home.matchStart.label), findsNothing);
 
-      activityStatusCompleter.complete(
+      activityStatusController.add(
         const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
       );
       await _pumpHomePage(tester);
@@ -70,9 +71,8 @@ void main() {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
-      when(userActivityStatusRepository.getMyActivityStatus()).thenAnswer(
-        (_) async =>
-            const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
       );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
@@ -91,6 +91,9 @@ void main() {
           child: const HomePage(),
         ),
       );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
       await _pumpHomePage(tester);
 
       expect(find.text(t.home.waitingCount(count: 248)), findsOneWidget);
@@ -102,10 +105,8 @@ void main() {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
-      when(userActivityStatusRepository.getMyActivityStatus()).thenAnswer(
-        (_) async => const UserActivityStatus(
-          matchmakingStatus: MatchmakingStatus.waiting,
-        ),
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
       );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
@@ -125,6 +126,9 @@ void main() {
             ),
           ],
         ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.waiting),
       );
       await _pumpHomePage(tester);
 
@@ -138,10 +142,8 @@ void main() {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
-      when(userActivityStatusRepository.getMyActivityStatus()).thenAnswer(
-        (_) async => const UserActivityStatus(
-          matchmakingStatus: MatchmakingStatus.waiting,
-        ),
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
       );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
@@ -162,6 +164,9 @@ void main() {
           ],
         ),
       );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.waiting),
+      );
       await _pumpHomePage(tester);
       expect(find.text(_matchmakingPlaceholderText), findsOneWidget);
 
@@ -172,22 +177,16 @@ void main() {
       expect(find.text(t.home.redirecting), findsNothing);
     });
 
-    testWidgets('getMyMatchmakingStatus が失敗したらエラー画面を表示する', (
-      tester,
-    ) async {
+    testWidgets('MyBuddyStatus.failed への遷移で SnackBar を表示する', (tester) async {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
-      final overallStatusController =
-          StreamController<OverallMatchingStatus>.broadcast();
-
-      when(userActivityStatusRepository.getMyActivityStatus()).thenAnswer(
-        (_) async => throw const NetworkException(message: 'request failed'),
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
       );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
-      ).thenAnswer((_) => overallStatusController.stream);
-      addTearDown(overallStatusController.close);
+      ).thenAnswer((_) => Stream.value(_overallStatus));
 
       await tester.pumpWidget(
         buildLocalizedTestApp(
@@ -202,12 +201,33 @@ void main() {
           child: const HomePage(),
         ),
       );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
       await _pumpHomePage(tester);
-      verify(userActivityStatusRepository.getMyActivityStatus()).called(1);
 
-      expect(find.text('通信に失敗しました'), findsOneWidget);
-      expect(find.text('ネットワーク接続を確認して、もう一度お試しください。'), findsOneWidget);
-      expect(find.text(t.common.retry), findsOneWidget);
+      expect(find.text(t.home.buddy.failed), findsNothing);
+
+      activityStatusController.add(
+        const UserActivityStatus(
+          matchmakingStatus: MatchmakingStatus.none,
+          myBuddy: MyBuddy.failed(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text(t.home.buddy.failed), findsOneWidget);
+
+      activityStatusController.add(
+        const UserActivityStatus(
+          matchmakingStatus: MatchmakingStatus.none,
+          myBuddy: MyBuddy.failed(),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text(t.home.buddy.failed), findsOneWidget);
     });
   });
 }
@@ -236,6 +256,15 @@ GoRouter _buildHomeRouter() {
       ),
     ],
   );
+}
+
+StreamController<UserActivityStatus> _stubActivityStatusStream(
+  MockUserActivityStatusRepository repository,
+) {
+  final controller = StreamController<UserActivityStatus>();
+  when(repository.watchMyActivityStatus()).thenAnswer((_) => controller.stream);
+  addTearDown(controller.close);
+  return controller;
 }
 
 class _RouterTestApp extends StatelessWidget {

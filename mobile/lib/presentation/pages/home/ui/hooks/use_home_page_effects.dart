@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
+import 'package:meshica_mobile_app/presentation/components/app_success_snack_bar.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_state.dart';
 
@@ -37,13 +40,35 @@ void useHomePageEffects({
     });
   }
 
+  void scheduleBuddyFailedSnackBar() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) {
+        return;
+      }
+
+      showAppSuccessSnackBar(
+        context,
+        message: context.t.home.buddy.failed,
+        variant: AppSuccessSnackBarVariant.error,
+      );
+    });
+  }
+
   // 状態変化に伴う画面遷移は listen に寄せ、build 中の直接遷移を避ける。
   ref.listen<AsyncValue<HomePageState>>(
     homePageControllerProvider,
     (previous, next) {
+      final previousState = previous?.asData?.value;
       final nextState = next.asData?.value;
       if (nextState == null) {
         return;
+      }
+
+      final previousBuddyStatus = previousState?.activityStatus.myBuddy.status;
+      final nextBuddyStatus = nextState.activityStatus.myBuddy.status;
+      if (previousBuddyStatus != MyBuddyStatus.failed &&
+          nextBuddyStatus == MyBuddyStatus.failed) {
+        scheduleBuddyFailedSnackBar();
       }
 
       if (!nextState.shouldRedirectToMatchmaking) {

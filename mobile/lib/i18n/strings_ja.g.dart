@@ -522,6 +522,9 @@ class TranslationsHomeBuddyJa {
 
   /// ja: 'バディを組む'
   String get cta => 'バディを組む';
+
+  /// ja: 'バディ連携に失敗しました。もう一度お試しください。'
+  String get failed => 'バディ連携に失敗しました。もう一度お試しください。';
 }
 
 // Path: home.matchStart
@@ -1216,6 +1219,7 @@ extension on Translations {
       'home.buddy.title' => 'バディ機能',
       'home.buddy.description' => '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。',
       'home.buddy.cta' => 'バディを組む',
+      'home.buddy.failed' => 'バディ連携に失敗しました。もう一度お試しください。',
       'home.matchStart.label' => 'マッチングを開始',
       'matchmaking.openChat' => 'グループチャットへ',
       'matchmaking.error.timeoutTitle' => '接続がタイムアウトしました',

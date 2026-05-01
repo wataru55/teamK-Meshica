@@ -5,12 +5,13 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _i4;
 
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart' as _i5;
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart'
-    as _i6;
+    as _i7;
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart'
     as _i2;
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart'
-    as _i5;
+    as _i6;
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart'
     as _i3;
 import 'package:mockito/mockito.dart' as _i1;
@@ -59,20 +60,39 @@ class MockUserActivityStatusRepository extends _i1.Mock
             ),
           )
           as _i4.Future<_i2.UserActivityStatus>);
+
+  @override
+  _i4.Stream<_i2.UserActivityStatus> watchMyActivityStatus() =>
+      (super.noSuchMethod(
+            Invocation.method(#watchMyActivityStatus, []),
+            returnValue: _i4.Stream<_i2.UserActivityStatus>.empty(),
+            returnValueForMissingStub:
+                _i4.Stream<_i2.UserActivityStatus>.empty(),
+          )
+          as _i4.Stream<_i2.UserActivityStatus>);
+
+  @override
+  _i4.Stream<_i5.MyBuddy> watchMyBuddy() =>
+      (super.noSuchMethod(
+            Invocation.method(#watchMyBuddy, []),
+            returnValue: _i4.Stream<_i5.MyBuddy>.empty(),
+            returnValueForMissingStub: _i4.Stream<_i5.MyBuddy>.empty(),
+          )
+          as _i4.Stream<_i5.MyBuddy>);
 }
 
 /// A class which mocks [OverallMatchingStatusRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockOverallMatchingStatusRepository extends _i1.Mock
-    implements _i5.OverallMatchingStatusRepository {
+    implements _i6.OverallMatchingStatusRepository {
   @override
-  _i4.Stream<_i6.OverallMatchingStatus> watchOverallMatchingStatus() =>
+  _i4.Stream<_i7.OverallMatchingStatus> watchOverallMatchingStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchOverallMatchingStatus, []),
-            returnValue: _i4.Stream<_i6.OverallMatchingStatus>.empty(),
+            returnValue: _i4.Stream<_i7.OverallMatchingStatus>.empty(),
             returnValueForMissingStub:
-                _i4.Stream<_i6.OverallMatchingStatus>.empty(),
+                _i4.Stream<_i7.OverallMatchingStatus>.empty(),
           )
-          as _i4.Stream<_i6.OverallMatchingStatus>);
+          as _i4.Stream<_i7.OverallMatchingStatus>);
 }
