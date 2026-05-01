@@ -1,0 +1,19 @@
+syntax = "proto3";
+package internal.topic_generator.v1;
+
+service TopicGeneratorService {
+  rpc GenerateTopic(GenerateTopicRequest) returns (GenerateTopicResponse);
+}
+
+message GenerateTopicRequest {
+  string party_id = 1;
+}
+
+message GenerateTopicResponse {
+  repeated Topic topics = 1;
+}
+
+message Topic {
+  int32 rank = 1;
+  string name = 2;
+}

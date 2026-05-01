@@ -46,6 +46,15 @@ gen-ml-internal: clean-ml-internal
 		--grpc_python_out=gen \
 		--pyi_out=gen \
 		../../proto/internal/destination_recommender/v1/destination_recommender.proto
+	cd ml/topic-generator && \
+		uv sync && \
+		mkdir -p ./gen && \
+		.venv/bin/python -m grpc_tools.protoc \
+		--proto_path=../../proto \
+		--python_out=gen \
+		--grpc_python_out=gen \
+		--pyi_out=gen \
+		../../proto/internal/topic_generator/v1/topic_generator.proto
 	touch ml/match-maker/src/generated/__init__.py
 	touch ml/match-maker/src/generated/internal/__init__.py
 	touch ml/match-maker/src/generated/internal/matchmaking/__init__.py
