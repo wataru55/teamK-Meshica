@@ -90,6 +90,23 @@ final class MockChatRepository implements ChatRepository {
     );
   }
 
+  /// mock の目的地レコメンド bot メッセージを会話 stream に流します。
+  void addBotMessage({required String partyId, required String content}) {
+    final now = DateTime.now().toUtc();
+    final message = ChatMessage(
+      messageId: 'mock-bot-message-${_nextMessageSequence++}',
+      partyId: partyId,
+      senderId: 'mock-bot',
+      content: content,
+      sentAt: now,
+      lastUpdatedAt: now,
+      isMine: false,
+    );
+
+    _messages.add(message);
+    _messageEvents.add(message);
+  }
+
   bool _isMine(ChatMessage message, {required String currentUserId}) {
     return message.senderId == currentUserId;
   }

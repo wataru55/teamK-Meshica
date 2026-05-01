@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
 import 'package:meshica_mobile_app/di/mock_overrides.dart';
+import 'package:meshica_mobile_app/domain/model/destination_recommendation_outcome.dart';
 import 'package:meshica_mobile_app/domain/model/device_location.dart';
 import 'package:meshica_mobile_app/domain/model/image_upload.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
@@ -25,6 +26,9 @@ void main() {
     final currentUserId = container.read(currentUserIdProvider);
     final currentUserAvatarUrl = container.read(currentUserAvatarUrlProvider);
     final chatRepository = container.read(chatRepositoryProvider);
+    final destinationRecommendationRepository = container.read(
+      destinationRecommendationRepositoryProvider,
+    );
     final authRepository = container.read(authRepositoryProvider);
     final deviceLocationRepository = container.read(
       deviceLocationRepositoryProvider,
@@ -59,6 +63,12 @@ void main() {
     final chatParticipants = await chatRepository.listPartyParticipants(
       partyId: MockAppData.sampleGroupId,
     );
+    final destinationRecommendationOutcome =
+        await destinationRecommendationRepository
+            .requestDestinationRecommendation(
+              partyId: MockAppData.sampleGroupId,
+            )
+            .last;
     final loginRequest = await authRepository.startLogin(
       email: 'mock@cyberagent.co.jp',
     );
@@ -97,6 +107,10 @@ void main() {
     expect(currentUserAvatarUrl, MockAppData.currentUserAvatarUrl);
     expect(chatMessages, isNotEmpty);
     expect(chatParticipants, isNotEmpty);
+    expect(
+      destinationRecommendationOutcome,
+      DestinationRecommendationOutcome.succeeded,
+    );
     expect(histories, isNotEmpty);
     expect(partyId, MockAppData.sampleGroupId);
     expect(matchedParty.participants, isNotEmpty);

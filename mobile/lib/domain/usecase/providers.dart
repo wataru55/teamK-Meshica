@@ -22,6 +22,7 @@ import 'package:meshica_mobile_app/domain/usecase/load_developer_storage_snapsho
 import 'package:meshica_mobile_app/domain/usecase/logout_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/pick_local_image_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/refresh_access_token_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/request_destination_recommendation_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_login_authorization_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_logout_authorization_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/restore_login_session_use_case.dart';
@@ -313,4 +314,12 @@ final watchMyMessageEventsUseCaseProvider =
       final repository = ref.watch(chatRepositoryProvider);
 
       return WatchMyMessageEventsUseCase(repository);
+    });
+
+/// 目的地レコメンド要求 use case の provider です。
+final requestDestinationRecommendationUseCaseProvider =
+    Provider<RequestDestinationRecommendationUseCase>((ref) {
+      final repository = ref.watch(destinationRecommendationRepositoryProvider);
+
+      return RequestDestinationRecommendationUseCase(repository);
     });

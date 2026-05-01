@@ -11,6 +11,7 @@ class ChatRecommendationActions extends StatelessWidget {
     required this.onTopicRecommendationPressed,
     this.isRestaurantRecommendationEnabled = true,
     this.isTopicRecommendationEnabled = true,
+    this.isRestaurantRecommendationLoading = false,
   });
 
   final String restaurantRecommendationLabel;
@@ -19,6 +20,7 @@ class ChatRecommendationActions extends StatelessWidget {
   final VoidCallback onTopicRecommendationPressed;
   final bool isRestaurantRecommendationEnabled;
   final bool isTopicRecommendationEnabled;
+  final bool isRestaurantRecommendationLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +32,7 @@ class ChatRecommendationActions extends StatelessWidget {
             label: restaurantRecommendationLabel,
             onPressed: onRestaurantRecommendationPressed,
             enabled: isRestaurantRecommendationEnabled,
+            isLoading: isRestaurantRecommendationLoading,
           ),
         ),
         const SizedBox(width: 16),
@@ -52,18 +55,20 @@ class _ChatRecommendationButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.enabled = true,
+    this.isLoading = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
   final bool enabled;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final theme = Theme.of(context);
-    final isInteractive = enabled;
+    final isInteractive = enabled && !isLoading;
 
     return Semantics(
       button: true,
@@ -87,7 +92,24 @@ class _ChatRecommendationButton extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 22, color: colors.brandPrimary),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: isLoading
+                      ? _ChatRecommendationLoadingIndicator(
+                          key: const ValueKey(
+                            'chat_recommendation_button_loading',
+                          ),
+                          color: colors.brandPrimary,
+                        )
+                      : Icon(
+                          icon,
+                          key: const ValueKey(
+                            'chat_recommendation_button_icon',
+                          ),
+                          size: 22,
+                          color: colors.brandPrimary,
+                        ),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   label,
@@ -96,7 +118,7 @@ class _ChatRecommendationButton extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
                     height: 1.33,
-                    letterSpacing: -0.3,
+                    letterSpacing: 0,
                     color: colors.heading.withValues(alpha: 1),
                   ),
                 ),
@@ -104,6 +126,25 @@ class _ChatRecommendationButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ChatRecommendationLoadingIndicator extends StatelessWidget {
+  const _ChatRecommendationLoadingIndicator({required this.color, super.key});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 22,
+      child: CircularProgressIndicator(
+        strokeWidth: 2.6,
+        strokeCap: StrokeCap.round,
+        valueColor: AlwaysStoppedAnimation(color),
+        backgroundColor: color.withValues(alpha: 0.18),
       ),
     );
   }

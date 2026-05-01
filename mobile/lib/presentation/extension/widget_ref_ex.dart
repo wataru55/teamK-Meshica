@@ -9,9 +9,9 @@ import 'package:meshica_mobile_app/presentation/components/app_alert_dialog.dart
 import 'package:meshica_mobile_app/presentation/components/app_success_snack_bar.dart';
 import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_error_message.dart';
 
-/// `AsyncValue` を使う一過性アクションの UI ハンドリング拡張です。
+/// `WidgetRef` で一過性 action の `AsyncValue` を標準 UI に接続します。
 extension WidgetRefEx on WidgetRef {
-  /// loading 後の success / error を監視し、遷移やエラー表示をまとめて実行します。
+  /// loading から complete / error へ遷移した action をハンドリングします。
   void handleAsyncValue<T>(
     BuildContext context,
     ProviderListenable<AsyncValue<T>> provider, {
@@ -46,10 +46,11 @@ extension WidgetRefEx on WidgetRef {
                 title: errorTitle ?? context.t.common.errorTitle,
                 message: resolveErrorMessage(error),
                 actionLabel: errorActionLabel ?? context.t.common.ok,
-                onActionPressed: () => Navigator.of(
-                  context,
-                  rootNavigator: true,
-                ).pop(),
+                onActionPressed: () {
+                  unawaited(
+                    Navigator.of(context, rootNavigator: true).maybePop(),
+                  );
+                },
               ),
             ),
           );

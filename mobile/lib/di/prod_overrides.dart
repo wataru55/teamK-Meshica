@@ -4,6 +4,7 @@ import 'package:meshica_mobile_app/core/config/app_config.dart';
 import 'package:meshica_mobile_app/data/repository_impl/auth_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/buddy_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/chat_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/destination_recommendation_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/developer_settings_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/device_location_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
@@ -37,6 +38,11 @@ Future<List<Override>> createProdOverrides() async {
       final apiService = ref.watch(chatApiServiceProvider);
 
       return ChatRepositoryImpl(apiService);
+    }),
+    destinationRecommendationRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(destinationRecommendationApiServiceProvider);
+
+      return DestinationRecommendationRepositoryImpl(apiService);
     }),
     connectAuthTokenResolverProvider.overrideWith((ref) {
       final resolver = ref.watch(authAccessTokenResolverProvider);

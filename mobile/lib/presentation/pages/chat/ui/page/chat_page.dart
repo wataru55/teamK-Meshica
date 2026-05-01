@@ -10,8 +10,10 @@ import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/app_divider.dart';
 import 'package:meshica_mobile_app/presentation/components/placeholder_page_scaffold.dart';
+import 'package:meshica_mobile_app/presentation/extension/widget_ref_ex.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/hooks/use_chat_page_effects.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/state/chat_page_controller.dart';
+import 'package:meshica_mobile_app/presentation/pages/chat/state/request_destination_recommendation_action.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_bottom_area.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_message_list.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_participant_strip.dart';
@@ -27,8 +29,6 @@ class ChatPage extends HookConsumerWidget {
   final List<String>? participantUserIds;
 
   static void _handleAddPressed() {}
-
-  static void _handleRestaurantRecommendationPressed() {}
 
   static void _handleTopicRecommendationPressed() {}
 
@@ -57,6 +57,15 @@ class ChatPage extends HookConsumerWidget {
       currentUserId: currentUserId,
     );
     final chatState = ref.watch(chatProvider);
+    final requestDestinationRecommendationAction = ref.watch(
+      requestDestinationRecommendationActionProvider,
+    );
+    final isRequestingDestinationRecommendation =
+        requestDestinationRecommendationAction is AsyncLoading<void>;
+    ref.handleAsyncValue<void>(
+      context,
+      requestDestinationRecommendationActionProvider,
+    );
     final messageController = useTextEditingController();
     final messageFocusNode = useFocusNode();
     final scrollController = useScrollController();
@@ -195,14 +204,25 @@ class ChatPage extends HookConsumerWidget {
                         onMessageChanged: (_) {
                           ref.read(chatProvider.notifier).clearSendError();
                         },
-                        onRestaurantRecommendationPressed:
-                            _handleRestaurantRecommendationPressed,
+                        onRestaurantRecommendationPressed: () {
+                          unawaited(
+                            ref
+                                .read(
+                                  requestDestinationRecommendationActionProvider
+                                      .notifier,
+                                )
+                                .run(partyId: resolvedPartyId),
+                          );
+                        },
                         onTopicRecommendationPressed:
                             _handleTopicRecommendationPressed,
                         isAddEnabled: true,
                         isSendEnabled: isSendEnabled,
                         isSending: state.isSending,
-                        isRestaurantRecommendationEnabled: true,
+                        isRestaurantRecommendationEnabled:
+                            !isRequestingDestinationRecommendation,
+                        isRestaurantRecommendationLoading:
+                            isRequestingDestinationRecommendation,
                         isTopicRecommendationEnabled: true,
                         sendErrorText: state.sendError == null
                             ? null

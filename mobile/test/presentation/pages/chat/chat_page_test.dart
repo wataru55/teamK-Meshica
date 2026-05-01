@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/domain/model/chat_message.dart';
 import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
+import 'package:meshica_mobile_app/domain/model/destination_recommendation_outcome.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/destination_recommendation_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_message_list.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/page/chat_page.dart';
@@ -266,6 +268,64 @@ void main() {
       expect(_inputText(tester), isEmpty);
       expect(find.text('ランチ行きましょう'), findsOneWidget);
     });
+
+    testWidgets('お店の再レコメンド押下で目的地レコメンドactionを1回だけ実行する', (
+      WidgetTester tester,
+    ) async {
+      _configureSurfaceSize(tester);
+      final chatRepository = _FakeChatRepository(
+        messages: List<ChatMessage>.generate(2, _message),
+        participants: const [
+          ChatParticipant(userId: 'user-1', name: 'Taro'),
+          ChatParticipant(userId: 'user-2', name: 'Hanako'),
+        ],
+      );
+      final destinationRecommendationRepository =
+          _FakeDestinationRecommendationRepository();
+      addTearDown(chatRepository.close);
+      addTearDown(destinationRecommendationRepository.close);
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(chatRepository),
+            destinationRecommendationRepositoryProvider.overrideWithValue(
+              destinationRecommendationRepository,
+            ),
+            currentUserIdProvider.overrideWithValue('user-1'),
+          ],
+          child: const ChatPage(groupId: 'party-1'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('お店の再レコメンド'));
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('chat_recommendation_button_loading')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('お店の再レコメンド'));
+      await tester.pump();
+
+      expect(destinationRecommendationRepository.callCount, 1);
+      expect(destinationRecommendationRepository.lastPartyId, 'party-1');
+
+      destinationRecommendationRepository.add(
+        DestinationRecommendationOutcome.succeeded,
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(Duration.zero);
+      });
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 220));
+      expect(
+        find.byKey(const ValueKey('chat_recommendation_button_loading')),
+        findsNothing,
+      );
+    });
   });
 }
 
@@ -381,5 +441,33 @@ final class _FakeChatRepository implements ChatRepository {
   @override
   Stream<ChatMessage> watchMyMessageEvents({required String currentUserId}) {
     return _messageEventsController.stream;
+  }
+}
+
+final class _FakeDestinationRecommendationRepository
+    implements DestinationRecommendationRepository {
+  final StreamController<DestinationRecommendationOutcome> _controller =
+      StreamController<DestinationRecommendationOutcome>();
+
+  int callCount = 0;
+  String? lastPartyId;
+
+  void add(DestinationRecommendationOutcome outcome) {
+    _controller.add(outcome);
+  }
+
+  Future<void> close() async {
+    if (!_controller.isClosed) {
+      await _controller.close();
+    }
+  }
+
+  @override
+  Stream<DestinationRecommendationOutcome> requestDestinationRecommendation({
+    required String partyId,
+  }) {
+    callCount += 1;
+    lastPartyId = partyId;
+    return _controller.stream;
   }
 }

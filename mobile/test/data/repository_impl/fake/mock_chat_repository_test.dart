@@ -61,5 +61,38 @@ void main() {
         contains(sentMessage.messageId),
       );
     });
+
+    test('addBotMessageでbotメッセージを追加し、購読streamにも流す', () async {
+      final repository = MockChatRepository();
+      final eventExpectation = expectLater(
+        repository.watchMyMessageEvents(
+          currentUserId: MockAppData.currentUserId,
+        ),
+        emits(
+          isA<ChatMessage>()
+              .having(
+                (message) => message.content,
+                'content',
+                '3件の飲食店が見つかりました。',
+              )
+              .having((message) => message.isMine, 'isMine', isFalse),
+        ),
+      );
+
+      repository.addBotMessage(
+        partyId: MockAppData.sampleGroupId,
+        content: '3件の飲食店が見つかりました。',
+      );
+
+      await eventExpectation;
+      final messages = await repository.listPartyMessages(
+        partyId: MockAppData.sampleGroupId,
+        currentUserId: MockAppData.currentUserId,
+      );
+      expect(
+        messages.map((message) => message.content),
+        contains('3件の飲食店が見つかりました。'),
+      );
+    });
   });
 }

@@ -25,6 +25,7 @@ class ChatBottomArea extends StatelessWidget {
     this.isSending = false,
     this.isRestaurantRecommendationEnabled = true,
     this.isTopicRecommendationEnabled = true,
+    this.isRestaurantRecommendationLoading = false,
     this.sendErrorText,
   });
 
@@ -44,6 +45,7 @@ class ChatBottomArea extends StatelessWidget {
   final bool isSending;
   final bool isRestaurantRecommendationEnabled;
   final bool isTopicRecommendationEnabled;
+  final bool isRestaurantRecommendationLoading;
   final String? sendErrorText;
 
   static const recommendationTransitionDuration = Duration(milliseconds: 220);
@@ -103,6 +105,8 @@ class ChatBottomArea extends StatelessWidget {
                                       isRestaurantRecommendationEnabled,
                                   isTopicRecommendationEnabled:
                                       isTopicRecommendationEnabled,
+                                  isRestaurantRecommendationLoading:
+                                      isRestaurantRecommendationLoading,
                                 ),
                                 const Padding(
                                   padding: EdgeInsets.only(top: 16),
