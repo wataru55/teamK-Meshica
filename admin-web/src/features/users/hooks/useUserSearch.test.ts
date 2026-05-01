@@ -115,6 +115,46 @@ describe("useUserSearch", () => {
     });
   });
 
+  it("[正常系] userIdで検索を実行する", async () => {
+    vi.mocked(searchUsers).mockResolvedValue([
+      {
+        departmentNames: ["CyberAgent"],
+        email: "meshica.taro@example.com",
+        id: "user-1",
+        name: "飯河 太郎",
+        organizationName: "Meshica",
+      },
+    ]);
+
+    const store = createStore();
+    const { result } = renderHook(() => useUserSearch(store));
+
+    await waitFor(() => {
+      expect(vi.mocked(getAllAdminUsers)).toHaveBeenCalled();
+    });
+
+    act(() => {
+      result.current.onSearchByChange("userId");
+      result.current.onQueryChange("  user-1  ");
+    });
+
+    await act(async () => {
+      await result.current.onSearchSubmit(createSubmitEvent());
+    });
+
+    await waitFor(() => {
+      expect(vi.mocked(searchUsers)).toHaveBeenCalledWith({
+        query: "user-1",
+        searchBy: "userId",
+      });
+      expect(result.current.searchState).toEqual({
+        mode: "search",
+        query: "user-1",
+        searchBy: "userId",
+      });
+    });
+  });
+
   it("[正常系] メールアドレスで検索を実行する", async () => {
     vi.mocked(searchUsers).mockResolvedValue([
       {

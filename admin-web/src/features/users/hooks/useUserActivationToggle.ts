@@ -4,6 +4,8 @@ import { useAtom } from "jotai";
 import type { Store } from "jotai/vanilla/store";
 import { useCallback } from "react";
 
+import { adminAuthStateAtom } from "@/features/auth/states";
+import { applyAdminAuthErrorState } from "@/features/auth/utils";
 import {
   activateAdminUser,
   deactivateAdminUser,
@@ -94,6 +96,7 @@ export function useUserActivationToggle(
     userActivationToggleStateAtom,
     { store },
   );
+  const [, setAdminAuthState] = useAtom(adminAuthStateAtom);
 
   const onConfirmActivationToggle = useCallback(async () => {
     const pendingActivation = activationToggleStore.pendingActivation;
@@ -124,13 +127,18 @@ export function useUserActivationToggle(
         ...current,
         activationErrorMessage: getConnectErrorMessage(error),
       }));
+      applyAdminAuthErrorState(error, setAdminAuthState);
     } finally {
       setActivationToggleStore((current) => ({
         ...current,
         togglingActivationUserId: null,
       }));
     }
-  }, [activationToggleStore.pendingActivation, setActivationToggleStore]);
+  }, [
+    activationToggleStore.pendingActivation,
+    setActivationToggleStore,
+    setAdminAuthState,
+  ]);
 
   const getActivationStatus = useCallback(
     (userId: string): UserStatus =>

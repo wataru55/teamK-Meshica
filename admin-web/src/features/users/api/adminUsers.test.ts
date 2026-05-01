@@ -1,96 +1,137 @@
+import { Code, type ConnectError } from "@connectrpc/connect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mockedAdminClient = vi.hoisted(() => ({
-  activateUser: vi.fn(),
-  deactivateUser: vi.fn(),
-  getAllUsers: vi.fn(),
-  searchUsers: vi.fn(),
-}));
+import { createAdminUsersApi } from "./adminUsers";
 
-vi.mock("@connectrpc/connect", () => ({
-  createClient: vi.fn(() => mockedAdminClient),
-}));
+const users = [
+  {
+    departmentNames: ["CyberAgent", "AI Shift"],
+    email: "meshica.taro@example.com",
+    id: "user-1",
+    name: "飯河 太郎",
+    organizationName: "Meshica",
+  },
+];
 
-vi.mock("@/lib/connect", () => ({
-  connectTransport: {},
-}));
-
-import {
-  activateAdminUser,
-  deactivateAdminUser,
-  getAllAdminUsers,
-  searchUsers,
-} from "./adminUsers";
+function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
+  return new Response(JSON.stringify(body), {
+    headers: {
+      "content-type": "application/json",
+    },
+    ...init,
+  });
+}
 
 describe("getAllAdminUsers", () => {
+  const fetchMock = vi.fn();
+  const api = createAdminUsersApi({ fetch: fetchMock });
+
   beforeEach(() => {
-    vi.clearAllMocks();
+    fetchMock.mockReset();
   });
 
-  it("[正常系] getAllUsersを実行した結果をAdminUserListItemの配列に変換する", async () => {
-    mockedAdminClient.getAllUsers.mockResolvedValue({
-      users: [
-        {
-          departments: [
-            { id: "parent", name: "CyberAgent" },
-            { id: "child", name: "AI Shift", parentId: "parent" },
-          ],
-          email: "meshica.taro@example.com",
-          id: "user-1",
-          name: "飯河 太郎",
-          organization: { name: "Meshica" },
-        },
-      ],
-    });
+  it("[正常系] /api/users の結果をAdminUserListItemの配列として返す", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ users }));
 
-    await expect(getAllAdminUsers()).resolves.toEqual([
-      {
-        departmentNames: ["CyberAgent", "AI Shift"],
-        email: "meshica.taro@example.com",
-        id: "user-1",
-        name: "飯河 太郎",
-        organizationName: "Meshica",
-      },
-    ]);
+    await expect(api.getAllAdminUsers()).resolves.toEqual(users);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/users",
+      expect.objectContaining({
+        cache: "no-store",
+        credentials: "include",
+      }),
+    );
   });
 });
 
 describe("searchUsers", () => {
+  const fetchMock = vi.fn();
+  const api = createAdminUsersApi({ fetch: fetchMock });
+
   beforeEach(() => {
-    vi.clearAllMocks();
+    fetchMock.mockReset();
   });
 
-  it("[正常系] UserSearchInputをConnectRPCのスキーマに変換してsearchUsersを呼び出す", async () => {
-    mockedAdminClient.searchUsers.mockResolvedValue({ users: [] });
+  it("[正常系] UserSearchInputを/api/users/searchへ送信する", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ users: [] }));
 
-    await searchUsers({
+    await api.searchUsers({
       query: "飯河 太郎",
       searchBy: "name",
     });
 
-    expect(mockedAdminClient.searchUsers).toHaveBeenCalledWith({
-      search: {
-        case: "name",
-        value: "飯河 太郎",
-      },
+    const [, init] = fetchMock.mock.calls[0] ?? [];
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/users/search",
+      expect.objectContaining({
+        method: "POST",
+      }),
+    );
+    expect(JSON.parse(String(init?.body))).toEqual({
+      query: "飯河 太郎",
+      searchBy: "name",
+    });
+  });
+
+  it("[正常系] userId検索を/api/users/searchへ送信する", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ users: [] }));
+
+    await api.searchUsers({
+      query: " user-1 ",
+      searchBy: "userId",
+    });
+
+    const [, init] = fetchMock.mock.calls[0] ?? [];
+
+    expect(JSON.parse(String(init?.body))).toEqual({
+      query: "user-1",
+      searchBy: "userId",
     });
   });
 });
 
 describe("activateAdminUser / deactivateAdminUser", () => {
+  const fetchMock = vi.fn();
+  const api = createAdminUsersApi({ fetch: fetchMock });
+
   beforeEach(() => {
-    vi.clearAllMocks();
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
   });
 
-  it("[正常系] ActivateとDeactivateを呼び出す", async () => {
-    await activateAdminUser("user-1");
-    await deactivateAdminUser("user-2");
+  it("[正常系] ActivateとDeactivateをBFF endpointへ送信する", async () => {
+    await api.activateAdminUser("user-1");
+    await api.deactivateAdminUser("user-2");
 
-    expect(mockedAdminClient.activateUser).toHaveBeenCalledWith({
-      userId: "user-1",
-    });
-    expect(mockedAdminClient.deactivateUser).toHaveBeenCalledWith({
-      userId: "user-2",
-    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/users/user-1/activate",
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/users/user-2/deactivate",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+});
+
+describe("BFF error", () => {
+  const fetchMock = vi.fn();
+  const api = createAdminUsersApi({ fetch: fetchMock });
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it("[異常系] 401はConnectErrorのUnauthenticatedとして扱う", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ message: "Authentication required" }, { status: 401 }),
+    );
+
+    await expect(api.getAllAdminUsers()).rejects.toMatchObject({
+      code: Code.Unauthenticated,
+      rawMessage: "Authentication required",
+    } satisfies Partial<ConnectError>);
   });
 });

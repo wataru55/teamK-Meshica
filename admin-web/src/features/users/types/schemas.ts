@@ -4,7 +4,7 @@ const nonEmptyTextSchema = z.string().trim().min(1);
 const userNamePattern =
   /^[A-Za-z\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\u3005\u3006\u30FC \u3000]+$/u;
 
-export const searchBySchema = z.enum(["email", "name"]);
+export const searchBySchema = z.enum(["userId", "email", "name"]);
 export type SearchBy = z.infer<typeof searchBySchema>;
 
 export const actionableUserStatusSchema = z.enum(["active", "inactive"]);
@@ -34,6 +34,10 @@ export const adminUsersListSchema = z.array(adminUserListItemSchema);
 export type AdminUserListItem = z.infer<typeof adminUserListItemSchema>;
 
 export const userSearchInputSchema = z.discriminatedUnion("searchBy", [
+  z.object({
+    searchBy: z.literal("userId"),
+    query: nonEmptyTextSchema,
+  }),
   z.object({
     searchBy: z.literal("email"),
     query: z

@@ -52,7 +52,7 @@ gen-ml-internal: clean-ml-internal
 	touch ml/match-maker/src/generated/internal/matchmaking/v1/__init__.py
 
 gen-admin-web: clean-admin-web
-	cd proto && buf generate --template ../buf.gen.admin-web.public.yaml --path public/admin
+	cd proto && buf generate --template ../buf.gen.admin-web.public.yaml --path public
 
 clean:
 	rm -rf $(BACKEND_GEN_DIR)

@@ -5,6 +5,8 @@ import type { Store } from "jotai/vanilla/store";
 import type * as React from "react";
 import { useCallback, useEffect, useRef } from "react";
 
+import { adminAuthStateAtom } from "@/features/auth/states";
+import { applyAdminAuthErrorState } from "@/features/auth/utils";
 import { getAllAdminUsers, searchUsers } from "@/features/users/api/adminUsers";
 import {
   initialUserSearchStore,
@@ -96,6 +98,7 @@ export type UseUserSearchResult = {
 
 export function useUserSearch(store?: Store): UseUserSearchResult {
   const [searchStore, setSearchStore] = useAtom(userSearchStateAtom, { store });
+  const [, setAdminAuthState] = useAtom(adminAuthStateAtom);
   const requestIdRef = useRef(0);
 
   const runUsersQuery = useCallback(
@@ -131,9 +134,10 @@ export function useUserSearch(store?: Store): UseUserSearchResult {
           isFetching: false,
           searchErrorMessage: getConnectErrorMessage(error),
         }));
+        applyAdminAuthErrorState(error, setAdminAuthState);
       }
     },
-    [setSearchStore],
+    [setAdminAuthState, setSearchStore],
   );
 
   useEffect(() => {

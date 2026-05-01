@@ -38,7 +38,7 @@ import type {
   UserStatus,
 } from "@/features/users/types";
 
-export type UserManagementResultsRow = {
+type UserManagementResultsRow = {
   departmentLabel: string;
   email: string;
   id: string;
@@ -223,7 +223,7 @@ function UserManagementSearchSection({
           検索条件
         </CardTitle>
         <CardDescription>
-          email または name のどちらか一方を選んで完全一致検索します。
+          userId、email、name のいずれか一方を選んで完全一致検索します。
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -233,6 +233,7 @@ function UserManagementSearchSection({
         >
           <Tabs value={searchBy} onValueChange={onSearchByChange}>
             <TabsList className="w-fit justify-start self-start">
+              <TabsTrigger value="userId">userId</TabsTrigger>
               <TabsTrigger value="email">email</TabsTrigger>
               <TabsTrigger value="name">name</TabsTrigger>
             </TabsList>
@@ -243,7 +244,11 @@ function UserManagementSearchSection({
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder={
-              searchBy === "email" ? "meshica.taro@example.com" : "飯河 太郎"
+              searchBy === "userId"
+                ? "user-1"
+                : searchBy === "email"
+                  ? "meshica.taro@example.com"
+                  : "飯河 太郎"
             }
             disabled={isFetching}
           />

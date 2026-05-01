@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["src/components/ui/**", "src/gen/**"],
+  "ignoreFiles": ["src/components/admin/admin-page-header.tsx"],
+  "ignoreIssues": {
+    "src/features/users/states/index.ts": ["exports"],
+    "src/features/users/states/userActivationToggleAtoms.ts": ["exports"],
+    "src/features/users/types/schemas.ts": ["exports", "types"],
+    "src/features/users/utils/index.ts": ["exports"]
+  }
+}

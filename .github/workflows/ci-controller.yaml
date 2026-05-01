@@ -19,6 +19,7 @@ jobs:
     outputs:
       mobile: ${{ steps.changes.outputs.mobile }}
       backend: ${{ steps.changes.outputs.backend }}
+      admin-web: ${{ steps.changes.outputs.admin-web }}
       destination-recommender: ${{ steps.changes.outputs.destination-recommender }}
       topic-generator: ${{ steps.changes.outputs.topic-generator }}
       match-maker-v2: ${{ steps.changes.outputs.match-maker-v2 }}
@@ -41,6 +42,9 @@ jobs:
             backend:
               - 'backend/**'
               - '.github/workflows/backend-ci.yaml'
+            admin-web:
+              - 'admin-web/**'
+              - '.github/workflows/admin-web-ci.yaml'
             destination-recommender:
               - 'ml/destination-recommender/**'
               - '.github/workflows/destination-recommender-ci.yaml'
@@ -61,6 +65,11 @@ jobs:
     needs: detect-changes
     if: ${{ needs.detect-changes.outputs.backend == 'true' }}
     uses: ./.github/workflows/backend-ci.yaml
+
+  trigger-admin-web-ci:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.admin-web == 'true' }}
+    uses: ./.github/workflows/admin-web-ci.yaml
 
   trigger-destination-recommender-ci:
     needs: detect-changes

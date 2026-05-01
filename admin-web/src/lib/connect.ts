@@ -2,43 +2,58 @@ import type { Transport } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { z } from "zod";
 
-const DEFAULT_API_BASE_URL = "http://localhost:8080";
-const apiBaseUrlSchema = z.string().trim().url();
+const MESHICA_CLIENT_TYPE_HEADER = "X-Meshica-Client-Type";
+const MESHICA_CLIENT_TYPE = "web";
+const absoluteBaseUrlSchema = z.string().trim().url();
 
 function trimTrailingSlash(value: string): string {
   return value.endsWith("/") ? value.slice(0, -1) : value;
 }
 
-const connectFetch: typeof fetch = (input, init) =>
-  fetch(input, {
-    ...init,
-    credentials: "include",
-  });
-
-export const connectApiBaseUrl = trimTrailingSlash(
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? DEFAULT_API_BASE_URL,
-);
-
 type CreateAppConnectTransportOptions = {
-  baseUrl?: string;
+  baseUrl: string;
   fetch?: typeof fetch;
 };
 
-function resolveConnectFetch(fetchOverride?: typeof fetch): typeof fetch {
-  return fetchOverride ?? connectFetch;
+function createAppConnectFetch(
+  options: CreateAppConnectTransportOptions, // NOTE: optionsはテストでのみ使用する
+): typeof fetch {
+  const fetchImpl = options.fetch ?? fetch;
+
+  return (input, init) => {
+    const headers = new Headers(
+      init?.headers ??
+        (typeof Request !== "undefined" && input instanceof Request
+          ? input.headers
+          : undefined),
+    );
+    if (!headers.has(MESHICA_CLIENT_TYPE_HEADER)) {
+      headers.set(MESHICA_CLIENT_TYPE_HEADER, MESHICA_CLIENT_TYPE);
+    }
+
+    return fetchImpl(input, {
+      ...init,
+      credentials: "include",
+      headers,
+    });
+  };
 }
 
 function validateConnectApiBaseUrl(baseUrl: string): string {
-  return apiBaseUrlSchema.parse(trimTrailingSlash(baseUrl));
+  const trimmedBaseUrl = trimTrailingSlash(baseUrl.trim());
+
+  if (trimmedBaseUrl.startsWith("/")) {
+    return trimmedBaseUrl;
+  }
+
+  return absoluteBaseUrlSchema.parse(trimmedBaseUrl);
 }
 
 export function createAppConnectTransport(
-  options: CreateAppConnectTransportOptions = {},
+  options: CreateAppConnectTransportOptions,
 ): Transport {
   return createConnectTransport({
-    baseUrl: validateConnectApiBaseUrl(options.baseUrl ?? connectApiBaseUrl),
-    fetch: resolveConnectFetch(options.fetch),
+    baseUrl: validateConnectApiBaseUrl(options.baseUrl),
+    fetch: createAppConnectFetch(options),
   });
 }
-
-export const connectTransport = createAppConnectTransport();

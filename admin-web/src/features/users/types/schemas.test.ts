@@ -72,6 +72,27 @@ describe("userNameSchema", () => {
 });
 
 describe("userSearchInputSchema", () => {
+  it("[正常系] userIdの前後の空白を除去する", () => {
+    expect(
+      userSearchInputSchema.parse({
+        query: "  user-1  ",
+        searchBy: "userId",
+      }),
+    ).toEqual({
+      query: "user-1",
+      searchBy: "userId",
+    });
+  });
+
+  it("[異常系] userIdが空文字列はエラーになる", () => {
+    const result = userSearchInputSchema.safeParse({
+      query: "",
+      searchBy: "userId",
+    });
+
+    expect(result.success).toBe(false);
+  });
+
   it("[正常系] emailの前後の空白を除去する", () => {
     expect(
       userSearchInputSchema.parse({
