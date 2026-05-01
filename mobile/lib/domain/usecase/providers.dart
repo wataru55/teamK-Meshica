@@ -3,6 +3,11 @@ import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/usecase/cancel_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/check_device_location_permission_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/complete_login_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/create_buddy_by_invite_code_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/create_buddy_by_invite_code_with_current_location_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/create_my_invite_code_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/create_my_invite_code_with_current_location_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/delete_my_buddy_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/edit_local_image_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/ensure_valid_access_token_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_current_device_location_use_case.dart';
@@ -25,6 +30,8 @@ import 'package:meshica_mobile_app/domain/usecase/start_login_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/start_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/update_my_profile_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/upload_image_with_presigned_post_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/watch_my_activity_status_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/watch_my_buddy_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/watch_my_message_events_use_case.dart';
 
 /// ログイン開始 use case の provider です。
@@ -160,6 +167,73 @@ final fetchMyActivityStatusUseCaseProvider =
 
       return FetchMyActivityStatusUseCase(repository);
     });
+
+/// ログイン中ユーザー活動状態購読 use case の provider です。
+final watchMyActivityStatusUseCaseProvider =
+    Provider<WatchMyActivityStatusUseCase>((ref) {
+      final repository = ref.watch(userActivityStatusRepositoryProvider);
+
+      return WatchMyActivityStatusUseCase(repository);
+    });
+
+/// ログイン中ユーザーのバディ状態購読 use case の provider です。
+final watchMyBuddyUseCaseProvider = Provider<WatchMyBuddyUseCase>((ref) {
+  final repository = ref.watch(userActivityStatusRepositoryProvider);
+
+  return WatchMyBuddyUseCase(repository);
+});
+
+/// バディ招待コード発行 use case の provider です。
+final createMyInviteCodeUseCaseProvider = Provider<CreateMyInviteCodeUseCase>((
+  ref,
+) {
+  final repository = ref.watch(buddyRepositoryProvider);
+
+  return CreateMyInviteCodeUseCase(repository);
+});
+
+/// 招待コードによるバディ作成 use case の provider です。
+final createBuddyByInviteCodeUseCaseProvider =
+    Provider<CreateBuddyByInviteCodeUseCase>((ref) {
+      final repository = ref.watch(buddyRepositoryProvider);
+
+      return CreateBuddyByInviteCodeUseCase(repository);
+    });
+
+/// 現在地取得つきバディ招待コード発行 use case の provider です。
+final createMyInviteCodeWithCurrentLocationUseCaseProvider =
+    Provider<CreateMyInviteCodeWithCurrentLocationUseCase>((ref) {
+      final buddyRepository = ref.watch(buddyRepositoryProvider);
+      final deviceLocationRepository = ref.watch(
+        deviceLocationRepositoryProvider,
+      );
+
+      return CreateMyInviteCodeWithCurrentLocationUseCase(
+        buddyRepository,
+        deviceLocationRepository,
+      );
+    });
+
+/// 現在地取得つき招待コードによるバディ作成 use case の provider です。
+final createBuddyByInviteCodeWithCurrentLocationUseCaseProvider =
+    Provider<CreateBuddyByInviteCodeWithCurrentLocationUseCase>((ref) {
+      final buddyRepository = ref.watch(buddyRepositoryProvider);
+      final deviceLocationRepository = ref.watch(
+        deviceLocationRepositoryProvider,
+      );
+
+      return CreateBuddyByInviteCodeWithCurrentLocationUseCase(
+        buddyRepository,
+        deviceLocationRepository,
+      );
+    });
+
+/// バディ解除 use case の provider です。
+final deleteMyBuddyUseCaseProvider = Provider<DeleteMyBuddyUseCase>((ref) {
+  final repository = ref.watch(buddyRepositoryProvider);
+
+  return DeleteMyBuddyUseCase(repository);
+});
 
 /// 端末位置情報 permission 確認 use case の provider です。
 final checkDeviceLocationPermissionUseCaseProvider =

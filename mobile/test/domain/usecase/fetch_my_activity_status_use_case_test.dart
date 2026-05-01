@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_my_activity_status_use_case.dart';
@@ -36,5 +37,15 @@ final class FakeUserActivityStatusRepository
   Future<UserActivityStatus> getMyActivityStatus() async {
     callCount += 1;
     return result;
+  }
+
+  @override
+  Stream<UserActivityStatus> watchMyActivityStatus() {
+    throw UnimplementedError('watchMyActivityStatus is not used in this test');
+  }
+
+  @override
+  Stream<MyBuddy> watchMyBuddy() {
+    throw UnimplementedError('watchMyBuddy is not used in this test');
   }
 }

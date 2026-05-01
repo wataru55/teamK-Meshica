@@ -752,7 +752,7 @@ return $default(_that.sentBytes,_that.totalBytes);case _:
 
 class _ImageUploadProgress extends ImageUploadProgress {
   const _ImageUploadProgress({required this.sentBytes, required this.totalBytes}): super._();
-  
+
 
 @override final  int sentBytes;
 @override final  int totalBytes;

@@ -174,11 +174,11 @@ Invariant:
 
 - ApiService は `MatchmakingApiService` 1 本に集約し、`BuddyApiService` は作らない
 - `BuddyRepository` は招待コード発行、コードによる作成、解除を提供する
-- UseCase は `CreateMyInviteCodeUseCase` / `CreateBuddyByInviteCodeUseCase` / `DeleteMyBuddyUseCase`
+- UseCase は Repository 単体操作として `CreateMyInviteCodeUseCase` / `CreateBuddyByInviteCodeUseCase` / `DeleteMyBuddyUseCase` を置き、UI action からは `CreateMyInviteCodeWithCurrentLocationUseCase` / `CreateBuddyByInviteCodeWithCurrentLocationUseCase` を使って実行直前の現在地取得を Domain で合成する
 - buddy view Controller は `WatchMyBuddyUseCase` を購読し、profile join と buddy contract error を `BuddyViewState` に流す
 - action provider は 3 本に分ける:
-  - `createMyInviteCodeActionProvider`: 現在地取得 -> `CreateMyInviteCode`
-  - `createBuddyByInviteCodeActionProvider`: 現在地取得 -> `CreateBuddyByInviteCode`
+  - `createMyInviteCodeActionProvider`: `CreateMyInviteCodeWithCurrentLocationUseCase`
+  - `createBuddyByInviteCodeActionProvider`: `CreateBuddyByInviteCodeWithCurrentLocationUseCase`
   - `deleteMyBuddyActionProvider`: 確認 dialog 確定後に `DeleteMyBuddy`
 - 招待コード dialog とコード入力 dialog の action provider は dialog scope の `autoDispose`
 - linked / unlinked の正規表示値は常に `HomePageState.activityStatus.myBuddy`。optimistic update はしない
@@ -198,7 +198,9 @@ lib/
 │   ├── repository_interface/buddy_repository.dart
 │   └── usecase/
 │       ├── create_my_invite_code_use_case.dart
+│       ├── create_my_invite_code_with_current_location_use_case.dart
 │       ├── create_buddy_by_invite_code_use_case.dart
+│       ├── create_buddy_by_invite_code_with_current_location_use_case.dart
 │       └── delete_my_buddy_use_case.dart
 ├── data/repository_impl/
 │   ├── buddy_repository_mapper.dart

@@ -11,6 +11,7 @@ import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/domain/model/chat_message.dart';
 import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.dart';
@@ -247,6 +248,18 @@ final class _FakeUserActivityStatusRepository
   @override
   Future<UserActivityStatus> getMyActivityStatus() async {
     return const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none);
+  }
+
+  @override
+  Stream<UserActivityStatus> watchMyActivityStatus() {
+    return Stream.value(
+      const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+    );
+  }
+
+  @override
+  Stream<MyBuddy> watchMyBuddy() {
+    return Stream.value(const MyBuddy.none());
   }
 }
 

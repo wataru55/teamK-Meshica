@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/app_config.dart';
 import 'package:meshica_mobile_app/data/repository_impl/auth_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/buddy_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/chat_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/developer_settings_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/device_location_repository_impl.dart';
@@ -72,6 +73,11 @@ Future<List<Override>> createProdOverrides() async {
 
       return DeviceLocationRepositoryImpl(service);
     }),
+    buddyRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(matchmakingApiServiceProvider);
+
+      return BuddyRepositoryImpl(apiService);
+    }),
     localImagePickerRepositoryProvider.overrideWith((ref) {
       final pickerService = ref.watch(imagePickerServiceProvider);
       final processingService = ref.watch(imageProcessingServiceProvider);
@@ -108,9 +114,9 @@ Future<List<Override>> createProdOverrides() async {
       return MatchmakingRepositoryImpl(apiService);
     }),
     userActivityStatusRepositoryProvider.overrideWith((ref) {
-      final matchmakingRepository = ref.watch(matchmakingRepositoryProvider);
+      final apiService = ref.watch(matchmakingApiServiceProvider);
 
-      return UserActivityStatusRepositoryImpl(matchmakingRepository);
+      return UserActivityStatusRepositoryImpl(apiService);
     }),
     overallMatchingStatusRepositoryProvider.overrideWith((ref) {
       final apiService = ref.watch(overallMatchingStatusApiServiceProvider);
