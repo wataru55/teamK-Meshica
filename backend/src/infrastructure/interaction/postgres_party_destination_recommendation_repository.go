@@ -3,6 +3,7 @@ package interaction
 import (
 	"context"
 	"database/sql"
+	"log/slog"
 
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
@@ -39,6 +40,13 @@ func (r *PostgresPartyDestinationRecommendationRepository) FindByPartyID(
 	ctx context.Context,
 	partyID interactionmodel.PartyID,
 ) (*interactionmodel.PartyDestinationRecommendation, error) {
+	logger := slog.With(
+		"component", "postgres_party_destination_recommendation_repository",
+		"operation", "FindByPartyID",
+		"party_id", partyID.Value(),
+	)
+	logger.Info("loading party destination recommendation aggregate")
+
 	const query = `
 SELECT
 	r.id,
@@ -56,18 +64,24 @@ ORDER BY r.requested_at ASC, r.id ASC, rd.display_order ASC
 
 	var rows []destinationRecommendationRequestAggregateRow
 	if err := r.db.SelectContext(ctx, &rows, query, partyID.Value()); err != nil {
+		logger.Error("failed to select destination recommendation requests", "err", err)
 		return nil, err
 	}
+	logger.Info("destination recommendation request rows selected", "row_count", len(rows))
 
 	requests, err := destinationRecommendationRequestsFromRows(rows)
 	if err != nil {
+		logger.Error("failed to map destination recommendation rows to domain requests", "err", err)
 		return nil, err
 	}
+	logger.Info("destination recommendation requests mapped", "request_count", len(requests))
 
 	recommendation, err := interactionmodel.NewPartyDestinationRecommendation(partyID, requests)
 	if err != nil {
+		logger.Error("failed to build party destination recommendation aggregate", "err", err)
 		return nil, err
 	}
+	logger.Info("party destination recommendation aggregate loaded", "request_count", len(recommendation.Requests()))
 	return &recommendation, nil
 }
 
@@ -77,43 +91,102 @@ func (r *PostgresPartyDestinationRecommendationRepository) Save(
 	recommendedDestinations []interactionmodel.Destination,
 ) error {
 	if recommendation == nil {
+		slog.Warn(
+			"skip saving nil party destination recommendation aggregate",
+			"component", "postgres_party_destination_recommendation_repository",
+			"operation", "Save",
+		)
 		return nil
 	}
 
+	logger := slog.With(
+		"component", "postgres_party_destination_recommendation_repository",
+		"operation", "Save",
+		"party_id", recommendation.PartyID().Value(),
+		"request_count", len(recommendation.Requests()),
+		"recommended_destination_count", len(recommendedDestinations),
+	)
+	logger.Info("saving party destination recommendation aggregate")
+
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
+		logger.Error("failed to begin transaction", "err", err)
 		return err
 	}
+	logger.Info("transaction started")
 	defer tx.Rollback()
 
-	if err := upsertDestinations(ctx, tx, recommendedDestinations); err != nil {
+	if err := upsertDestinations(ctx, tx, recommendedDestinations, logger); err != nil {
+		logger.Error("failed to upsert recommended destinations", "err", err)
 		return err
 	}
+	logger.Info("recommended destinations upserted")
 
 	for _, request := range recommendation.Requests() {
 		outcomeValue, include, err := destinationRecommendationOutcomeValueFromRequestStatus(request.Status())
 		if err != nil {
+			logger.Error(
+				"failed to map request status to persistence outcome",
+				"request_id", request.ID().Value(),
+				"status", request.Status().Value(),
+				"err", err,
+			)
 			return err
 		}
 		if !include {
+			logger.Info(
+				"skipping non-terminal destination recommendation request",
+				"request_id", request.ID().Value(),
+				"status", request.Status().Value(),
+			)
 			continue
 		}
 
 		if err := insertDestinationRecommendationRequest(ctx, tx, recommendation.PartyID(), request, outcomeValue); err != nil {
+			logger.Error(
+				"failed to insert destination recommendation request",
+				"request_id", request.ID().Value(),
+				"status", request.Status().Value(),
+				"outcome", outcomeValue,
+				"err", err,
+			)
 			return err
 		}
+		logger.Info(
+			"destination recommendation request inserted or already existed",
+			"request_id", request.ID().Value(),
+			"status", request.Status().Value(),
+			"outcome", outcomeValue,
+		)
 		if err := insertExistingDestinationRecommendationRequestDestinations(ctx, tx, request); err != nil {
+			logger.Error(
+				"failed to insert destination recommendation request destinations",
+				"request_id", request.ID().Value(),
+				"destination_ids", destinationIDValues(request.DestinationIDs()),
+				"err", err,
+			)
 			return err
 		}
+		logger.Info(
+			"destination recommendation request destinations inserted or already existed",
+			"request_id", request.ID().Value(),
+			"destination_ids", destinationIDValues(request.DestinationIDs()),
+		)
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		logger.Error("failed to commit transaction", "err", err)
+		return err
+	}
+	logger.Info("party destination recommendation aggregate saved")
+	return nil
 }
 
 func upsertDestinations(
 	ctx context.Context,
 	tx *sqlx.Tx,
 	destinations []interactionmodel.Destination,
+	logger *slog.Logger,
 ) error {
 	const query = `
 INSERT INTO destinations (
@@ -138,6 +211,14 @@ ON CONFLICT (id) DO UPDATE SET
 `
 
 	for _, destination := range destinations {
+		logger.Info(
+			"upserting destination",
+			"destination_id", destination.ID().Value(),
+			"name", destination.Name(),
+			"latitude", destination.Latitude(),
+			"longitude", destination.Longitude(),
+			"url", destination.URL(),
+		)
 		if _, err := tx.ExecContext(
 			ctx,
 			query,
@@ -147,8 +228,14 @@ ON CONFLICT (id) DO UPDATE SET
 			destination.Longitude(),
 			destination.URL(),
 		); err != nil {
+			logger.Error(
+				"failed to upsert destination",
+				"destination_id", destination.ID().Value(),
+				"err", err,
+			)
 			return err
 		}
+		logger.Info("destination upserted", "destination_id", destination.ID().Value())
 	}
 	return nil
 }
@@ -331,6 +418,14 @@ ON CONFLICT ON CONSTRAINT uq_dest_rec_request_destinations_request_display_order
 `
 
 	for displayOrder, destinationID := range request.DestinationIDs() {
+		slog.Info(
+			"inserting destination recommendation request destination",
+			"component", "postgres_party_destination_recommendation_repository",
+			"operation", "insertExistingDestinationRecommendationRequestDestinations",
+			"request_id", request.ID().Value(),
+			"destination_id", destinationID.Value(),
+			"display_order", displayOrder,
+		)
 		if _, err := tx.ExecContext(
 			ctx,
 			query,
@@ -339,8 +434,33 @@ ON CONFLICT ON CONSTRAINT uq_dest_rec_request_destinations_request_display_order
 			destinationID.Value(),
 			displayOrder,
 		); err != nil {
+			slog.Error(
+				"failed to insert destination recommendation request destination",
+				"component", "postgres_party_destination_recommendation_repository",
+				"operation", "insertExistingDestinationRecommendationRequestDestinations",
+				"request_id", request.ID().Value(),
+				"destination_id", destinationID.Value(),
+				"display_order", displayOrder,
+				"err", err,
+			)
 			return err
 		}
+		slog.Info(
+			"destination recommendation request destination inserted or already existed",
+			"component", "postgres_party_destination_recommendation_repository",
+			"operation", "insertExistingDestinationRecommendationRequestDestinations",
+			"request_id", request.ID().Value(),
+			"destination_id", destinationID.Value(),
+			"display_order", displayOrder,
+		)
 	}
 	return nil
+}
+
+func destinationIDValues(destinationIDs []interactionmodel.DestinationID) []string {
+	values := make([]string, 0, len(destinationIDs))
+	for _, destinationID := range destinationIDs {
+		values = append(values, destinationID.Value())
+	}
+	return values
 }

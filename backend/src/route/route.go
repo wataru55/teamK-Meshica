@@ -3,6 +3,7 @@ package route
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"os"
 	"strings"
 	"time"
@@ -259,16 +260,33 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 }
 
 func newDestinationRecommenderFromEnv() (usecase.DestinationRecommender, error) {
-	switch strings.TrimSpace(strings.ToLower(os.Getenv(destinationRecommenderProviderEnvKey))) {
+	provider := strings.TrimSpace(strings.ToLower(os.Getenv(destinationRecommenderProviderEnvKey)))
+	switch provider {
 	case "", destinationRecommenderProviderGRPC:
 		endpoint := strings.TrimSpace(os.Getenv(destinationRecommenderEndpointEnvKey))
 		if endpoint == "" {
 			endpoint = defaultDestinationRecommenderEndpoint
 		}
+		slog.Info(
+			"configuring destination recommender",
+			"component", "route",
+			"provider", destinationRecommenderProviderGRPC,
+			"endpoint", endpoint,
+		)
 		return mlinfra.NewGRPCDestinationRecommender(endpoint)
 	case destinationRecommenderProviderStub, destinationRecommenderProviderMock:
+		slog.Info(
+			"configuring destination recommender",
+			"component", "route",
+			"provider", provider,
+		)
 		return mlinfra.NewMockDestinationRecommender(), nil
 	default:
+		slog.Error(
+			"invalid destination recommender provider",
+			"component", "route",
+			"provider", provider,
+		)
 		return nil, errors.New("DESTINATION_RECOMMENDER_PROVIDER must be one of: grpc, stub")
 	}
 }

@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -35,11 +36,21 @@ func (h *DestinationRecommendationHandler) RequestDestinationRecommendation(
 	req *connect.Request[interactionv1.RequestDestinationRecommendationRequest],
 	stream *connect.ServerStream[interactionv1.RequestDestinationRecommendationResponse],
 ) error {
+	logger := slog.With(
+		"component", "destination_recommendation_handler",
+		"party_id", req.Msg.GetPartyId(),
+	)
+	logger.Info("request destination recommendation rpc received")
+
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
+		logger.Error("failed to resolve login user id", "err", err)
 		return err
 	}
+	logger = logger.With("requester_id", userID.Value())
+	logger.Info("login user resolved")
 	if strings.TrimSpace(req.Msg.GetPartyId()) == "" {
+		logger.Warn("party_id is missing")
 		return connect.NewError(connect.CodeInvalidArgument, errors.New("party_id is required"))
 	}
 
@@ -50,12 +61,19 @@ func (h *DestinationRecommendationHandler) RequestDestinationRecommendation(
 			RequesterID: userID,
 		},
 		func(status usecase.RequestDestinationRecommendationStatus) error {
-			return stream.Send(&interactionv1.RequestDestinationRecommendationResponse{
+			logger.Info("sending destination recommendation stream status", "status", status)
+			if err := stream.Send(&interactionv1.RequestDestinationRecommendationResponse{
 				Status: newRequestDestinationRecommendationStatus(status),
-			})
+			}); err != nil {
+				logger.Error("failed to send destination recommendation stream status", "status", status, "err", err)
+				return err
+			}
+			logger.Info("destination recommendation stream status sent", "status", status)
+			return nil
 		},
 	)
 	if err != nil {
+		logger.Error("request destination recommendation usecase failed", "err", err)
 		if errors.Is(err, interactionmodel.ErrUserNotInParty) {
 			return connect.NewError(connect.CodePermissionDenied, err)
 		}
@@ -65,6 +83,7 @@ func (h *DestinationRecommendationHandler) RequestDestinationRecommendation(
 		return connect.NewError(connect.CodeInternal, err)
 	}
 
+	logger.Info("request destination recommendation rpc completed")
 	return nil
 }
 
