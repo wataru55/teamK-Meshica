@@ -99,6 +99,7 @@ variable "cognito_login_callback_urls" {
   description = "Cognito Hosted UI の login callback URLs"
   default = [
     "http://localhost:3000/api/auth/callback",
+    "https://develop.d2a24vms0rwvgi.amplifyapp.com/api/auth/callback",
     "https://dev.tech11-handson.ca26.ca-developers.io/auth/callback",
     "meshica-dev://auth/callback",
   ]
