@@ -13,9 +13,9 @@ type MockDestinationRecommender struct {
 func NewMockDestinationRecommender() *MockDestinationRecommender {
 	return &MockDestinationRecommender{
 		destinations: []interactionmodel.Destination{
-			interactionmodel.NewDestination("Shibuya Sky", "https://www.shibuya-scramble-square.com/sky/"),
-			interactionmodel.NewDestination("Yoyogi Park", "https://www.tokyo-park.or.jp/park/yoyogi/"),
-			interactionmodel.NewDestination("Omotesando Hills", "https://www.omotesandohills.com/"),
+			interactionmodel.NewDestination(interactionmodel.NewDestinationID("shibuya-sky"), "Shibuya Sky", "https://www.shibuya-scramble-square.com/sky/"),
+			interactionmodel.NewDestination(interactionmodel.NewDestinationID("yoyogi-park"), "Yoyogi Park", "https://www.tokyo-park.or.jp/park/yoyogi/"),
+			interactionmodel.NewDestination(interactionmodel.NewDestinationID("omotesando-hills"), "Omotesando Hills", "https://www.omotesandohills.com/"),
 		},
 	}
 }

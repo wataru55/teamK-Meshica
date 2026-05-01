@@ -46,6 +46,7 @@ func (r *DestinationRecommender) Recommend(
 	destinations := make([]interactionmodel.Destination, 0, len(resp.GetDestinations()))
 	for _, destination := range resp.GetDestinations() {
 		destinations = append(destinations, interactionmodel.NewDestination(
+			interactionmodel.NewDestinationID(destination.GetId().GetValue()),
 			destination.GetName(),
 			destination.GetUrl(),
 		))

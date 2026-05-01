@@ -1,26 +1,25 @@
 # interaction/model 現状整理
 
-このディレクトリは、`interaction bounded context` におけるチャット関連の domain model を置く場所として作られている。
-現時点では、`Party` と `Message` を中心に、必要な ID / Value Object / error を定義している。
-目的地レコメンドの party 内通知に関する最小モデルもここに置く。
+このディレクトリは、`interaction bounded context` における party / chat / bot / 目的地レコメンドの domain model を置く。
+DB テーブル構造をそのまま写すのではなく、domain 上の集約境界と不変条件を優先する。
 
 ## 方針
 
-- DB テーブル構造をそのまま model に写すのではなく、domain 上の概念を優先している
-- `membership` は DB 側の概念として扱い、domain 上では `Party` が `map[UserID]User` を持つ
-- `Party` の参加者や状態遷移は interaction context では変更しない
 - バリデーション失敗や業務ルール違反は `error` で返す
 - error message は日本語ではなく英語ベースに揃える
-- 共通の `string_length.go` は持たず、各 Value Object が自分で入力制約を判定する
+- `membership` は DB 側の概念として扱い、domain 上では `Party` が `map[UserID]User` を持つ
+- `Party` の参加者や状態遷移は interaction context では変更しない
 - attachment は現時点では interaction model に含めない
+- repository は aggregate root 単位で作り、子 entity を単独 repository として扱わない
 
-## 主要モデル
+## Aggregate Root
 
-### 1. Party
+### Party
 
 `party.go`
 
-`Party` はチャットの場を表す aggregate root。
+`Party` は party chat の場を表す aggregate root。
+interaction context では、party の参加者と chat 操作に関する認可判断の主語になる。
 
 保持しているもの:
 
@@ -30,33 +29,60 @@
 - `updatedAtUnixMs int64`
 - `users map[UserID]User`
 
-主な振る舞い:
+保証していること:
 
-- `NewParty`
-- `Users`
-- `HasUser`
-- `AssertCanViewParticipants`
-- `AssertCanReadMessages`
-- `AssertCanSendMessage`
-- `SendMessage`
-
-現在の業務ルール:
-
-- 同じ `UserID` のユーザーは `NewParty` で二重に渡せない
-- participant の重複確認は `map` により O(1) で行う
+- 同じ `UserID` の user を同一 party に二重保持しない
+- participant の存在確認を `Party` 経由で行える
+- participant でない user は参加者一覧を見られない
+- participant でない user は party message を読めない
+- participant でない user は party message を送れない
+- `SendMessage` で作られる `Message` は必ずこの party に属する
 
 補足:
 
-- `Party` は interaction context における認可判断の主語として扱う
 - 参加者の決定は matchmaking など別 bounded context の責務
-- `PartyStatus` の変更も interaction model の責務には置かない
+- `PartyStatus` の変更は interaction model の責務には置かない
 - `Users()` は外部利用のために `UserID` 順の slice にして返す
 
-### 2. User
+### PartyDestinationRecommendation
+
+`party_destination_recommendation.go`
+
+`PartyDestinationRecommendation` は party 単位の目的地レコメンド利用状態を表す aggregate root。
+`PartyDestinationRecommendationRequest` の集合を所有し、目的地レコメンドに関する party 単位の不変条件を守る。
+
+保持しているもの:
+
+- `partyID PartyID`
+- `requests []PartyDestinationRecommendationRequest`
+- `requestIndexByID map[DestinationRecommendationRequestID]int`
+- `recommendedDestinationIDSet map[DestinationID]struct{}`
+
+保証していること:
+
+- 1 party の目的地レコメンド request は最大 5 回まで
+- 直近 request から 1 分未満の追加 request は受け付けない
+- 同じ `DestinationRecommendationRequestID` の request を二重保持しない
+- `requested` status の request だけが結果確定または失敗確定できる
+- ML から目的地が返らなかった場合は `no_destination_found` として正常な終端状態にできる
+- `succeeded` status の request だけが destination id を持つ
+- `requested / no_destination_found / failed` status の request は destination id を持たない
+- 同一 party で過去に推薦済みの destination を再推薦しない
+- 同一 response 内で同じ destination を重複記録しない
+
+補足:
+
+- 重複判定キーは internal proto の `Destination.id.value` (`PlaceID.value`) を取り込んだ `DestinationID`
+- `IN_PROGRESS` のような transport 都合の status はこの aggregate には持たない
+
+## Entity
+
+### User
 
 `user.go`
 
-`Party` の参加者として保持する entity。現時点では interaction context に必要な最小属性だけ持つ。
+`Party` に owned される参加者 entity。
+interaction context に必要な表示属性だけ持つ。
 
 保持しているもの:
 
@@ -64,32 +90,12 @@
 - `name UserName`
 - `avatarPath *AvatarPath`
 
-補足:
-
-- `name` と `avatar_path` は表示に必要なので interaction 側にも持たせている
-- `avatarPath` は nullable を表現するため `*AvatarPath`
-
-### 3. Bot
-
-`bot.go`
-
-bot は `User` とは分離した独立モデルとして扱う。
-
-保持しているもの:
-
-- `id BotID`
-- `name UserName`
-
-補足:
-
-- bot を user の派生属性としては扱わない
-- human participant と bot actor は domain 上で別概念として表現する
-
-### 4. Message
+### Message
 
 `message.go`
 
-`Message` は 1 件の投稿を表す entity。
+1 件の party message を表す entity。
+message 自体は投稿データを表し、送信可否の認可判断は `Party.SendMessage` が担う。
 
 保持しているもの:
 
@@ -100,39 +106,64 @@ bot は `User` とは分離した独立モデルとして扱う。
 - `createdAtUnixMs int64`
 - `updatedAtUnixMs int64`
 
-主な振る舞い:
-
-- `NewMessage`
-
-現在の業務ルール:
+補足:
 
 - `content` は nullable のまま保持できる
 
-注意:
+### Bot
 
-- `senderID` が `party` の参加者かどうかは `Party.SendMessage` で判定する
-- `Message` 自体は投稿データを保持し、認可判断の主語にはならない
+`bot.go`
 
-### 5. Destination Recommendation
-
-目的地レコメンドの backend フローで使う最小モデルを含む。
+bot actor を表す entity。
+human participant である `User` とは分離して扱う。
 
 保持しているもの:
 
-- `DestinationRecommendationRequest`
-- `DestinationRecommendationOutcome`
-- `Destination`
-- `BotMessageKind`
-- `BotMessagePlan`
-- `RecommendationRateLimitPolicy`
+- `id BotID`
+- `name UserName`
+
+### DestinationRecommendationRequest
+
+`destination_recommendation_request.go`
+
+目的地レコメンド request の履歴 record を表す entity。
+現在の usecase / repository で扱う永続化用モデルであり、party 単位の不変条件は `PartyDestinationRecommendation` が担う。
+
+保持しているもの:
+
+- `id DestinationRecommendationRequestID`
+- `partyID PartyID`
+- `requesterID UserID`
+- `requestedAtUnixMs int64`
+- `outcome DestinationRecommendationOutcome`
+
+### PartyDestinationRecommendationRequest
+
+`party_destination_recommendation_request.go`
+
+`PartyDestinationRecommendation` に owned される request entity。
+1 回の目的地レコメンド request と、その終端 status / destination IDs を表す。
+
+保持しているもの:
+
+- `id DestinationRecommendationRequestID`
+- `requesterID UserID`
+- `requestedAtUnixMs int64`
+- `status DestinationRecommendationRequestStatus`
+- `destinationIDs []DestinationID`
+
+保証していること:
+
+- `succeeded` status の request は destination id を 1 件以上持つ
+- `requested / no_destination_found / failed` status の request は destination id を持たない
+- `DestinationIDs()` は copy を返し、外部から内部 slice を変更できない
 
 補足:
 
-- `IN_PROGRESS` のような transport 都合の status は model に持たない
-- domain として意味のある outcome だけを持つ
-- bot 文言そのものは持たず、どの種別の bot 通知を出すかを model として表す
+- status 遷移は `PartyDestinationRecommendation` 経由で行う
+- 子 entity として扱い、単独 repository は作らない
 
-## Value Object / ID
+## Value Object
 
 ### ID
 
@@ -140,23 +171,40 @@ bot は `User` とは分離した独立モデルとして扱う。
 - `UserID`
 - `BotID`
 - `MessageID`
+- `DestinationID`
+- `DestinationRecommendationRequestID`
 
-### Party 系
+### Party
 
 - `PartyStatus`
   - 許可値: `waiting / active / archive / canceled`
 
-### User 系
+### User
 
 - `UserName`
   - 1 文字以上 50 文字以下
 - `AvatarPath`
   - 1 文字以上 2048 文字以下
 
-### Message 系
+### Message
 
 - `MessageContent`
   - 1 文字以上 2000 文字以下
+
+### Destination Recommendation
+
+- `Destination`
+  - 目的地の stable id、`name`、`url`
+- `DestinationRecommendationOutcome`
+  - 許可値: `succeeded / no_destination_found / rate_limited / failed`
+- `DestinationRecommendationRequestStatus`
+  - 許可値: `requested / succeeded / no_destination_found / failed`
+- `BotMessageKind`
+  - 許可値: `accepted / succeeded_summary / destination_url / no_destination_found / rate_limited / failed`
+- `BotMessagePlan`
+  - bot 通知種別と destinations の組
+- `RecommendationRateLimitPolicy`
+  - request interval の判定 policy
 
 ## Error
 
@@ -175,19 +223,35 @@ bot は `User` とは分離した独立モデルとして扱う。
 - `ErrInvalidAvatarPath`
 - `ErrInvalidDestinationRecommendationOutcome`
 - `ErrInvalidBotMessageKind`
+- `ErrInvalidDestinationRecommendationRequestCount`
+- `ErrInvalidDestinationRecommendationRequestStatus`
+- `ErrInvalidDestinationRecommendationDestinations`
+- `ErrDestinationRecommendationRateLimited`
+- `ErrDestinationRecommendationRequestLimitExceeded`
+- `ErrDestinationRecommendationRequestAlreadyExists`
+- `ErrDestinationRecommendationRequestNotFound`
+- `ErrDestinationRecommendationRequestAlreadyCompleted`
+- `ErrDestinationAlreadyRecommended`
 
 ## テスト状況
 
-`models_test.go` で以下を確認している。
-
-- `PartyStatus` の生成
-- `Party` の生成
-- `Message` の生成
-- `Message` が `nil` content を保持できること
-- `MessageContent` の制約
-- `User` の保持値
+- `models_test.go`
+  - `PartyStatus` の生成
+  - `Party` の生成
+  - `Message` の生成
+  - `Message` が `nil` content を保持できること
+  - `MessageContent` の制約
+  - `User` の保持値
+- `party_destination_recommendation_test.go`
+  - `DestinationRecommendationRequestStatus` の生成
+  - request status と destination 有無の整合性
+  - request interval 制約
+  - request count 上限制約
+  - request 結果確定
+  - `no_destination_found` の正常終端
+  - 推薦済み destination の重複防止
 
 ## 現状の限界 / 未実装
 
 - `Party` に最大参加人数などの制約はまだない
-- repository 実装や usecase との接続はまだ未着手
+- `PartyDestinationRecommendation` repository は request に紐づく destination id の復元に対応しているが、`destinations` table の保存はまだ別責務として残っている

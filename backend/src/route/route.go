@@ -223,7 +223,7 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	requestDestinationRecommendationUseCase, err := usecase.NewRequestDestinationRecommendationUseCase(
 		partyRepository,
 		interactionmodel.NewRecommendationRateLimitPolicy(60_000),
-		interactioninfra.NewPostgresDestinationRecommendationRequestRepository(db),
+		interactioninfra.NewPostgresPartyDestinationRecommendationRepository(db),
 		interactioninfra.NewDestinationRecommendationRequestIDGenerator(),
 		destinationRecommender,
 		destinationRecommendationNotifier,

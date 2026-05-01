@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+
 # stream通信のため.httpが不可なので.sh
-BASE_URL="${BASE_URL:-http://localhost:8080}"
-USER_ID="${USER_ID:-33333333-3333-3333-3333-333333333331}"
-BEARER_TOKEN="${BEARER_TOKEN:-${USER_ID}}"
-PARTY_ID="${PARTY_ID:-22222222-2222-2222-2222-222222222221}"
+BASE_URL = "http://localhost:8080"
+DEV_BASE_URL = "https://api-dev.tech11-handson.ca26.ca-developers.io"
+BEARER_TOKEN=""
+PARTY_ID=""
 
 buf curl \
   --schema proto \

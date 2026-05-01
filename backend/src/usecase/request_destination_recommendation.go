@@ -37,15 +37,6 @@ type RequestDestinationRecommendationInput struct {
 
 type DestinationRecommendationStatusHandler func(status RequestDestinationRecommendationStatus) error
 
-type DestinationRecommendationRateLimitPolicy interface {
-	CanRequest(lastRequest *interactionmodel.DestinationRecommendationRequest, requestedAtUnixMs int64) bool
-}
-
-type DestinationRecommendationRequestRepository interface {
-	FindLatestByPartyID(ctx context.Context, partyID interactionmodel.PartyID) (*interactionmodel.DestinationRecommendationRequest, error)
-	Create(ctx context.Context, request interactionmodel.DestinationRecommendationRequest) error
-}
-
 type DestinationRecommendationIDGenerator interface {
 	NewDestinationRecommendationRequestID() (interactionmodel.DestinationRecommendationRequestID, error)
 }
@@ -64,6 +55,7 @@ type DestinationRecommendationNotificationInput struct {
 	Destinations []interactionmodel.Destination
 }
 
+// TODO: usecase層に定義している意味がわからない
 type DestinationRecommendationNotifier interface {
 	Execute(ctx context.Context, input DestinationRecommendationNotificationInput) error
 }
@@ -78,8 +70,8 @@ type RequestDestinationRecommendationUseCase interface {
 
 type requestDestinationRecommendationUseCase struct {
 	partyRepository interactionrepository.PartyRepository
-	policy          DestinationRecommendationRateLimitPolicy
-	repository      DestinationRecommendationRequestRepository
+	policy          interactionmodel.RecommendationRateLimitPolicy
+	repository      interactionrepository.PartyDestinationRecommendationRepository
 	idGenerator     DestinationRecommendationIDGenerator
 	recommender     DestinationRecommender
 	notifier        DestinationRecommendationNotifier
@@ -87,17 +79,14 @@ type requestDestinationRecommendationUseCase struct {
 
 func NewRequestDestinationRecommendationUseCase(
 	partyRepository interactionrepository.PartyRepository,
-	policy DestinationRecommendationRateLimitPolicy,
-	repository DestinationRecommendationRequestRepository,
+	policy interactionmodel.RecommendationRateLimitPolicy,
+	repository interactionrepository.PartyDestinationRecommendationRepository,
 	idGenerator DestinationRecommendationIDGenerator,
 	recommender DestinationRecommender,
 	notifier DestinationRecommendationNotifier,
 ) (RequestDestinationRecommendationUseCase, error) {
 	if partyRepository == nil {
 		return nil, ErrRequestDestinationRecommendationPartyRepositoryNotConfigured
-	}
-	if policy == nil {
-		return nil, ErrRequestDestinationRecommendationPolicyNotConfigured
 	}
 	if repository == nil {
 		return nil, ErrRequestDestinationRecommendationRepositoryNotConfigured
@@ -141,16 +130,27 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 	if party == nil {
 		return ErrRequestDestinationRecommendationPartyNotFound
 	}
+	// TODO: このusecaseって確かにpartyに対する権限を検証する必要があるけど、
+	// それと処理を分けて記述するのは変じゃね？
 	if err := party.AssertCanReadMessages(input.RequesterID); err != nil {
 		return err
 	}
 
 	requestedAtUnixMs := time.Now().UnixMilli()
-	lastRequest, err := u.repository.FindLatestByPartyID(ctx, input.PartyID)
+	requestID, err := u.idGenerator.NewDestinationRecommendationRequestID()
 	if err != nil {
 		return err
 	}
-	if !u.policy.CanRequest(lastRequest, requestedAtUnixMs) {
+
+	recommendation, err := u.repository.FindByPartyID(ctx, input.PartyID)
+	if err != nil {
+		return err
+	}
+	if err := recommendation.ReserveRequest(requestID, input.RequesterID, requestedAtUnixMs, u.policy); err != nil {
+		if !errors.Is(err, interactionmodel.ErrDestinationRecommendationRateLimited) &&
+			!errors.Is(err, interactionmodel.ErrDestinationRecommendationRequestLimitExceeded) {
+			return err
+		}
 		if err := u.notifier.Execute(ctx, DestinationRecommendationNotificationInput{
 			PartyID: input.PartyID,
 			Status:  RequestDestinationRecommendationStatusRateLimited,
@@ -169,7 +169,18 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 
 	destinations, err := u.recommender.Recommend(ctx, input.PartyID, input.RequesterID)
 	if err != nil {
-		_ = u.persistRequest(ctx, input, requestedAtUnixMs, interactionmodel.DestinationRecommendationOutcomeFailed)
+		_ = recommendation.RecordRecommendationFailure(requestID)
+		_ = u.repository.Save(ctx, recommendation)
+		_ = u.notifier.Execute(ctx, DestinationRecommendationNotificationInput{
+			PartyID: input.PartyID,
+			Status:  RequestDestinationRecommendationStatusFailed,
+		})
+		return onStatus(RequestDestinationRecommendationStatusFailed)
+	}
+
+	if err := recommendation.RecordRecommendationResult(requestID, destinationIDsFromDestinations(destinations)); err != nil {
+		_ = recommendation.RecordRecommendationFailure(requestID)
+		_ = u.repository.Save(ctx, recommendation)
 		_ = u.notifier.Execute(ctx, DestinationRecommendationNotificationInput{
 			PartyID: input.PartyID,
 			Status:  RequestDestinationRecommendationStatusFailed,
@@ -178,7 +189,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 	}
 
 	if len(destinations) == 0 {
-		if err := u.persistRequest(ctx, input, requestedAtUnixMs, interactionmodel.DestinationRecommendationOutcomeNoDestinationFound); err != nil {
+		if err := u.repository.Save(ctx, recommendation); err != nil {
 			return err
 		}
 		if err := u.notifier.Execute(ctx, DestinationRecommendationNotificationInput{
@@ -190,7 +201,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 		return onStatus(RequestDestinationRecommendationStatusNoDestinationFound)
 	}
 
-	if err := u.persistRequest(ctx, input, requestedAtUnixMs, interactionmodel.DestinationRecommendationOutcomeSucceeded); err != nil {
+	if err := u.repository.Save(ctx, recommendation); err != nil {
 		return err
 	}
 	if err := u.notifier.Execute(ctx, DestinationRecommendationNotificationInput{
@@ -203,27 +214,10 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 	return onStatus(RequestDestinationRecommendationStatusSucceeded)
 }
 
-func (u *requestDestinationRecommendationUseCase) persistRequest(
-	ctx context.Context,
-	input RequestDestinationRecommendationInput,
-	requestedAtUnixMs int64,
-	outcomeValue string,
-) error {
-	requestID, err := u.idGenerator.NewDestinationRecommendationRequestID()
-	if err != nil {
-		return err
+func destinationIDsFromDestinations(destinations []interactionmodel.Destination) []interactionmodel.DestinationID {
+	destinationIDs := make([]interactionmodel.DestinationID, 0, len(destinations))
+	for _, destination := range destinations {
+		destinationIDs = append(destinationIDs, destination.ID())
 	}
-
-	outcome, err := interactionmodel.NewDestinationRecommendationOutcome(outcomeValue)
-	if err != nil {
-		return err
-	}
-
-	return u.repository.Create(ctx, interactionmodel.NewDestinationRecommendationRequest(
-		requestID,
-		input.PartyID,
-		input.RequesterID,
-		requestedAtUnixMs,
-		outcome,
-	))
+	return destinationIDs
 }
