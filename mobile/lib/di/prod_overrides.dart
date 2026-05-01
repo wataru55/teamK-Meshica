@@ -6,6 +6,8 @@ import 'package:meshica_mobile_app/data/repository_impl/chat_repository_impl.dar
 import 'package:meshica_mobile_app/data/repository_impl/developer_settings_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/device_location_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/history_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/image_upload_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/local_image_picker_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_session_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/overall_matching_status_repository_impl.dart';
@@ -69,6 +71,17 @@ Future<List<Override>> createProdOverrides() async {
       final service = ref.watch(deviceLocationServiceProvider);
 
       return DeviceLocationRepositoryImpl(service);
+    }),
+    localImagePickerRepositoryProvider.overrideWith((ref) {
+      final pickerService = ref.watch(imagePickerServiceProvider);
+      final processingService = ref.watch(imageProcessingServiceProvider);
+
+      return LocalImagePickerRepositoryImpl(pickerService, processingService);
+    }),
+    imageUploadRepositoryProvider.overrideWith((ref) {
+      final service = ref.watch(imageUploadServiceProvider);
+
+      return ImageUploadRepositoryImpl(service);
     }),
     historyRepositoryProvider.overrideWith((ref) {
       final apiService = ref.watch(historyApiServiceProvider);

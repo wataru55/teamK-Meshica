@@ -72,7 +72,7 @@ void main() {
       await _pumpHistoryPage(tester);
 
       expect(find.text('${now.month}月'), findsOneWidget);
-      expect(find.text('${now.day}'), findsOneWidget);
+      expect(find.text(now.day.toString().padLeft(2, '0')), findsOneWidget);
       expect(find.text('また行きましょう'), findsOneWidget);
       expect(find.text('今日'), findsOneWidget);
 

@@ -19,6 +19,7 @@
       "validation": "入力内容に不足または誤りがあります。",
       "domain": "条件を確認して、もう一度お試しください。",
       "requestCanceled": "必要であれば、もう一度操作してください。",
+      "imageUpload": "画像の処理に失敗しました。画像ファイルを確認して、もう一度お試しください。",
       "unknown": "しばらくしてから、もう一度お試しください。"
     }
   },
@@ -130,6 +131,8 @@
       "dartDefinesDescription": "起動時に dart-define から読み込まれた設定値です。",
       "providerValues": "Provider Values",
       "providerValuesDescription": "現在の Provider から解決できるユーザー情報です。",
+      "imagePickerTest": "Image Picker Test",
+      "imagePickerTestDescription": "一時的な画像アップロード検証用に、OS の画像ライブラリ picker / カメラと編集 UI を起動します。",
       "localStorage": "Local Storage",
       "localStorageDescription": "PreferencesStorage の値と SecureStorage の安全な状態だけを表示します。",
       "preferences": "PreferencesStorage",
@@ -140,7 +143,11 @@
       "currentUserAvatarUrl": "current avatar URL",
       "sessionUserId": "session user ID",
       "preferenceKey": "key",
-      "preferenceValue": "value"
+      "preferenceValue": "value",
+      "pickedImageFilename": "filename",
+      "pickedImageContentType": "content type",
+      "pickedImageSizeBytes": "size",
+      "pickedImagePath": "path"
     },
     "values": {
       "unset": "未設定",
@@ -154,6 +161,17 @@
     "dummyToggle": {
       "title": "developer.dummy_toggle.enabled",
       "description": "保存導線の検証用です。他 feature の挙動は変更しません。"
+    },
+    "imagePicker": {
+      "pickFromGallery": "画像ライブラリから選択",
+      "takePhoto": "カメラで撮影",
+      "editSelected": "選択画像を編集",
+      "picking": "画像を選択中...",
+      "editing": "画像を編集中...",
+      "empty": "まだ画像は選択されていません。",
+      "editEmpty": "まだ編集済み画像はありません。",
+      "pickedResultTitle": "選択画像",
+      "editedResultTitle": "編集済み画像"
     },
     "empty": {
       "preferences": "保存済みの non-sensitive な値はありません。",
@@ -182,7 +200,9 @@
     },
     "snackBar": {
       "copied": "コピーしました",
-      "saved": "保存しました"
+      "saved": "保存しました",
+      "imagePicked": "画像を選択しました",
+      "imageEdited": "画像を編集しました"
     }
   },
   "history": {

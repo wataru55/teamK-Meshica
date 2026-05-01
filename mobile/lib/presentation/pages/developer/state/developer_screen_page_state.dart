@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:meshica_mobile_app/domain/model/developer_storage_snapshot.dart';
+import 'package:meshica_mobile_app/domain/model/picked_local_image_file.dart';
 
 part 'developer_screen_page_state.freezed.dart';
 
@@ -13,7 +14,13 @@ abstract class DeveloperScreenPageState with _$DeveloperScreenPageState {
     required DeveloperStorageSnapshot storageSnapshot,
     String? currentUserId,
     String? currentUserAvatarUrl,
+    PickedLocalImageFile? pickedTestImage,
+    PickedLocalImageFile? editedTestImage,
     @Default(false) bool isSaving,
+    @Default(false) bool isPickingTestImage,
+    @Default(false) bool isEditingTestImage,
     String? saveErrorMessage,
+    String? pickImageErrorMessage,
+    String? editImageErrorMessage,
   }) = _DeveloperScreenPageState;
 }

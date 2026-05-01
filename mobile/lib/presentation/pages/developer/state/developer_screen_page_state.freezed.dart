@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DeveloperScreenPageState {
 
- String get appMode; String get apiBaseUrl; String get authRedirectUri; DeveloperStorageSnapshot get storageSnapshot; String? get currentUserId; String? get currentUserAvatarUrl; bool get isSaving; String? get saveErrorMessage;
+ String get appMode; String get apiBaseUrl; String get authRedirectUri; DeveloperStorageSnapshot get storageSnapshot; String? get currentUserId; String? get currentUserAvatarUrl; PickedLocalImageFile? get pickedTestImage; PickedLocalImageFile? get editedTestImage; bool get isSaving; bool get isPickingTestImage; bool get isEditingTestImage; String? get saveErrorMessage; String? get pickImageErrorMessage; String? get editImageErrorMessage;
 /// Create a copy of DeveloperScreenPageState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $DeveloperScreenPageStateCopyWith<DeveloperScreenPageState> get copyWith => _$De
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeveloperScreenPageState&&(identical(other.appMode, appMode) || other.appMode == appMode)&&(identical(other.apiBaseUrl, apiBaseUrl) || other.apiBaseUrl == apiBaseUrl)&&(identical(other.authRedirectUri, authRedirectUri) || other.authRedirectUri == authRedirectUri)&&(identical(other.storageSnapshot, storageSnapshot) || other.storageSnapshot == storageSnapshot)&&(identical(other.currentUserId, currentUserId) || other.currentUserId == currentUserId)&&(identical(other.currentUserAvatarUrl, currentUserAvatarUrl) || other.currentUserAvatarUrl == currentUserAvatarUrl)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.saveErrorMessage, saveErrorMessage) || other.saveErrorMessage == saveErrorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeveloperScreenPageState&&(identical(other.appMode, appMode) || other.appMode == appMode)&&(identical(other.apiBaseUrl, apiBaseUrl) || other.apiBaseUrl == apiBaseUrl)&&(identical(other.authRedirectUri, authRedirectUri) || other.authRedirectUri == authRedirectUri)&&(identical(other.storageSnapshot, storageSnapshot) || other.storageSnapshot == storageSnapshot)&&(identical(other.currentUserId, currentUserId) || other.currentUserId == currentUserId)&&(identical(other.currentUserAvatarUrl, currentUserAvatarUrl) || other.currentUserAvatarUrl == currentUserAvatarUrl)&&(identical(other.pickedTestImage, pickedTestImage) || other.pickedTestImage == pickedTestImage)&&(identical(other.editedTestImage, editedTestImage) || other.editedTestImage == editedTestImage)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isPickingTestImage, isPickingTestImage) || other.isPickingTestImage == isPickingTestImage)&&(identical(other.isEditingTestImage, isEditingTestImage) || other.isEditingTestImage == isEditingTestImage)&&(identical(other.saveErrorMessage, saveErrorMessage) || other.saveErrorMessage == saveErrorMessage)&&(identical(other.pickImageErrorMessage, pickImageErrorMessage) || other.pickImageErrorMessage == pickImageErrorMessage)&&(identical(other.editImageErrorMessage, editImageErrorMessage) || other.editImageErrorMessage == editImageErrorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,appMode,apiBaseUrl,authRedirectUri,storageSnapshot,currentUserId,currentUserAvatarUrl,isSaving,saveErrorMessage);
+int get hashCode => Object.hash(runtimeType,appMode,apiBaseUrl,authRedirectUri,storageSnapshot,currentUserId,currentUserAvatarUrl,pickedTestImage,editedTestImage,isSaving,isPickingTestImage,isEditingTestImage,saveErrorMessage,pickImageErrorMessage,editImageErrorMessage);
 
 @override
 String toString() {
-  return 'DeveloperScreenPageState(appMode: $appMode, apiBaseUrl: $apiBaseUrl, authRedirectUri: $authRedirectUri, storageSnapshot: $storageSnapshot, currentUserId: $currentUserId, currentUserAvatarUrl: $currentUserAvatarUrl, isSaving: $isSaving, saveErrorMessage: $saveErrorMessage)';
+  return 'DeveloperScreenPageState(appMode: $appMode, apiBaseUrl: $apiBaseUrl, authRedirectUri: $authRedirectUri, storageSnapshot: $storageSnapshot, currentUserId: $currentUserId, currentUserAvatarUrl: $currentUserAvatarUrl, pickedTestImage: $pickedTestImage, editedTestImage: $editedTestImage, isSaving: $isSaving, isPickingTestImage: $isPickingTestImage, isEditingTestImage: $isEditingTestImage, saveErrorMessage: $saveErrorMessage, pickImageErrorMessage: $pickImageErrorMessage, editImageErrorMessage: $editImageErrorMessage)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $DeveloperScreenPageStateCopyWith<$Res>  {
   factory $DeveloperScreenPageStateCopyWith(DeveloperScreenPageState value, $Res Function(DeveloperScreenPageState) _then) = _$DeveloperScreenPageStateCopyWithImpl;
 @useResult
 $Res call({
- String appMode, String apiBaseUrl, String authRedirectUri, DeveloperStorageSnapshot storageSnapshot, String? currentUserId, String? currentUserAvatarUrl, bool isSaving, String? saveErrorMessage
+ String appMode, String apiBaseUrl, String authRedirectUri, DeveloperStorageSnapshot storageSnapshot, String? currentUserId, String? currentUserAvatarUrl, PickedLocalImageFile? pickedTestImage, PickedLocalImageFile? editedTestImage, bool isSaving, bool isPickingTestImage, bool isEditingTestImage, String? saveErrorMessage, String? pickImageErrorMessage, String? editImageErrorMessage
 });
 
 
@@ -62,7 +62,7 @@ class _$DeveloperScreenPageStateCopyWithImpl<$Res>
 
 /// Create a copy of DeveloperScreenPageState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? appMode = null,Object? apiBaseUrl = null,Object? authRedirectUri = null,Object? storageSnapshot = null,Object? currentUserId = freezed,Object? currentUserAvatarUrl = freezed,Object? isSaving = null,Object? saveErrorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? appMode = null,Object? apiBaseUrl = null,Object? authRedirectUri = null,Object? storageSnapshot = null,Object? currentUserId = freezed,Object? currentUserAvatarUrl = freezed,Object? pickedTestImage = freezed,Object? editedTestImage = freezed,Object? isSaving = null,Object? isPickingTestImage = null,Object? isEditingTestImage = null,Object? saveErrorMessage = freezed,Object? pickImageErrorMessage = freezed,Object? editImageErrorMessage = freezed,}) {
   return _then(_self.copyWith(
 appMode: null == appMode ? _self.appMode : appMode // ignore: cast_nullable_to_non_nullable
 as String,apiBaseUrl: null == apiBaseUrl ? _self.apiBaseUrl : apiBaseUrl // ignore: cast_nullable_to_non_nullable
@@ -70,8 +70,14 @@ as String,authRedirectUri: null == authRedirectUri ? _self.authRedirectUri : aut
 as String,storageSnapshot: null == storageSnapshot ? _self.storageSnapshot : storageSnapshot // ignore: cast_nullable_to_non_nullable
 as DeveloperStorageSnapshot,currentUserId: freezed == currentUserId ? _self.currentUserId : currentUserId // ignore: cast_nullable_to_non_nullable
 as String?,currentUserAvatarUrl: freezed == currentUserAvatarUrl ? _self.currentUserAvatarUrl : currentUserAvatarUrl // ignore: cast_nullable_to_non_nullable
-as String?,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
+as String?,pickedTestImage: freezed == pickedTestImage ? _self.pickedTestImage : pickedTestImage // ignore: cast_nullable_to_non_nullable
+as PickedLocalImageFile?,editedTestImage: freezed == editedTestImage ? _self.editedTestImage : editedTestImage // ignore: cast_nullable_to_non_nullable
+as PickedLocalImageFile?,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
+as bool,isPickingTestImage: null == isPickingTestImage ? _self.isPickingTestImage : isPickingTestImage // ignore: cast_nullable_to_non_nullable
+as bool,isEditingTestImage: null == isEditingTestImage ? _self.isEditingTestImage : isEditingTestImage // ignore: cast_nullable_to_non_nullable
 as bool,saveErrorMessage: freezed == saveErrorMessage ? _self.saveErrorMessage : saveErrorMessage // ignore: cast_nullable_to_non_nullable
+as String?,pickImageErrorMessage: freezed == pickImageErrorMessage ? _self.pickImageErrorMessage : pickImageErrorMessage // ignore: cast_nullable_to_non_nullable
+as String?,editImageErrorMessage: freezed == editImageErrorMessage ? _self.editImageErrorMessage : editImageErrorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -166,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String appMode,  String apiBaseUrl,  String authRedirectUri,  DeveloperStorageSnapshot storageSnapshot,  String? currentUserId,  String? currentUserAvatarUrl,  bool isSaving,  String? saveErrorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String appMode,  String apiBaseUrl,  String authRedirectUri,  DeveloperStorageSnapshot storageSnapshot,  String? currentUserId,  String? currentUserAvatarUrl,  PickedLocalImageFile? pickedTestImage,  PickedLocalImageFile? editedTestImage,  bool isSaving,  bool isPickingTestImage,  bool isEditingTestImage,  String? saveErrorMessage,  String? pickImageErrorMessage,  String? editImageErrorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeveloperScreenPageState() when $default != null:
-return $default(_that.appMode,_that.apiBaseUrl,_that.authRedirectUri,_that.storageSnapshot,_that.currentUserId,_that.currentUserAvatarUrl,_that.isSaving,_that.saveErrorMessage);case _:
+return $default(_that.appMode,_that.apiBaseUrl,_that.authRedirectUri,_that.storageSnapshot,_that.currentUserId,_that.currentUserAvatarUrl,_that.pickedTestImage,_that.editedTestImage,_that.isSaving,_that.isPickingTestImage,_that.isEditingTestImage,_that.saveErrorMessage,_that.pickImageErrorMessage,_that.editImageErrorMessage);case _:
   return orElse();
 
 }
@@ -187,10 +193,10 @@ return $default(_that.appMode,_that.apiBaseUrl,_that.authRedirectUri,_that.stora
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String appMode,  String apiBaseUrl,  String authRedirectUri,  DeveloperStorageSnapshot storageSnapshot,  String? currentUserId,  String? currentUserAvatarUrl,  bool isSaving,  String? saveErrorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String appMode,  String apiBaseUrl,  String authRedirectUri,  DeveloperStorageSnapshot storageSnapshot,  String? currentUserId,  String? currentUserAvatarUrl,  PickedLocalImageFile? pickedTestImage,  PickedLocalImageFile? editedTestImage,  bool isSaving,  bool isPickingTestImage,  bool isEditingTestImage,  String? saveErrorMessage,  String? pickImageErrorMessage,  String? editImageErrorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _DeveloperScreenPageState():
-return $default(_that.appMode,_that.apiBaseUrl,_that.authRedirectUri,_that.storageSnapshot,_that.currentUserId,_that.currentUserAvatarUrl,_that.isSaving,_that.saveErrorMessage);case _:
+return $default(_that.appMode,_that.apiBaseUrl,_that.authRedirectUri,_that.storageSnapshot,_that.currentUserId,_that.currentUserAvatarUrl,_that.pickedTestImage,_that.editedTestImage,_that.isSaving,_that.isPickingTestImage,_that.isEditingTestImage,_that.saveErrorMessage,_that.pickImageErrorMessage,_that.editImageErrorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +213,10 @@ return $default(_that.appMode,_that.apiBaseUrl,_that.authRedirectUri,_that.stora
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String appMode,  String apiBaseUrl,  String authRedirectUri,  DeveloperStorageSnapshot storageSnapshot,  String? currentUserId,  String? currentUserAvatarUrl,  bool isSaving,  String? saveErrorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String appMode,  String apiBaseUrl,  String authRedirectUri,  DeveloperStorageSnapshot storageSnapshot,  String? currentUserId,  String? currentUserAvatarUrl,  PickedLocalImageFile? pickedTestImage,  PickedLocalImageFile? editedTestImage,  bool isSaving,  bool isPickingTestImage,  bool isEditingTestImage,  String? saveErrorMessage,  String? pickImageErrorMessage,  String? editImageErrorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _DeveloperScreenPageState() when $default != null:
-return $default(_that.appMode,_that.apiBaseUrl,_that.authRedirectUri,_that.storageSnapshot,_that.currentUserId,_that.currentUserAvatarUrl,_that.isSaving,_that.saveErrorMessage);case _:
+return $default(_that.appMode,_that.apiBaseUrl,_that.authRedirectUri,_that.storageSnapshot,_that.currentUserId,_that.currentUserAvatarUrl,_that.pickedTestImage,_that.editedTestImage,_that.isSaving,_that.isPickingTestImage,_that.isEditingTestImage,_that.saveErrorMessage,_that.pickImageErrorMessage,_that.editImageErrorMessage);case _:
   return null;
 
 }
@@ -222,7 +228,7 @@ return $default(_that.appMode,_that.apiBaseUrl,_that.authRedirectUri,_that.stora
 
 
 class _DeveloperScreenPageState implements DeveloperScreenPageState {
-  const _DeveloperScreenPageState({required this.appMode, required this.apiBaseUrl, required this.authRedirectUri, required this.storageSnapshot, this.currentUserId, this.currentUserAvatarUrl, this.isSaving = false, this.saveErrorMessage});
+  const _DeveloperScreenPageState({required this.appMode, required this.apiBaseUrl, required this.authRedirectUri, required this.storageSnapshot, this.currentUserId, this.currentUserAvatarUrl, this.pickedTestImage, this.editedTestImage, this.isSaving = false, this.isPickingTestImage = false, this.isEditingTestImage = false, this.saveErrorMessage, this.pickImageErrorMessage, this.editImageErrorMessage});
   
 
 @override final  String appMode;
@@ -231,8 +237,14 @@ class _DeveloperScreenPageState implements DeveloperScreenPageState {
 @override final  DeveloperStorageSnapshot storageSnapshot;
 @override final  String? currentUserId;
 @override final  String? currentUserAvatarUrl;
+@override final  PickedLocalImageFile? pickedTestImage;
+@override final  PickedLocalImageFile? editedTestImage;
 @override@JsonKey() final  bool isSaving;
+@override@JsonKey() final  bool isPickingTestImage;
+@override@JsonKey() final  bool isEditingTestImage;
 @override final  String? saveErrorMessage;
+@override final  String? pickImageErrorMessage;
+@override final  String? editImageErrorMessage;
 
 /// Create a copy of DeveloperScreenPageState
 /// with the given fields replaced by the non-null parameter values.
@@ -244,16 +256,16 @@ _$DeveloperScreenPageStateCopyWith<_DeveloperScreenPageState> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeveloperScreenPageState&&(identical(other.appMode, appMode) || other.appMode == appMode)&&(identical(other.apiBaseUrl, apiBaseUrl) || other.apiBaseUrl == apiBaseUrl)&&(identical(other.authRedirectUri, authRedirectUri) || other.authRedirectUri == authRedirectUri)&&(identical(other.storageSnapshot, storageSnapshot) || other.storageSnapshot == storageSnapshot)&&(identical(other.currentUserId, currentUserId) || other.currentUserId == currentUserId)&&(identical(other.currentUserAvatarUrl, currentUserAvatarUrl) || other.currentUserAvatarUrl == currentUserAvatarUrl)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.saveErrorMessage, saveErrorMessage) || other.saveErrorMessage == saveErrorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeveloperScreenPageState&&(identical(other.appMode, appMode) || other.appMode == appMode)&&(identical(other.apiBaseUrl, apiBaseUrl) || other.apiBaseUrl == apiBaseUrl)&&(identical(other.authRedirectUri, authRedirectUri) || other.authRedirectUri == authRedirectUri)&&(identical(other.storageSnapshot, storageSnapshot) || other.storageSnapshot == storageSnapshot)&&(identical(other.currentUserId, currentUserId) || other.currentUserId == currentUserId)&&(identical(other.currentUserAvatarUrl, currentUserAvatarUrl) || other.currentUserAvatarUrl == currentUserAvatarUrl)&&(identical(other.pickedTestImage, pickedTestImage) || other.pickedTestImage == pickedTestImage)&&(identical(other.editedTestImage, editedTestImage) || other.editedTestImage == editedTestImage)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.isPickingTestImage, isPickingTestImage) || other.isPickingTestImage == isPickingTestImage)&&(identical(other.isEditingTestImage, isEditingTestImage) || other.isEditingTestImage == isEditingTestImage)&&(identical(other.saveErrorMessage, saveErrorMessage) || other.saveErrorMessage == saveErrorMessage)&&(identical(other.pickImageErrorMessage, pickImageErrorMessage) || other.pickImageErrorMessage == pickImageErrorMessage)&&(identical(other.editImageErrorMessage, editImageErrorMessage) || other.editImageErrorMessage == editImageErrorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,appMode,apiBaseUrl,authRedirectUri,storageSnapshot,currentUserId,currentUserAvatarUrl,isSaving,saveErrorMessage);
+int get hashCode => Object.hash(runtimeType,appMode,apiBaseUrl,authRedirectUri,storageSnapshot,currentUserId,currentUserAvatarUrl,pickedTestImage,editedTestImage,isSaving,isPickingTestImage,isEditingTestImage,saveErrorMessage,pickImageErrorMessage,editImageErrorMessage);
 
 @override
 String toString() {
-  return 'DeveloperScreenPageState(appMode: $appMode, apiBaseUrl: $apiBaseUrl, authRedirectUri: $authRedirectUri, storageSnapshot: $storageSnapshot, currentUserId: $currentUserId, currentUserAvatarUrl: $currentUserAvatarUrl, isSaving: $isSaving, saveErrorMessage: $saveErrorMessage)';
+  return 'DeveloperScreenPageState(appMode: $appMode, apiBaseUrl: $apiBaseUrl, authRedirectUri: $authRedirectUri, storageSnapshot: $storageSnapshot, currentUserId: $currentUserId, currentUserAvatarUrl: $currentUserAvatarUrl, pickedTestImage: $pickedTestImage, editedTestImage: $editedTestImage, isSaving: $isSaving, isPickingTestImage: $isPickingTestImage, isEditingTestImage: $isEditingTestImage, saveErrorMessage: $saveErrorMessage, pickImageErrorMessage: $pickImageErrorMessage, editImageErrorMessage: $editImageErrorMessage)';
 }
 
 
@@ -264,7 +276,7 @@ abstract mixin class _$DeveloperScreenPageStateCopyWith<$Res> implements $Develo
   factory _$DeveloperScreenPageStateCopyWith(_DeveloperScreenPageState value, $Res Function(_DeveloperScreenPageState) _then) = __$DeveloperScreenPageStateCopyWithImpl;
 @override @useResult
 $Res call({
- String appMode, String apiBaseUrl, String authRedirectUri, DeveloperStorageSnapshot storageSnapshot, String? currentUserId, String? currentUserAvatarUrl, bool isSaving, String? saveErrorMessage
+ String appMode, String apiBaseUrl, String authRedirectUri, DeveloperStorageSnapshot storageSnapshot, String? currentUserId, String? currentUserAvatarUrl, PickedLocalImageFile? pickedTestImage, PickedLocalImageFile? editedTestImage, bool isSaving, bool isPickingTestImage, bool isEditingTestImage, String? saveErrorMessage, String? pickImageErrorMessage, String? editImageErrorMessage
 });
 
 
@@ -281,7 +293,7 @@ class __$DeveloperScreenPageStateCopyWithImpl<$Res>
 
 /// Create a copy of DeveloperScreenPageState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? appMode = null,Object? apiBaseUrl = null,Object? authRedirectUri = null,Object? storageSnapshot = null,Object? currentUserId = freezed,Object? currentUserAvatarUrl = freezed,Object? isSaving = null,Object? saveErrorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? appMode = null,Object? apiBaseUrl = null,Object? authRedirectUri = null,Object? storageSnapshot = null,Object? currentUserId = freezed,Object? currentUserAvatarUrl = freezed,Object? pickedTestImage = freezed,Object? editedTestImage = freezed,Object? isSaving = null,Object? isPickingTestImage = null,Object? isEditingTestImage = null,Object? saveErrorMessage = freezed,Object? pickImageErrorMessage = freezed,Object? editImageErrorMessage = freezed,}) {
   return _then(_DeveloperScreenPageState(
 appMode: null == appMode ? _self.appMode : appMode // ignore: cast_nullable_to_non_nullable
 as String,apiBaseUrl: null == apiBaseUrl ? _self.apiBaseUrl : apiBaseUrl // ignore: cast_nullable_to_non_nullable
@@ -289,8 +301,14 @@ as String,authRedirectUri: null == authRedirectUri ? _self.authRedirectUri : aut
 as String,storageSnapshot: null == storageSnapshot ? _self.storageSnapshot : storageSnapshot // ignore: cast_nullable_to_non_nullable
 as DeveloperStorageSnapshot,currentUserId: freezed == currentUserId ? _self.currentUserId : currentUserId // ignore: cast_nullable_to_non_nullable
 as String?,currentUserAvatarUrl: freezed == currentUserAvatarUrl ? _self.currentUserAvatarUrl : currentUserAvatarUrl // ignore: cast_nullable_to_non_nullable
-as String?,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
+as String?,pickedTestImage: freezed == pickedTestImage ? _self.pickedTestImage : pickedTestImage // ignore: cast_nullable_to_non_nullable
+as PickedLocalImageFile?,editedTestImage: freezed == editedTestImage ? _self.editedTestImage : editedTestImage // ignore: cast_nullable_to_non_nullable
+as PickedLocalImageFile?,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
+as bool,isPickingTestImage: null == isPickingTestImage ? _self.isPickingTestImage : isPickingTestImage // ignore: cast_nullable_to_non_nullable
+as bool,isEditingTestImage: null == isEditingTestImage ? _self.isEditingTestImage : isEditingTestImage // ignore: cast_nullable_to_non_nullable
 as bool,saveErrorMessage: freezed == saveErrorMessage ? _self.saveErrorMessage : saveErrorMessage // ignore: cast_nullable_to_non_nullable
+as String?,pickImageErrorMessage: freezed == pickImageErrorMessage ? _self.pickImageErrorMessage : pickImageErrorMessage // ignore: cast_nullable_to_non_nullable
+as String?,editImageErrorMessage: freezed == editImageErrorMessage ? _self.editImageErrorMessage : editImageErrorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

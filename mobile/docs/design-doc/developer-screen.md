@@ -10,6 +10,7 @@ mobile 観点で、非 production 環境だけに出す開発者向け画面の�
 - 関連 issue: `#359 [FEATURE] モバイル開発者画面`
 - 対応 exec plan: `../../../docs/exec-plans/active/2026-04-27-mobile-developer-screen-design-doc.md`
 - 進捗、未確定事項、実施手順は design doc に書きすぎず exec plan を正とする
+- 一時追加: 画像アップロード導線の検証が終わるまで、非 production の `DeveloperScreen` に OS 画像ライブラリ / カメラ picker と編集 UI 起動用の `Image Picker Test` セクションを表示する。永続 feature ではなく、正式なプロフィール画像アップロード導線に置き換わり次第削除する
 
 ## 既存実装に関する前提
 
@@ -74,6 +75,11 @@ mobile 観点で、非 production 環境だけに出す開発者向け画面の�
   - 例外として `auth.session.user_id` 相当の session user ID
   - dummy toggle: `developer.dummy_toggle.enabled`
   - dummy toggle は保存導線の検証用であり、他 feature の挙動を変えない
+- `DeveloperScreen` 上での一時的な画像 picker 検証
+  - OS の画像ライブラリ / カメラ picker を起動する
+  - 選択後に画像編集 UI を起動し、自由比率の crop と upload 候補向けの圧縮を検証できる
+  - 選択画像と編集済み画像の filename / content type / size / local path を表示・コピーできる
+  - backend upload API や profile 更新 API には接続しない
 - 設定値の保存、再読み込み、保存失敗時の表示
 - production 環境での導線非表示と modal 表示 guard
 
@@ -83,7 +89,7 @@ mobile 観点で、非 production 環境だけに出す開発者向け画面の�
   - 非 production 環境でのみ開ける開発者向け画面
   - 通常の bottom navigation item としては表示しない
   - プロフィールタブのアイコン長押しを入口にし、画面下から開くモーダルボトムシートとして表示する
-  - Dart Defines、Provider Values、Local Storage をセクション分けして表示する
+  - Dart Defines、Provider Values、Image Picker Test、Local Storage をセクション分けして表示する
 - `ProfilePage` / プロフィールタブ
   - 通常 tap は従来通りプロフィールタブへ遷移する
   - 非 production 環境でプロフィールアイコンを長押しした場合だけ `DeveloperScreen` を開く
@@ -117,6 +123,7 @@ mobile 観点で、非 production 環境だけに出す開発者向け画面の�
 - `success`
   - Dart Defines セクションに `APP_MODE`、`API_BASE_URL`、`AUTH_REDIRECT_URI` を表示する
   - Provider Values セクションに current user ID、avatar URL 解決状態を表示する
+  - Image Picker Test セクションで OS の画像ライブラリ / カメラ picker と編集 UI を起動できる
   - Local Storage セクションに `PreferencesStorage` の key-value 一覧、`SecureStorage` の状態と session user ID、dummy toggle を表示する
   - secure storage 状態以外の表示値と session user ID はコピーできる。長い値は折り返し、コピー操作を併設する
   - token、refresh token、authorization code、code verifier、secure storage の raw dump は表示しない
@@ -157,11 +164,12 @@ mobile 観点で、非 production 環境だけに出す開発者向け画面の�
 - `DeveloperScreen` は既存の light theme、余白、Typography に揃える
 - 画面は SafeArea + scroll 可能な単一カラムを基本にし、モーダルボトムシート内に表示する
 - 左上の操作は戻るボタンではなく、シートを閉じるための `×` ボタンにする
-- セクション例
-  - Dart Defines: `APP_MODE`、`API_BASE_URL`、`AUTH_REDIRECT_URI`
-  - Provider Values: current user ID、avatar URL 解決状態
-  - Local Storage: `PreferencesStorage` の key / type / value、`SecureStorage` の known key group ごとの exists / empty / unknown、session user ID、`developer.dummy_toggle.enabled`
-  - Danger / Maintenance: 初期実装では持たない。将来 local debug setting の reset など破壊的操作が必要になった場合は確認 dialog を挟む
+  - セクション例
+    - Dart Defines: `APP_MODE`、`API_BASE_URL`、`AUTH_REDIRECT_URI`
+    - Provider Values: current user ID、avatar URL 解決状態
+    - Image Picker Test: 一時的な画像ライブラリ / カメラ picker / 編集 UI 起動と選択画像・編集済み画像 metadata 表示
+    - Local Storage: `PreferencesStorage` の key / type / value、`SecureStorage` の known key group ごとの exists / empty / unknown、session user ID、`developer.dummy_toggle.enabled`
+    - Danger / Maintenance: 初期実装では持たない。将来 local debug setting の reset など破壊的操作が必要になった場合は確認 dialog を挟む
 - production では画面を見せないため、production 向けの説明 UI は原則不要
 - secure storage 状態以外の表示値と session user ID はコピー操作を持つ。コピー対象は user ID、URL、`PreferencesStorage` の key / value、dummy toggle の値、`SecureStorage` の session user ID など non-sensitive な値に限定する
 - 開発者向け画面であっても、token や secure storage の raw dump を表示する UI は持たない
@@ -189,6 +197,7 @@ mobile 観点で、非 production 環境だけに出す開発者向け画面の�
 - local storage 一覧は `PreferencesDataSource` / `PreferencesStorage` の抽象を介して取得し、`SharedPreferences` を UI から直接参照しない
 - secure storage 状態は `SecureStorage` の抽象を介して known key の存在有無を取得し、例外として session user ID key だけ値を取得する。それ以外の値の read / raw dump は行わない
 - 設定保存は Controller から UseCase / Repository 経由で行い、Presentation から storage を直接呼ばない
+- 一時的な画像 picker / 編集 UI 検証も Controller から UseCase / Repository 経由で行い、Presentation から `image_picker` / `image_cropper` や Data service を直接呼ばない
 - production では entry guard と `DeveloperScreen` 側の表示 guard の両方で表示・保存を防ぐ
 
 ## 12. テスト観点
@@ -207,6 +216,8 @@ mobile 観点で、非 production 環境だけに出す開発者向け画面の�
 - token / refresh token / secure storage raw dump が UI に出ない。ただし session user ID の値表示は例外とする
 - dummy toggle の保存成功時に state と local storage 表示が更新される
 - 設定保存失敗時に最後に保存済みの値へ戻り、再試行できる
+- 一時的な Image Picker Test で画像ライブラリ / カメラ picker を起動し、選択後に filename / content type / size / local path が表示される
+- 選択画像の編集 UI を起動し、編集済み画像の filename / content type / size / local path が表示される
 - `PreferencesStorage` は provider override で差し替えてテストできる
 
 ## 13. 今回やらないこと

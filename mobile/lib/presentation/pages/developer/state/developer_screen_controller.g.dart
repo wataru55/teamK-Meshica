@@ -41,7 +41,7 @@ final class DeveloperScreenControllerProvider
 }
 
 String _$developerScreenControllerHash() =>
-    r'2a6ac9e21abc7a889d577cbf4a9d21b1455a63a9';
+    r'c9776f0ed8411a733fb33ba26967dfcd88f677bb';
 
 /// 開発者画面の読み込みと dummy toggle 保存を扱う controller です。
 

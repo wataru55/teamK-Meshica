@@ -17,6 +17,7 @@
 | `AuthException` | 認証失敗、セッション切れ |
 | `PermissionException` | 権限不足 |
 | `DeviceLocationException` | 位置情報取得失敗。`DeviceLocationFailureReason` で `permissionDenied` / `serviceDisabled` / `timeout` / `unavailable` を保持する |
+| `ImageUploadException` | S3 直接画像アップロード失敗。`ImageUploadFailureReason` で `processingFailed` / `invalidCandidate` / `expiredPresignedPost` / `s3UploadFailed` を保持する |
 | `NotFoundException` | 要求リソースが存在しない |
 | `ValidationException` | サーバ側バリデーション失敗 |
 | `DomainException` | 業務ルール違反（マッチ不成立等） |

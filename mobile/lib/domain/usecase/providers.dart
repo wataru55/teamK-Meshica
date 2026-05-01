@@ -3,6 +3,7 @@ import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/usecase/cancel_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/check_device_location_permission_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/complete_login_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/edit_local_image_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/ensure_valid_access_token_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_current_device_location_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/fetch_my_activity_status_use_case.dart';
@@ -14,6 +15,7 @@ import 'package:meshica_mobile_app/domain/usecase/list_party_messages_use_case.d
 import 'package:meshica_mobile_app/domain/usecase/load_chat_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/load_developer_storage_snapshot_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/logout_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/pick_local_image_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/refresh_access_token_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_login_authorization_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/restore_login_session_use_case.dart';
@@ -22,6 +24,7 @@ import 'package:meshica_mobile_app/domain/usecase/set_developer_dummy_toggle_use
 import 'package:meshica_mobile_app/domain/usecase/start_login_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/start_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/update_my_profile_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/upload_image_with_presigned_post_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/watch_my_message_events_use_case.dart';
 
 /// ログイン開始 use case の provider です。
@@ -93,6 +96,28 @@ final setDeveloperDummyToggleUseCaseProvider =
       final repository = ref.watch(developerSettingsRepositoryProvider);
 
       return SetDeveloperDummyToggleUseCase(repository);
+    });
+
+/// 端末画像 picker 起動 use case の provider です。
+final pickLocalImageUseCaseProvider = Provider<PickLocalImageUseCase>((ref) {
+  final repository = ref.watch(localImagePickerRepositoryProvider);
+
+  return PickLocalImageUseCase(repository);
+});
+
+/// 端末画像編集 use case の provider です。
+final editLocalImageUseCaseProvider = Provider<EditLocalImageUseCase>((ref) {
+  final repository = ref.watch(localImagePickerRepositoryProvider);
+
+  return EditLocalImageUseCase(repository);
+});
+
+/// S3 直接画像 upload use case の provider です。
+final uploadImageWithPresignedPostUseCaseProvider =
+    Provider<UploadImageWithPresignedPostUseCase>((ref) {
+      final repository = ref.watch(imageUploadRepositoryProvider);
+
+      return UploadImageWithPresignedPostUseCase(repository);
     });
 
 /// 履歴一覧取得 use case の provider です。

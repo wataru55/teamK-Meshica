@@ -316,6 +316,8 @@ class TranslationsDeveloperScreenJa {
       TranslationsDeveloperScreenActionsJa.internal(_root);
   late final TranslationsDeveloperScreenDummyToggleJa dummyToggle =
       TranslationsDeveloperScreenDummyToggleJa.internal(_root);
+  late final TranslationsDeveloperScreenImagePickerJa imagePicker =
+      TranslationsDeveloperScreenImagePickerJa.internal(_root);
   late final TranslationsDeveloperScreenEmptyJa empty = TranslationsDeveloperScreenEmptyJa.internal(
     _root,
   );
@@ -434,6 +436,9 @@ class TranslationsCommonErrorMessagesJa {
 
   /// ja: '必要であれば、もう一度操作してください。'
   String get requestCanceled => '必要であれば、もう一度操作してください。';
+
+  /// ja: '画像の処理に失敗しました。画像ファイルを確認して、もう一度お試しください。'
+  String get imageUpload => '画像の処理に失敗しました。画像ファイルを確認して、もう一度お試しください。';
 
   /// ja: 'しばらくしてから、もう一度お試しください。'
   String get unknown => 'しばらくしてから、もう一度お試しください。';
@@ -669,6 +674,13 @@ class TranslationsDeveloperScreenSectionsJa {
   /// ja: '現在の Provider から解決できるユーザー情報です。'
   String get providerValuesDescription => '現在の Provider から解決できるユーザー情報です。';
 
+  /// ja: 'Image Picker Test'
+  String get imagePickerTest => 'Image Picker Test';
+
+  /// ja: '一時的な画像アップロード検証用に、OS の画像ライブラリ picker / カメラと編集 UI を起動します。'
+  String get imagePickerTestDescription =>
+      '一時的な画像アップロード検証用に、OS の画像ライブラリ picker / カメラと編集 UI を起動します。';
+
   /// ja: 'Local Storage'
   String get localStorage => 'Local Storage';
 
@@ -704,6 +716,18 @@ class TranslationsDeveloperScreenFieldsJa {
 
   /// ja: 'value'
   String get preferenceValue => 'value';
+
+  /// ja: 'filename'
+  String get pickedImageFilename => 'filename';
+
+  /// ja: 'content type'
+  String get pickedImageContentType => 'content type';
+
+  /// ja: 'size'
+  String get pickedImageSizeBytes => 'size';
+
+  /// ja: 'path'
+  String get pickedImagePath => 'path';
 }
 
 // Path: developerScreen.values
@@ -752,6 +776,42 @@ class TranslationsDeveloperScreenDummyToggleJa {
 
   /// ja: '保存導線の検証用です。他 feature の挙動は変更しません。'
   String get description => '保存導線の検証用です。他 feature の挙動は変更しません。';
+}
+
+// Path: developerScreen.imagePicker
+class TranslationsDeveloperScreenImagePickerJa {
+  TranslationsDeveloperScreenImagePickerJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '画像ライブラリから選択'
+  String get pickFromGallery => '画像ライブラリから選択';
+
+  /// ja: 'カメラで撮影'
+  String get takePhoto => 'カメラで撮影';
+
+  /// ja: '選択画像を編集'
+  String get editSelected => '選択画像を編集';
+
+  /// ja: '画像を選択中...'
+  String get picking => '画像を選択中...';
+
+  /// ja: '画像を編集中...'
+  String get editing => '画像を編集中...';
+
+  /// ja: 'まだ画像は選択されていません。'
+  String get empty => 'まだ画像は選択されていません。';
+
+  /// ja: 'まだ編集済み画像はありません。'
+  String get editEmpty => 'まだ編集済み画像はありません。';
+
+  /// ja: '選択画像'
+  String get pickedResultTitle => '選択画像';
+
+  /// ja: '編集済み画像'
+  String get editedResultTitle => '編集済み画像';
 }
 
 // Path: developerScreen.empty
@@ -826,6 +886,12 @@ class TranslationsDeveloperScreenSnackBarJa {
 
   /// ja: '保存しました'
   String get saved => '保存しました';
+
+  /// ja: '画像を選択しました'
+  String get imagePicked => '画像を選択しました';
+
+  /// ja: '画像を編集しました'
+  String get imageEdited => '画像を編集しました';
 }
 
 // Path: history.filters
@@ -1040,6 +1106,7 @@ extension on Translations {
       'common.errorMessages.validation' => '入力内容に不足または誤りがあります。',
       'common.errorMessages.domain' => '条件を確認して、もう一度お試しください。',
       'common.errorMessages.requestCanceled' => '必要であれば、もう一度操作してください。',
+      'common.errorMessages.imageUpload' => '画像の処理に失敗しました。画像ファイルを確認して、もう一度お試しください。',
       'common.errorMessages.unknown' => 'しばらくしてから、もう一度お試しください。',
       'tabs.history' => '履歴',
       'tabs.home' => 'ホーム',
@@ -1108,6 +1175,9 @@ extension on Translations {
       'developerScreen.sections.dartDefinesDescription' => '起動時に dart-define から読み込まれた設定値です。',
       'developerScreen.sections.providerValues' => 'Provider Values',
       'developerScreen.sections.providerValuesDescription' => '現在の Provider から解決できるユーザー情報です。',
+      'developerScreen.sections.imagePickerTest' => 'Image Picker Test',
+      'developerScreen.sections.imagePickerTestDescription' =>
+        '一時的な画像アップロード検証用に、OS の画像ライブラリ picker / カメラと編集 UI を起動します。',
       'developerScreen.sections.localStorage' => 'Local Storage',
       'developerScreen.sections.localStorageDescription' =>
         'PreferencesStorage の値と SecureStorage の安全な状態だけを表示します。',
@@ -1118,6 +1188,10 @@ extension on Translations {
       'developerScreen.fields.sessionUserId' => 'session user ID',
       'developerScreen.fields.preferenceKey' => 'key',
       'developerScreen.fields.preferenceValue' => 'value',
+      'developerScreen.fields.pickedImageFilename' => 'filename',
+      'developerScreen.fields.pickedImageContentType' => 'content type',
+      'developerScreen.fields.pickedImageSizeBytes' => 'size',
+      'developerScreen.fields.pickedImagePath' => 'path',
       'developerScreen.values.unset' => '未設定',
       'developerScreen.values.unresolved' => '未解決',
       'developerScreen.actions.copy' => 'コピー',
@@ -1125,6 +1199,15 @@ extension on Translations {
       'developerScreen.actions.copyValue' => '値をコピー',
       'developerScreen.dummyToggle.title' => 'developer.dummy_toggle.enabled',
       'developerScreen.dummyToggle.description' => '保存導線の検証用です。他 feature の挙動は変更しません。',
+      'developerScreen.imagePicker.pickFromGallery' => '画像ライブラリから選択',
+      'developerScreen.imagePicker.takePhoto' => 'カメラで撮影',
+      'developerScreen.imagePicker.editSelected' => '選択画像を編集',
+      'developerScreen.imagePicker.picking' => '画像を選択中...',
+      'developerScreen.imagePicker.editing' => '画像を編集中...',
+      'developerScreen.imagePicker.empty' => 'まだ画像は選択されていません。',
+      'developerScreen.imagePicker.editEmpty' => 'まだ編集済み画像はありません。',
+      'developerScreen.imagePicker.pickedResultTitle' => '選択画像',
+      'developerScreen.imagePicker.editedResultTitle' => '編集済み画像',
       'developerScreen.empty.preferences' => '保存済みの non-sensitive な値はありません。',
       'developerScreen.empty.secureStorage' => '保存済みの secure state はありません。',
       'developerScreen.preferenceTypes.boolValue' => 'bool',
@@ -1143,6 +1226,8 @@ extension on Translations {
       'developerScreen.secureStorage.status.unknown' => 'unknown',
       'developerScreen.snackBar.copied' => 'コピーしました',
       'developerScreen.snackBar.saved' => '保存しました',
+      'developerScreen.snackBar.imagePicked' => '画像を選択しました',
+      'developerScreen.snackBar.imageEdited' => '画像を編集しました',
       'history.title' => 'マッチ履歴',
       'history.description' => '参加したグループチャットを確認できます',
       'history.empty' => 'まだ履歴はありません',

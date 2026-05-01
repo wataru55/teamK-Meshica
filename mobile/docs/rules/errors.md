@@ -52,6 +52,7 @@ AppException サブクラス一覧と Connect code 対応表は `../reference/ex
 | `NetworkException` | クライアント既定文言 | 通信失敗はネットワーク状態依存のため、ユーザー向けの安定した文言を使う |
 | `AuthException` | クライアント既定文言 | 認証切れや再ログイン導線はクライアント側の誘導文言を優先する |
 | `PermissionException` | クライアント既定文言 | 権限制約の見せ方は画面導線と合わせて制御する |
+| `ImageUploadException` | クライアント既定文言 | S3 error body や presigned policy 詳細を見せず、用途別 UI の安定した文言を使う |
 | `RequestCanceledException` | クライアント既定文言 | raw message を見せず、必要なら無表示または穏当なキャンセル文言にする |
 | `UnknownDomainException` | クライアント既定文言 | 内部情報や `toString()` をそのまま表示しない |
 

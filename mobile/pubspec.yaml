@@ -10,6 +10,7 @@ environment:
 dependencies:
   connectrpc: 1.0.0
   cached_network_image: 3.4.1
+  dio: 5.9.2
   flutter:
     sdk: flutter
   # connectrpc 経由で transitive 依存しているが、Repository 例外マッピングで
@@ -34,6 +35,9 @@ dependencies:
   shared_preferences: 2.5.5
   protobuf: 4.2.0
   flutter_secure_storage: 10.0.0
+  image_picker: 1.2.2
+  image_cropper: 11.0.0
+  flutter_image_compress: 2.4.0
 
 dev_dependencies:
   flutter_test:

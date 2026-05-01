@@ -5,11 +5,13 @@ import 'package:meshica_mobile_app/data/repository_impl/fake/mock_auth_repositor
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_chat_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_device_location_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_history_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_image_upload_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_session_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_profile_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_user_activity_status_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/local_image_picker_repository_impl.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/google/protobuf/timestamp.pb.dart'
     as google_pb;
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart';
@@ -32,6 +34,7 @@ Future<List<Override>> createMockOverrides() async {
   final profileRepository = MockProfileRepository();
   final authRepository = MockAuthRepository();
   final deviceLocationRepository = MockDeviceLocationRepository();
+  final imageUploadRepository = MockImageUploadRepository();
   final matchmakingRepository = MockMatchmakingRepository();
   final userActivityStatusRepository = MockUserActivityStatusRepository();
   final overallMatchingStatusRepository = MockOverallMatchingStatusRepository();
@@ -60,6 +63,13 @@ Future<List<Override>> createMockOverrides() async {
     deviceLocationRepositoryProvider.overrideWithValue(
       deviceLocationRepository,
     ),
+    localImagePickerRepositoryProvider.overrideWith((ref) {
+      final pickerService = ref.watch(imagePickerServiceProvider);
+      final processingService = ref.watch(imageProcessingServiceProvider);
+
+      return LocalImagePickerRepositoryImpl(pickerService, processingService);
+    }),
+    imageUploadRepositoryProvider.overrideWithValue(imageUploadRepository),
     matchmakingSessionRepositoryProvider.overrideWithValue(
       matchmakingSessionRepository,
     ),

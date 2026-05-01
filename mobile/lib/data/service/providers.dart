@@ -17,6 +17,12 @@ import 'package:meshica_mobile_app/data/service/history_api_service.dart';
 import 'package:meshica_mobile_app/data/service/history_api_service_connect.dart';
 import 'package:meshica_mobile_app/data/service/identity_api_service.dart';
 import 'package:meshica_mobile_app/data/service/identity_api_service_connect.dart';
+import 'package:meshica_mobile_app/data/service/image_picker_service.dart';
+import 'package:meshica_mobile_app/data/service/image_picker_service_image_picker.dart';
+import 'package:meshica_mobile_app/data/service/image_processing_service.dart';
+import 'package:meshica_mobile_app/data/service/image_processing_service_flutter.dart';
+import 'package:meshica_mobile_app/data/service/image_upload_service.dart';
+import 'package:meshica_mobile_app/data/service/image_upload_service_dio.dart';
 import 'package:meshica_mobile_app/data/service/local_storage/auth_session_store.dart';
 import 'package:meshica_mobile_app/data/service/matchmaking_api_service.dart';
 import 'package:meshica_mobile_app/data/service/matchmaking_api_service_connect.dart';
@@ -43,6 +49,12 @@ export 'history_api_service.dart';
 export 'history_api_service_connect.dart';
 export 'identity_api_service.dart';
 export 'identity_api_service_connect.dart';
+export 'image_picker_service.dart';
+export 'image_picker_service_image_picker.dart';
+export 'image_processing_service.dart';
+export 'image_processing_service_flutter.dart';
+export 'image_upload_service.dart';
+export 'image_upload_service_dio.dart';
 export 'local_storage/auth_session_store.dart';
 export 'local_storage/flutter_secure_storage_adapter.dart';
 export 'local_storage/preferences_data_source.dart';
@@ -77,6 +89,21 @@ final chatApiServiceProvider = Provider<ChatApiService>((ref) {
 final identityApiServiceProvider = Provider<IdentityApiService>((ref) {
   final transport = ref.watch(connectUnaryTransportProvider);
   return ConnectIdentityApiService(IdentityServiceClient(transport));
+});
+
+/// S3 直接画像 upload service の実装を返します。
+final imageUploadServiceProvider = Provider<ImageUploadService>((_) {
+  return DioImageUploadService();
+});
+
+/// OS 画像 picker service の実装を返します。
+final imagePickerServiceProvider = Provider<ImagePickerService>((_) {
+  return ImagePickerPluginService();
+});
+
+/// 画像 crop / compress service の実装を返します。
+final imageProcessingServiceProvider = Provider<ImageProcessingService>((_) {
+  return FlutterImageProcessingService();
 });
 
 /// システムブラウザ認可 service の実装を返します。

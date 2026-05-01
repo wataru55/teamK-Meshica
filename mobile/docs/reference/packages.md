@@ -8,11 +8,15 @@
 | パッケージ | 用途 |
 | --- | --- |
 | `connectrpc` | Connect プロトコルで型付きの RPC API を呼び出し、バックエンド契約に沿った通信を実装するためのパッケージ。 |
+| `dio` | S3 presigned POST へ multipart/form-data で画像 binary を直接アップロードし、送信 progress を取得するための HTTP client。 |
 | `protobuf` | `connectrpc` が扱う Protocol Buffers メッセージのランタイム。生成コードが依存する。 |
 | `flutter_hooks` | Hook ベースで Widget 内の状態やライフサイクルを扱いやすくするためのパッケージ。 |
 | `flutter_web_auth_2` | Cognito Hosted UI の認可 URL をシステムブラウザで開き、custom scheme callback URL を受け取るためのパッケージ。 |
 | `hooks_riverpod` | Riverpod 本体を含み、Flutter Hooks と組み合わせて状態管理と画面実装をシンプルにするためのパッケージ。アプリで直接使う Riverpod エントリはこれ。 |
 | `cached_network_image` | ネットワーク画像をキャッシュ付きで表示し、再表示を高速化するためのパッケージ。ネットワーク画像表示の標準手段として使う。 |
+| `image_picker` | OS の画像ライブラリ / カメラから upload 候補画像を選択するためのパッケージ。 |
+| `image_cropper` | upload 前の用途別アスペクト比 crop UI を提供するためのパッケージ。 |
+| `flutter_image_compress` | upload 前画像の EXIF 削除、resize、quality 圧縮を行うためのパッケージ。 |
 | `flutter_localizations` | Flutter 標準 UI のローカライズと `MaterialApp` の locale 連携を有効にするための SDK パッケージ。 |
 | `freezed` | 不変モデルや union/sealed class をコード生成で安全に定義するためのパッケージ。 |
 | `freezed_annotation` | `freezed` のコード生成対象をアノテーションで定義するためのパッケージ。 |

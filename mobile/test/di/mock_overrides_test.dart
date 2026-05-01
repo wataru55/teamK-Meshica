@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
 import 'package:meshica_mobile_app/di/mock_overrides.dart';
 import 'package:meshica_mobile_app/domain/model/device_location.dart';
+import 'package:meshica_mobile_app/domain/model/image_upload.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
@@ -28,6 +29,7 @@ void main() {
     final deviceLocationRepository = container.read(
       deviceLocationRepositoryProvider,
     );
+    final imageUploadRepository = container.read(imageUploadRepositoryProvider);
     final historyRepository = container.read(historyRepositoryProvider);
     final matchmakingSessionRepository = container.read(
       matchmakingSessionRepositoryProvider,
@@ -67,6 +69,22 @@ void main() {
     final accessToken = await authRepository.ensureValidAccessToken();
     final deviceLocation = await deviceLocationRepository
         .fetchCurrentDeviceLocation();
+    await imageUploadRepository.upload(
+      candidate: const ImageUploadCandidate(
+        filePath: '/tmp/avatar.png',
+        filename: 'avatar.png',
+        contentType: 'image/png',
+        sizeBytes: 3,
+      ),
+      presignedPost: ImageUploadPresignedPost(
+        presignedPostUrl: Uri.parse('https://example.com/upload'),
+        formFields: const {'key': 'users/u1/avatar.png'},
+        objectKey: 'users/u1/avatar.png',
+        expiresAt: DateTime.utc(2026, 4, 30, 12, 5),
+        maxSizeBytes: 1024,
+        allowedContentType: 'image/png',
+      ),
+    );
     final matchmakingStatus = await matchmakingRepository
         .getMyMatchmakingStatus();
     final userActivityStatus = await userActivityStatusRepository

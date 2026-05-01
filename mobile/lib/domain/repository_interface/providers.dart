@@ -4,6 +4,8 @@ import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.d
 import 'package:meshica_mobile_app/domain/repository_interface/developer_settings_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/device_location_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/history_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/image_upload_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/local_image_picker_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
@@ -29,6 +31,16 @@ final developerSettingsRepositoryProvider =
 /// 端末現在地 Repository 実装を注入するための provider です。
 final deviceLocationRepositoryProvider = Provider<DeviceLocationRepository>(
   (_) => throw StateError('DeviceLocationRepository not initialized'),
+);
+
+/// 画像 picker Repository 実装を注入するための provider です。
+final localImagePickerRepositoryProvider = Provider<LocalImagePickerRepository>(
+  (_) => throw StateError('LocalImagePickerRepository not initialized'),
+);
+
+/// S3 直接画像 upload Repository 実装を注入するための provider です。
+final imageUploadRepositoryProvider = Provider<ImageUploadRepository>(
+  (_) => throw StateError('ImageUploadRepository not initialized'),
 );
 
 /// マッチメイキング Repository 実装を注入するための provider です。

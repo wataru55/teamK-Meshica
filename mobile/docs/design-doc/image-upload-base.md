@@ -171,6 +171,7 @@ S3 error response body はユーザー向けにそのまま表示しない。cre
 - 現行 concrete contract:
   - avatar 用 `UserService.CreateMyAvatarUpload` / `UserService.FinalizeMyAvatarUpload` が存在する
   - `#427` では profile avatar upload UI を扱わないため、これらの結線は後続 issue に分ける
+  - `#427` の Data/Domain 層整備でも用途別 create / finalize の結線は実装せず、汎用 S3 送信レイヤ（`ImageUploadRepository` / `UploadImageWithPresignedPostUseCase`）の追加までを範囲とする
 - mobile 側の扱い:
   - backend response を契約として扱い、object key / policy / max size / MIME allow list を mobile が独自決定しない
   - client-side check は UX と無駄な upload 抑制目的。最終検証は backend / S3 に委ねる
@@ -186,21 +187,40 @@ lib/
 │       └── app_exception.dart（ImageUploadException を追加）
 ├── domain/
 │   ├── model/
-│   │   └── image_upload.dart（ImageUploadProgress を含む）
+│   │   └── image_upload.dart（ImageUploadProgress、ImageUploadCandidate、ImageUploadPresignedPost を freezed で定義）
+│   ├── repository_interface/
+│   │   └── image_upload_repository.dart       // S3 直接 upload の汎用契約
 │   └── usecase/
-│       └── <purpose>_image_upload_use_case.dart（用途別に追加）
+│       ├── upload_image_with_presigned_post_use_case.dart // presigned POST を受け取り画像を送信する汎用 UseCase
+│       └── <purpose>_image_upload_use_case.dart（用途別 orchestration を追加）
 ├── data/
 │   ├── service/
 │   │   ├── image_picker_service.dart          // abstract
 │   │   ├── image_picker_service_impl.dart
 │   │   ├── image_processing_service.dart      // abstract
 │   │   ├── image_processing_service_impl.dart
-│   │   ├── image_upload_service.dart          // abstract
+│   │   ├── image_upload_service.dart          // abstract（S3 直接送信 executor 契約）
 │   │   ├── image_upload_service_dio.dart
 │   │   └── providers.dart
 │   └── repository_impl/
-│       └── <purpose>_upload_repository_impl.dart（用途別に追加）
+│       ├── fake/
+│       │   └── mock_image_upload_repository.dart // mock 起動時の no-op 実装
+│       ├── image_upload_repository_impl.dart  // ImageUploadService に委譲する汎用実装
+│       └── <purpose>_upload_repository_impl.dart（create / finalize と組み合わせる用途別実装を追加）
 ```
+
+### 汎用 S3 送信レイヤの責務分離
+
+`#427` の Data/Domain 層整備では、まず用途に依存しない汎用 S3 送信レイヤだけを揃える。`CreateMyAvatar*` / `FinalizeMyAvatar*` を含む用途別 orchestration は本書では結線せず、後続 issue で追加する。
+
+- `ImageUploadCandidate` / `ImageUploadPresignedPost` / `ImageUploadProgress` は Domain model として `domain/model/image_upload.dart` に置き、Presentation / Domain / Data から共通参照する。Domain model は `freezed` で定義し、Data 層専用の同名 model は残さない
+- `ImageUploadService`（Data 層 executor）は `dio` を含む S3 送信実装の詳細を閉じ込め、Domain model を入出力として扱う
+- `ImageUploadRepository`（Domain 層）は「presigned POST を受け取って S3 に送る」だけの汎用契約とし、create / finalize RPC を持たない
+- `ImageUploadRepositoryImpl`（Data 層）は `ImageUploadService.upload` に委譲し、Repository 境界で外部例外を `AppException` へ変換する。ただし `ImageUploadService` が返す `ImageUploadException` / `NetworkException` / `RequestCanceledException` は追加変換せずそのまま上位へ伝播する
+- `UploadImageWithPresignedPostUseCase` は Controller から呼べる汎用 UseCase とし、進捗 callback を素通しで Presentation へ伝える。進捗通知は既存 `ImageUploadProgressCallback` を維持し、`Stream<ImageUploadProgress>` 化は用途別 UI で必要になった段階で再検討する
+- upload 候補と presigned POST 条件の検証（content type、size、expires）は `ImageUploadService` に集約し、Repository / UseCase では同じ検証を重複実装しない
+- mock 起動では `MockImageUploadRepository` を `data/repository_impl/fake/` に置き、実 S3 送信が発火しない no-op 実装として DI する
+- 用途別の create API → S3 upload → finalize API の orchestration は、用途別 Repository / UseCase が `ImageUploadRepository` / `UploadImageWithPresignedPostUseCase` を組み合わせて構成する
 
 ### package 方針
 
@@ -251,6 +271,14 @@ lib/
 - `ImageProcessingService`: 破損ファイルや 0 byte ファイルで `ImageUploadException` を返す
 - picker キャンセルが `canceled` state として扱われ、failure にならない
 
+### 汎用 S3 Repository / UseCase
+
+- `ImageUploadRepositoryImpl` が `ImageUploadService.upload` に `ImageUploadCandidate` / `ImageUploadPresignedPost` / `onProgress` をそのまま渡す
+- `ImageUploadRepositoryImpl` が `ImageUploadService` の `ImageUploadException` / `NetworkException` / `RequestCanceledException` を別分類へ潰さず伝播する
+- `UploadImageWithPresignedPostUseCase` が `ImageUploadRepository.upload` に引数と `onProgress` をそのまま渡す
+- `UploadImageWithPresignedPostUseCase` が `ImageUploadException` を捕捉して別例外へ包まず、Controller が failure state へ写像できる
+- `MockImageUploadRepository` が mock 起動時に実 S3 送信を行わず success 相当で完了する
+
 ### 用途別 Repository / UseCase
 
 - create API → S3 upload → finalize API の順序が守られる
@@ -280,7 +308,9 @@ lib/
 やってほしいこと:
 1. S3 presigned POST を実行する mobile upload executor を Data 層に追加する
 2. §8 の「Data 層に閉じ込める対象」を遵守する
-3. create API → S3 upload → finalize API の orchestration は用途別 Repository / UseCase に置く
-4. S3 upload 失敗時は finalize を呼ばない
-5. package 追加が必要なら mobile/docs/reference/packages.md も更新する
+3. `ImageUploadCandidate` / `ImageUploadPresignedPost` / `ImageUploadProgress` を Domain model として配置し、Data 層の executor も Domain model を入出力にする
+4. 汎用 S3 送信用に `ImageUploadRepository` / `ImageUploadRepositoryImpl` / `UploadImageWithPresignedPostUseCase` を追加する
+5. create API → S3 upload → finalize API の orchestration は用途別 Repository / UseCase に置き、`#427` の本範囲では実装しない
+6. S3 upload 失敗時は finalize を呼ばない
+7. package 追加が必要なら mobile/docs/reference/packages.md も更新する
 ```

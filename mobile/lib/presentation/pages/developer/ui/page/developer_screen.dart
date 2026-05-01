@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/config/app_config.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/domain/model/developer_storage_snapshot.dart';
+import 'package:meshica_mobile_app/domain/model/picked_local_image_file.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/app_success_snack_bar.dart';
 import 'package:meshica_mobile_app/presentation/components/error_state_view.dart';
@@ -162,6 +163,8 @@ class _DeveloperScreenContent extends StatelessWidget {
                     const SizedBox(height: 16),
                     _ProviderValuesSection(state: state),
                     const SizedBox(height: 16),
+                    _ImagePickerTestSection(state: state, ref: ref),
+                    const SizedBox(height: 16),
                     _LocalStorageSection(state: state, ref: ref),
                   ],
                 ),
@@ -251,6 +254,155 @@ class _ProviderValuesSection extends StatelessWidget {
   }
 }
 
+class _ImagePickerTestSection extends StatelessWidget {
+  const _ImagePickerTestSection({required this.state, required this.ref});
+
+  final DeveloperScreenPageState state;
+  final WidgetRef ref;
+
+  @override
+  Widget build(BuildContext context) {
+    final pickedImage = state.pickedTestImage;
+    final editedImage = state.editedTestImage;
+    final isImageActionRunning =
+        state.isSaving || state.isPickingTestImage || state.isEditingTestImage;
+
+    return DeveloperSectionCard(
+      title: context.t.developerScreen.sections.imagePickerTest,
+      description:
+          context.t.developerScreen.sections.imagePickerTestDescription,
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            ElevatedButton.icon(
+              onPressed: isImageActionRunning
+                  ? null
+                  : () => _pickTestImage(
+                      context,
+                      ref,
+                      LocalImagePickSource.gallery,
+                    ),
+              icon: state.isPickingTestImage
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2.4),
+                    )
+                  : const Icon(Icons.photo_library_rounded),
+              label: Text(
+                state.isPickingTestImage
+                    ? context.t.developerScreen.imagePicker.picking
+                    : context.t.developerScreen.imagePicker.pickFromGallery,
+              ),
+            ),
+            ElevatedButton.icon(
+              onPressed: isImageActionRunning
+                  ? null
+                  : () => _pickTestImage(
+                      context,
+                      ref,
+                      LocalImagePickSource.camera,
+                    ),
+              icon: const Icon(Icons.photo_camera_rounded),
+              label: Text(context.t.developerScreen.imagePicker.takePhoto),
+            ),
+            OutlinedButton.icon(
+              onPressed: pickedImage == null || isImageActionRunning
+                  ? null
+                  : () => _editTestImage(context, ref),
+              icon: state.isEditingTestImage
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2.4),
+                    )
+                  : const Icon(Icons.crop_rounded),
+              label: Text(
+                state.isEditingTestImage
+                    ? context.t.developerScreen.imagePicker.editing
+                    : context.t.developerScreen.imagePicker.editSelected,
+              ),
+            ),
+          ],
+        ),
+        if (state.pickImageErrorMessage != null) ...[
+          const SizedBox(height: 10),
+          _InlineError(message: state.pickImageErrorMessage!),
+        ],
+        if (state.editImageErrorMessage != null) ...[
+          const SizedBox(height: 10),
+          _InlineError(message: state.editImageErrorMessage!),
+        ],
+        const SizedBox(height: 14),
+        if (pickedImage == null)
+          _EmptyNote(message: context.t.developerScreen.imagePicker.empty)
+        else ...[
+          _SubsectionTitle(
+            title: context.t.developerScreen.imagePicker.pickedResultTitle,
+          ),
+          const SizedBox(height: 10),
+          _PickedImageView(image: pickedImage),
+          const SizedBox(height: 14),
+          _SubsectionTitle(
+            title: context.t.developerScreen.imagePicker.editedResultTitle,
+          ),
+          const SizedBox(height: 10),
+          if (editedImage == null)
+            _EmptyNote(
+              message: context.t.developerScreen.imagePicker.editEmpty,
+            )
+          else
+            _PickedImageView(image: editedImage),
+        ],
+      ],
+    );
+  }
+}
+
+class _PickedImageView extends StatelessWidget {
+  const _PickedImageView({required this.image});
+
+  final PickedLocalImageFile image;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        DeveloperValueTile(
+          label: context.t.developerScreen.fields.pickedImageFilename,
+          value: image.filename,
+          copyLabel: context.t.developerScreen.actions.copyValue,
+          onCopy: () => _copyText(context, image.filename),
+        ),
+        const SizedBox(height: 10),
+        DeveloperValueTile(
+          label: context.t.developerScreen.fields.pickedImageContentType,
+          value: _displayOptionalValue(
+            image.contentType,
+            emptyLabel: context.t.developerScreen.values.unset,
+          ),
+          copyLabel: context.t.developerScreen.actions.copyValue,
+          onCopy: _copyAction(context, image.contentType),
+        ),
+        const SizedBox(height: 10),
+        DeveloperValueTile(
+          label: context.t.developerScreen.fields.pickedImageSizeBytes,
+          value: _formatSizeBytes(image.sizeBytes),
+          copyLabel: context.t.developerScreen.actions.copyValue,
+          onCopy: () => _copyText(context, image.sizeBytes.toString()),
+        ),
+        const SizedBox(height: 10),
+        DeveloperValueTile(
+          label: context.t.developerScreen.fields.pickedImagePath,
+          value: image.filePath,
+          copyLabel: context.t.developerScreen.actions.copyValue,
+          onCopy: () => _copyText(context, image.filePath),
+        ),
+      ],
+    );
+  }
+}
+
 class _LocalStorageSection extends StatelessWidget {
   const _LocalStorageSection({required this.state, required this.ref});
 
@@ -285,7 +437,10 @@ class _LocalStorageSection extends StatelessWidget {
             ),
             subtitle: Text(context.t.developerScreen.dummyToggle.description),
             value: snapshot.dummyToggleEnabled,
-            onChanged: state.isSaving
+            onChanged:
+                state.isSaving ||
+                    state.isPickingTestImage ||
+                    state.isEditingTestImage
                 ? null
                 : (value) => _saveDummyToggle(context, ref, value),
           ),
@@ -550,6 +705,50 @@ Future<void> _saveDummyToggle(
     context,
     message: context.t.developerScreen.snackBar.saved,
   );
+}
+
+Future<void> _pickTestImage(
+  BuildContext context,
+  WidgetRef ref,
+  LocalImagePickSource source,
+) async {
+  final isPicked = await ref
+      .read(developerScreenControllerProvider.notifier)
+      .pickTestImage(source: source);
+  if (!context.mounted || !isPicked) {
+    return;
+  }
+
+  showAppSuccessSnackBar(
+    context,
+    message: context.t.developerScreen.snackBar.imagePicked,
+  );
+}
+
+Future<void> _editTestImage(BuildContext context, WidgetRef ref) async {
+  final isEdited = await ref
+      .read(developerScreenControllerProvider.notifier)
+      .editTestImage();
+  if (!context.mounted || !isEdited) {
+    return;
+  }
+
+  showAppSuccessSnackBar(
+    context,
+    message: context.t.developerScreen.snackBar.imageEdited,
+  );
+}
+
+String _formatSizeBytes(int sizeBytes) {
+  if (sizeBytes >= 1024 * 1024) {
+    return '${(sizeBytes / (1024 * 1024)).toStringAsFixed(2)} MB';
+  }
+
+  if (sizeBytes >= 1024) {
+    return '${(sizeBytes / 1024).toStringAsFixed(1)} KB';
+  }
+
+  return '$sizeBytes B';
 }
 
 String _preferenceTypeLabel(

@@ -92,6 +92,34 @@ final class DeviceLocationException extends AppException {
   final DeviceLocationFailureReason reason;
 }
 
+/// S3 直接画像アップロードで失敗した理由です。
+enum ImageUploadFailureReason {
+  /// EXIF 削除、resize、quality 圧縮などの画像前処理に失敗しました。
+  processingFailed,
+
+  /// 候補画像、または backend 返却条件との整合が不正です。
+  invalidCandidate,
+
+  /// S3 presigned POST の有効期限が切れています。
+  expiredPresignedPost,
+
+  /// S3 への multipart/form-data POST が失敗しました。
+  s3UploadFailed,
+}
+
+/// S3 直接画像アップロード固有の失敗を表す例外です。
+final class ImageUploadException extends AppException {
+  const ImageUploadException({
+    required this.reason,
+    required super.message,
+    super.cause,
+    super.stackTrace,
+  });
+
+  /// 呼び出し元が UI state へ写像するための失敗分類です。
+  final ImageUploadFailureReason reason;
+}
+
 /// 要求したリソースが存在しない場合の例外です。
 final class NotFoundException extends AppException {
   const NotFoundException({

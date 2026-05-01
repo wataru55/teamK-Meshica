@@ -15,6 +15,7 @@ String resolveErrorMessage(Object error) {
     DomainException(:final message) when message.trim().isNotEmpty => message,
     DomainException _ => t.common.errorMessages.domain,
     RequestCanceledException _ => t.common.errorMessages.requestCanceled,
+    ImageUploadException _ => t.common.errorMessages.imageUpload,
     UnknownDomainException _ => t.common.errorMessages.unknown,
     AppException _ => t.common.errorMessages.unknown,
     FormatException(:final message) when message.trim().isNotEmpty => message,
