@@ -182,15 +182,17 @@ func (r *PostgresMatchWorkerRepository) FindWaitingUserIDs(ctx context.Context) 
 	return userIDs, nil
 }
 
-func (r *PostgresMatchWorkerRepository) FindWaitingCandidates(ctx context.Context) (*matchmakingrepository.WaitingCandidates, error) {
+func (r *PostgresMatchWorkerRepository) FindWaitingCandidates(ctx context.Context) ([]matchmakingrepository.OrganizationWaitingCandidates, error) {
 	type waitingUserRow struct {
-		UserID  string         `db:"user_id"`
-		BuddyID sql.NullString `db:"buddy_id"`
+		OrganizationID string         `db:"organization_id"`
+		UserID         string         `db:"user_id"`
+		BuddyID        sql.NullString `db:"buddy_id"`
 	}
 
 	rows := []waitingUserRow{}
 	if err := r.db.SelectContext(ctx, &rows, `
 		SELECT
+			u.organization_id,
 			u.id AS user_id,
 			bm.buddy_id
 		FROM users u
@@ -202,18 +204,24 @@ func (r *PostgresMatchWorkerRepository) FindWaitingCandidates(ctx context.Contex
 		return nil, err
 	}
 
-	candidateRows := make([]matchmakingmodel.WaitingUserCandidate, 0, len(rows))
+	candidateRows := make([]matchmakingmodel.OrganizationWaitingUserCandidate, 0, len(rows))
 	for _, row := range rows {
 		if !row.BuddyID.Valid {
-			candidateRows = append(candidateRows, matchmakingmodel.NewWaitingSingleUserCandidate(row.UserID))
+			candidateRows = append(candidateRows, matchmakingmodel.NewOrganizationWaitingSingleUserCandidate(
+				row.OrganizationID,
+				row.UserID,
+			))
 			continue
 		}
 
-		candidateRows = append(candidateRows, matchmakingmodel.NewWaitingBuddyUserCandidate(row.UserID, row.BuddyID.String))
+		candidateRows = append(candidateRows, matchmakingmodel.NewOrganizationWaitingBuddyUserCandidate(
+			row.OrganizationID,
+			row.UserID,
+			row.BuddyID.String,
+		))
 	}
 
-	candidates := matchmakingmodel.NewWaitingCandidates(candidateRows)
-	return &candidates, nil
+	return matchmakingmodel.NewOrganizationWaitingCandidates(candidateRows), nil
 }
 
 func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, parties []matchmakingrepository.MatchedParty, unmatchedUserIDs []string) error {

@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -77,6 +78,7 @@ func (u *runMatchmakingWorkerUseCase) executeBatch(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("find waiting users: %w", err)
 	}
+	u.logger.Info("waiting users found", "count", len(userIDs), "user_ids", userIDs)
 	if len(userIDs) < u.minPartySize {
 		return nil
 	}
@@ -85,38 +87,91 @@ func (u *runMatchmakingWorkerUseCase) executeBatch(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("create matches: %w", err)
 	}
+	u.logger.Info(
+		"matchmaking algorithm returned",
+		"parties", len(parties),
+		"parties_user_ids", matchedPartyUserIDs(parties),
+		"unmatched_user_ids", unmatchedUserIDs,
+	)
 
 	if err := u.workerRepository.ApplyMatchResult(ctx, parties, unmatchedUserIDs); err != nil {
-		return fmt.Errorf("apply match result: %w", err)
+		return fmt.Errorf("apply match result parties=%v unmatched_user_ids=%v: %w", matchedPartyUserIDs(parties), unmatchedUserIDs, err)
 	}
 
 	return nil
 }
 
 func (u *runMatchmakingWorkerUseCase) executeBuddyBatch(ctx context.Context) error {
-	candidates, err := u.workerRepository.FindWaitingCandidates(ctx)
+	batches, err := u.workerRepository.FindWaitingCandidates(ctx)
 	if err != nil {
 		return fmt.Errorf("find waiting candidates: %w", err)
 	}
-	if candidates.ParticipantCount() < u.minPartySize {
-		return nil
+
+	var batchErrors []error
+	for _, batch := range batches {
+		candidates := batch.Candidates
+		u.logger.Info(
+			"waiting candidates found",
+			"organization_id", batch.OrganizationID,
+			"user_count", len(candidates.UserIDs),
+			"buddy_group_count", len(candidates.BuddyGroups),
+			"participant_count", candidates.ParticipantCount(),
+			"user_ids", candidates.UserIDs,
+			"buddy_groups", candidates.BuddyGroups,
+		)
+		if candidates.ParticipantCount() < u.minPartySize {
+			continue
+		}
+
+		parties, unmatchedUserIDs, unmatchedBuddyIDs, err := u.algorithmRepository.CreateMatchesWithBuddyGroups(
+			ctx,
+			candidates.UserIDs,
+			candidates.BuddyGroups,
+		)
+		if err != nil {
+			batchErrors = append(batchErrors, fmt.Errorf("organization_id=%s create matches with buddy groups: %w", batch.OrganizationID, err))
+			continue
+		}
+		u.logger.Info(
+			"buddy matchmaking algorithm returned",
+			"organization_id", batch.OrganizationID,
+			"parties", len(parties),
+			"parties_user_ids", matchedPartyUserIDs(parties),
+			"unmatched_user_ids", unmatchedUserIDs,
+			"unmatched_buddy_ids", unmatchedBuddyIDs,
+		)
+		if len(unmatchedBuddyIDs) > 0 {
+			u.logger.Info(
+				"buddy groups left unmatched",
+				"organization_id", batch.OrganizationID,
+				"unmatched_buddy_ids", unmatchedBuddyIDs,
+			)
+		}
+
+		if err := u.workerRepository.ApplyMatchResult(ctx, parties, unmatchedUserIDs); err != nil {
+			batchErrors = append(batchErrors, fmt.Errorf(
+				"organization_id=%s apply match result parties=%v unmatched_user_ids=%v: %w",
+				batch.OrganizationID,
+				matchedPartyUserIDs(parties),
+				unmatchedUserIDs,
+				err,
+			))
+			continue
+		}
 	}
 
-	parties, unmatchedUserIDs, unmatchedBuddyIDs, err := u.algorithmRepository.CreateMatchesWithBuddyGroups(
-		ctx,
-		candidates.UserIDs,
-		candidates.BuddyGroups,
-	)
-	if err != nil {
-		return fmt.Errorf("create matches with buddy groups: %w", err)
-	}
-	if len(unmatchedBuddyIDs) > 0 {
-		u.logger.Info("buddy groups left unmatched", "unmatched_buddy_ids", unmatchedBuddyIDs)
-	}
-
-	if err := u.workerRepository.ApplyMatchResult(ctx, parties, unmatchedUserIDs); err != nil {
-		return fmt.Errorf("apply match result: %w", err)
+	if len(batchErrors) > 0 {
+		return errors.Join(batchErrors...)
 	}
 
 	return nil
+}
+
+func matchedPartyUserIDs(parties []matchmakingrepository.MatchedParty) [][]string {
+	userIDs := make([][]string, 0, len(parties))
+	for _, party := range parties {
+		copied := append([]string(nil), party.UserIDs...)
+		userIDs = append(userIDs, copied)
+	}
+	return userIDs
 }

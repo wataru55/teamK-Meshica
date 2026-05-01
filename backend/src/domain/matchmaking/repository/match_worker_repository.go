@@ -12,12 +12,13 @@ type MatchedParty struct {
 
 type BuddyGroup = matchmakingmodel.BuddyGroup
 type WaitingCandidates = matchmakingmodel.WaitingCandidates
+type OrganizationWaitingCandidates = matchmakingmodel.OrganizationWaitingCandidates
 
 type MatchWorkerRepository interface {
 	TryAdvisoryLock(ctx context.Context, lockKey int64) (bool, error)
 	ReleaseAdvisoryLock(ctx context.Context, lockKey int64) error
 	FindWaitingUserIDs(ctx context.Context) ([]string, error)
-	FindWaitingCandidates(ctx context.Context) (*WaitingCandidates, error)
+	FindWaitingCandidates(ctx context.Context) ([]OrganizationWaitingCandidates, error)
 	ApplyMatchResult(ctx context.Context, parties []MatchedParty, unmatchedUserIDs []string) error
 }
 

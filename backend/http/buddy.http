@@ -5,8 +5,8 @@
 @user2Id = 33333333-3333-3333-3333-333333333332
 @user3Id = 33333333-3333-3333-3333-333333333333
 @inviteCode = C32A33
-@nearInviteCode = C32A33
-@farInviteCode = REPLACE_WITH_CREATE_MY_INVITE_CODE_RESPONSE_CODE
+@nearInviteCode = 58D355
+@farInviteCode = 58D355
 
 // 東京駅付近
 @userALatitude = 35.681236
@@ -23,7 +23,7 @@
 // BEARER_TOKEN_ISSUER=meshica-backend
 // BEARER_TOKEN_AUDIENCE=meshica-mobile
 // sub={{user1Id}}
-@user1BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333331
+@user1BearerToken = 77777777-7777-7777-7777-777777777777
 // sub={{user2Id}}
 @user2BearerToken = REPLACE_WITH_JWT_SUB_33333333-3333-3333-3333-333333333332
 
@@ -42,7 +42,7 @@ Authorization: Bearer {{user1BearerToken}}
 # 期待: 200 OK。buddy が作成される。
 POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddyByInviteCode
 Content-Type: application/json
-Authorization: Bearer {{user2BearerToken}}
+Authorization: Bearer {{user1BearerToken}}
 
 {
   "code": "{{nearInviteCode}}",
@@ -73,7 +73,7 @@ Authorization: Bearer {{user1BearerToken}}
 # 期待: FailedPrecondition。buddy は作成されず、user-1 の SubscribeMyMatchmakingStatus が BUDDY_STATUS_FAILED を返す。
 POST {{baseUrl}}/public.matchmaking.v1.MatchmakingService/CreateBuddyByInviteCode
 Content-Type: application/json
-Authorization: Bearer {{user2BearerToken}}
+Authorization: Bearer {{user1BearerToken}}
 
 {
   "code": "{{farInviteCode}}",

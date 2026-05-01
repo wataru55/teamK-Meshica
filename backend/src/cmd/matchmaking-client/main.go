@@ -19,8 +19,9 @@ import (
 
 func main() {
 	baseURL := flag.String("base-url", "http://localhost:8080", "Connect API base URL")
+	bearerToken := flag.String("bearer-token", "", "Bearer token to set in Authorization header")
 	timeout := flag.Duration("timeout", 0, "overall request timeout; 0 disables timeout")
-	rpc := flag.String("rpc", "subscribe-waiting-user-count", "RPC to call: get-status | start | cancel | subscribe-my-matchmaking-status | subscribe-waiting-user-count")
+	rpc := flag.String("rpc", "subscribe-waiting-user-count", "RPC to call: get-status | start | start-v2 | cancel | subscribe-my-matchmaking-status | subscribe-waiting-user-count")
 	flag.Parse()
 
 	ctx, cancel := newRequestContext(*timeout)
@@ -30,9 +31,11 @@ func main() {
 
 	switch *rpc {
 	case "get-status":
+		req := connect.NewRequest(&matchmakingv1.GetMyMatchmakingStatusRequest{})
+		setBearerToken(req, *bearerToken)
 		res, err := client.GetMyMatchmakingStatus(
 			ctx,
-			connect.NewRequest(&matchmakingv1.GetMyMatchmakingStatusRequest{}),
+			req,
 		)
 		if err != nil {
 			printConnectError("get matchmaking status", err)
@@ -40,9 +43,11 @@ func main() {
 		}
 		printProtoMessage("response.body", res.Msg)
 	case "start":
+		req := connect.NewRequest(&matchmakingv1.StartMatchmakingRequest{})
+		setBearerToken(req, *bearerToken)
 		stream, err := client.StartMatchmaking(
 			ctx,
-			connect.NewRequest(&matchmakingv1.StartMatchmakingRequest{}),
+			req,
 		)
 		if err != nil {
 			printConnectError("start matchmaking", err)
@@ -57,10 +62,32 @@ func main() {
 			os.Exit(1)
 		}
 		log.Println("stream closed")
+	case "start-v2":
+		req := connect.NewRequest(&matchmakingv1.StartMatchmakingRequest{})
+		setBearerToken(req, *bearerToken)
+		stream, err := client.StartMatchmakingV2(
+			ctx,
+			req,
+		)
+		if err != nil {
+			printConnectError("start matchmaking v2", err)
+			os.Exit(1)
+		}
+		log.Printf("waiting for StartMatchmakingV2 stream response from %s", *baseURL)
+		for stream.Receive() {
+			printProtoMessage("response.body", stream.Msg())
+		}
+		if err := stream.Err(); err != nil {
+			printConnectError("stream error", err)
+			os.Exit(1)
+		}
+		log.Println("stream closed")
 	case "cancel":
+		req := connect.NewRequest(&matchmakingv1.CancelMatchmakingRequest{})
+		setBearerToken(req, *bearerToken)
 		res, err := client.CancelMatchmaking(
 			ctx,
-			connect.NewRequest(&matchmakingv1.CancelMatchmakingRequest{}),
+			req,
 		)
 		if err != nil {
 			printConnectError("cancel matchmaking", err)
@@ -68,9 +95,11 @@ func main() {
 		}
 		printProtoMessage("response.body", res.Msg)
 	case "subscribe-my-matchmaking-status":
+		req := connect.NewRequest(&matchmakingv1.SubscribeMyMatchmakingStatusRequest{})
+		setBearerToken(req, *bearerToken)
 		stream, err := client.SubscribeMyMatchmakingStatus(
 			ctx,
-			connect.NewRequest(&matchmakingv1.SubscribeMyMatchmakingStatusRequest{}),
+			req,
 		)
 		if err != nil {
 			printConnectError("subscribe my matchmaking status", err)
@@ -86,9 +115,11 @@ func main() {
 		}
 		log.Println("stream closed")
 	case "subscribe-waiting-user-count":
+		req := connect.NewRequest(&matchmakingv1.SubscribeWaitingUserCountRequest{})
+		setBearerToken(req, *bearerToken)
 		stream, err := client.SubscribeWaitingUserCount(
 			ctx,
-			connect.NewRequest(&matchmakingv1.SubscribeWaitingUserCountRequest{}),
+			req,
 		)
 		if err != nil {
 			printConnectError("subscribe waiting user count", err)
@@ -107,6 +138,13 @@ func main() {
 		fmt.Fprintf(os.Stderr, "unsupported rpc: %s\n", *rpc)
 		os.Exit(2)
 	}
+}
+
+func setBearerToken[T any](req *connect.Request[T], token string) {
+	if token == "" {
+		return
+	}
+	req.Header().Set("Authorization", "Bearer "+token)
 }
 
 func newRequestContext(timeout time.Duration) (context.Context, context.CancelFunc) {
