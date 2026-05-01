@@ -22,4 +22,18 @@ class ConnectProfileApiService implements ProfileApiService {
   ) {
     return _client.updateMyProfile(request);
   }
+
+  @override
+  Future<CreateMyAvatarUploadResponse> createMyAvatarUpload(
+    CreateMyAvatarUploadRequest request,
+  ) {
+    return _client.createMyAvatarUpload(request);
+  }
+
+  @override
+  Future<FinalizeMyAvatarUploadResponse> finalizeMyAvatarUpload(
+    FinalizeMyAvatarUploadRequest request,
+  ) {
+    return _client.finalizeMyAvatarUpload(request);
+  }
 }

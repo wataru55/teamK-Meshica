@@ -9,4 +9,14 @@ abstract interface class ProfileApiService {
   Future<UpdateMyProfileResponse> updateMyProfile(
     UpdateMyProfileRequest request,
   );
+
+  /// ログイン中ユーザーの avatar 用 presigned POST 条件を作成します。
+  Future<CreateMyAvatarUploadResponse> createMyAvatarUpload(
+    CreateMyAvatarUploadRequest request,
+  );
+
+  /// S3 upload 済み object key をログイン中ユーザーの avatar として採用します。
+  Future<FinalizeMyAvatarUploadResponse> finalizeMyAvatarUpload(
+    FinalizeMyAvatarUploadRequest request,
+  );
 }

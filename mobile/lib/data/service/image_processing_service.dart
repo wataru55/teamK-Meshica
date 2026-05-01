@@ -55,6 +55,18 @@ final class ImageProcessingOptions {
   final int qualityStep;
 }
 
+/// 画像前処理の現在フェーズです。
+enum ImageProcessingPhase {
+  /// crop UI を起動中、または crop 操作中です。
+  cropping,
+
+  /// EXIF 削除、resize、quality 圧縮中です。
+  processing,
+}
+
+/// 画像前処理フェーズが変わったときに呼ばれる callback です。
+typedef ImageProcessingPhaseChanged = void Function(ImageProcessingPhase phase);
+
 /// 前処理後に upload 候補として扱う画像 file 情報です。
 final class ProcessedImageFile {
   const ProcessedImageFile({
@@ -85,5 +97,6 @@ abstract interface class ImageProcessingService {
   Future<ProcessedImageFile?> process({
     required String sourcePath,
     required ImageProcessingOptions options,
+    ImageProcessingPhaseChanged? onPhaseChanged,
   });
 }

@@ -196,4 +196,18 @@ final class FakeProfileApiService implements ProfileApiService {
 
     return handler(request);
   }
+
+  @override
+  Future<CreateMyAvatarUploadResponse> createMyAvatarUpload(
+    CreateMyAvatarUploadRequest request,
+  ) {
+    throw UnimplementedError('createMyAvatarUpload is not used');
+  }
+
+  @override
+  Future<FinalizeMyAvatarUploadResponse> finalizeMyAvatarUpload(
+    FinalizeMyAvatarUploadRequest request,
+  ) {
+    throw UnimplementedError('finalizeMyAvatarUpload is not used');
+  }
 }

@@ -227,7 +227,22 @@
   "profileEdit": {
     "title": "編集",
     "nameRequired": "名前を入力してください。",
-    "avatarHint": "プロフィール画像は現在編集できません。",
+    "avatarHint": "プロフィール画像を変更できます。",
+    "avatarAction": "プロフィール画像を変更",
+    "avatarRetry": "もう一度選ぶ",
+    "avatarSourceTitle": "プロフィール画像を選択",
+    "avatarSourceGallery": "画像ライブラリから選択",
+    "avatarSourceCamera": "カメラで撮影",
+    "avatarUploadSuccess": "プロフィール画像を更新しました",
+    "avatarUploadFailure": "プロフィール画像を更新できませんでした。画像を確認して、もう一度お試しください。",
+    "avatarStatus": {
+      "picking": "画像を選択しています...",
+      "cropping": "画像を編集しています...",
+      "processing": "画像を整えています...",
+      "preparing": "アップロードの準備をしています...",
+      "uploading": "プロフィール画像をアップロードしています...",
+      "finalizing": "プロフィールへ反映しています..."
+    },
     "bioPlaceholder": "自己紹介はまだ設定されていません。",
     "sections": {
       "profile": "プロフィール",

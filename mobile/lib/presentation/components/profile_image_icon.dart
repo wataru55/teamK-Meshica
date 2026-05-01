@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
@@ -69,35 +70,48 @@ class ProfileImageIcon extends StatelessWidget {
       return _FallbackAvatar(size: size);
     }
 
-    return Image.network(
-      imageUrl!,
+    return CachedNetworkImage(
+      imageUrl: imageUrl!,
       fit: BoxFit.cover,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) {
-          return child;
-        }
-
-        return ColoredBox(
-          color: colors.surfaceMuted,
-          child: Center(
-            child: SizedBox.square(
-              dimension: loadingIndicatorSize,
-              child: CircularProgressIndicator(
-                strokeWidth: math.max(2.0, size * 0.03),
-                valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
-              ),
-            ),
-          ),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) {
-        return _FallbackAvatar(size: size);
-      },
+      placeholder: (context, _) => _LoadingAvatar(
+        colors: colors,
+        size: size,
+        loadingIndicatorSize: loadingIndicatorSize,
+      ),
+      errorWidget: (context, _, _) => _FallbackAvatar(size: size),
     );
   }
 
   double _scaleFromFigma(double value) {
     return math.max(1.0, size * (value / _figmaReferenceSize));
+  }
+}
+
+class _LoadingAvatar extends StatelessWidget {
+  const _LoadingAvatar({
+    required this.colors,
+    required this.size,
+    required this.loadingIndicatorSize,
+  });
+
+  final AppColorTokens colors;
+  final double size;
+  final double loadingIndicatorSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: colors.surfaceMuted,
+      child: Center(
+        child: SizedBox.square(
+          dimension: loadingIndicatorSize,
+          child: CircularProgressIndicator(
+            strokeWidth: math.max(2.0, size * 0.03),
+            valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
+          ),
+        ),
+      ),
+    );
   }
 }
 

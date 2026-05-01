@@ -11,7 +11,12 @@ final class EditLocalImageUseCase {
   Future<PickedLocalImageFile?> execute({
     required PickedLocalImageFile image,
     required LocalImageEditOptions options,
+    LocalImageEditPhaseChanged? onPhaseChanged,
   }) {
-    return _repository.editImage(image: image, options: options);
+    return _repository.editImage(
+      image: image,
+      options: options,
+      onPhaseChanged: onPhaseChanged,
+    );
   }
 }

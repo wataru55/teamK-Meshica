@@ -32,6 +32,7 @@ import 'package:meshica_mobile_app/domain/usecase/start_login_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/start_matchmaking_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/update_my_profile_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/upload_image_with_presigned_post_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/upload_my_avatar_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/watch_my_activity_status_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/watch_my_buddy_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/watch_my_message_events_use_case.dart';
@@ -136,6 +137,19 @@ final uploadImageWithPresignedPostUseCaseProvider =
 
       return UploadImageWithPresignedPostUseCase(repository);
     });
+
+/// プロフィール avatar upload use case の provider です。
+final uploadMyAvatarUseCaseProvider = Provider<UploadMyAvatarUseCase>((ref) {
+  final avatarUploadRepository = ref.watch(avatarUploadRepositoryProvider);
+  final uploadImageUseCase = ref.watch(
+    uploadImageWithPresignedPostUseCaseProvider,
+  );
+
+  return UploadMyAvatarUseCase(
+    avatarUploadRepository: avatarUploadRepository,
+    uploadImageUseCase: uploadImageUseCase,
+  );
+});
 
 /// 履歴一覧取得 use case の provider です。
 final listHistorySummariesUseCaseProvider =

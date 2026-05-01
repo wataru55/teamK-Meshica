@@ -105,3 +105,6 @@ design doc: `../../../mobile/docs/design-doc/profile-image-upload.md`
   - カメラ / フォトライブラリ権限拒否、端末側でカメラ利用不可のテスト観点を §12 に追加
   - Wiki の REST 不使用は前提節に統合し、§10 から削除
   - OS picker / crop UI は画面一覧から外し、外部 UI として別小節に整理
+- 2026-05-01: `#463 [TASK] プロフィール画像アップロード実装` として develop 起点の `463-mobile-profile-image-upload` branch を作成し、mobile 実装に着手
+- 2026-05-01: `ProfileApiService` の avatar RPC wrapper、avatar 用 Repository / UseCase、`ProfileEditPage` の avatar upload sub-state / source picker / progress / SnackBar 通知、`ProfileImageIcon` の `cached_network_image` 化、mock no-op 成功実装を追加
+- 2026-05-01: `make analyze`、`make test ENV=mock`、`make format-check`、`python3 scripts/lint_repo_rules.py` が成功

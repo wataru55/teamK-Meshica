@@ -52,6 +52,7 @@ final class LocalImagePickerRepositoryImpl
   Future<PickedLocalImageFile?> editImage({
     required PickedLocalImageFile image,
     required LocalImageEditOptions options,
+    LocalImageEditPhaseChanged? onPhaseChanged,
   }) async {
     try {
       final processedImage = await _processingService.process(
@@ -68,6 +69,9 @@ final class LocalImagePickerRepositoryImpl
           minQuality: options.minQuality,
           qualityStep: options.qualityStep,
         ),
+        onPhaseChanged: onPhaseChanged == null
+            ? null
+            : (phase) => onPhaseChanged(_toDomainEditPhase(phase)),
       );
       if (processedImage == null) {
         return null;
@@ -89,6 +93,17 @@ final class LocalImagePickerRepositoryImpl
       );
     }
   }
+}
+
+LocalImageEditPhase _toDomainEditPhase(
+  image_processing.ImageProcessingPhase phase,
+) {
+  return switch (phase) {
+    image_processing.ImageProcessingPhase.cropping =>
+      LocalImageEditPhase.cropping,
+    image_processing.ImageProcessingPhase.processing =>
+      LocalImageEditPhase.processing,
+  };
 }
 
 image_processing.ImageCropAspectRatio? _toDataCropAspectRatio(

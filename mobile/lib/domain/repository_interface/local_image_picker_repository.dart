@@ -15,5 +15,6 @@ abstract interface class LocalImagePickerRepository {
   Future<PickedLocalImageFile?> editImage({
     required PickedLocalImageFile image,
     required LocalImageEditOptions options,
+    LocalImageEditPhaseChanged? onPhaseChanged,
   });
 }

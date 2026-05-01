@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
@@ -50,6 +51,7 @@ class ProfilePage extends ConsumerWidget {
     final profileState = ref.watch(
       profilePageControllerProvider(userId: resolvedUserId!),
     );
+    final backgroundImageUrl = profileState.asData?.value.avatarUrl?.trim();
 
     return Scaffold(
       body: LoadingOverlay(
@@ -57,7 +59,7 @@ class ProfilePage extends ConsumerWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const _ProfileBackground(),
+            _ProfileBackground(imageUrl: backgroundImageUrl),
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
@@ -270,18 +272,28 @@ class _LogoutButton extends StatelessWidget {
 }
 
 class _ProfileBackground extends StatelessWidget {
-  const _ProfileBackground();
+  const _ProfileBackground({this.imageUrl});
 
-  static const _backgroundImagePath = 'assets/images/abematowers.jpg';
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final trimmedImageUrl = imageUrl?.trim();
+    Widget solidBackground() => ColoredBox(color: colors.backgroundBottom);
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(_backgroundImagePath, fit: BoxFit.cover),
+        if (trimmedImageUrl == null || trimmedImageUrl.isEmpty)
+          solidBackground()
+        else
+          CachedNetworkImage(
+            imageUrl: trimmedImageUrl,
+            fit: BoxFit.cover,
+            placeholder: (context, _) => solidBackground(),
+            errorWidget: (context, _, _) => solidBackground(),
+          ),
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

@@ -1,5 +1,6 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/auth_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/avatar_upload_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/buddy_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/destination_recommendation_repository.dart';
@@ -56,6 +57,11 @@ final localImagePickerRepositoryProvider = Provider<LocalImagePickerRepository>(
 /// S3 直接画像 upload Repository 実装を注入するための provider です。
 final imageUploadRepositoryProvider = Provider<ImageUploadRepository>(
   (_) => throw StateError('ImageUploadRepository not initialized'),
+);
+
+/// プロフィール avatar upload Repository 実装を注入するための provider です。
+final avatarUploadRepositoryProvider = Provider<AvatarUploadRepository>(
+  (_) => throw StateError('AvatarUploadRepository not initialized'),
 );
 
 /// マッチメイキング Repository 実装を注入するための provider です。

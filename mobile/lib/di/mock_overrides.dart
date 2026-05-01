@@ -2,6 +2,7 @@ import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
 import 'package:meshica_mobile_app/data/repository_impl/developer_settings_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_auth_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_avatar_upload_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_buddy_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_chat_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_destination_recommendation_repository.dart';
@@ -40,6 +41,7 @@ Future<List<Override>> createMockOverrides() async {
   final deviceLocationRepository = MockDeviceLocationRepository();
   final buddyRepository = MockBuddyRepository();
   final imageUploadRepository = MockImageUploadRepository();
+  const avatarUploadRepository = MockAvatarUploadRepository();
   final matchmakingRepository = MockMatchmakingRepository();
   final userActivityStatusRepository = MockUserActivityStatusRepository();
   final overallMatchingStatusRepository = MockOverallMatchingStatusRepository();
@@ -79,6 +81,7 @@ Future<List<Override>> createMockOverrides() async {
       return LocalImagePickerRepositoryImpl(pickerService, processingService);
     }),
     imageUploadRepositoryProvider.overrideWithValue(imageUploadRepository),
+    avatarUploadRepositoryProvider.overrideWithValue(avatarUploadRepository),
     matchmakingSessionRepositoryProvider.overrideWithValue(
       matchmakingSessionRepository,
     ),

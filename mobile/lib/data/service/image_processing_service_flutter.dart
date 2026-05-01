@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -7,6 +8,9 @@ import 'package:flutter_image_compress/flutter_image_compress.dart'
 import 'package:image_cropper/image_cropper.dart' as image_cropper;
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/data/service/image_processing_service.dart';
+
+const _imageDecodeTimeout = Duration(seconds: 20);
+const _compressAttemptTimeout = Duration(seconds: 30);
 
 /// `image_cropper` と `flutter_image_compress` を使う画像前処理 service です。
 final class FlutterImageProcessingService implements ImageProcessingService {
@@ -22,10 +26,14 @@ final class FlutterImageProcessingService implements ImageProcessingService {
   Future<ProcessedImageFile?> process({
     required String sourcePath,
     required ImageProcessingOptions options,
+    ImageProcessingPhaseChanged? onPhaseChanged,
   }) async {
     _validateOptions(options);
 
     try {
+      if (options.shouldCrop) {
+        onPhaseChanged?.call(ImageProcessingPhase.cropping);
+      }
       final croppedPath = await _cropIfNeeded(
         sourcePath: sourcePath,
         options: options,
@@ -34,6 +42,7 @@ final class FlutterImageProcessingService implements ImageProcessingService {
         return null;
       }
 
+      onPhaseChanged?.call(ImageProcessingPhase.processing);
       final processedPath = await _compressUntilWithinLimit(
         sourcePath: croppedPath,
         options: options,
@@ -112,7 +121,12 @@ final class FlutterImageProcessingService implements ImageProcessingService {
 
     final croppedFile = await _imageCropper.cropImage(
       sourcePath: sourcePath,
+      maxWidth: options.maxWidth,
+      maxHeight: options.maxHeight,
       aspectRatio: _toPluginCropAspectRatio(options.cropAspectRatio),
+      compressFormat: _resolveCropperCompressFormat(options.contentType),
+      compressQuality: options.initialQuality,
+      uiSettings: _cropperUiSettings(options.cropAspectRatio),
     );
 
     return croppedFile?.path;
@@ -122,7 +136,9 @@ final class FlutterImageProcessingService implements ImageProcessingService {
     required String sourcePath,
     required ImageProcessingOptions options,
   }) async {
-    final sourceDimensions = await _readImageDimensions(sourcePath);
+    final sourceDimensions = await _readImageDimensions(
+      sourcePath,
+    ).timeout(_imageDecodeTimeout);
     final tempDir = await Directory.systemTemp.createTemp(
       'meshica_image_upload_',
     );
@@ -158,7 +174,7 @@ final class FlutterImageProcessingService implements ImageProcessingService {
                 quality: quality,
                 format: _resolveCompressFormat(options.contentType),
                 keepExif: false,
-              );
+              ).timeout(_compressAttemptTimeout);
 
           if (result == null) {
             await _tryDeleteFile(targetPath);
@@ -260,6 +276,36 @@ image_cropper.CropAspectRatio? _toPluginCropAspectRatio(
     ratioX: aspectRatio.ratioX,
     ratioY: aspectRatio.ratioY,
   );
+}
+
+List<image_cropper.PlatformUiSettings> _cropperUiSettings(
+  ImageCropAspectRatio? aspectRatio,
+) {
+  final hasFixedAspectRatio = aspectRatio != null;
+
+  return [
+    image_cropper.AndroidUiSettings(
+      lockAspectRatio: hasFixedAspectRatio,
+      hideBottomControls: false,
+      initAspectRatio: image_cropper.CropAspectRatioPreset.original,
+    ),
+    image_cropper.IOSUiSettings(
+      aspectRatioLockEnabled: hasFixedAspectRatio,
+      aspectRatioPickerButtonHidden: hasFixedAspectRatio,
+      resetButtonHidden: false,
+      rotateButtonsHidden: false,
+    ),
+  ];
+}
+
+image_cropper.ImageCompressFormat _resolveCropperCompressFormat(
+  String contentType,
+) {
+  if (contentType == 'image/png') {
+    return image_cropper.ImageCompressFormat.png;
+  }
+
+  return image_cropper.ImageCompressFormat.jpg;
 }
 
 String _createTargetPath({

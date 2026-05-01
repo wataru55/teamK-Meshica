@@ -374,8 +374,32 @@ class TranslationsProfileEditJa {
   /// ja: '名前を入力してください。'
   String get nameRequired => '名前を入力してください。';
 
-  /// ja: 'プロフィール画像は現在編集できません。'
-  String get avatarHint => 'プロフィール画像は現在編集できません。';
+  /// ja: 'プロフィール画像を変更できます。'
+  String get avatarHint => 'プロフィール画像を変更できます。';
+
+  /// ja: 'プロフィール画像を変更'
+  String get avatarAction => 'プロフィール画像を変更';
+
+  /// ja: 'もう一度選ぶ'
+  String get avatarRetry => 'もう一度選ぶ';
+
+  /// ja: 'プロフィール画像を選択'
+  String get avatarSourceTitle => 'プロフィール画像を選択';
+
+  /// ja: '画像ライブラリから選択'
+  String get avatarSourceGallery => '画像ライブラリから選択';
+
+  /// ja: 'カメラで撮影'
+  String get avatarSourceCamera => 'カメラで撮影';
+
+  /// ja: 'プロフィール画像を更新しました'
+  String get avatarUploadSuccess => 'プロフィール画像を更新しました';
+
+  /// ja: 'プロフィール画像を更新できませんでした。画像を確認して、もう一度お試しください。'
+  String get avatarUploadFailure => 'プロフィール画像を更新できませんでした。画像を確認して、もう一度お試しください。';
+
+  late final TranslationsProfileEditAvatarStatusJa avatarStatus =
+      TranslationsProfileEditAvatarStatusJa.internal(_root);
 
   /// ja: '自己紹介はまだ設定されていません。'
   String get bioPlaceholder => '自己紹介はまだ設定されていません。';
@@ -935,6 +959,33 @@ class TranslationsHistoryFiltersJa {
   String get recentGroups => '最近のグループ';
 }
 
+// Path: profileEdit.avatarStatus
+class TranslationsProfileEditAvatarStatusJa {
+  TranslationsProfileEditAvatarStatusJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '画像を選択しています...'
+  String get picking => '画像を選択しています...';
+
+  /// ja: '画像を編集しています...'
+  String get cropping => '画像を編集しています...';
+
+  /// ja: '画像を整えています...'
+  String get processing => '画像を整えています...';
+
+  /// ja: 'アップロードの準備をしています...'
+  String get preparing => 'アップロードの準備をしています...';
+
+  /// ja: 'プロフィール画像をアップロードしています...'
+  String get uploading => 'プロフィール画像をアップロードしています...';
+
+  /// ja: 'プロフィールへ反映しています...'
+  String get finalizing => 'プロフィールへ反映しています...';
+}
+
 // Path: profileEdit.sections
 class TranslationsProfileEditSectionsJa {
   TranslationsProfileEditSectionsJa.internal(this._root);
@@ -1269,7 +1320,20 @@ extension on Translations {
       'history.filters.recentGroups' => '最近のグループ',
       'profileEdit.title' => '編集',
       'profileEdit.nameRequired' => '名前を入力してください。',
-      'profileEdit.avatarHint' => 'プロフィール画像は現在編集できません。',
+      'profileEdit.avatarHint' => 'プロフィール画像を変更できます。',
+      'profileEdit.avatarAction' => 'プロフィール画像を変更',
+      'profileEdit.avatarRetry' => 'もう一度選ぶ',
+      'profileEdit.avatarSourceTitle' => 'プロフィール画像を選択',
+      'profileEdit.avatarSourceGallery' => '画像ライブラリから選択',
+      'profileEdit.avatarSourceCamera' => 'カメラで撮影',
+      'profileEdit.avatarUploadSuccess' => 'プロフィール画像を更新しました',
+      'profileEdit.avatarUploadFailure' => 'プロフィール画像を更新できませんでした。画像を確認して、もう一度お試しください。',
+      'profileEdit.avatarStatus.picking' => '画像を選択しています...',
+      'profileEdit.avatarStatus.cropping' => '画像を編集しています...',
+      'profileEdit.avatarStatus.processing' => '画像を整えています...',
+      'profileEdit.avatarStatus.preparing' => 'アップロードの準備をしています...',
+      'profileEdit.avatarStatus.uploading' => 'プロフィール画像をアップロードしています...',
+      'profileEdit.avatarStatus.finalizing' => 'プロフィールへ反映しています...',
       'profileEdit.bioPlaceholder' => '自己紹介はまだ設定されていません。',
       'profileEdit.sections.profile' => 'プロフィール',
       'profileEdit.sections.workInfo' => '勤務情報',

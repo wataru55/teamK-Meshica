@@ -66,6 +66,10 @@ void main() {
 
     test('編集結果を domain model に変換して返す', () async {
       final processingService = _FakeImageProcessingService(
+        phases: const [
+          ImageProcessingPhase.cropping,
+          ImageProcessingPhase.processing,
+        ],
         result: const ProcessedImageFile(
           filePath: '/tmp/edited.jpg',
           filename: 'sample.jpg',
@@ -77,6 +81,7 @@ void main() {
         _FakeImagePickerService(),
         processingService,
       );
+      final phases = <LocalImageEditPhase>[];
 
       final image = await repository.editImage(
         image: const PickedLocalImageFile(
@@ -89,6 +94,7 @@ void main() {
           maxSizeBytes: 5 * 1024 * 1024,
           shouldCrop: true,
         ),
+        onPhaseChanged: phases.add,
       );
 
       expect(processingService.lastSourcePath, '/tmp/sample.heic');
@@ -100,6 +106,10 @@ void main() {
       expect(image?.filename, 'sample.jpg');
       expect(image?.contentType, 'image/jpeg');
       expect(image?.sizeBytes, 2048);
+      expect(phases, [
+        LocalImageEditPhase.cropping,
+        LocalImageEditPhase.processing,
+      ]);
     });
 
     test('編集キャンセル時に null を返す', () async {
@@ -178,10 +188,15 @@ final class _FakeImagePickerService implements ImagePickerService {
 }
 
 final class _FakeImageProcessingService implements ImageProcessingService {
-  _FakeImageProcessingService({this.result, this.error});
+  _FakeImageProcessingService({
+    this.result,
+    this.error,
+    this.phases = const [],
+  });
 
   final ProcessedImageFile? result;
   final Exception? error;
+  final List<ImageProcessingPhase> phases;
   String? lastSourcePath;
   ImageProcessingOptions? lastOptions;
 
@@ -189,9 +204,14 @@ final class _FakeImageProcessingService implements ImageProcessingService {
   Future<ProcessedImageFile?> process({
     required String sourcePath,
     required ImageProcessingOptions options,
+    ImageProcessingPhaseChanged? onPhaseChanged,
   }) async {
     lastSourcePath = sourcePath;
     lastOptions = options;
+
+    if (onPhaseChanged != null) {
+      phases.forEach(onPhaseChanged);
+    }
 
     final error = this.error;
     if (error != null) {

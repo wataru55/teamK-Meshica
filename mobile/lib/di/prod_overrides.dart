@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/config/app_config.dart';
 import 'package:meshica_mobile_app/data/repository_impl/auth_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/avatar_upload_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/buddy_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/chat_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/destination_recommendation_repository_impl.dart';
@@ -98,6 +99,11 @@ Future<List<Override>> createProdOverrides() async {
       final service = ref.watch(imageUploadServiceProvider);
 
       return ImageUploadRepositoryImpl(service);
+    }),
+    avatarUploadRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(profileApiServiceProvider);
+
+      return AvatarUploadRepositoryImpl(apiService);
     }),
     historyRepositoryProvider.overrideWith((ref) {
       final apiService = ref.watch(historyApiServiceProvider);

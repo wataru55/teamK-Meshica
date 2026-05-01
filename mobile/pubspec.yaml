@@ -11,6 +11,7 @@ dependencies:
   connectrpc: 1.0.0
   cached_network_image: 3.4.1
   dio: 5.9.2
+  fixnum: 1.1.1
   flutter:
     sdk: flutter
   # connectrpc 経由で transitive 依存しているが、Repository 例外マッピングで

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/domain/model/picked_local_image_file.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
+import 'package:meshica_mobile_app/presentation/components/app_success_snack_bar.dart';
 import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_state.dart';
@@ -135,67 +137,85 @@ class ProfileEditPage extends HookConsumerWidget {
           ),
         ),
       ),
-      data: (data) => Scaffold(
-        backgroundColor: colors.backgroundBase,
-        body: MeshicaGradientBackground(
-          bottomColor: colors.backgroundBottom.withValues(alpha: 0.82),
-          child: Stack(
-            children: [
-              Positioned(
-                top: -56,
-                right: -48,
-                child: AmbientGlow(
-                  size: 220,
-                  color: colors.heroGlow.withValues(alpha: 0.12),
+      data: (data) => PopScope<Profile?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop || data.isSubmitting || data.isAvatarUploadInProgress) {
+            return;
+          }
+
+          _closeEditPage(context, latestProfile: data.profile);
+        },
+        child: Scaffold(
+          backgroundColor: colors.backgroundBase,
+          body: MeshicaGradientBackground(
+            bottomColor: colors.backgroundBottom.withValues(alpha: 0.82),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -56,
+                  right: -48,
+                  child: AmbientGlow(
+                    size: 220,
+                    color: colors.heroGlow.withValues(alpha: 0.12),
+                  ),
                 ),
-              ),
-              Positioned(
-                top: 360,
-                left: -72,
-                child: AmbientGlow(
-                  size: 240,
-                  color: colors.brandPrimary.withValues(alpha: 0.06),
+                Positioned(
+                  top: 360,
+                  left: -72,
+                  child: AmbientGlow(
+                    size: 240,
+                    color: colors.brandPrimary.withValues(alpha: 0.06),
+                  ),
                 ),
-              ),
-              SafeArea(
-                child: Column(
-                  children: [
-                    _Header(
-                      isSubmitting: data.isSubmitting,
-                      canSave: _canSave(
-                        loadedState: data,
-                        name: nameController.text,
-                        bio: bioController.text,
+                SafeArea(
+                  child: Column(
+                    children: [
+                      _Header(
+                        isSubmitting:
+                            data.isSubmitting || data.isAvatarUploadInProgress,
+                        canSave: _canSave(
+                          loadedState: data,
+                          name: nameController.text,
+                          bio: bioController.text,
+                        ),
+                        onBackPressed: () => _closeEditPage(
+                          context,
+                          latestProfile: data.profile,
+                        ),
+                        onSavePressed: () => _saveProfile(
+                          context,
+                          ref,
+                          name: nameController.text,
+                          bio: bioController.text,
+                        ),
                       ),
-                      onBackPressed: () => Navigator.maybePop(context),
-                      onSavePressed: () => _saveProfile(
-                        context,
-                        ref,
-                        name: nameController.text,
-                        bio: bioController.text,
+                      Expanded(
+                        child: _EditProfileBody(
+                          state: data,
+                          nameController: nameController,
+                          bioController: bioController,
+                          onChanged: () {
+                            ref
+                                .read(controllerProvider.notifier)
+                                .clearSubmissionError();
+                          },
+                          onSubmissionErrorDismissed: () {
+                            ref
+                                .read(controllerProvider.notifier)
+                                .clearSubmissionError();
+                          },
+                          onAvatarChangePressed: () => _changeAvatar(
+                            context,
+                            ref,
+                          ),
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: _EditProfileBody(
-                        state: data,
-                        nameController: nameController,
-                        bioController: bioController,
-                        onChanged: () {
-                          ref
-                              .read(controllerProvider.notifier)
-                              .clearSubmissionError();
-                        },
-                        onSubmissionErrorDismissed: () {
-                          ref
-                              .read(controllerProvider.notifier)
-                              .clearSubmissionError();
-                        },
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -207,7 +227,9 @@ class ProfileEditPage extends HookConsumerWidget {
     required String name,
     required String bio,
   }) {
-    if (loadedState == null || loadedState.isSubmitting) {
+    if (loadedState == null ||
+        loadedState.isSubmitting ||
+        loadedState.isAvatarUploadInProgress) {
       return false;
     }
     if (name.trim().isEmpty) {
@@ -236,6 +258,82 @@ class ProfileEditPage extends HookConsumerWidget {
     }
 
     Navigator.of(context).pop<Profile>(updatedProfile);
+  }
+
+  void _closeEditPage(
+    BuildContext context, {
+    required Profile latestProfile,
+  }) {
+    Navigator.of(
+      context,
+    ).pop<Profile>(latestProfile == initialProfile ? null : latestProfile);
+  }
+
+  Future<void> _changeAvatar(BuildContext context, WidgetRef ref) async {
+    final source = await showModalBottomSheet<LocalImagePickSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => const _AvatarSourceSheet(),
+    );
+    if (!context.mounted || source == null) {
+      return;
+    }
+
+    final controllerProvider = profileEditPageControllerProvider(
+      initialProfile: initialProfile,
+    );
+    final updatedProfile = await ref
+        .read(controllerProvider.notifier)
+        .uploadAvatar(source: source);
+    if (!context.mounted) {
+      return;
+    }
+
+    final latestState = ref.read(controllerProvider).asData?.value;
+    if (updatedProfile != null) {
+      showAppSuccessSnackBar(
+        context,
+        message: context.t.profileEdit.avatarUploadSuccess,
+      );
+      return;
+    }
+    if (latestState?.avatarUploadStatus == ProfileAvatarUploadStatus.failure) {
+      _showAvatarFailureSnackBar(
+        context,
+        latestState?.avatarUploadErrorMessage ??
+            context.t.profileEdit.avatarUploadFailure,
+      );
+    }
+  }
+
+  void _showAvatarFailureSnackBar(BuildContext context, String message) {
+    final colors = context.appColors;
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: colors.heading,
+              height: 1.35,
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          elevation: 0,
+          backgroundColor: colors.statusDangerSurface,
+          margin: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+            side: BorderSide(
+              color: colors.statusDangerForeground.withValues(alpha: 0.18),
+            ),
+          ),
+        ),
+      );
   }
 }
 
@@ -334,6 +432,7 @@ class _EditProfileBody extends StatelessWidget {
     required this.bioController,
     required this.onChanged,
     required this.onSubmissionErrorDismissed,
+    required this.onAvatarChangePressed,
   });
 
   final ProfileEditPageState state;
@@ -341,6 +440,7 @@ class _EditProfileBody extends StatelessWidget {
   final TextEditingController bioController;
   final VoidCallback onChanged;
   final VoidCallback onSubmissionErrorDismissed;
+  final VoidCallback onAvatarChangePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -366,7 +466,10 @@ class _EditProfileBody extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 12),
-                    _ProfileAvatarSection(avatarUrl: profile.avatarUrl),
+                    _ProfileAvatarSection(
+                      state: state,
+                      onAvatarChangePressed: onAvatarChangePressed,
+                    ),
                     const SizedBox(height: 40),
                     _FormSection(
                       title: context.t.profileEdit.sections.profile,
@@ -422,27 +525,126 @@ class _EditProfileBody extends StatelessWidget {
 }
 
 class _ProfileAvatarSection extends StatelessWidget {
-  const _ProfileAvatarSection({required this.avatarUrl});
+  const _ProfileAvatarSection({
+    required this.state,
+    required this.onAvatarChangePressed,
+  });
 
-  final String? avatarUrl;
+  final ProfileEditPageState state;
+  final VoidCallback onAvatarChangePressed;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.appColors;
+    final statusMessage = _statusMessage(context, state);
+    final isBusy = state.isSubmitting || state.isAvatarUploadInProgress;
 
     return Column(
       children: [
-        _ProfileAvatar(avatarUrl: avatarUrl),
+        _ProfileAvatarWithProgress(state: state),
         const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: isBusy ? null : onAvatarChangePressed,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: colors.brandPrimary,
+            side: BorderSide(
+              color: colors.brandPrimary.withValues(alpha: 0.28),
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            textStyle: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          icon: Icon(
+            state.avatarUploadStatus == ProfileAvatarUploadStatus.failure
+                ? Icons.refresh_rounded
+                : Icons.add_a_photo_outlined,
+            size: 18,
+          ),
+          label: Text(
+            state.avatarUploadStatus == ProfileAvatarUploadStatus.failure
+                ? context.t.profileEdit.avatarRetry
+                : context.t.profileEdit.avatarAction,
+          ),
+        ),
+        const SizedBox(height: 10),
         Text(
-          context.t.profileEdit.avatarHint,
+          statusMessage ?? context.t.profileEdit.avatarHint,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: colors.fieldHint,
+            color: state.avatarUploadStatus == ProfileAvatarUploadStatus.failure
+                ? colors.statusDangerForeground
+                : colors.fieldHint,
             fontWeight: FontWeight.w600,
           ),
           textAlign: TextAlign.center,
         ),
+      ],
+    );
+  }
+
+  String? _statusMessage(BuildContext context, ProfileEditPageState state) {
+    return switch (state.avatarUploadStatus) {
+      ProfileAvatarUploadStatus.picking =>
+        context.t.profileEdit.avatarStatus.picking,
+      ProfileAvatarUploadStatus.cropping =>
+        context.t.profileEdit.avatarStatus.cropping,
+      ProfileAvatarUploadStatus.processing =>
+        context.t.profileEdit.avatarStatus.processing,
+      ProfileAvatarUploadStatus.preparing =>
+        context.t.profileEdit.avatarStatus.preparing,
+      ProfileAvatarUploadStatus.uploading =>
+        context.t.profileEdit.avatarStatus.uploading,
+      ProfileAvatarUploadStatus.finalizing =>
+        context.t.profileEdit.avatarStatus.finalizing,
+      ProfileAvatarUploadStatus.failure =>
+        state.avatarUploadErrorMessage ??
+            context.t.profileEdit.avatarUploadFailure,
+      ProfileAvatarUploadStatus.editing ||
+      ProfileAvatarUploadStatus.success ||
+      ProfileAvatarUploadStatus.canceled => null,
+    };
+  }
+}
+
+class _ProfileAvatarWithProgress extends StatelessWidget {
+  const _ProfileAvatarWithProgress({required this.state});
+
+  final ProfileEditPageState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final progress = state.avatarUploadProgress;
+
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        _ProfileAvatar(avatarUrl: state.profile.avatarUrl),
+        if (state.isAvatarUploadInProgress)
+          Container(
+            width: 144,
+            height: 144,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.heading.withValues(alpha: 0.34),
+            ),
+            child: Center(
+              child: SizedBox.square(
+                dimension: 52,
+                child: CircularProgressIndicator(
+                  value: progress?.ratio,
+                  strokeWidth: 4,
+                  valueColor: AlwaysStoppedAnimation(colors.onBrandPrimary),
+                  backgroundColor: colors.onBrandPrimary.withValues(alpha: 0.2),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -461,6 +663,95 @@ class _ProfileAvatar extends StatelessWidget {
     }
 
     return ProfileImageIcon(size: 144, imageUrl: trimmedAvatarUrl);
+  }
+}
+
+class _AvatarSourceSheet extends StatelessWidget {
+  const _AvatarSourceSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.t.profileEdit.avatarSourceTitle,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.heading,
+                fontSize: 18,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            _AvatarSourceTile(
+              icon: Icons.photo_library_outlined,
+              label: context.t.profileEdit.avatarSourceGallery,
+              onTap: () =>
+                  Navigator.of(context).pop(LocalImagePickSource.gallery),
+            ),
+            const SizedBox(height: 8),
+            _AvatarSourceTile(
+              icon: Icons.photo_camera_outlined,
+              label: context.t.profileEdit.avatarSourceCamera,
+              onTap: () =>
+                  Navigator.of(context).pop(LocalImagePickSource.camera),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AvatarSourceTile extends StatelessWidget {
+  const _AvatarSourceTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return Material(
+      color: colors.surfaceMuted,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          child: Row(
+            children: [
+              Icon(icon, color: colors.brandPrimary, size: 22),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: colors.heading,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

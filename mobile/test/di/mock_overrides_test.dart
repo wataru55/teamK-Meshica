@@ -34,6 +34,9 @@ void main() {
       deviceLocationRepositoryProvider,
     );
     final imageUploadRepository = container.read(imageUploadRepositoryProvider);
+    final avatarUploadRepository = container.read(
+      avatarUploadRepositoryProvider,
+    );
     final historyRepository = container.read(historyRepositoryProvider);
     final matchmakingSessionRepository = container.read(
       matchmakingSessionRepositoryProvider,
@@ -95,6 +98,18 @@ void main() {
         allowedContentType: 'image/png',
       ),
     );
+    final avatarPresignedPost = await avatarUploadRepository
+        .createMyAvatarUpload(
+          candidate: const ImageUploadCandidate(
+            filePath: '/tmp/avatar.png',
+            filename: 'avatar.png',
+            contentType: 'image/png',
+            sizeBytes: 3,
+          ),
+        );
+    final avatarProfile = await avatarUploadRepository.finalizeMyAvatarUpload(
+      objectKey: avatarPresignedPost.objectKey,
+    );
     final matchmakingStatus = await matchmakingRepository
         .getMyMatchmakingStatus();
     final userActivityStatus = await userActivityStatusRepository
@@ -121,6 +136,8 @@ void main() {
       const DeviceLocation(latitude: 35.681236, longitude: 139.767125),
     );
     expect(profile.isLoginUser, isTrue);
+    expect(avatarProfile.isLoginUser, isTrue);
+    expect(avatarPresignedPost.allowedContentType, 'image/png');
     expect(matchmakingStatus, MatchmakingStatus.waiting);
     expect(
       userActivityStatus,

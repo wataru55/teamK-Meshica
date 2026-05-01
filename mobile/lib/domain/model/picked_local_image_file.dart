@@ -56,6 +56,18 @@ final class LocalImageEditOptions {
   final int qualityStep;
 }
 
+/// ローカル画像編集の現在フェーズです。
+enum LocalImageEditPhase {
+  /// crop UI を起動中、または crop 操作中です。
+  cropping,
+
+  /// EXIF 削除、resize、quality 圧縮中です。
+  processing,
+}
+
+/// ローカル画像編集フェーズが変わったときに呼ばれる callback です。
+typedef LocalImageEditPhaseChanged = void Function(LocalImageEditPhase phase);
+
 /// picker が返すローカル画像 file 情報です。
 final class PickedLocalImageFile {
   const PickedLocalImageFile({

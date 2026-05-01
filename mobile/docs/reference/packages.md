@@ -9,6 +9,7 @@
 | --- | --- |
 | `connectrpc` | Connect プロトコルで型付きの RPC API を呼び出し、バックエンド契約に沿った通信を実装するためのパッケージ。 |
 | `dio` | S3 presigned POST へ multipart/form-data で画像 binary を直接アップロードし、送信 progress を取得するための HTTP client。 |
+| `fixnum` | proto 生成コードの `uint64` / `int64` フィールドへ Dart の整数値を渡すための `Int64` ランタイム。 |
 | `protobuf` | `connectrpc` が扱う Protocol Buffers メッセージのランタイム。生成コードが依存する。 |
 | `flutter_hooks` | Hook ベースで Widget 内の状態やライフサイクルを扱いやすくするためのパッケージ。 |
 | `flutter_web_auth_2` | Cognito Hosted UI の認可 URL をシステムブラウザで開き、custom scheme callback URL を受け取るためのパッケージ。 |

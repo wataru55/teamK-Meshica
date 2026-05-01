@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
@@ -20,7 +21,9 @@ void main() {
       buildTestApp(const ProfileImageIcon(size: 96, imageUrl: imageUrl)),
     );
 
-    final image = tester.widget<Image>(find.byType(Image));
+    final image = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage),
+    );
 
     expect(
       find.byWidgetPredicate(
@@ -30,8 +33,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(ClipOval), findsOneWidget);
-    expect(image.image, isA<NetworkImage>());
-    expect((image.image as NetworkImage).url, imageUrl);
+    expect(image.imageUrl, imageUrl);
   });
 
   testWidgets('renders fallback icon when imageUrl is omitted', (
@@ -40,6 +42,6 @@ void main() {
     await tester.pumpWidget(buildTestApp(const ProfileImageIcon(size: 96)));
 
     expect(find.byIcon(Icons.person_rounded), findsOneWidget);
-    expect(find.byType(Image), findsNothing);
+    expect(find.byType(CachedNetworkImage), findsNothing);
   });
 }

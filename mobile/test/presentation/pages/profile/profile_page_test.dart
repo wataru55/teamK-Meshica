@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,6 +80,46 @@ void main() {
       expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
       expect(find.text('ログアウト'), findsOneWidget);
       expect(find.text('自己紹介はまだ設定されていません。'), findsOneWidget);
+      expect(find.byType(CachedNetworkImage), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Image && widget.image is AssetImage,
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('avatarUrlがあるプロフィールでは背景画像にプロフィール画像を使う', (
+      tester,
+    ) async {
+      const avatarUrl = 'https://example.com/avatars/taro.png';
+      final repository = MockProfileRepository();
+      when(repository.getUserProfile(userId: 'user-1')).thenAnswer(
+        (_) async => const Profile(
+          userId: 'user-1',
+          name: 'Taro',
+          organization: OrganizationModel(id: 'org-1', name: 'Meshica'),
+          isLoginUser: true,
+          avatarUrl: avatarUrl,
+        ),
+      );
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            profileRepositoryProvider.overrideWithValue(repository),
+            currentUserIdProvider.overrideWithValue('user-1'),
+          ],
+          child: const ProfilePage(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      final backgroundImage = tester.widget<CachedNetworkImage>(
+        find.byType(CachedNetworkImage),
+      );
+      expect(backgroundImage.imageUrl, avatarUrl);
     });
 
     testWidgets('他人プロフィールでは編集CTAを表示しない', (tester) async {
