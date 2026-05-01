@@ -15,6 +15,7 @@ import { createBackendUsersGateway } from "@/api/infra/users/backendUsers";
 import { CompleteAuthUseCase } from "@/api/usecase/completeAuth";
 import {
   createIdentityGateway,
+  createPublicUrl,
   readAuthConfig,
   redirectToLogin,
 } from "./shared";
@@ -57,7 +58,7 @@ export async function handleCompleteAuth(
       return redirectToLogin(request);
     }
 
-    const redirectUrl = new URL("/", request.url);
+    const redirectUrl = createPublicUrl("/", request);
     const response = NextResponse.redirect(redirectUrl);
     await setAdminAuthSessionCookie(response, result.session);
     await clearAdminAuthTransactionCookie(response);

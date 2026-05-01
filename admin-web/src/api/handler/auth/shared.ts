@@ -42,10 +42,24 @@ export function readEmailFromJson(body: unknown): unknown {
   return undefined;
 }
 
+function resolvePublicOrigin(request: NextRequest): string {
+  const redirectUri =
+    process.env.AUTH_REDIRECT_URI ?? process.env.NEXT_PUBLIC_AUTH_REDIRECT_URI;
+  if (redirectUri !== undefined && redirectUri.trim() !== "") {
+    return new URL(redirectUri).origin;
+  }
+
+  return request.nextUrl.origin;
+}
+
+export function createPublicUrl(pathname: string, request: NextRequest): URL {
+  return new URL(pathname, resolvePublicOrigin(request));
+}
+
 export async function redirectToLogin(
   request: NextRequest,
 ): Promise<NextResponse> {
-  const redirectUrl = new URL("/login", request.url);
+  const redirectUrl = createPublicUrl("/login", request);
   logBffDebugEvent("auth.redirect_to_login", {
     redirectUrl: redirectUrl.toString(),
     sourceUrl: request.url,
