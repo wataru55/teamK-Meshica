@@ -1,8 +1,6 @@
 import { z } from "zod";
 
 const nonEmptyTextSchema = z.string().trim().min(1);
-const userNamePattern =
-  /^[A-Za-z\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\u3005\u3006\u30FC \u3000]+$/u;
 
 export const searchBySchema = z.enum(["userId", "email", "name"]);
 export type SearchBy = z.infer<typeof searchBySchema>;
@@ -20,7 +18,7 @@ export const userNameSchema = z
   .string()
   .trim()
   .min(1, "name を入力してください。")
-  .regex(userNamePattern, "name に使用できない文字が含まれています。");
+  .max(50, "name は50文字以内で入力してください。");
 export type UserName = z.infer<typeof userNameSchema>;
 
 export const adminUserListItemSchema = z.object({

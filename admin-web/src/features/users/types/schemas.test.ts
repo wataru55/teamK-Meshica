@@ -38,10 +38,22 @@ describe("adminUserListItemSchema", () => {
     expect(result.data?.organizationName).toBe("-");
   });
 
-  it("[異常系] 記号を含むnameはエラーになる", () => {
+  it("[正常系] 記号を含むAdminUserListItemのnameをparseする", () => {
+    expect(
+      adminUserListItemSchema.parse({
+        id: "user-1",
+        name: "soma_yamato",
+        email: "meshica.taro@example.com",
+        organizationName: "Meshica",
+        departmentNames: ["CyberAgent", "AI Shift"],
+      }).name,
+    ).toBe("soma_yamato");
+  });
+
+  it("[異常系] 空のnameはエラーになる", () => {
     const result = adminUserListItemSchema.safeParse({
       id: "user-1",
-      name: '飯河 "太郎"',
+      name: "",
       email: "meshica.taro@example.com",
       organizationName: "Meshica",
       departmentNames: ["CyberAgent", "AI Shift"],
@@ -52,12 +64,12 @@ describe("adminUserListItemSchema", () => {
 });
 
 describe("userNameSchema", () => {
-  it("[正常系] 日本語と英語と空白を含むnameを parse する", () => {
-    expect(userNameSchema.parse("  飯河 Taro  ")).toBe("飯河 Taro");
+  it("[正常系] 前後の空白を除去してnameを parse する", () => {
+    expect(userNameSchema.parse("  soma_yamato  ")).toBe("soma_yamato");
   });
 
-  it("[異常系] ダブルクオーテーションを含むnameはエラーになる", () => {
-    const result = userNameSchema.safeParse('Meshica Taro"');
+  it("[異常系] 50文字を超えるnameはエラーになる", () => {
+    const result = userNameSchema.safeParse("a".repeat(51));
 
     expect(result.success).toBe(false);
 
@@ -66,7 +78,7 @@ describe("userNameSchema", () => {
     }
 
     expect(result.error.issues[0]?.message).toBe(
-      "name に使用できない文字が含まれています。",
+      "name は50文字以内で入力してください。",
     );
   });
 });
@@ -161,9 +173,21 @@ describe("userSearchInputSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("[異常系] ダブルクオーテーションを含むnameはエラーになる", () => {
+  it("[正常系] 記号を含むname検索を許可する", () => {
+    expect(
+      userSearchInputSchema.parse({
+        query: '  Meshica_Taro"  ',
+        searchBy: "name",
+      }),
+    ).toEqual({
+      query: 'Meshica_Taro"',
+      searchBy: "name",
+    });
+  });
+
+  it("[異常系] 50文字を超えるnameはエラーになる", () => {
     const result = userSearchInputSchema.safeParse({
-      query: '  Meshica Taro" console.log("Hello, world!");  ',
+      query: "a".repeat(51),
       searchBy: "name",
     });
 
