@@ -8,7 +8,7 @@ mobile が backend 経由ではなく S3 へ直接画像を upload するため�
 
 ## 前提と責務分離
 
-- `proto/public/community/v1/user.proto` に avatar 用 `CreateMyAvatarUpload` / `FinalizeMyAvatarUpload` RPC が定義済みで mobile 生成コードにも反映されているが、現行 `ProfileApiService` は wrap しておらず、`ProfileEditPage` は avatar を表示専用として扱っている（`profile.md` 準拠）
+- `proto/public/community/v1/user.proto` に avatar 用 `CreateMyAvatarUpload` / `FinalizeMyAvatarUpload` RPC が定義済みで mobile 生成コードにも反映されている。profile avatar UI への用途別結線は `profile-image-upload.md` を正とし、本書では扱わない
 - `backend/docs/design-doc/avatar-direct-upload.md` が backend の presigned POST 発行、object key、finalize、S3 / DB 検証の正本。本書はその返却条件を mobile がどう扱い S3 へ直接 upload するかを担当する
 - `chat.md` が担当するチャット添付画像・画像送信は本書の対象外
 - 将来の用途別 upload も用途別 endpoint / RPC が presigned POST 条件を発行する。汎用 `purpose` を mobile から送る API は作らない
@@ -40,6 +40,7 @@ mobile が backend 経由ではなく S3 へ直接画像を upload するため�
 - `../../../backend/docs/design-doc/avatar-direct-upload.md`
 - GitHub Wiki「クライアントから S3 へ直接画像アップロードするフロー」
 - `profile.md`
+- `profile-image-upload.md`
 - `../rules/architecture.md`
 - `../rules/layout.md`
 - `../rules/errors.md`
@@ -55,7 +56,7 @@ mobile が backend 経由ではなく S3 へ直接画像を upload するため�
 - presigned POST の期限切れ、S3 upload 失敗、通信失敗、ユーザー起点 cancel の failure 分類
 - 将来の avatar / chat attachment など用途別実装が再利用できる upload executor の配置方針
 - 画像 picker（OS の picker / カメラロール / カメラ起動）
-- crop（アスペクト比固定トリミング）
+- crop（用途別に固定アスペクト比を指定してもよいが、必須ではない）
 - EXIF 完全削除（orientation はピクセルへ焼き込み、その他 metadata は破棄）
 - resize（backend 返却の `max_size_bytes` を満たすよう段階的に縮小）
 - quality 圧縮（resize と同 package で実施。`max_size_bytes` を満たすよう段階的に quality を落とす）
@@ -90,7 +91,7 @@ mobile が backend 経由ではなく S3 へ直接画像を upload するため�
 
 | ステップ | 内容 |
 | --- | --- |
-| crop | 用途別に指定されたアスペクト比でトリミングする。`ImageCropper` の UI を使う |
+| crop | 用途別に必要ならアスペクト比を指定してトリミングする。固定比率が不要な用途では自由比率で扱う。`ImageCropper` の UI を使う |
 | EXIF 削除 | orientation をピクセルへ焼き込んだうえで全 metadata を破棄する。`flutter_image_compress` の再エンコードで吸収する |
 | resize | long edge が `max_size_bytes` を満たす範囲に収まるよう段階的に縮小する。具体的な px 上限は実装時に確定する |
 | quality 圧縮 | resize と同一 `flutter_image_compress` 呼び出しで quality を指定する。`max_size_bytes` を満たすよう段階的に quality を落とす。PNG 透過が必要な用途では PNG のまま圧縮するか JPEG / WebP へ変換するかを用途別 doc で確定する |
@@ -301,7 +302,7 @@ lib/
 ```text
 前提:
 - 画像アップロード基盤の mobile 仕様は mobile/docs/design-doc/image-upload-base.md を正とする
-- profile avatar UI は今回 scope 外。profile.md の avatar read-only 方針を上書きしない
+- profile avatar UI は本書の scope 外。用途別の操作状態と結線は mobile/docs/design-doc/profile-image-upload.md を正とする
 - backend の presigned POST / finalize 契約は用途別 API として扱い、mobile から汎用 purpose を送らない
 - 編集可能なのは mobile/ 配下のみ。backend / proto / ml は別担当
 

@@ -15,7 +15,7 @@
 | `hooks_riverpod` | Riverpod 本体を含み、Flutter Hooks と組み合わせて状態管理と画面実装をシンプルにするためのパッケージ。アプリで直接使う Riverpod エントリはこれ。 |
 | `cached_network_image` | ネットワーク画像をキャッシュ付きで表示し、再表示を高速化するためのパッケージ。ネットワーク画像表示の標準手段として使う。 |
 | `image_picker` | OS の画像ライブラリ / カメラから upload 候補画像を選択するためのパッケージ。 |
-| `image_cropper` | upload 前の用途別アスペクト比 crop UI を提供するためのパッケージ。 |
+| `image_cropper` | upload 前の用途別 crop UI を提供するためのパッケージ。固定アスペクト比が必要な用途ではオプションで指定する。 |
 | `flutter_image_compress` | upload 前画像の EXIF 削除、resize、quality 圧縮を行うためのパッケージ。 |
 | `flutter_localizations` | Flutter 標準 UI のローカライズと `MaterialApp` の locale 連携を有効にするための SDK パッケージ。 |
 | `freezed` | 不変モデルや union/sealed class をコード生成で安全に定義するためのパッケージ。 |
