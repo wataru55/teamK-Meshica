@@ -132,7 +132,7 @@ func (h *MatchmakingHandler) StartMatchmaking(
 
 func (h *MatchmakingHandler) StartMatchmakingV2(
 	ctx context.Context,
-	req *connect.Request[matchmakingv1.StartMatchmakingRequest],
+	req *connect.Request[matchmakingv1.StartMatchmakingV2Request],
 	stream *connect.ServerStream[matchmakingv1.StartMatchmakingResponse],
 ) error {
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
@@ -144,11 +144,13 @@ func (h *MatchmakingHandler) StartMatchmakingV2(
 	input := usecase.StartMatchmakingV2Input{
 		UserID:      userID,
 		RequestedAt: requestedAt,
+		Latitude:    req.Msg.GetLatitude(),
+		Longitude:   req.Msg.GetLongitude(),
 	}
 
 	partyID, err := h.startMatchmakingV2UseCase.Execute(ctx, input)
 	if err != nil {
-		return connect.NewError(connect.CodeInternal, err)
+		return mapBuddyError(err)
 	}
 	if partyID != nil {
 		return stream.Send(newStartMatchmakingResponse(partyID))

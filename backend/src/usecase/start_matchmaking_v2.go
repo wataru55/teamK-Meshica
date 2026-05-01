@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	buddymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/model"
+	buddyrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/repository"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 )
 
@@ -21,17 +23,30 @@ type StartMatchmakingV2UseCase interface {
 type StartMatchmakingV2Input struct {
 	UserID      matchmakingmodel.UserID
 	RequestedAt time.Time
+	Latitude    float64
+	Longitude   float64
 }
 
 type startMatchmakingV2UseCase struct {
-	repository StartMatchmakingV2Repository
+	repository         StartMatchmakingV2Repository
+	locationRepository buddyrepository.BuddyLocationRepository
 }
 
-func NewStartMatchmakingV2UseCase(repository StartMatchmakingV2Repository) StartMatchmakingV2UseCase {
-	return &startMatchmakingV2UseCase{repository: repository}
+func NewStartMatchmakingV2UseCase(
+	repository StartMatchmakingV2Repository,
+	locationRepository buddyrepository.BuddyLocationRepository,
+) StartMatchmakingV2UseCase {
+	return &startMatchmakingV2UseCase{
+		repository:         repository,
+		locationRepository: locationRepository,
+	}
 }
 
 func (u *startMatchmakingV2UseCase) Execute(ctx context.Context, input StartMatchmakingV2Input) (*matchmakingmodel.PartyID, error) {
+	if err := validateLocation(input.Latitude, input.Longitude); err != nil {
+		return nil, err
+	}
+
 	partyID, err := u.repository.FindActivePartyByUserIDSince(ctx, input.UserID, input.RequestedAt)
 	if err != nil {
 		return nil, err
@@ -40,11 +55,27 @@ func (u *startMatchmakingV2UseCase) Execute(ctx context.Context, input StartMatc
 		return partyID, nil
 	}
 
+	if err := u.updateLocationIfNeeded(ctx, input); err != nil {
+		return nil, err
+	}
+
 	if err := u.repository.StartWaitingWithBuddyByUserID(ctx, input.UserID); err != nil {
 		return nil, err
 	}
 
 	return nil, nil
+}
+
+func (u *startMatchmakingV2UseCase) updateLocationIfNeeded(ctx context.Context, input StartMatchmakingV2Input) error {
+	userID := buddymodel.NewUserID(input.UserID.Value())
+	hasBuddyAndLocation, err := u.locationRepository.HasBuddyAndLocation(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if hasBuddyAndLocation {
+		return nil
+	}
+	return u.locationRepository.UpdateUserLocation(ctx, userID, input.Latitude, input.Longitude)
 }
 
 func (u *startMatchmakingV2UseCase) Watch(ctx context.Context, input StartMatchmakingV2Input) (StartMatchmakingWatchResult, error) {

@@ -43,7 +43,7 @@ extension type MatchmakingServiceClient (connect.Transport _transport) {
   }
 
   Stream<publicmatchmakingv1matchmaking.StartMatchmakingResponse> startMatchmakingV2(
-    publicmatchmakingv1matchmaking.StartMatchmakingRequest input, {
+    publicmatchmakingv1matchmaking.StartMatchmakingV2Request input, {
     connect.Headers? headers,
     connect.AbortSignal? signal,
     Function(connect.Headers)? onHeader,

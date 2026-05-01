@@ -66,7 +66,7 @@ const (
 type MatchmakingServiceClient interface {
 	GetMyMatchmakingStatus(context.Context, *connect.Request[v1.GetMyMatchmakingStatusRequest]) (*connect.Response[v1.GetMyMatchmakingStatusResponse], error)
 	StartMatchmaking(context.Context, *connect.Request[v1.StartMatchmakingRequest]) (*connect.ServerStreamForClient[v1.StartMatchmakingResponse], error)
-	StartMatchmakingV2(context.Context, *connect.Request[v1.StartMatchmakingRequest]) (*connect.ServerStreamForClient[v1.StartMatchmakingResponse], error)
+	StartMatchmakingV2(context.Context, *connect.Request[v1.StartMatchmakingV2Request]) (*connect.ServerStreamForClient[v1.StartMatchmakingResponse], error)
 	CancelMatchmaking(context.Context, *connect.Request[v1.CancelMatchmakingRequest]) (*connect.Response[v1.CancelMatchmakingResponse], error)
 	SubscribeMyMatchmakingStatus(context.Context, *connect.Request[v1.SubscribeMyMatchmakingStatusRequest]) (*connect.ServerStreamForClient[v1.SubscribeMyMatchmakingStatusResponse], error)
 	SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest]) (*connect.ServerStreamForClient[v1.SubscribeWaitingUserCountResponse], error)
@@ -99,7 +99,7 @@ func NewMatchmakingServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(matchmakingServiceMethods.ByName("StartMatchmaking")),
 			connect.WithClientOptions(opts...),
 		),
-		startMatchmakingV2: connect.NewClient[v1.StartMatchmakingRequest, v1.StartMatchmakingResponse](
+		startMatchmakingV2: connect.NewClient[v1.StartMatchmakingV2Request, v1.StartMatchmakingResponse](
 			httpClient,
 			baseURL+MatchmakingServiceStartMatchmakingV2Procedure,
 			connect.WithSchema(matchmakingServiceMethods.ByName("StartMatchmakingV2")),
@@ -148,7 +148,7 @@ func NewMatchmakingServiceClient(httpClient connect.HTTPClient, baseURL string, 
 type matchmakingServiceClient struct {
 	getMyMatchmakingStatus       *connect.Client[v1.GetMyMatchmakingStatusRequest, v1.GetMyMatchmakingStatusResponse]
 	startMatchmaking             *connect.Client[v1.StartMatchmakingRequest, v1.StartMatchmakingResponse]
-	startMatchmakingV2           *connect.Client[v1.StartMatchmakingRequest, v1.StartMatchmakingResponse]
+	startMatchmakingV2           *connect.Client[v1.StartMatchmakingV2Request, v1.StartMatchmakingResponse]
 	cancelMatchmaking            *connect.Client[v1.CancelMatchmakingRequest, v1.CancelMatchmakingResponse]
 	subscribeMyMatchmakingStatus *connect.Client[v1.SubscribeMyMatchmakingStatusRequest, v1.SubscribeMyMatchmakingStatusResponse]
 	subscribeWaitingUserCount    *connect.Client[v1.SubscribeWaitingUserCountRequest, v1.SubscribeWaitingUserCountResponse]
@@ -168,7 +168,7 @@ func (c *matchmakingServiceClient) StartMatchmaking(ctx context.Context, req *co
 }
 
 // StartMatchmakingV2 calls public.matchmaking.v1.MatchmakingService.StartMatchmakingV2.
-func (c *matchmakingServiceClient) StartMatchmakingV2(ctx context.Context, req *connect.Request[v1.StartMatchmakingRequest]) (*connect.ServerStreamForClient[v1.StartMatchmakingResponse], error) {
+func (c *matchmakingServiceClient) StartMatchmakingV2(ctx context.Context, req *connect.Request[v1.StartMatchmakingV2Request]) (*connect.ServerStreamForClient[v1.StartMatchmakingResponse], error) {
 	return c.startMatchmakingV2.CallServerStream(ctx, req)
 }
 
@@ -209,7 +209,7 @@ func (c *matchmakingServiceClient) DeleteMyBuddy(ctx context.Context, req *conne
 type MatchmakingServiceHandler interface {
 	GetMyMatchmakingStatus(context.Context, *connect.Request[v1.GetMyMatchmakingStatusRequest]) (*connect.Response[v1.GetMyMatchmakingStatusResponse], error)
 	StartMatchmaking(context.Context, *connect.Request[v1.StartMatchmakingRequest], *connect.ServerStream[v1.StartMatchmakingResponse]) error
-	StartMatchmakingV2(context.Context, *connect.Request[v1.StartMatchmakingRequest], *connect.ServerStream[v1.StartMatchmakingResponse]) error
+	StartMatchmakingV2(context.Context, *connect.Request[v1.StartMatchmakingV2Request], *connect.ServerStream[v1.StartMatchmakingResponse]) error
 	CancelMatchmaking(context.Context, *connect.Request[v1.CancelMatchmakingRequest]) (*connect.Response[v1.CancelMatchmakingResponse], error)
 	SubscribeMyMatchmakingStatus(context.Context, *connect.Request[v1.SubscribeMyMatchmakingStatusRequest], *connect.ServerStream[v1.SubscribeMyMatchmakingStatusResponse]) error
 	SubscribeWaitingUserCount(context.Context, *connect.Request[v1.SubscribeWaitingUserCountRequest], *connect.ServerStream[v1.SubscribeWaitingUserCountResponse]) error
@@ -317,7 +317,7 @@ func (UnimplementedMatchmakingServiceHandler) StartMatchmaking(context.Context, 
 	return connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.StartMatchmaking is not implemented"))
 }
 
-func (UnimplementedMatchmakingServiceHandler) StartMatchmakingV2(context.Context, *connect.Request[v1.StartMatchmakingRequest], *connect.ServerStream[v1.StartMatchmakingResponse]) error {
+func (UnimplementedMatchmakingServiceHandler) StartMatchmakingV2(context.Context, *connect.Request[v1.StartMatchmakingV2Request], *connect.ServerStream[v1.StartMatchmakingResponse]) error {
 	return connect.NewError(connect.CodeUnimplemented, errors.New("public.matchmaking.v1.MatchmakingService.StartMatchmakingV2 is not implemented"))
 }
 

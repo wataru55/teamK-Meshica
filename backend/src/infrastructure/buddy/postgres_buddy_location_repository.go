@@ -28,6 +28,20 @@ func (r *PostgresBuddyLocationRepository) UpdateUserLocation(ctx context.Context
 	return err
 }
 
+func (r *PostgresBuddyLocationRepository) HasBuddyAndLocation(ctx context.Context, userID buddymodel.UserID) (bool, error) {
+	var exists bool
+	err := r.db.GetContext(ctx, &exists, `
+		SELECT EXISTS (
+			SELECT 1
+			FROM users u
+			INNER JOIN buddy_memberships bm ON bm.user_id = u.id
+			WHERE u.id = $1
+			  AND u.location IS NOT NULL
+		)
+	`, userID.Value())
+	return exists, err
+}
+
 func (r *PostgresBuddyLocationRepository) IsBuddyDistanceSatisfied(ctx context.Context, userID buddymodel.UserID, otherUserID buddymodel.UserID, meters float64) (*bool, error) {
 	var within sql.NullBool
 	err := r.db.GetContext(ctx, &within, `

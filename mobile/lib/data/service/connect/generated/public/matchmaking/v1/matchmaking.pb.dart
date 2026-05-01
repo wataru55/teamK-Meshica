@@ -319,6 +319,77 @@ class StartMatchmakingRequest extends $pb.GeneratedMessage {
   static StartMatchmakingRequest? _defaultInstance;
 }
 
+class StartMatchmakingV2Request extends $pb.GeneratedMessage {
+  factory StartMatchmakingV2Request({
+    $core.double? latitude,
+    $core.double? longitude,
+  }) {
+    final result = create();
+    if (latitude != null) result.latitude = latitude;
+    if (longitude != null) result.longitude = longitude;
+    return result;
+  }
+
+  StartMatchmakingV2Request._();
+
+  factory StartMatchmakingV2Request.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory StartMatchmakingV2Request.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'StartMatchmakingV2Request',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'public.matchmaking.v1'),
+      createEmptyInstance: create)
+    ..a<$core.double>(1, _omitFieldNames ? '' : 'latitude', $pb.PbFieldType.OD)
+    ..a<$core.double>(2, _omitFieldNames ? '' : 'longitude', $pb.PbFieldType.OD)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StartMatchmakingV2Request clone() =>
+      StartMatchmakingV2Request()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StartMatchmakingV2Request copyWith(
+          void Function(StartMatchmakingV2Request) updates) =>
+      super.copyWith((message) => updates(message as StartMatchmakingV2Request))
+          as StartMatchmakingV2Request;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static StartMatchmakingV2Request create() => StartMatchmakingV2Request._();
+  @$core.override
+  StartMatchmakingV2Request createEmptyInstance() => create();
+  static $pb.PbList<StartMatchmakingV2Request> createRepeated() =>
+      $pb.PbList<StartMatchmakingV2Request>();
+  @$core.pragma('dart2js:noInline')
+  static StartMatchmakingV2Request getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<StartMatchmakingV2Request>(create);
+  static StartMatchmakingV2Request? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.double get latitude => $_getN(0);
+  @$pb.TagNumber(1)
+  set latitude($core.double value) => $_setDouble(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasLatitude() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearLatitude() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get longitude => $_getN(1);
+  @$pb.TagNumber(2)
+  set longitude($core.double value) => $_setDouble(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLongitude() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLongitude() => $_clearField(2);
+}
+
 class StartMatchmakingResponse extends $pb.GeneratedMessage {
   factory StartMatchmakingResponse({
     $core.String? partyId,
@@ -1082,7 +1153,7 @@ class MatchmakingServiceApi {
       _client.invoke<StartMatchmakingResponse>(ctx, 'MatchmakingService',
           'StartMatchmaking', request, StartMatchmakingResponse());
   $async.Future<StartMatchmakingResponse> startMatchmakingV2(
-          $pb.ClientContext? ctx, StartMatchmakingRequest request) =>
+          $pb.ClientContext? ctx, StartMatchmakingV2Request request) =>
       _client.invoke<StartMatchmakingResponse>(ctx, 'MatchmakingService',
           'StartMatchmakingV2', request, StartMatchmakingResponse());
   $async.Future<CancelMatchmakingResponse> cancelMatchmaking(

@@ -7,7 +7,7 @@ import "google/protobuf/timestamp.proto";
 service MatchmakingService {
   rpc GetMyMatchmakingStatus(GetMyMatchmakingStatusRequest) returns (GetMyMatchmakingStatusResponse);
   rpc StartMatchmaking(StartMatchmakingRequest) returns (stream StartMatchmakingResponse);
-  rpc StartMatchmakingV2(StartMatchmakingRequest) returns (stream StartMatchmakingResponse);
+  rpc StartMatchmakingV2(StartMatchmakingV2Request) returns (stream StartMatchmakingResponse);
   rpc CancelMatchmaking(CancelMatchmakingRequest) returns (CancelMatchmakingResponse);
   rpc SubscribeMyMatchmakingStatus(SubscribeMyMatchmakingStatusRequest) returns (stream SubscribeMyMatchmakingStatusResponse);
   rpc SubscribeWaitingUserCount(SubscribeWaitingUserCountRequest) returns (stream SubscribeWaitingUserCountResponse);
@@ -54,6 +54,11 @@ message SubscribeMyMatchmakingStatusResponse {
 }
 
 message StartMatchmakingRequest {}
+
+message StartMatchmakingV2Request {
+  double latitude = 1;
+  double longitude = 2;
+}
 
 message StartMatchmakingResponse {
   string party_id = 1;

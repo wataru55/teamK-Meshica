@@ -22,6 +22,8 @@ func main() {
 	bearerToken := flag.String("bearer-token", "", "Bearer token to set in Authorization header")
 	timeout := flag.Duration("timeout", 0, "overall request timeout; 0 disables timeout")
 	rpc := flag.String("rpc", "subscribe-waiting-user-count", "RPC to call: get-status | start | start-v2 | cancel | subscribe-my-matchmaking-status | subscribe-waiting-user-count")
+	latitude := flag.Float64("latitude", 0, "latitude for RPCs that accept location")
+	longitude := flag.Float64("longitude", 0, "longitude for RPCs that accept location")
 	flag.Parse()
 
 	ctx, cancel := newRequestContext(*timeout)
@@ -63,7 +65,10 @@ func main() {
 		}
 		log.Println("stream closed")
 	case "start-v2":
-		req := connect.NewRequest(&matchmakingv1.StartMatchmakingRequest{})
+		req := connect.NewRequest(&matchmakingv1.StartMatchmakingV2Request{
+			Latitude:  *latitude,
+			Longitude: *longitude,
+		})
 		setBearerToken(req, *bearerToken)
 		stream, err := client.StartMatchmakingV2(
 			ctx,

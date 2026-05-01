@@ -26,7 +26,7 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
   $async.Future<$1.StartMatchmakingResponse> startMatchmaking(
       $pb.ServerContext ctx, $1.StartMatchmakingRequest request);
   $async.Future<$1.StartMatchmakingResponse> startMatchmakingV2(
-      $pb.ServerContext ctx, $1.StartMatchmakingRequest request);
+      $pb.ServerContext ctx, $1.StartMatchmakingV2Request request);
   $async.Future<$1.CancelMatchmakingResponse> cancelMatchmaking(
       $pb.ServerContext ctx, $1.CancelMatchmakingRequest request);
   $async.Future<$1.SubscribeMyMatchmakingStatusResponse>
@@ -48,7 +48,7 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
       case 'StartMatchmaking':
         return $1.StartMatchmakingRequest();
       case 'StartMatchmakingV2':
-        return $1.StartMatchmakingRequest();
+        return $1.StartMatchmakingV2Request();
       case 'CancelMatchmaking':
         return $1.CancelMatchmakingRequest();
       case 'SubscribeMyMatchmakingStatus':
@@ -75,7 +75,7 @@ abstract class MatchmakingServiceBase extends $pb.GeneratedService {
       case 'StartMatchmaking':
         return startMatchmaking(ctx, request as $1.StartMatchmakingRequest);
       case 'StartMatchmakingV2':
-        return startMatchmakingV2(ctx, request as $1.StartMatchmakingRequest);
+        return startMatchmakingV2(ctx, request as $1.StartMatchmakingV2Request);
       case 'CancelMatchmaking':
         return cancelMatchmaking(ctx, request as $1.CancelMatchmakingRequest);
       case 'SubscribeMyMatchmakingStatus':

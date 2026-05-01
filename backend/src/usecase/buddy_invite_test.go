@@ -410,6 +410,7 @@ func (s stubBuddyInviteRepository) Consume(ctx context.Context, inviteID buddymo
 
 type stubBuddyLocationRepository struct {
 	updateUserLocation       func(context.Context, buddymodel.UserID, float64, float64) error
+	hasBuddyAndLocation      func(context.Context, buddymodel.UserID) (bool, error)
 	isBuddyDistanceSatisfied func(context.Context, buddymodel.UserID, buddymodel.UserID, float64) (*bool, error)
 }
 
@@ -418,6 +419,13 @@ func (s stubBuddyLocationRepository) UpdateUserLocation(ctx context.Context, use
 		return nil
 	}
 	return s.updateUserLocation(ctx, userID, latitude, longitude)
+}
+
+func (s stubBuddyLocationRepository) HasBuddyAndLocation(ctx context.Context, userID buddymodel.UserID) (bool, error) {
+	if s.hasBuddyAndLocation == nil {
+		return false, nil
+	}
+	return s.hasBuddyAndLocation(ctx, userID)
 }
 
 func (s stubBuddyLocationRepository) IsBuddyDistanceSatisfied(ctx context.Context, userID buddymodel.UserID, otherUserID buddymodel.UserID, meters float64) (*bool, error) {

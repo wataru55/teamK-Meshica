@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	buddymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/model"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 )
 
@@ -28,7 +29,7 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 				started = true
 				return nil
 			},
-		})
+		}, stubBuddyLocationRepository{})
 
 		partyID, err := useCase.Execute(context.Background(), StartMatchmakingV2Input{
 			UserID:      matchmakingmodel.NewUserID("user-1"),
@@ -64,7 +65,7 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 				}
 				return nil
 			},
-		})
+		}, stubBuddyLocationRepository{})
 
 		partyID, err := useCase.Execute(context.Background(), StartMatchmakingV2Input{
 			UserID:      matchmakingmodel.NewUserID("user-1"),
@@ -78,6 +79,62 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 		}
 		if !started {
 			t.Fatal("expected waiting update to run")
+		}
+	})
+	t.Run("updates request location when no buddy location exists", func(t *testing.T) {
+		t.Parallel()
+
+		locationUpdated := false
+		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{}, stubBuddyLocationRepository{
+			updateUserLocation: func(_ context.Context, userID buddymodel.UserID, latitude float64, longitude float64) error {
+				locationUpdated = true
+				if got := userID.Value(); got != "user-1" {
+					t.Fatalf("expected user-1, got %s", got)
+				}
+				if latitude != 35.0 || longitude != 139.0 {
+					t.Fatalf("expected location (%v, %v), got (%v, %v)", 35.0, 139.0, latitude, longitude)
+				}
+				return nil
+			},
+		})
+
+		_, err := useCase.Execute(context.Background(), StartMatchmakingV2Input{
+			UserID:    matchmakingmodel.NewUserID("user-1"),
+			Latitude:  35.0,
+			Longitude: 139.0,
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !locationUpdated {
+			t.Fatal("expected location to be updated")
+		}
+	})
+
+	t.Run("discards request location when buddy location already exists", func(t *testing.T) {
+		t.Parallel()
+
+		locationUpdated := false
+		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{}, stubBuddyLocationRepository{
+			hasBuddyAndLocation: func(context.Context, buddymodel.UserID) (bool, error) {
+				return true, nil
+			},
+			updateUserLocation: func(context.Context, buddymodel.UserID, float64, float64) error {
+				locationUpdated = true
+				return nil
+			},
+		})
+
+		_, err := useCase.Execute(context.Background(), StartMatchmakingV2Input{
+			UserID:    matchmakingmodel.NewUserID("user-1"),
+			Latitude:  35.0,
+			Longitude: 139.0,
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if locationUpdated {
+			t.Fatal("expected request location to be discarded")
 		}
 	})
 }
@@ -102,7 +159,7 @@ func TestStartMatchmakingV2UseCaseWatch(t *testing.T) {
 				started = true
 				return nil
 			},
-		})
+		}, stubBuddyLocationRepository{})
 
 		result, err := useCase.Watch(context.Background(), StartMatchmakingV2Input{
 			UserID:      matchmakingmodel.NewUserID("user-1"),
@@ -134,7 +191,7 @@ func TestStartMatchmakingV2UseCaseWatch(t *testing.T) {
 				started = true
 				return nil
 			},
-		})
+		}, stubBuddyLocationRepository{})
 
 		result, err := useCase.Watch(context.Background(), StartMatchmakingV2Input{
 			UserID:      matchmakingmodel.NewUserID("user-1"),
@@ -166,7 +223,7 @@ func TestStartMatchmakingV2UseCaseWatch(t *testing.T) {
 				started = true
 				return nil
 			},
-		})
+		}, stubBuddyLocationRepository{})
 
 		result, err := useCase.Watch(context.Background(), StartMatchmakingV2Input{
 			UserID:      matchmakingmodel.NewUserID("user-1"),

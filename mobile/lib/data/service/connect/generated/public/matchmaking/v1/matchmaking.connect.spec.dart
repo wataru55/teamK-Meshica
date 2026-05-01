@@ -27,7 +27,7 @@ abstract final class MatchmakingService {
   static const startMatchmakingV2 = connect.Spec(
     '/$name/StartMatchmakingV2',
     connect.StreamType.server,
-    publicmatchmakingv1matchmaking.StartMatchmakingRequest.new,
+    publicmatchmakingv1matchmaking.StartMatchmakingV2Request.new,
     publicmatchmakingv1matchmaking.StartMatchmakingResponse.new,
   );
 
