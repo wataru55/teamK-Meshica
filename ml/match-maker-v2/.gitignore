@@ -1,0 +1,37 @@
+# Python bytecode / build
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# venv
+.venv/
+.python-version
+
+# uv
+.uv-cache/
+
+# test / lint caches
+.hypothesis/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# local env
+.env
+*.local
+
+# evaluation / sandbox (local only, not tracked)
+eval/

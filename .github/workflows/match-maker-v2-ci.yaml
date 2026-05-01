@@ -1,11 +1,11 @@
-name: Destination Recommender CI
+name: Match Maker V2 CI
 
 on:
   workflow_call:
 
 jobs:
   test:
-    name: Destination Recommender Test
+    name: Match Maker V2 Test
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,7 +23,7 @@ jobs:
         run: uv run pytest tests/
 
   lint:
-    name: Destination Recommender Lint
+    name: Match Maker V2 Lint
     runs-on: ubuntu-latest
     defaults:
       run:
