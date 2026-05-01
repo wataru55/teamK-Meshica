@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package public.interaction.v1;
+
+service TopicRecommendationService {
+  rpc RequestTopicRecommendation(RequestTopicRecommendationRequest) returns (stream RequestTopicRecommendationResponse);
+}
+
+message RequestTopicRecommendationRequest {
+  string party_id = 1;
+}
+
+message RequestTopicRecommendationResponse {
+  RequestTopicRecommendationStatus status = 1;
+}
+
+enum RequestTopicRecommendationStatus {
+  REQUEST_TOPIC_RECOMMENDATION_STATUS_UNSPECIFIED = 0;
+  REQUEST_TOPIC_RECOMMENDATION_STATUS_IN_PROGRESS = 1;
+  REQUEST_TOPIC_RECOMMENDATION_STATUS_SUCCEEDED = 2;
+  REQUEST_TOPIC_RECOMMENDATION_STATUS_FAILED = 3;
+  REQUEST_TOPIC_RECOMMENDATION_STATUS_RATE_LIMITED = 4;
+  REQUEST_TOPIC_RECOMMENDATION_STATUS_NO_TOPIC_FOUND = 5;
+}
