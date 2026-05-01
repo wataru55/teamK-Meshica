@@ -13,11 +13,11 @@ void main() {
       final useCase = CreateBuddyByInviteCodeUseCase(repository);
       const location = DeviceLocation(latitude: 35.0, longitude: 139.0);
 
-      final result = await useCase.execute(code: '123456', location: location);
+      final result = await useCase.execute(code: 'FCBB2E', location: location);
 
       expect(result, buddy);
       expect(repository.createBuddyCallCount, 1);
-      expect(repository.lastCode, '123456');
+      expect(repository.lastCode, 'FCBB2E');
       expect(repository.lastLocation, location);
     });
   });

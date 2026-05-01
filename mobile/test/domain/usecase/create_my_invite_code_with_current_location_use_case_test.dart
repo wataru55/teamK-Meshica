@@ -15,7 +15,7 @@ void main() {
       const location = DeviceLocation(latitude: 35.0, longitude: 139.0);
       final buddyRepository = FakeBuddyRepository(
         createMyInviteCodeResult: BuddyInviteCode(
-          code: '123456',
+          code: 'FCBB2E',
           expiresAt: expiresAt,
         ),
       );
@@ -29,7 +29,7 @@ void main() {
 
       final result = await useCase.execute();
 
-      expect(result, BuddyInviteCode(code: '123456', expiresAt: expiresAt));
+      expect(result, BuddyInviteCode(code: 'FCBB2E', expiresAt: expiresAt));
       expect(deviceLocationRepository.fetchCallCount, 1);
       expect(buddyRepository.createMyInviteCodeCallCount, 1);
       expect(buddyRepository.createMyInviteCodeLocations, [location]);
@@ -41,7 +41,7 @@ void main() {
       const secondLocation = DeviceLocation(latitude: 36.0, longitude: 140.0);
       final buddyRepository = FakeBuddyRepository(
         createMyInviteCodeResult: BuddyInviteCode(
-          code: '123456',
+          code: 'FCBB2E',
           expiresAt: expiresAt,
         ),
       );
@@ -73,7 +73,7 @@ void main() {
       );
       final buddyRepository = FakeBuddyRepository(
         createMyInviteCodeResult: BuddyInviteCode(
-          code: '123456',
+          code: 'FCBB2E',
           expiresAt: DateTime.utc(2026, 4, 30, 12),
         ),
       );
@@ -95,7 +95,7 @@ void main() {
       const location = DeviceLocation(latitude: 35.0, longitude: 139.0);
       final buddyRepository = FakeBuddyRepository(
         createMyInviteCodeResult: BuddyInviteCode(
-          code: '123456',
+          code: 'FCBB2E',
           expiresAt: DateTime.utc(2026, 4, 30, 12),
         ),
         createMyInviteCodeException: exception,

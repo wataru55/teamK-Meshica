@@ -11,11 +11,11 @@ void main() {
     test('CreateMyInviteCodeResponseをBuddyInviteCodeへ変換できる', () {
       final expiresAt = DateTime.utc(2026, 4, 30, 12);
       final inviteCode = matchmaking_pb.CreateMyInviteCodeResponse(
-        code: '123456',
+        code: 'FCBB2E',
         expiresAt: google_pb.Timestamp.fromDateTime(expiresAt),
       ).toBuddyInviteCode();
 
-      expect(inviteCode.code, '123456');
+      expect(inviteCode.code, 'FCBB2E');
       expect(inviteCode.expiresAt, expiresAt);
     });
 
@@ -42,10 +42,10 @@ void main() {
       );
     });
 
-    test('codeが6桁数字ではない場合はValidationExceptionにする', () {
+    test('codeが6文字の大文字hexではない場合はValidationExceptionにする', () {
       expect(
         () => matchmaking_pb.CreateMyInviteCodeResponse(
-          code: 'ABC123',
+          code: 'GBC123',
           expiresAt: google_pb.Timestamp.fromDateTime(DateTime.utc(2026)),
         ).toBuddyInviteCode(),
         throwsA(isA<ValidationException>()),
@@ -55,7 +55,7 @@ void main() {
     test('expiresAtがない場合はValidationExceptionにする', () {
       expect(
         () => matchmaking_pb.CreateMyInviteCodeResponse(
-          code: '123456',
+          code: 'FCBB2E',
         ).toBuddyInviteCode(),
         throwsA(isA<ValidationException>()),
       );

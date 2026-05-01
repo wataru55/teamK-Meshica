@@ -5,7 +5,7 @@ import 'package:meshica_mobile_app/data/shared/validator/api_contract_field_vali
 import 'package:meshica_mobile_app/domain/model/buddy_info.dart';
 import 'package:meshica_mobile_app/domain/model/buddy_invite_code.dart';
 
-final _sixDigitCodePattern = RegExp(r'^\d{6}$');
+final _sixCharacterHexCodePattern = RegExp(r'^[0-9A-F]{6}$');
 
 extension CreateMyInviteCodeResponseMapper
     on matchmaking_pb.CreateMyInviteCodeResponse {
@@ -17,8 +17,9 @@ extension CreateMyInviteCodeResponseMapper
       cause: this,
     );
     validateApiContractField(
-      _sixDigitCodePattern.hasMatch(code),
-      message: 'CreateMyInviteCodeResponse.code must be 6 digits',
+      _sixCharacterHexCodePattern.hasMatch(code),
+      message:
+          'CreateMyInviteCodeResponse.code must be 6 uppercase hex characters',
       cause: this,
     );
     validateApiContractFieldPresence(

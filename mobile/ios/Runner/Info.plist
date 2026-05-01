@@ -47,7 +47,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>画像を選択するため、写真ライブラリを使用します。</string>
 	<key>NSCameraUsageDescription</key>
-	<string>写真を撮影するため、カメラを使用します。</string>
+	<string>写真撮影とQRコード読み取りのため、カメラを使用します。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

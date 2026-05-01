@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
@@ -22,6 +23,7 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
     this.autofillHints,
+    this.inputFormatters,
     this.onChanged,
     this.onSubmitted,
     this.validator,
@@ -55,6 +57,7 @@ class AppTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final TextCapitalization textCapitalization;
   final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final FormFieldValidator<String>? validator;
@@ -140,6 +143,7 @@ class AppTextField extends StatelessWidget {
         textInputAction: textInputAction,
         textCapitalization: textCapitalization,
         autofillHints: autofillHints,
+        inputFormatters: inputFormatters,
         maxLines: 1,
         style: Theme.of(context).textTheme.bodyLarge,
         textAlignVertical: TextAlignVertical.center,

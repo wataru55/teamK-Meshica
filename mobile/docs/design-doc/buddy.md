@@ -11,7 +11,7 @@ mobile のバディカード表示と、招待コード / QR / コード入力�
 
 - `SubscribeMyMatchmakingStatus` 由来の `MyBuddy` をバディカードへ反映する
 - `CreateMyInviteCode` / `CreateBuddyByInviteCode` / `DeleteMyBuddy` の mobile 側 action state を固定する
-- QR 読み取りと 6 桁コード手入力を同じ `CreateBuddyByInviteCode(code, latitude, longitude)` に集約する
+- QR 読み取りと 6 文字 uppercase hex code 手入力を同じ `CreateBuddyByInviteCode(code, latitude, longitude)` に集約する
 - page-level loading / error と buddy view-local failure を分離する
 
 スコープ外:
@@ -54,7 +54,7 @@ mobile のバディカード表示と、招待コード / QR / コード入力�
 ### コード入力 / QR 読み取り dialog
 
 - 起動前の位置情報 permission 確認は招待コード表示 dialog と同じ
-- 手入力または `mobile_scanner` の読み取り結果を 6 桁 `code` に正規化する
+- 手入力または `mobile_scanner` の読み取り結果を 6 文字 uppercase hex `code` に正規化する
 - 送信時に現在地を再取得し、`CreateBuddyByInviteCode(code, latitude, longitude)` を呼ぶ
 - `CreateBuddyByInviteCode` の RPC error は dialog 内 inline error とし、dialog 外の SnackBar / popup は出さない
 
@@ -105,7 +105,7 @@ mobile のバディカード表示と、招待コード / QR / コード入力�
 - API: `MatchmakingService.CreateMyInviteCode`
 - request: `latitude`, `longitude`
 - response: `code`, `expires_at`
-- `code` は 6 桁表示と QR payload の唯一の source
+- `code` は 6 文字 uppercase hex 表示と QR payload の唯一の source
 - `code` 空、`expires_at` 欠落は `ValidationException`
 - 招待コード発行で取得した位置情報はコード送信に使い回さない（distance 判定の鮮度を保つため）
 
@@ -150,7 +150,7 @@ mobile のバディカード表示と、招待コード / QR / コード入力�
 
 ## 6. QR payload
 
-- MVP の payload は raw 6 桁 `code` のみ
+- MVP の payload は raw 6 文字 uppercase hex `code` のみ
 - JSON payload、Universal Links、Android App Links、Web fallback は扱わない
 - 標準カメラ / 外部 QR reader ではアプリへ自動復帰しない。ユーザーは app 内 scanner または手入力を使う
 - カメラ permission request は OS 標準 UI に委ね、独自の事前 permission UI を作らない

@@ -546,6 +546,19 @@ class TranslationsHomeBuddyJa {
 
   /// ja: 'バディ情報を確認できません。時間をおいて再度お試しください。'
   String get contractError => 'バディ情報を確認できません。時間をおいて再度お試しください。';
+
+  /// ja: '位置情報を許可してから、もう一度お試しください。'
+  String get locationPermissionRequired => '位置情報を許可してから、もう一度お試しください。';
+
+  /// ja: 'バディ解除に失敗しました。もう一度お試しください。'
+  String get unlinkFailed => 'バディ解除に失敗しました。もう一度お試しください。';
+
+  late final TranslationsHomeBuddyInviteCodeJa inviteCode =
+      TranslationsHomeBuddyInviteCodeJa.internal(_root);
+  late final TranslationsHomeBuddyInviteCodeInputJa inviteCodeInput =
+      TranslationsHomeBuddyInviteCodeInputJa.internal(_root);
+  late final TranslationsHomeBuddyUnlinkConfirmJa unlinkConfirm =
+      TranslationsHomeBuddyUnlinkConfirmJa.internal(_root);
 }
 
 // Path: home.matchStart
@@ -1145,6 +1158,87 @@ class TranslationsPreviewProfileImageIconJa {
   String get smallDescription => '一覧やカード内でも使いやすいように小さいサイズでも確認できます。';
 }
 
+// Path: home.buddy.inviteCode
+class TranslationsHomeBuddyInviteCodeJa {
+  TranslationsHomeBuddyInviteCodeJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '招待コードを表示'
+  String get showButton => '招待コードを表示';
+
+  /// ja: 'バディ招待コード'
+  String get title => 'バディ招待コード';
+
+  /// ja: '近くにいる相手にこのコードを見せてください。QR か 6 文字コードでバディを組めます。'
+  String get description => '近くにいる相手にこのコードを見せてください。QR か 6 文字コードでバディを組めます。';
+
+  /// ja: '現在地を確認して招待コードを発行しています'
+  String get loading => '現在地を確認して招待コードを発行しています';
+
+  /// ja: '再取得'
+  String get refresh => '再取得';
+
+  /// ja: '有効期限 {{time}}'
+  String expiresAt({required Object time}) => '有効期限 ${time}';
+
+  /// ja: '有効期限が切れています。再取得してください。'
+  String get expired => '有効期限が切れています。再取得してください。';
+}
+
+// Path: home.buddy.inviteCodeInput
+class TranslationsHomeBuddyInviteCodeInputJa {
+  TranslationsHomeBuddyInviteCodeInputJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'コード入力・QR 読み取り'
+  String get openButton => 'コード入力・QR 読み取り';
+
+  /// ja: '相手のコードを入力'
+  String get title => '相手のコードを入力';
+
+  /// ja: '相手の招待コードを入力するか、アプリ内カメラで QR を読み取ってください。'
+  String get description => '相手の招待コードを入力するか、アプリ内カメラで QR を読み取ってください。';
+
+  /// ja: 'INVITE CODE'
+  String get label => 'INVITE CODE';
+
+  /// ja: '6文字のコード'
+  String get hint => '6文字のコード';
+
+  /// ja: 'QR を読み取る'
+  String get openScanner => 'QR を読み取る';
+
+  /// ja: 'QR 読み取りを閉じる'
+  String get hideScanner => 'QR 読み取りを閉じる';
+
+  /// ja: '送信'
+  String get submit => '送信';
+
+  late final TranslationsHomeBuddyInviteCodeInputErrorsJa errors =
+      TranslationsHomeBuddyInviteCodeInputErrorsJa.internal(_root);
+}
+
+// Path: home.buddy.unlinkConfirm
+class TranslationsHomeBuddyUnlinkConfirmJa {
+  TranslationsHomeBuddyUnlinkConfirmJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: 'バディを解除しますか？'
+  String get title => 'バディを解除しますか？';
+
+  /// ja: '解除すると、次回からは一人でマッチングに参加します。'
+  String get description => '解除すると、次回からは一人でマッチングに参加します。';
+}
+
 // Path: developerScreen.secureStorage.groups
 class TranslationsDeveloperScreenSecureStorageGroupsJa {
   TranslationsDeveloperScreenSecureStorageGroupsJa.internal(this._root);
@@ -1179,6 +1273,36 @@ class TranslationsDeveloperScreenSecureStorageStatusJa {
 
   /// ja: 'unknown'
   String get unknown => 'unknown';
+}
+
+// Path: home.buddy.inviteCodeInput.errors
+class TranslationsHomeBuddyInviteCodeInputErrorsJa {
+  TranslationsHomeBuddyInviteCodeInputErrorsJa.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ja: '6 文字の招待コードを入力してください。'
+  String get empty => '6 文字の招待コードを入力してください。';
+
+  /// ja: '招待コードを確認して、もう一度お試しください。'
+  String get invalid => '招待コードを確認して、もう一度お試しください。';
+
+  /// ja: 'このコードは利用できません。相手と近くにいる状態で再度お試しください。'
+  String get unavailable => 'このコードは利用できません。相手と近くにいる状態で再度お試しください。';
+
+  /// ja: '位置情報を許可してから、もう一度お試しください。'
+  String get locationPermission => '位置情報を許可してから、もう一度お試しください。';
+
+  /// ja: '端末の位置情報サービスを有効にしてから、もう一度お試しください。'
+  String get locationService => '端末の位置情報サービスを有効にしてから、もう一度お試しください。';
+
+  /// ja: '現在地を取得できませんでした。少し時間をおいて再度お試しください。'
+  String get locationTimeout => '現在地を取得できませんでした。少し時間をおいて再度お試しください。';
+
+  /// ja: '現在地を利用できません。時間をおいて再度お試しください。'
+  String get locationUnavailable => '現在地を利用できません。時間をおいて再度お試しください。';
 }
 
 /// The flat map containing all translations for locale <ja>.
@@ -1248,6 +1372,32 @@ extension on Translations {
       'home.buddy.profileLoadFailed' => 'バディ情報を読み込めません。',
       'home.buddy.profileRetry' => '再読み込み',
       'home.buddy.contractError' => 'バディ情報を確認できません。時間をおいて再度お試しください。',
+      'home.buddy.locationPermissionRequired' => '位置情報を許可してから、もう一度お試しください。',
+      'home.buddy.unlinkFailed' => 'バディ解除に失敗しました。もう一度お試しください。',
+      'home.buddy.inviteCode.showButton' => '招待コードを表示',
+      'home.buddy.inviteCode.title' => 'バディ招待コード',
+      'home.buddy.inviteCode.description' => '近くにいる相手にこのコードを見せてください。QR か 6 文字コードでバディを組めます。',
+      'home.buddy.inviteCode.loading' => '現在地を確認して招待コードを発行しています',
+      'home.buddy.inviteCode.refresh' => '再取得',
+      'home.buddy.inviteCode.expiresAt' => ({required Object time}) => '有効期限 ${time}',
+      'home.buddy.inviteCode.expired' => '有効期限が切れています。再取得してください。',
+      'home.buddy.inviteCodeInput.openButton' => 'コード入力・QR 読み取り',
+      'home.buddy.inviteCodeInput.title' => '相手のコードを入力',
+      'home.buddy.inviteCodeInput.description' => '相手の招待コードを入力するか、アプリ内カメラで QR を読み取ってください。',
+      'home.buddy.inviteCodeInput.label' => 'INVITE CODE',
+      'home.buddy.inviteCodeInput.hint' => '6文字のコード',
+      'home.buddy.inviteCodeInput.openScanner' => 'QR を読み取る',
+      'home.buddy.inviteCodeInput.hideScanner' => 'QR 読み取りを閉じる',
+      'home.buddy.inviteCodeInput.submit' => '送信',
+      'home.buddy.inviteCodeInput.errors.empty' => '6 文字の招待コードを入力してください。',
+      'home.buddy.inviteCodeInput.errors.invalid' => '招待コードを確認して、もう一度お試しください。',
+      'home.buddy.inviteCodeInput.errors.unavailable' => 'このコードは利用できません。相手と近くにいる状態で再度お試しください。',
+      'home.buddy.inviteCodeInput.errors.locationPermission' => '位置情報を許可してから、もう一度お試しください。',
+      'home.buddy.inviteCodeInput.errors.locationService' => '端末の位置情報サービスを有効にしてから、もう一度お試しください。',
+      'home.buddy.inviteCodeInput.errors.locationTimeout' => '現在地を取得できませんでした。少し時間をおいて再度お試しください。',
+      'home.buddy.inviteCodeInput.errors.locationUnavailable' => '現在地を利用できません。時間をおいて再度お試しください。',
+      'home.buddy.unlinkConfirm.title' => 'バディを解除しますか？',
+      'home.buddy.unlinkConfirm.description' => '解除すると、次回からは一人でマッチングに参加します。',
       'home.matchStart.label' => 'マッチングを開始',
       'matchmaking.openChat' => 'グループチャットへ',
       'matchmaking.error.timeoutTitle' => '接続がタイムアウトしました',

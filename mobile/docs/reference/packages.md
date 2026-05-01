@@ -24,12 +24,14 @@
 | `geolocator` | 端末の位置情報サービス有効確認、foreground 権限確認・リクエスト、現在位置の one-shot 取得を行うためのパッケージ。 |
 | `go_router` | 宣言的に画面遷移とルーティングを管理するためのパッケージ。`TypedGoRoute` を基本にする。 |
 | `json_annotation` | JSON シリアライズ対象のモデルをアノテーションで定義するためのパッケージ。 |
+| `mobile_scanner` | アプリ内カメラでバディ招待 QR の raw 6 文字 uppercase hex code を読み取るためのパッケージ。 |
 | `slang` | JSON などから型安全な翻訳コードを生成し、アプリ全体の L10n 基盤を構築するためのパッケージ。 |
 | `slang_flutter` | `slang` を Flutter の `BuildContext` や `TranslationProvider` と連携して使うための補助パッケージ。 |
 | `riverpod_annotation` | Riverpod の Provider をアノテーションから生成し、定義を簡潔にするためのパッケージ。 |
 | `shared_preferences` | 端末内に軽量な設定値やフラグを保存するためのパッケージ。 |
 | `flutter_secure_storage` | token や session credential などの機密値を OS の安全な保存領域に保持するためのパッケージ。 |
 | `oauth2` | Cognito Authorization Code Flow + PKCE の query parameter 生成、callback `state` 検証、token exchange を扱うためのパッケージ。 |
+| `pretty_qr_code` | バディ招待コードを raw 6 文字 uppercase hex payload の QR として描画するためのパッケージ。 |
 
 ## dev_dependencies
 

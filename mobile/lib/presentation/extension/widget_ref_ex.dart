@@ -17,6 +17,9 @@ extension WidgetRefEx on WidgetRef {
     ProviderListenable<AsyncValue<T>> provider, {
     void Function(BuildContext context, T value)? complete,
     String? completeMessage,
+    void Function(BuildContext context, Object error, StackTrace stackTrace)?
+    onError,
+    bool showDefaultErrorDialog = true,
     String? errorTitle,
     String? errorActionLabel,
   }) {
@@ -37,6 +40,14 @@ extension WidgetRefEx on WidgetRef {
           complete?.call(context, value);
         case AsyncError<T>(:final error):
           if (!context.mounted) {
+            return;
+          }
+          final handledError = onError;
+          if (handledError != null) {
+            handledError(context, error, next.stackTrace);
+            return;
+          }
+          if (!showDefaultErrorDialog) {
             return;
           }
           unawaited(

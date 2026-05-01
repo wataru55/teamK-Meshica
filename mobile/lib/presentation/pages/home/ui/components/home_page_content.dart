@@ -86,13 +86,11 @@ class _BuddyCard extends ConsumerWidget {
     required this.metrics,
     required this.myBuddy,
     required this.isEnabled,
-    required this.onPressed,
   });
 
   final _HomePageLayoutMetrics metrics;
   final MyBuddy myBuddy;
   final bool isEnabled;
-  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -127,6 +125,9 @@ class _BuddyCard extends ConsumerWidget {
             _BuddyLinkedCard(
               metrics: metrics,
               viewState: viewState,
+              onUnlinkPressed: () => unawaited(
+                _showDeleteBuddyConfirmDialog(context: context, ref: ref),
+              ),
               onReloadPressed: () => ref
                   .read(
                     buddyViewControllerProvider(initialBuddy: myBuddy).notifier,
@@ -137,7 +138,12 @@ class _BuddyCard extends ConsumerWidget {
             _BuddyUnlinkedCard(
               metrics: metrics,
               isEnabled: isEnabled,
-              onPressed: onPressed,
+              onInviteCodePressed: () => unawaited(
+                _showBuddyInviteCodeDialog(context: context, ref: ref),
+              ),
+              onInviteCodeInputPressed: () => unawaited(
+                _showBuddyInviteCodeInputDialog(context: context, ref: ref),
+              ),
             ),
           if (viewState.hasContractError) ...[
             SizedBox(height: metrics.buddyTextSpacing),
@@ -156,12 +162,14 @@ class _BuddyUnlinkedCard extends StatelessWidget {
   const _BuddyUnlinkedCard({
     required this.metrics,
     required this.isEnabled,
-    required this.onPressed,
+    required this.onInviteCodePressed,
+    required this.onInviteCodeInputPressed,
   });
 
   final _HomePageLayoutMetrics metrics;
   final bool isEnabled;
-  final VoidCallback onPressed;
+  final VoidCallback onInviteCodePressed;
+  final VoidCallback onInviteCodeInputPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -190,16 +198,28 @@ class _BuddyUnlinkedCard extends StatelessWidget {
           ),
         ),
         SizedBox(height: metrics.buddyButtonSpacing),
-        AbsorbPointer(
-          absorbing: !isEnabled,
-          child: Opacity(
-            opacity: isEnabled ? 1 : 0.56,
-            child: PrimaryButton.icon(
-              label: context.t.home.buddy.cta,
-              icon: Icons.people_alt_outlined,
-              height: metrics.buddyButtonHeight,
-              onPressed: onPressed,
-            ),
+        Opacity(
+          opacity: isEnabled ? 1 : 0.56,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PrimaryButton.icon(
+                label: context.t.home.buddy.inviteCode.showButton,
+                icon: Icons.qr_code_2_rounded,
+                height: metrics.buddyButtonHeight,
+                enabled: isEnabled,
+                onPressed: onInviteCodePressed,
+              ),
+              SizedBox(height: 6 * metrics.scale),
+              TextButton.icon(
+                onPressed: isEnabled ? onInviteCodeInputPressed : null,
+                icon: const Icon(Icons.keyboard_alt_outlined, size: 18),
+                label: Text(context.t.home.buddy.inviteCodeInput.openButton),
+                style: TextButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -211,11 +231,13 @@ class _BuddyLinkedCard extends StatelessWidget {
   const _BuddyLinkedCard({
     required this.metrics,
     required this.viewState,
+    required this.onUnlinkPressed,
     required this.onReloadPressed,
   });
 
   final _HomePageLayoutMetrics metrics;
   final BuddyViewState viewState;
+  final VoidCallback onUnlinkPressed;
   final VoidCallback onReloadPressed;
 
   @override
@@ -294,7 +316,7 @@ class _BuddyLinkedCard extends StatelessWidget {
         ),
         SizedBox(width: 8 * metrics.scale),
         TextButton(
-          onPressed: null,
+          onPressed: onUnlinkPressed,
           style: TextButton.styleFrom(
             minimumSize: Size.zero,
             padding: EdgeInsets.symmetric(

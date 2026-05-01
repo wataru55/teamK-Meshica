@@ -1,23 +1,37 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
+import 'package:meshica_mobile_app/domain/model/buddy_invite_code.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
+import 'package:meshica_mobile_app/presentation/components/app_alert_dialog.dart';
+import 'package:meshica_mobile_app/presentation/components/app_success_snack_bar.dart';
+import 'package:meshica_mobile_app/presentation/components/app_text_field.dart';
+import 'package:meshica_mobile_app/presentation/components/confirm_alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/error_state_view.dart';
 import 'package:meshica_mobile_app/presentation/components/primary_button.dart';
 import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
+import 'package:meshica_mobile_app/presentation/extension/widget_ref_ex.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/extension/home_page_state_badge_text.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/state/buddy_card_action_providers.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/buddy_view_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/buddy_view_state.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/ui/hooks/use_home_page_effects.dart';
+import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_error_message.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:pretty_qr_code/pretty_qr_code.dart';
 
+part 'components/buddy_invite_dialogs.dart';
 part 'components/home_page_content.dart';
 part 'components/home_page_layout_metrics.dart';
 part 'components/home_page_matching_start_button.dart';
@@ -38,6 +52,16 @@ class HomePage extends HookConsumerWidget {
     final pageData = pageState.asData?.value;
 
     useHomePageEffects(context: context, ref: ref, pageData: pageData);
+    ref.handleAsyncValue<void>(
+      context,
+      deleteMyBuddyActionProvider,
+      onError: (context, _, _) => showAppSuccessSnackBar(
+        context,
+        message: context.t.home.buddy.unlinkFailed,
+        variant: AppSuccessSnackBarVariant.error,
+      ),
+      showDefaultErrorDialog: false,
+    );
 
     final pageContent = pageState.when(
       loading: () => _HomeProgressState(message: context.t.home.loadingStatus),
@@ -54,8 +78,6 @@ class HomePage extends HookConsumerWidget {
           badgeText: data.waitingCountText,
           badgeStatusText: data.badgeStatusText,
           myBuddy: data.activityStatus.myBuddy,
-          // TODO(miura): バディ実装後に onPressed を実装
-          onBuddyPressed: () {},
         );
       },
     );
@@ -158,13 +180,11 @@ class _HomePageContent extends StatelessWidget {
     required this.badgeText,
     required this.badgeStatusText,
     required this.myBuddy,
-    required this.onBuddyPressed,
   });
 
   final String badgeText;
   final String badgeStatusText;
   final MyBuddy myBuddy;
-  final VoidCallback onBuddyPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +227,6 @@ class _HomePageContent extends StatelessWidget {
                     metrics: metrics,
                     myBuddy: myBuddy,
                     isEnabled: true,
-                    onPressed: onBuddyPressed,
                   ),
                 ],
               ),

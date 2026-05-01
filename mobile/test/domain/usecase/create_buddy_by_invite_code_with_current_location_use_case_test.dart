@@ -22,12 +22,12 @@ void main() {
         deviceLocationRepository,
       );
 
-      final result = await useCase.execute(code: '123456');
+      final result = await useCase.execute(code: 'FCBB2E');
 
       expect(result, buddy);
       expect(deviceLocationRepository.fetchCallCount, 1);
       expect(buddyRepository.createBuddyCallCount, 1);
-      expect(buddyRepository.createBuddyCodes, ['123456']);
+      expect(buddyRepository.createBuddyCodes, ['FCBB2E']);
       expect(buddyRepository.createBuddyLocations, [location]);
     });
 
@@ -44,12 +44,12 @@ void main() {
         deviceLocationRepository,
       );
 
-      await useCase.execute(code: '123456');
-      await useCase.execute(code: '654321');
+      await useCase.execute(code: 'FCBB2E');
+      await useCase.execute(code: 'A1B2C3');
 
       expect(deviceLocationRepository.fetchCallCount, 2);
       expect(buddyRepository.createBuddyCallCount, 2);
-      expect(buddyRepository.createBuddyCodes, ['123456', '654321']);
+      expect(buddyRepository.createBuddyCodes, ['FCBB2E', 'A1B2C3']);
       expect(buddyRepository.createBuddyLocations, [
         firstLocation,
         secondLocation,
@@ -78,7 +78,7 @@ void main() {
       );
 
       await expectLater(
-        useCase.execute(code: '123456'),
+        useCase.execute(code: 'FCBB2E'),
         throwsA(same(exception)),
       );
       expect(deviceLocationRepository.fetchCallCount, 1);
@@ -104,12 +104,12 @@ void main() {
       );
 
       await expectLater(
-        useCase.execute(code: '123456'),
+        useCase.execute(code: 'FCBB2E'),
         throwsA(same(exception)),
       );
       expect(deviceLocationRepository.fetchCallCount, 1);
       expect(buddyRepository.createBuddyCallCount, 1);
-      expect(buddyRepository.createBuddyCodes, ['123456']);
+      expect(buddyRepository.createBuddyCodes, ['FCBB2E']);
       expect(buddyRepository.createBuddyLocations, [location]);
     });
   });

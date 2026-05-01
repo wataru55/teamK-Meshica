@@ -11,7 +11,7 @@ void main() {
       final expiresAt = DateTime.utc(2026, 4, 30, 12);
       final repository = FakeBuddyRepository(
         createMyInviteCodeResult: BuddyInviteCode(
-          code: '123456',
+          code: 'FCBB2E',
           expiresAt: expiresAt,
         ),
       );
@@ -20,7 +20,7 @@ void main() {
 
       final result = await useCase.execute(location: location);
 
-      expect(result, BuddyInviteCode(code: '123456', expiresAt: expiresAt));
+      expect(result, BuddyInviteCode(code: 'FCBB2E', expiresAt: expiresAt));
       expect(repository.createMyInviteCodeCallCount, 1);
       expect(repository.lastLocation, location);
     });

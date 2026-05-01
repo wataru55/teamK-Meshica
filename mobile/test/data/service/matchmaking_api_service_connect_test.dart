@@ -15,7 +15,7 @@ void main() {
           specs.MatchmakingService.getMyMatchmakingStatus.procedure: (_) =>
               GetMyMatchmakingStatusResponse(),
           specs.MatchmakingService.createMyInviteCode.procedure: (_) =>
-              CreateMyInviteCodeResponse(code: '123456'),
+              CreateMyInviteCodeResponse(code: 'FCBB2E'),
           specs.MatchmakingService.createBuddyByInviteCode.procedure: (_) =>
               CreateBuddyByInviteCodeResponse(),
           specs.MatchmakingService.deleteMyBuddy.procedure: (_) =>
@@ -45,14 +45,14 @@ void main() {
       );
       await service.createBuddyByInviteCode(
         CreateBuddyByInviteCodeRequest(
-          code: '123456',
+          code: 'FCBB2E',
           latitude: 35.0,
           longitude: 139.0,
         ),
       );
       await service.deleteMyBuddy(DeleteMyBuddyRequest());
 
-      expect(inviteCode.code, '123456');
+      expect(inviteCode.code, 'FCBB2E');
       expect(unaryTransport.calledProcedures, [
         specs.MatchmakingService.getMyMatchmakingStatus.procedure,
         specs.MatchmakingService.createMyInviteCode.procedure,
@@ -68,7 +68,7 @@ void main() {
       final unaryTransport = _RecordingTransport(
         unaryHandlers: {
           specs.MatchmakingService.createMyInviteCode.procedure: (_) =>
-              CreateMyInviteCodeResponse(code: '654321'),
+              CreateMyInviteCodeResponse(code: 'A1B2C3'),
         },
       );
       final streamingTransport = _RecordingTransport(

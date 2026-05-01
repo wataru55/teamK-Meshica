@@ -73,7 +73,41 @@
       "profileUnavailable": "バディ情報を読み込めません",
       "profileLoadFailed": "バディ情報を読み込めません。",
       "profileRetry": "再読み込み",
-      "contractError": "バディ情報を確認できません。時間をおいて再度お試しください。"
+      "contractError": "バディ情報を確認できません。時間をおいて再度お試しください。",
+      "locationPermissionRequired": "位置情報を許可してから、もう一度お試しください。",
+      "unlinkFailed": "バディ解除に失敗しました。もう一度お試しください。",
+      "inviteCode": {
+        "showButton": "招待コードを表示",
+        "title": "バディ招待コード",
+        "description": "近くにいる相手にこのコードを見せてください。QR か 6 文字コードでバディを組めます。",
+        "loading": "現在地を確認して招待コードを発行しています",
+        "refresh": "再取得",
+        "expiresAt": "有効期限 {{time}}",
+        "expired": "有効期限が切れています。再取得してください。"
+      },
+      "inviteCodeInput": {
+        "openButton": "コード入力・QR 読み取り",
+        "title": "相手のコードを入力",
+        "description": "相手の招待コードを入力するか、アプリ内カメラで QR を読み取ってください。",
+        "label": "INVITE CODE",
+        "hint": "6文字のコード",
+        "openScanner": "QR を読み取る",
+        "hideScanner": "QR 読み取りを閉じる",
+        "submit": "送信",
+        "errors": {
+          "empty": "6 文字の招待コードを入力してください。",
+          "invalid": "招待コードを確認して、もう一度お試しください。",
+          "unavailable": "このコードは利用できません。相手と近くにいる状態で再度お試しください。",
+          "locationPermission": "位置情報を許可してから、もう一度お試しください。",
+          "locationService": "端末の位置情報サービスを有効にしてから、もう一度お試しください。",
+          "locationTimeout": "現在地を取得できませんでした。少し時間をおいて再度お試しください。",
+          "locationUnavailable": "現在地を利用できません。時間をおいて再度お試しください。"
+        }
+      },
+      "unlinkConfirm": {
+        "title": "バディを解除しますか？",
+        "description": "解除すると、次回からは一人でマッチングに参加します。"
+      }
     },
     "matchStart": {
       "label": "マッチングを開始"

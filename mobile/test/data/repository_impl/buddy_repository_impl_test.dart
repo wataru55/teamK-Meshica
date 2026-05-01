@@ -19,7 +19,7 @@ void main() {
           expect(request.longitude, 139.0);
 
           return matchmaking_pb.CreateMyInviteCodeResponse(
-            code: '123456',
+            code: 'FCBB2E',
             expiresAt: google_pb.Timestamp.fromDateTime(expiresAt),
           );
         },
@@ -30,14 +30,14 @@ void main() {
         location: const DeviceLocation(latitude: 35.0, longitude: 139.0),
       );
 
-      expect(inviteCode.code, '123456');
+      expect(inviteCode.code, 'FCBB2E');
       expect(inviteCode.expiresAt, expiresAt);
     });
 
     test('createBuddyByInviteCodeでcodeと現在地をrequestに詰めてBuddyInfoを返す', () async {
       final apiService = FakeMatchmakingApiService(
         createBuddyByInviteCodeHandler: (request) async {
-          expect(request.code, '654321');
+          expect(request.code, 'A1B2C3');
           expect(request.latitude, 35.1);
           expect(request.longitude, 139.1);
 
@@ -52,7 +52,7 @@ void main() {
       final repository = BuddyRepositoryImpl(apiService);
 
       final buddy = await repository.createBuddyByInviteCode(
-        code: '654321',
+        code: 'A1B2C3',
         location: const DeviceLocation(latitude: 35.1, longitude: 139.1),
       );
 
@@ -111,7 +111,7 @@ void main() {
 
       await expectLater(
         repository.createBuddyByInviteCode(
-          code: '123456',
+          code: 'FCBB2E',
           location: const DeviceLocation(latitude: 35.0, longitude: 139.0),
         ),
         throwsA(isA<ValidationException>()),

@@ -11,7 +11,7 @@ final class MockBuddyRepository implements BuddyRepository {
   }) async {
     await Future<void>.delayed(mockRepositoryLatency);
     return BuddyInviteCode(
-      code: '123456',
+      code: 'FCBB2E',
       expiresAt: DateTime.utc(2026, 4, 30, 12),
     );
   }
