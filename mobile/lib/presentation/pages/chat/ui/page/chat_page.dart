@@ -8,7 +8,6 @@ import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
-import 'package:meshica_mobile_app/presentation/components/app_divider.dart';
 import 'package:meshica_mobile_app/presentation/components/placeholder_page_scaffold.dart';
 import 'package:meshica_mobile_app/presentation/extension/widget_ref_ex.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/hooks/use_chat_page_effects.dart';
@@ -32,6 +31,10 @@ class ChatPage extends HookConsumerWidget {
   static void _handleAddPressed() {}
 
   static void _handleTopicRecommendationPressed() {}
+
+  static void _clearChatBodyFocus() {
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,7 +86,6 @@ class ChatPage extends HookConsumerWidget {
     );
 
     final colors = context.appColors;
-    final roomTitle = resolvedPartyId;
 
     return Scaffold(
       appBar: AppBar(
@@ -101,14 +103,18 @@ class ChatPage extends HookConsumerWidget {
           },
           icon: Icon(Icons.arrow_back_rounded, color: colors.brandPrimary),
         ),
-        title: Text(
-          roomTitle,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: colors.heading,
+        actions: [
+          chatState.maybeWhen(
+            data: (state) => Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: ChatParticipantStrip(
+                participants: state.participants,
+                currentUserId: state.currentUserId,
+              ),
+            ),
+            orElse: () => const SizedBox.shrink(),
           ),
-        ),
+        ],
       ),
       body: MeshicaGradientBackground(
         topColor: colors.backgroundTop,
@@ -146,12 +152,6 @@ class ChatPage extends HookConsumerWidget {
 
                   return Column(
                     children: [
-                      ChatParticipantStrip(participants: state.participants),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 28),
-                        child: AppDivider(),
-                      ),
-                      const SizedBox(height: 8),
                       if (state.loadMoreError != null)
                         _ChatInlineStatus(
                           message: context.t.chat.loadMoreFailed,
@@ -159,7 +159,7 @@ class ChatPage extends HookConsumerWidget {
                       Expanded(
                         child: GestureDetector(
                           behavior: HitTestBehavior.translucent,
-                          onTap: messageFocusNode.unfocus,
+                          onTap: _clearChatBodyFocus,
                           child: ChatMessageList(
                             messages: state.messages,
                             participantsByUserId: state.participantsByUserId,

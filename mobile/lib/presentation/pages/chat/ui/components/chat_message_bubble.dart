@@ -9,6 +9,7 @@ class ChatIncomingMessage extends StatelessWidget {
     super.key,
     required this.message,
     required this.sentTimeLabel,
+    this.senderName,
     this.senderImageUrl,
     this.onSenderPressed,
     this.onUrlPressed,
@@ -16,6 +17,7 @@ class ChatIncomingMessage extends StatelessWidget {
 
   final String message;
   final String sentTimeLabel;
+  final String? senderName;
   final String? senderImageUrl;
   final VoidCallback? onSenderPressed;
   final ValueChanged<Uri>? onUrlPressed;
@@ -34,40 +36,47 @@ class ChatIncomingMessage extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Flexible(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Flexible(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.surfaceMuted.withValues(alpha: 0.72),
-                    borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(16),
-                      bottomLeft: Radius.circular(16),
-                      bottomRight: Radius.circular(16),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    child: ChatMessageText(
-                      message: message,
-                      style: textStyle,
-                      linkStyle: textStyle?.copyWith(
-                        color: colors.brandPrimary,
-                        fontWeight: FontWeight.w700,
-                        decoration: TextDecoration.underline,
-                        decorationColor: colors.brandPrimary,
+              _MessageSenderName(label: senderName),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.surfaceMuted.withValues(alpha: 0.72),
+                        borderRadius: const BorderRadius.only(
+                          topRight: Radius.circular(16),
+                          bottomLeft: Radius.circular(16),
+                          bottomRight: Radius.circular(16),
+                        ),
                       ),
-                      onUrlPressed: onUrlPressed,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: ChatMessageText(
+                          message: message,
+                          style: textStyle,
+                          linkStyle: textStyle?.copyWith(
+                            color: colors.brandPrimary,
+                            fontWeight: FontWeight.w700,
+                            decoration: TextDecoration.underline,
+                            decorationColor: colors.brandPrimary,
+                          ),
+                          onUrlPressed: onUrlPressed,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 4),
+                  _MessageSentTime(label: sentTimeLabel),
+                ],
               ),
-              const SizedBox(width: 4),
-              _MessageSentTime(label: sentTimeLabel),
             ],
           ),
         ),
@@ -127,36 +136,77 @@ class ChatOutgoingMessage extends StatelessWidget {
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _MessageSentTime(label: sentTimeLabel),
-        const SizedBox(width: 4),
         Flexible(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.brandPrimary,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                bottomLeft: Radius.circular(16),
-                bottomRight: Radius.circular(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _MessageSentTime(label: sentTimeLabel),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.brandPrimary,
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(16),
+                          bottomLeft: Radius.circular(16),
+                          bottomRight: Radius.circular(16),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: ChatMessageText(
+                          message: message,
+                          style: textStyle,
+                          linkStyle: textStyle?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            decoration: TextDecoration.underline,
+                            decorationColor: colors.onBrandPrimary,
+                          ),
+                          onUrlPressed: onUrlPressed,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: ChatMessageText(
-                message: message,
-                style: textStyle,
-                linkStyle: textStyle?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  decoration: TextDecoration.underline,
-                  decorationColor: colors.onBrandPrimary,
-                ),
-                onUrlPressed: onUrlPressed,
-              ),
-            ),
+            ],
           ),
         ),
       ],
+    );
+  }
+}
+
+class _MessageSenderName extends StatelessWidget {
+  const _MessageSenderName({required this.label});
+
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = label;
+    if (name == null || name.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(
+        name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: _messageSenderNameTextStyle(context),
+      ),
     );
   }
 }
@@ -168,17 +218,9 @@ class _MessageSentTime extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final textStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      height: 1,
-      color: colors.fieldHint,
-    );
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
-      child: Text(label, style: textStyle),
+      child: Text(label, style: _messageMetaTextStyle(context)),
     );
   }
 }
@@ -189,5 +231,27 @@ TextStyle? _chatMessageTextStyle(BuildContext context, {required Color color}) {
     fontWeight: FontWeight.w400,
     height: 1.6,
     color: color,
+  );
+}
+
+TextStyle? _messageSenderNameTextStyle(BuildContext context) {
+  final colors = context.appColors;
+
+  return Theme.of(context).textTheme.bodySmall?.copyWith(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    height: 1,
+    color: colors.heading.withValues(alpha: 0.74),
+  );
+}
+
+TextStyle? _messageMetaTextStyle(BuildContext context) {
+  final colors = context.appColors;
+
+  return Theme.of(context).textTheme.bodySmall?.copyWith(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    height: 1,
+    color: colors.fieldHint,
   );
 }

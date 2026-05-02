@@ -32,6 +32,8 @@ class ChatMessageList extends StatelessWidget {
       itemBuilder: (context, index) {
         final messageIndex = messages.length - 1 - index;
         final message = messages[messageIndex];
+        final participant = participantsByUserId[message.senderId];
+
         if (message.isMine) {
           return ChatOutgoingMessage(
             key: ValueKey(message.messageId),
@@ -41,11 +43,11 @@ class ChatMessageList extends StatelessWidget {
           );
         }
 
-        final participant = participantsByUserId[message.senderId];
         return ChatIncomingMessage(
           key: ValueKey(message.messageId),
           message: message.content,
           sentTimeLabel: message.sentTimeLabel,
+          senderName: participant?.name,
           senderImageUrl: participant?.avatarImageUrl,
           onUrlPressed: onUrlPressed,
           onSenderPressed: onParticipantPressed == null

@@ -227,10 +227,46 @@ void main() {
 
       expect(tester.testTextInput.isVisible, isTrue);
 
-      await tester.tap(find.text('メッセージ 0'));
+      await tester.tap(_findSelectableText('メッセージ 0'));
       await tester.pump();
 
       expect(tester.testTextInput.isVisible, isFalse);
+    });
+
+    testWidgets('チャット本文の余白タップでテキスト選択メニューを閉じる', (
+      WidgetTester tester,
+    ) async {
+      _configureSurfaceSize(tester);
+      final repository = _FakeChatRepository(
+        messages: [_message(0)],
+        participants: const [
+          ChatParticipant(userId: 'user-1', name: 'Taro'),
+          ChatParticipant(userId: 'user-2', name: 'Hanako'),
+        ],
+      );
+      addTearDown(repository.close);
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(repository),
+            currentUserIdProvider.overrideWithValue('user-1'),
+          ],
+          child: const ChatPage(groupId: 'party-1'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.longPress(_findSelectableText('メッセージ 0'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AdaptiveTextSelectionToolbar), findsOneWidget);
+
+      final listRect = tester.getRect(find.byType(ChatMessageList));
+      await tester.tapAt(Offset(listRect.center.dx, listRect.top + 16));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
     });
 
     testWidgets('メッセージ内URL押下時に外部URL起動へ渡す', (WidgetTester tester) async {
@@ -262,8 +298,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final text = tester.widget<Text>(find.text('https://example.com/lunch'));
-      final rootSpan = text.textSpan! as TextSpan;
+      final text = tester.widget<SelectableText>(
+        _findSelectableText('https://example.com/lunch'),
+      );
+      final rootSpan = text.textSpan!;
       final linkSpan = rootSpan.children!.single as TextSpan;
       final recognizer = linkSpan.recognizer! as TapGestureRecognizer;
 
@@ -311,7 +349,7 @@ void main() {
 
       expect(tester.testTextInput.isVisible, isFalse);
       expect(_inputText(tester), isEmpty);
-      expect(find.text('ランチ行きましょう'), findsOneWidget);
+      expect(_findSelectableText('ランチ行きましょう'), findsOneWidget);
     });
 
     testWidgets('お店の再レコメンド押下で目的地レコメンドactionを1回だけ実行する', (
@@ -388,7 +426,7 @@ ScrollPosition _chatScrollPosition(WidgetTester tester) {
     matching: find.byType(Scrollable),
   );
 
-  return tester.state<ScrollableState>(scrollable).position;
+  return tester.state<ScrollableState>(scrollable.first).position;
 }
 
 double _distanceToBottom(ScrollPosition position) {
@@ -396,7 +434,20 @@ double _distanceToBottom(ScrollPosition position) {
 }
 
 String _inputText(WidgetTester tester) {
-  return tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+  final input = find.descendant(
+    of: find.byType(TextFormField),
+    matching: find.byType(EditableText),
+  );
+
+  return tester.widget<EditableText>(input).controller.text;
+}
+
+Finder _findSelectableText(String text) {
+  return find.byWidgetPredicate(
+    (widget) =>
+        widget is SelectableText &&
+        (widget.data == text || widget.textSpan?.toPlainText() == text),
+  );
 }
 
 ChatMessage _message(int index) {

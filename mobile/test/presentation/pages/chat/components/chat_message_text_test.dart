@@ -28,8 +28,8 @@ void main() {
         ),
       );
 
-      final text = tester.widget<Text>(find.byType(Text));
-      final rootSpan = text.textSpan! as TextSpan;
+      final text = tester.widget<SelectableText>(find.byType(SelectableText));
+      final rootSpan = text.textSpan!;
       final children = rootSpan.children!.cast<TextSpan>();
 
       expect(children[0].text, '見て ');
@@ -74,16 +74,14 @@ void main() {
         ),
       );
 
-      final text = tester.widget<Text>(find.byType(Text));
-      final rootSpan = text.textSpan! as TextSpan;
+      final text = tester.widget<SelectableText>(find.byType(SelectableText));
+      final rootSpan = text.textSpan!;
       final linkSpan = rootSpan.children!.single as TextSpan;
 
       expect(linkSpan.recognizer, isA<TapGestureRecognizer>());
     });
-  });
 
-  group('異常系', () {
-    testWidgets('URLを含まない本文は通常のTextとして描画する', (tester) async {
+    testWidgets('URLを含まない本文も選択可能なテキストとして描画する', (tester) async {
       await tester.pumpWidget(
         buildTestApp(
           const ChatMessageText(
@@ -94,9 +92,28 @@ void main() {
         ),
       );
 
-      final text = tester.widget<Text>(find.byType(Text));
+      final text = tester.widget<SelectableText>(find.byType(SelectableText));
 
       expect(text.data, 'こんにちは');
+      expect(text.textSpan, isNull);
+    });
+  });
+
+  group('異常系', () {
+    testWidgets('不正なURL候補はリンク化せず選択可能な本文として描画する', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          const ChatMessageText(
+            message: 'www.',
+            style: textStyle,
+            linkStyle: linkStyle,
+          ),
+        ),
+      );
+
+      final text = tester.widget<SelectableText>(find.byType(SelectableText));
+
+      expect(text.data, 'www.');
       expect(text.textSpan, isNull);
     });
   });

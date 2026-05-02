@@ -118,7 +118,8 @@ void main() {
       await tester.tap(find.widgetWithText(ElevatedButton, 'グループチャットへ'));
       await _pumpRouteTransition(tester);
 
-      expect(find.text('party-1'), findsOneWidget);
+      expect(find.byType(TextFormField), findsOneWidget);
+      expect(find.text('party-1'), findsNothing);
       expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));

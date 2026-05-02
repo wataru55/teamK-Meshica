@@ -63,6 +63,11 @@ abstract final class AppTheme {
         ),
         prefixIconColor: colors.fieldIcon,
       ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: colors.brandPrimary,
+        selectionColor: colors.brandPrimary.withValues(alpha: 0.24),
+        selectionHandleColor: colors.brandPrimary,
+      ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style:
             ElevatedButton.styleFrom(

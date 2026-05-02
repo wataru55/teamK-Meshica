@@ -44,4 +44,41 @@ void main() {
     expect(find.byIcon(Icons.person_rounded), findsOneWidget);
     expect(find.byType(CachedNetworkImage), findsNothing);
   });
+
+  testWidgets('can render without shadow', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      buildTestApp(const ProfileImageIcon(size: 96, showShadow: false)),
+    );
+
+    final decoratedBox = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(ProfileImageIcon),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    final decoration = decoratedBox.decoration as BoxDecoration;
+
+    expect(decoration.boxShadow, isNull);
+  });
+
+  testWidgets('uses custom frame color when provided', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        const ProfileImageIcon(size: 96, frameColor: Color(0xFFFFFFFF)),
+      ),
+    );
+
+    final decoratedBox = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(ProfileImageIcon),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    final decoration = decoratedBox.decoration as BoxDecoration;
+
+    expect(decoration.border, isA<Border>());
+    expect((decoration.border! as Border).top.color, const Color(0xFFFFFFFF));
+  });
 }

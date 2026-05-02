@@ -40,10 +40,10 @@ class ChatMessageText extends HookWidget {
     }, [recognizers]);
 
     if (links.isEmpty) {
-      return Text(message, style: style);
+      return SelectableText(message, style: style);
     }
 
-    return Text.rich(
+    return SelectableText.rich(
       TextSpan(children: _buildTextSpans(links, recognizers)),
       style: style,
     );

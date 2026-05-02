@@ -15,6 +15,8 @@ class ProfileImageIcon extends StatelessWidget {
   const ProfileImageIcon({
     required this.size,
     this.imageUrl,
+    this.showShadow = true,
+    this.frameColor,
     super.key,
   });
 
@@ -22,6 +24,8 @@ class ProfileImageIcon extends StatelessWidget {
 
   final double size;
   final String? imageUrl;
+  final bool showShadow;
+  final Color? frameColor;
 
   @override
   Widget build(BuildContext context) {
@@ -35,19 +39,24 @@ class ProfileImageIcon extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: colors.backgroundTop, width: frameWidth),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.10),
-              blurRadius: _scaleFromFigma(25),
-              offset: Offset(0, _scaleFromFigma(20)),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.10),
-              blurRadius: _scaleFromFigma(10),
-              offset: Offset(0, _scaleFromFigma(8)),
-            ),
-          ],
+          border: Border.all(
+            color: frameColor ?? colors.backgroundTop,
+            width: frameWidth,
+          ),
+          boxShadow: showShadow
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.10),
+                    blurRadius: _scaleFromFigma(25),
+                    offset: Offset(0, _scaleFromFigma(20)),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.10),
+                    blurRadius: _scaleFromFigma(10),
+                    offset: Offset(0, _scaleFromFigma(8)),
+                  ),
+                ]
+              : null,
         ),
         child: Padding(
           padding: EdgeInsets.all(imageInset),

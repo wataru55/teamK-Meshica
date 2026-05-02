@@ -34,6 +34,7 @@ void main() {
     ),
   ];
   const participantsByUserId = <String, ChatParticipant>{
+    'user-1': ChatParticipant(userId: 'user-1', name: 'Taro'),
     'user-2': ChatParticipant(
       userId: 'user-2',
       name: 'Hanako',
@@ -91,11 +92,11 @@ void main() {
 
       expect(
         tester.getTopLeft(find.text('12:00')).dx,
-        greaterThan(tester.getTopRight(find.text('よろしくお願いします！')).dx),
+        greaterThan(tester.getTopRight(_findSelectableText('よろしくお願いします！')).dx),
       );
       expect(
         tester.getTopRight(find.text('12:01')).dx,
-        lessThan(tester.getTopLeft(find.text('こちらこそ！')).dx),
+        lessThan(tester.getTopLeft(_findSelectableText('こちらこそ！')).dx),
       );
     });
 
@@ -117,6 +118,49 @@ void main() {
       expect(
         listView.keyboardDismissBehavior,
         ScrollViewKeyboardDismissBehavior.manual,
+      );
+    });
+
+    testWidgets('送信者名を吹き出し外かつ本文の上に時刻と同じサイズで表示する', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          ChatMessageList(
+            messages: messages,
+            participantsByUserId: participantsByUserId,
+            scrollController: ScrollController(),
+          ),
+        ),
+      );
+
+      expect(find.text('Hanako'), findsOneWidget);
+      expect(find.text('Taro'), findsNothing);
+      expect(
+        find.ancestor(
+          of: find.text('Hanako'),
+          matching: find.byType(DecoratedBox),
+        ),
+        findsNothing,
+      );
+
+      final nameText = tester.widget<Text>(find.text('Hanako'));
+      final timeText = tester.widget<Text>(find.text('12:00'));
+      final nameColor = nameText.style?.color;
+      final timeColor = timeText.style?.color;
+
+      expect(nameText.style?.fontSize, timeText.style?.fontSize);
+      expect(nameColor, isNotNull);
+      expect(timeColor, isNotNull);
+      expect(
+        nameColor!.computeLuminance(),
+        lessThan(timeColor!.computeLuminance()),
+      );
+      expect(
+        tester.getBottomLeft(find.text('Hanako')).dy,
+        lessThanOrEqualTo(
+          tester.getTopLeft(_findSelectableText('よろしくお願いします！')).dy,
+        ),
       );
     });
   });
@@ -155,4 +199,12 @@ void main() {
       expect(find.byIcon(Icons.person_rounded), findsOneWidget);
     });
   });
+}
+
+Finder _findSelectableText(String text) {
+  return find.byWidgetPredicate(
+    (widget) =>
+        widget is SelectableText &&
+        (widget.data == text || widget.textSpan?.toPlainText() == text),
+  );
 }
