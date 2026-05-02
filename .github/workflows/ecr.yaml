@@ -186,9 +186,9 @@ jobs:
               -e "s|DESTINATION_RECOMMENDER_IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|TOPIC_GENERATOR_IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-topic-generator:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
-              -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
               -e "s|ANTHROPIC_API_KEY_SECRET_ARN|${{ steps.resolve-ml-secrets.outputs.anthropic-secret-arn }}|g" \
               -e "s|GOOGLE_MAPS_API_KEY_SECRET_ARN|${{ steps.resolve-ml-secrets.outputs.google-maps-secret-arn }}|g" \
+              -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
               -e "s|meshica-python-dev-task|meshica-python-${{ inputs.environment }}-task|g" \
               -e "s|meshica-dev-task-role|meshica-${{ inputs.environment }}-task-role|g" \
               -e "s|meshica-dev-task-exec-role|meshica-${{ inputs.environment }}-task-exec-role|g" \
