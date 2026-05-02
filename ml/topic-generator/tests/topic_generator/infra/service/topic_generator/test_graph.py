@@ -56,7 +56,7 @@ class TestTopicGeneratorService:
         )
         service = TopicGeneratorService(llm=llm)
 
-        topics = service.generate_topic([Bio(text="生成AIに関心があります"), Bio(text="ランチ開拓が好きです")])
+        topics = service.generate_topic([Bio(text="生成AIに関心があります"), Bio(text="ランチ開拓が好きです")], 2)
 
         assert [(topic.rank, topic.name) for topic in topics] == [
             (1, "普段はどのようなお仕事を"),
@@ -71,10 +71,11 @@ class TestTopicGeneratorService:
         """[正常系] LLM が失敗した場合は fallback topics を返すことができる"""
         service = TopicGeneratorService(llm=FailingLLM())
 
-        topics = service.generate_topic([Bio(text="生成AIに関心があります")])
+        topics = service.generate_topic([Bio(text="生成AIに関心があります")], 4)
 
         assert [(topic.rank, topic.name) for topic in topics] == [
             (1, "普段はどのようなお仕事をしていますか？"),
             (2, "最近行ってよかった飲食店は？"),
             (3, "おすすめの生成AI活用法を教えて！"),
+            (4, "最近ハマっていることは？"),
         ]

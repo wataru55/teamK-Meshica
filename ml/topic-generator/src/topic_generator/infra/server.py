@@ -30,24 +30,40 @@ class TopicGeneratorServicer(topic_generator_pb2_grpc.TopicGeneratorServiceServi
     ) -> topic_generator_pb2.GenerateTopicResponse:
         """トピック生成リクエストを処理してレスポンスを返す"""
         party_id = request.party_id.strip()
+        topic_count = request.topic_count
         if not party_id:
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "party_id is required")
-        logger.info("received topic generation request party_id=%s", party_id)
+        logger.info("received topic generation request party_id=%s topic_count=%s", party_id, topic_count)
 
         try:
-            topics: list[Topic] = self._use_case.generate_topic(party_id)
+            topics: list[Topic] = self._use_case.generate_topic(party_id, topic_count)
         except ValueError as exc:
-            logger.warning("topic generation request rejected party_id=%s error=%s", party_id, exc)
+            logger.warning(
+                "topic generation request rejected party_id=%s topic_count=%s error=%s",
+                party_id,
+                topic_count,
+                exc,
+            )
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(exc))
         except Exception as exc:
-            logger.exception("topic generation request failed party_id=%s error=%s", party_id, exc)
+            logger.exception(
+                "topic generation request failed party_id=%s topic_count=%s error=%s",
+                party_id,
+                topic_count,
+                exc,
+            )
             context.abort(grpc.StatusCode.INTERNAL, "failed to generate topics")
 
         response_topics = [
             topic_generator_pb2.Topic(rank=topic.rank, name=topic.name)
             for topic in sorted(topics, key=lambda item: item.rank)
         ]
-        logger.info("topic generation completed party_id=%s topic_count=%s", party_id, len(response_topics))
+        logger.info(
+            "topic generation completed party_id=%s requested_topic_count=%s topic_count=%s",
+            party_id,
+            topic_count,
+            len(response_topics),
+        )
         return topic_generator_pb2.GenerateTopicResponse(topics=response_topics)
 
 

@@ -7,10 +7,12 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class GenerateTopicRequest(_message.Message):
-    __slots__ = ("party_id",)
+    __slots__ = ("party_id", "topic_count")
     PARTY_ID_FIELD_NUMBER: _ClassVar[int]
+    TOPIC_COUNT_FIELD_NUMBER: _ClassVar[int]
     party_id: str
-    def __init__(self, party_id: _Optional[str] = ...) -> None: ...
+    topic_count: int
+    def __init__(self, party_id: _Optional[str] = ..., topic_count: _Optional[int] = ...) -> None: ...
 
 class GenerateTopicResponse(_message.Message):
     __slots__ = ("topics",)

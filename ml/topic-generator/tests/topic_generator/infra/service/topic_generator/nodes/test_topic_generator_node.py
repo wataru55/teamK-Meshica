@@ -57,7 +57,11 @@ class TestTopicGeneratorNode:
         node = TopicGeneratorNode(llm=llm)
 
         result = node.run(
-            {"bios": [Bio(text="生成AIに関心があります"), Bio(text="ランチ開拓が好きです")], "topics": []}
+            {
+                "bios": [Bio(text="生成AIに関心があります"), Bio(text="ランチ開拓が好きです")],
+                "topic_count": 2,
+                "topics": [],
+            }
         )
 
         assert [(topic.rank, topic.name) for topic in result["topics"]] == [
@@ -66,6 +70,7 @@ class TestTopicGeneratorNode:
         ]
         assert llm.received_schema is GeneratedTopics
         assert llm.received_prompt is not None
+        assert "2件生成してください" in llm.received_prompt
         assert "- 生成AIに関心があります" in llm.received_prompt
         assert "- ランチ開拓が好きです" in llm.received_prompt
 
@@ -79,7 +84,7 @@ class TestTopicGeneratorNode:
         )
         node = TopicGeneratorNode(llm=llm)
 
-        result = node.run({"bios": [], "topics": []})
+        result = node.run({"bios": [], "topic_count": 1, "topics": []})
 
         assert result["topics"][0].name == "普段の仕事"
         assert llm.received_prompt is not None
@@ -89,10 +94,29 @@ class TestTopicGeneratorNode:
         """[正常系] LLMが失敗した場合はフォールバックトピックを返すことができる"""
         node = TopicGeneratorNode(llm=FailingLLM())
 
-        result = node.run({"bios": [Bio(text="生成AIに関心があります")], "topics": []})
+        result = node.run({"bios": [Bio(text="生成AIに関心があります")], "topic_count": 5, "topics": []})
 
         assert [(topic.rank, topic.name) for topic in result["topics"]] == [
             (1, "普段はどのようなお仕事をしていますか？"),
             (2, "最近行ってよかった飲食店は？"),
             (3, "おすすめの生成AI活用法を教えて！"),
+            (4, "最近ハマっていることは？"),
+            (5, "休日はどのように過ごしていますか？"),
+        ]
+
+    def test_run_falls_back_when_llm_returns_fewer_topics_than_requested(self) -> None:
+        """[正常系] LLMの返却件数が不足した場合は指定件数のfallback topicsを返す"""
+        llm = FakeLLM(
+            GeneratedTopics(
+                topics=[GeneratedTopic(rank=1, name="普段の仕事")],
+                reason="test",
+            )
+        )
+        node = TopicGeneratorNode(llm=llm)
+
+        result = node.run({"bios": [Bio(text="生成AIに関心があります")], "topic_count": 2, "topics": []})
+
+        assert [(topic.rank, topic.name) for topic in result["topics"]] == [
+            (1, "普段はどのようなお仕事をしていますか？"),
+            (2, "最近行ってよかった飲食店は？"),
         ]

@@ -8,4 +8,5 @@ class GenerateTopicState(TypedDict):
     """トピックジェネレーターの状態を表す"""
 
     bios: list[Bio]
+    topic_count: int
     topics: list[Topic]

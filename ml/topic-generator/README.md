@@ -21,7 +21,7 @@ make test-e2e  # e2e テスト
 
 make docker-build  # イメージをビルド
 make docker-run  # コンテナを起動
-make docker-call  # コンテナにリクエストを送信
+TOPIC_COUNT=3 make docker-call  # コンテナにリクエストを送信
 make docker-logs  # コンテナのログを表示
 make docker-stop  # コンテナを停止
 make push  # イメージをプッシュ

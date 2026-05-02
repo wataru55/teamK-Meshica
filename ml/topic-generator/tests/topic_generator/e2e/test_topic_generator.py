@@ -19,10 +19,18 @@ _DEFAULT_PARTY_ID = "22222222-2222-2222-2222-222222222221"
 _DEFAULT_LLM_MODEL_NAME = "claude-opus-4-7"
 _DEFAULT_LLM_MAX_TOKENS = 512
 _DEFAULT_LLM_TIMEOUT_SECONDS = 30
+_DEFAULT_TOPIC_COUNT = 3
 _FALLBACK_TOPIC_ROWS = [
     (1, "普段はどのようなお仕事をしていますか？"),
     (2, "最近行ってよかった飲食店は？"),
     (3, "おすすめの生成AI活用法を教えて！"),
+    (4, "最近ハマっていることは？"),
+    (5, "休日はどのように過ごしていますか？"),
+    (6, "最近見て面白かったコンテンツは？"),
+    (7, "仕事で最近学んだことは？"),
+    (8, "渋谷周辺で気になっているお店は？"),
+    (9, "チームや部署で最近流行っていることは？"),
+    (10, "今年挑戦してみたいことは？"),
 ]
 
 pytestmark = [
@@ -44,6 +52,7 @@ def _generate_topic(
     host: str,
     port: int,
     party_id: str,
+    topic_count: int,
     timeout_seconds: int,
 ) -> topic_generator_pb2.GenerateTopicResponse:
     """[準備] topic-generator gRPC server に GenerateTopic request を送る"""
@@ -51,7 +60,7 @@ def _generate_topic(
         grpc.channel_ready_future(channel).result(timeout=5)
         stub = topic_generator_pb2_grpc.TopicGeneratorServiceStub(channel)
         return stub.GenerateTopic(
-            topic_generator_pb2.GenerateTopicRequest(party_id=party_id),
+            topic_generator_pb2.GenerateTopicRequest(party_id=party_id, topic_count=topic_count),
             timeout=timeout_seconds,
         )
 
@@ -89,10 +98,12 @@ class TestTopicGeneratorE2E:
         """[e2e] 実LLMを使うgRPC serverへリクエストを送ることができる"""
         llm_timeout_seconds = _env_int("LLM_TIMEOUT_SECONDS", _DEFAULT_LLM_TIMEOUT_SECONDS)
         party_id = os.getenv("PARTY_ID", _DEFAULT_PARTY_ID)
+        topic_count = _env_int("TOPIC_COUNT", _DEFAULT_TOPIC_COUNT)
         response = _generate_topic(
             host="127.0.0.1",
             port=grpc_server_port,
             party_id=party_id,
+            topic_count=topic_count,
             timeout_seconds=llm_timeout_seconds + 15,
         )
 
@@ -104,8 +115,10 @@ class TestTopicGeneratorE2E:
             )
         )
 
-        assert 1 <= len(topic_rows) <= 5
+        assert len(topic_rows) == topic_count
         assert [rank for rank, _ in topic_rows] == sorted(rank for rank, _ in topic_rows)
         assert all(rank >= 1 for rank, _ in topic_rows)
         assert all(name.strip() for _, name in topic_rows)
-        assert topic_rows != _FALLBACK_TOPIC_ROWS, "実LLM疎通に失敗して fallback topics が返っている可能性があります"
+        assert topic_rows != _FALLBACK_TOPIC_ROWS[:topic_count], (
+            "実LLM疎通に失敗して fallback topics が返っている可能性があります"
+        )

@@ -19,6 +19,7 @@ LLM_MODEL_NAME ?= claude-opus-4-7
 LLM_MAX_TOKENS ?= 512
 LLM_TIMEOUT_SECONDS ?= 30
 PARTY_ID ?= 22222222-2222-2222-2222-222222222221
+TOPIC_COUNT ?= 3
 SHORT_SHA := $(shell git rev-parse --short HEAD)
 IMAGE_NAME := $(AWS_REGION).docker.pkg.dev/$(PROJECT_ID)/$(REPOSITORY_NAME)/$(CONTAINER_NAME):$(SHORT_SHA)
 
@@ -97,7 +98,8 @@ docker-call:
 	uv run python -m topic_generator.cmd.client \
 		--host 127.0.0.1 \
 		--port $(PORT) \
-		--party-id $(PARTY_ID)
+		--party-id $(PARTY_ID) \
+		--topic-count $(TOPIC_COUNT)
 
 docker-logs:
 	docker logs -f $(DOCKER_RUN_NAME)

@@ -1,12 +1,15 @@
 syntax = "proto3";
 package internal.topic_generator.v1;
 
+option go_package = "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/topic_generator/v1;topic_generatorv1";
+
 service TopicGeneratorService {
   rpc GenerateTopic(GenerateTopicRequest) returns (GenerateTopicResponse);
 }
 
 message GenerateTopicRequest {
   string party_id = 1;
+  int32 topic_count = 2; // 生成するトピックの数
 }
 
 message GenerateTopicResponse {

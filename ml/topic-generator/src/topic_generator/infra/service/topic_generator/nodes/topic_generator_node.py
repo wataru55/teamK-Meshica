@@ -3,6 +3,7 @@ from pydantic import Field
 
 from topic_generator.domain.entities import Bio
 from topic_generator.domain.entities import Topic
+from topic_generator.domain.topic_count import MAX_TOPIC_COUNT
 from topic_generator.infra.service.topic_generator.state import GenerateTopicState
 from topic_generator.infra.service.topic_generator.tools.llm.interface import ILLM
 from topic_generator.utils.logger import get_logger
@@ -20,7 +21,7 @@ class GeneratedTopic(BaseModel):
 class GeneratedTopics(BaseModel):
     """生成されたトピック一覧を表す"""
 
-    topics: list[GeneratedTopic] = Field(min_length=1, max_length=5)
+    topics: list[GeneratedTopic] = Field(min_length=1, max_length=MAX_TOPIC_COUNT)
     reason: str = ""
 
 
@@ -29,8 +30,10 @@ class TopicGeneratorNode:
 
     _DEFAULT_PROMPT_TEMPLATE = (
         "あなたはシャッフルランチの会話を始めやすくする話題生成エージェントです。\n"
-        "参加者のプロフィール文をもとに、全員が答えやすい日本語の会話トピックを3件生成してください。\n"
+        "参加者のプロフィール文をもとに、全員が答えやすい日本語の会話トピックを{topic_count}件生成してください。\n"
         "生成されたトピックはトピック名・順位・理由を含むJSON形式で返答してください。\n"
+        "topics は必ず {topic_count} 件にしてください。\n"
+        "rank は 1 から {topic_count} まで重複なく付けてください。\n"
         "## 考慮事項\n"
         "- 参加者は株式会社サイバーエージェントとその関連会社の社員で、社内事情にはある程度精通しています\n"
         "- 初対面でも話しやすい、ランチ中に自然に使える話題を優先してください。\n"
@@ -49,41 +52,50 @@ class TopicGeneratorNode:
         Topic(rank=1, name="普段はどのようなお仕事をしていますか？"),
         Topic(rank=2, name="最近行ってよかった飲食店は？"),
         Topic(rank=3, name="おすすめの生成AI活用法を教えて！"),
+        Topic(rank=4, name="最近ハマっていることは？"),
+        Topic(rank=5, name="休日はどのように過ごしていますか？"),
+        Topic(rank=6, name="最近見て面白かったコンテンツは？"),
+        Topic(rank=7, name="仕事で最近学んだことは？"),
+        Topic(rank=8, name="渋谷周辺で気になっているお店は？"),
+        Topic(rank=9, name="チームや部署で最近流行っていることは？"),
+        Topic(rank=10, name="今年挑戦してみたいことは？"),
     ]
 
     def __init__(self, llm: ILLM) -> None:
         """トピックジェネレーターに使うLLMを初期化する"""
         self._llm = llm
 
-    def _build_prompt(self, bios: list[Bio]) -> str:
+    def _build_prompt(self, bios: list[Bio], topic_count: int) -> str:
         """LLM に渡すトピック生成プロンプトを組み立てる"""
         bio_lines = "\n".join(f"- {bio.text}" for bio in bios) if bios else "- プロフィールなし"
-        return self._DEFAULT_PROMPT_TEMPLATE.format(bios=bio_lines)
+        return self._DEFAULT_PROMPT_TEMPLATE.format(bios=bio_lines, topic_count=topic_count)
 
-    def _to_topics(self, generated: GeneratedTopics) -> list[Topic]:
+    def _to_topics(self, generated: GeneratedTopics, topic_count: int) -> list[Topic]:
         """LLM の構造化出力をドメインエンティティへ変換する"""
         topics = [
             Topic(rank=item.rank, name=item.name.strip())
             for item in sorted(generated.topics, key=lambda topic: topic.rank)
         ]
-        if not topics:
-            raise ValueError("generated topics must be non-empty")
-        return topics
+        if len(topics) < topic_count:
+            raise ValueError("generated topics are fewer than requested topic_count")
+        return topics[:topic_count]
 
     def run(self, state: GenerateTopicState) -> GenerateTopicState:
         """トピックジェネレーターを実行してトピックを生成する"""
+        topic_count = state["topic_count"]
         try:
-            prompt = self._build_prompt(state["bios"])
+            prompt = self._build_prompt(state["bios"], topic_count)
             generated_topics = self._llm.invoke_structured(
                 prompt=prompt,
                 schema=GeneratedTopics,
             )
-            topics = self._to_topics(generated_topics)
+            topics = self._to_topics(generated_topics, topic_count)
         except Exception as exc:
-            topics = self._DEFAULT_FALLBACK_TOPICS
+            topics = self._DEFAULT_FALLBACK_TOPICS[:topic_count]
             logger.warning(
-                "topic generation fallback triggered bio_count=%s error=%s",
+                "topic generation fallback triggered bio_count=%s topic_count=%s error=%s",
                 len(state["bios"]),
+                topic_count,
                 exc,
             )
-        return {"bios": state["bios"], "topics": topics}
+        return {"bios": state["bios"], "topic_count": topic_count, "topics": topics}

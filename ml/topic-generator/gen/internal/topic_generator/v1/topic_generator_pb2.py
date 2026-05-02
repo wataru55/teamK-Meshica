@@ -24,19 +24,20 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n1internal/topic_generator/v1/topic_generator.proto\x12\x1binternal.topic_generator.v1\"(\n\x14GenerateTopicRequest\x12\x10\n\x08party_id\x18\x01 \x01(\t\"K\n\x15GenerateTopicResponse\x12\x32\n\x06topics\x18\x01 \x03(\x0b\x32\".internal.topic_generator.v1.Topic\"#\n\x05Topic\x12\x0c\n\x04rank\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t2\x8f\x01\n\x15TopicGeneratorService\x12v\n\rGenerateTopic\x12\x31.internal.topic_generator.v1.GenerateTopicRequest\x1a\x32.internal.topic_generator.v1.GenerateTopicResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n1internal/topic_generator/v1/topic_generator.proto\x12\x1binternal.topic_generator.v1\"=\n\x14GenerateTopicRequest\x12\x10\n\x08party_id\x18\x01 \x01(\t\x12\x13\n\x0btopic_count\x18\x02 \x01(\x05\"K\n\x15GenerateTopicResponse\x12\x32\n\x06topics\x18\x01 \x03(\x0b\x32\".internal.topic_generator.v1.Topic\"#\n\x05Topic\x12\x0c\n\x04rank\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t2\x8f\x01\n\x15TopicGeneratorService\x12v\n\rGenerateTopic\x12\x31.internal.topic_generator.v1.GenerateTopicRequest\x1a\x32.internal.topic_generator.v1.GenerateTopicResponseB~Z|github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/topic_generator/v1;topic_generatorv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'internal.topic_generator.v1.topic_generator_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
-  DESCRIPTOR._loaded_options = None
+  _globals['DESCRIPTOR']._loaded_options = None
+  _globals['DESCRIPTOR']._serialized_options = b'Z|github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/topic_generator/v1;topic_generatorv1'
   _globals['_GENERATETOPICREQUEST']._serialized_start=82
-  _globals['_GENERATETOPICREQUEST']._serialized_end=122
-  _globals['_GENERATETOPICRESPONSE']._serialized_start=124
-  _globals['_GENERATETOPICRESPONSE']._serialized_end=199
-  _globals['_TOPIC']._serialized_start=201
-  _globals['_TOPIC']._serialized_end=236
-  _globals['_TOPICGENERATORSERVICE']._serialized_start=239
-  _globals['_TOPICGENERATORSERVICE']._serialized_end=382
+  _globals['_GENERATETOPICREQUEST']._serialized_end=143
+  _globals['_GENERATETOPICRESPONSE']._serialized_start=145
+  _globals['_GENERATETOPICRESPONSE']._serialized_end=220
+  _globals['_TOPIC']._serialized_start=222
+  _globals['_TOPIC']._serialized_end=257
+  _globals['_TOPICGENERATORSERVICE']._serialized_start=260
+  _globals['_TOPICGENERATORSERVICE']._serialized_end=403
 # @@protoc_insertion_point(module_scope)

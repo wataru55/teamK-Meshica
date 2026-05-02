@@ -17,11 +17,13 @@ class FakeTopicGeneratorService:
         error: Exception | None = None,
     ) -> None:
         self.received_bios: list[Bio] | None = None
+        self.received_topic_count: int | None = None
         self._topics = topics or []
         self._error = error
 
-    def generate_topic(self, bios: list[Bio]) -> list[Topic]:
+    def generate_topic(self, bios: list[Bio], topic_count: int) -> list[Topic]:
         self.received_bios = bios
+        self.received_topic_count = topic_count
         if self._error is not None:
             raise self._error
         return self._topics
@@ -72,12 +74,13 @@ class TestTopicGeneratorServicer:
         servicer = TopicGeneratorServicer(GenerateTopicUseCase(repository, service))
 
         response = servicer.GenerateTopic(
-            topic_generator_pb2.GenerateTopicRequest(party_id=" party-1 "),
+            topic_generator_pb2.GenerateTopicRequest(party_id=" party-1 ", topic_count=2),
             FakeContext(),
         )
 
         assert repository.received_party_id == "party-1"
         assert [bio.text for bio in service.received_bios or []] == ["生成AIに関心があります", "ランチ開拓が好きです"]
+        assert service.received_topic_count == 2
         assert [(topic.rank, topic.name) for topic in response.topics] == [
             (1, "普段はどのようなお仕事をしていますか？"),
             (2, "最近行ってよかった飲食店は？"),
@@ -91,7 +94,7 @@ class TestTopicGeneratorServicer:
 
         with pytest.raises(AbortError) as exc_info:
             servicer.GenerateTopic(
-                topic_generator_pb2.GenerateTopicRequest(party_id="party-1"),
+                topic_generator_pb2.GenerateTopicRequest(party_id="party-1", topic_count=1),
                 FakeContext(),
             )
 
@@ -106,7 +109,7 @@ class TestTopicGeneratorServicer:
 
         with pytest.raises(AbortError) as exc_info:
             servicer.GenerateTopic(
-                topic_generator_pb2.GenerateTopicRequest(party_id=" "),
+                topic_generator_pb2.GenerateTopicRequest(party_id=" ", topic_count=1),
                 FakeContext(),
             )
 
@@ -122,12 +125,30 @@ class TestTopicGeneratorServicer:
 
         with pytest.raises(AbortError) as exc_info:
             servicer.GenerateTopic(
-                topic_generator_pb2.GenerateTopicRequest(party_id="party-1"),
+                topic_generator_pb2.GenerateTopicRequest(party_id="party-1", topic_count=1),
                 FakeContext(),
             )
 
         assert exc_info.value.code == grpc.StatusCode.INTERNAL
         assert exc_info.value.details == "failed to generate topics"
+
+    @pytest.mark.parametrize("topic_count", [0, 11])
+    def test_generate_topic_aborts_when_topic_count_is_invalid(self, topic_count: int) -> None:
+        """[異常系] topic_count が有効範囲外なら INVALID_ARGUMENT に変換できる"""
+        service = FakeTopicGeneratorService()
+        repository = FakeUserRepository([Bio(text="生成AIに関心があります")])
+        servicer = TopicGeneratorServicer(GenerateTopicUseCase(repository, service))
+
+        with pytest.raises(AbortError) as exc_info:
+            servicer.GenerateTopic(
+                topic_generator_pb2.GenerateTopicRequest(party_id="party-1", topic_count=topic_count),
+                FakeContext(),
+            )
+
+        assert exc_info.value.code == grpc.StatusCode.INVALID_ARGUMENT
+        assert exc_info.value.details == "topic_count must be between 1 and 10"
+        assert repository.received_party_id is None
+        assert service.received_bios is None
 
 
 class TestBuildServer:

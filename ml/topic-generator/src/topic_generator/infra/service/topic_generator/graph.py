@@ -40,7 +40,7 @@ class TopicGeneratorService(ITopicGeneratorService):
             topic_generator_node=TopicGeneratorNode(llm=llm),
         )
 
-    def generate_topic(self, bios: list[Bio]) -> list[Topic]:
+    def generate_topic(self, bios: list[Bio], topic_count: int) -> list[Topic]:
         """トピックジェネレーターを実行してトピックを生成する"""
-        result = self._graph.invoke({"bios": bios, "topics": []})
+        result = self._graph.invoke({"bios": bios, "topic_count": topic_count, "topics": []})
         return result["topics"]
