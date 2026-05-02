@@ -12,6 +12,20 @@ module "ecr_python" {
   role         = "python"
 }
 
+module "ecr_destination_recommender" {
+  source       = "../../modules/ecr"
+  service_name = local.service_name
+  env          = local.env
+  role         = "destination-recommender"
+}
+
+module "ecr_topic_generator" {
+  source       = "../../modules/ecr"
+  service_name = local.service_name
+  env          = local.env
+  role         = "topic-generator"
+}
+
 module "ecr_go" {
   source       = "../../modules/ecr"
   service_name = local.service_name
@@ -52,7 +66,9 @@ data "aws_iam_policy_document" "ecs_deploy_policy" {
       "secretsmanager:DescribeSecret"
     ]
     resources = [
-      "arn:aws:secretsmanager:ap-northeast-1:*:secret:${local.service_name}-${local.env}-aurora-master-password-*"
+      "arn:aws:secretsmanager:ap-northeast-1:*:secret:${local.service_name}-${local.env}-aurora-master-password-*",
+      "arn:aws:secretsmanager:ap-northeast-1:*:secret:${local.service_name}-${local.env}-anthropic-api-key-*",
+      "arn:aws:secretsmanager:ap-northeast-1:*:secret:${local.service_name}-${local.env}-google-maps-api-key-*"
     ]
   }
 
@@ -79,10 +95,12 @@ module "github_actions_role" {
   github_organization_name = var.github_organization_name
   github_repository_name   = var.github_repository_name
   inline_policy_documents = {
-    "ImagePushWeb"    = module.ecr_web.image_push_policy_document
-    "ImagePushPython" = module.ecr_python.image_push_policy_document
-    "ImagePushGo"     = module.ecr_go.image_push_policy_document
-    "EcsDeploy"       = data.aws_iam_policy_document.ecs_deploy_policy.json
+    "ImagePushWeb"                    = module.ecr_web.image_push_policy_document
+    "ImagePushPython"                 = module.ecr_python.image_push_policy_document
+    "ImagePushDestinationRecommender" = module.ecr_destination_recommender.image_push_policy_document
+    "ImagePushTopicGenerator"         = module.ecr_topic_generator.image_push_policy_document
+    "ImagePushGo"                     = module.ecr_go.image_push_policy_document
+    "EcsDeploy"                       = data.aws_iam_policy_document.ecs_deploy_policy.json
   }
 
   depends_on = [module.github_oidc_provider]

@@ -1,7 +1,9 @@
 # prod defaults live in variables.tf. Only image tags are intentionally required.
 # Use immutable commit SHA tags pushed to prod ECR.
-go_image_tag     = "replace-with-go-image-tag"
-python_image_tag = "replace-with-python-image-tag"
+go_image_tag                      = "replace-with-go-image-tag"
+python_image_tag                  = "replace-with-python-image-tag"
+destination_recommender_image_tag = "replace-with-destination-recommender-image-tag"
+topic_generator_image_tag         = "replace-with-topic-generator-image-tag"
 
 # First apply creates the Secrets Manager secret shell with OIDC disabled.
 # After putting {"client_id":"...","client_secret":"..."} into the secret,

@@ -2,16 +2,16 @@
   "family": "meshica-python-dev-task",
   "networkMode": "awsvpc",
   "requiresCompatibilities": ["FARGATE"],
-  "cpu": "512",
-  "memory": "1024",
+  "cpu": "2048",
+  "memory": "4096",
   "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/meshica-dev-task-role",
   "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/meshica-dev-task-exec-role",
   "containerDefinitions": [
     {
       "name": "python-ml",
       "image": "IMAGE_TAG",
-      "cpu": 512,
-      "memory": 1024,
+      "cpu": 256,
+      "memory": 512,
       "essential": true,
       "portMappings": [
         {
@@ -26,7 +26,146 @@
         "options": {
           "awslogs-group": "/ecs/meshica-dev/python",
           "awslogs-region": "ap-northeast-1",
-          "awslogs-stream-prefix": "ecs"
+          "awslogs-stream-prefix": "match-maker"
+        }
+      }
+    },
+    {
+      "name": "destination-recommender",
+      "image": "DESTINATION_RECOMMENDER_IMAGE_TAG",
+      "cpu": 512,
+      "memory": 1536,
+      "essential": true,
+      "command": ["-m", "destination_recommender.cmd.main", "--port", "50052"],
+      "portMappings": [
+        {
+          "name": "destination-grpc",
+          "containerPort": 50052,
+          "protocol": "tcp",
+          "appProtocol": "grpc"
+        }
+      ],
+      "environment": [
+        {
+          "name": "DB_SSLMODE",
+          "value": "require"
+        },
+        {
+          "name": "USER_REPOSITORY_PROVIDER",
+          "value": "sqlalchemy"
+        },
+        {
+          "name": "LLM_PROVIDER",
+          "value": "anthropic"
+        },
+        {
+          "name": "SEARCH_NEARBY_PROVIDER",
+          "value": "google"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_HOST",
+          "valueFrom": "SECRET_ARN:host::"
+        },
+        {
+          "name": "DB_PORT",
+          "valueFrom": "SECRET_ARN:port::"
+        },
+        {
+          "name": "DB_NAME",
+          "valueFrom": "SECRET_ARN:dbname::"
+        },
+        {
+          "name": "DB_USER",
+          "valueFrom": "SECRET_ARN:username::"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "SECRET_ARN:password::"
+        },
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "valueFrom": "ANTHROPIC_API_KEY_SECRET_ARN"
+        },
+        {
+          "name": "GOOGLE_MAPS_API_KEY",
+          "valueFrom": "GOOGLE_MAPS_API_KEY_SECRET_ARN"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/meshica-dev/python",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "destination-recommender"
+        }
+      }
+    },
+    {
+      "name": "topic-generator",
+      "image": "TOPIC_GENERATOR_IMAGE_TAG",
+      "cpu": 512,
+      "memory": 1536,
+      "essential": true,
+      "portMappings": [
+        {
+          "name": "topic-grpc",
+          "containerPort": 50053,
+          "protocol": "tcp",
+          "appProtocol": "grpc"
+        }
+      ],
+      "environment": [
+        {
+          "name": "DB_SSLMODE",
+          "value": "require"
+        },
+        {
+          "name": "USER_REPOSITORY_PROVIDER",
+          "value": "sqlalchemy"
+        },
+        {
+          "name": "GRPC_PORT",
+          "value": "50053"
+        },
+        {
+          "name": "LLM_PROVIDER",
+          "value": "anthropic"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_HOST",
+          "valueFrom": "SECRET_ARN:host::"
+        },
+        {
+          "name": "DB_PORT",
+          "valueFrom": "SECRET_ARN:port::"
+        },
+        {
+          "name": "DB_NAME",
+          "valueFrom": "SECRET_ARN:dbname::"
+        },
+        {
+          "name": "DB_USER",
+          "valueFrom": "SECRET_ARN:username::"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "SECRET_ARN:password::"
+        },
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "valueFrom": "ANTHROPIC_API_KEY_SECRET_ARN"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/meshica-dev/python",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "topic-generator"
         }
       }
     }

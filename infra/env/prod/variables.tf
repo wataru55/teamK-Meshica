@@ -78,6 +78,26 @@ variable "python_image_tag" {
   }
 }
 
+variable "destination_recommender_image_tag" {
+  type        = string
+  description = "Destination recommender の ECR image tag。prod では latest を使わず commit SHA tag を指定する"
+
+  validation {
+    condition     = trimspace(var.destination_recommender_image_tag) != "" && trimspace(var.destination_recommender_image_tag) != "latest"
+    error_message = "destination_recommender_image_tag must be a non-empty immutable tag, not latest."
+  }
+}
+
+variable "topic_generator_image_tag" {
+  type        = string
+  description = "Topic generator の ECR image tag。prod では latest を使わず commit SHA tag を指定する"
+
+  validation {
+    condition     = trimspace(var.topic_generator_image_tag) != "" && trimspace(var.topic_generator_image_tag) != "latest"
+    error_message = "topic_generator_image_tag must be a non-empty immutable tag, not latest."
+  }
+}
+
 variable "enable_aurora_bastion" {
   type        = bool
   description = "Aurora 接続用の Bastion EC2 を作成するか"

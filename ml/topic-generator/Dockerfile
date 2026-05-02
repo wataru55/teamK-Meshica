@@ -23,8 +23,22 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM python:3.12-slim
 
+RUN useradd -m -u 1000 -s /bin/bash appuser
+
+WORKDIR /app
+
 # Copy the environment, but not the source code
 COPY --from=builder /app/.venv /app/.venv
+
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+RUN chown -R appuser:appuser /app
+
+USER appuser
+
+EXPOSE 50053
 
 # Run the application
 ENTRYPOINT ["/app/.venv/bin/python"]

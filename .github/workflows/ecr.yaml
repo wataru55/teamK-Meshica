@@ -46,12 +46,12 @@ jobs:
           fi
 
   python-image:
-    name: Build And Push Python Image
+    name: Build And Push Python Images
     needs: validate
     if: ${{ inputs.push_python }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment == 'prod' && 'production' || '' }}
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -84,6 +84,24 @@ jobs:
           load: true
           tags: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}
 
+      - name: Build destination recommender image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./ml/destination-recommender
+          file: ./ml/destination-recommender/Dockerfile
+          push: false
+          load: true
+          tags: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:${{ steps.get-image-tag.outputs.image-tag }}
+
+      - name: Build topic generator image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./ml/topic-generator
+          file: ./ml/topic-generator/Dockerfile
+          push: false
+          load: true
+          tags: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-topic-generator:${{ steps.get-image-tag.outputs.image-tag }}
+
       - name: Run Dockle security scan
         uses: erzz/dockle-action@v1
         with:
@@ -92,9 +110,25 @@ jobs:
           exit-code: 1
           accept-filenames: usr/share/zoneinfo/zone.tab,usr/share/zoneinfo/zone1970.tab,usr/share/zoneinfo/iso3166.tab,usr/share/zoneinfo/leapseconds
 
+      - name: Run Dockle security scan for destination recommender
+        uses: erzz/dockle-action@v1
+        with:
+          image: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:${{ steps.get-image-tag.outputs.image-tag }}
+          failure-threshold: high
+          exit-code: 1
+
+      - name: Run Dockle security scan for topic generator
+        uses: erzz/dockle-action@v1
+        with:
+          image: ${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-topic-generator:${{ steps.get-image-tag.outputs.image-tag }}
+          failure-threshold: high
+          exit-code: 1
+
       - name: Push image to Amazon ECR
         run: |
           docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}"
+          docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:${{ steps.get-image-tag.outputs.image-tag }}"
+          docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-topic-generator:${{ steps.get-image-tag.outputs.image-tag }}"
 
       - name: Get deploy image tag
         id: get-deploy-image-tag
@@ -111,6 +145,12 @@ jobs:
           docker tag "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-image-tag.outputs.image-tag }}" \
             "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:latest"
           docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:latest"
+          docker tag "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:${{ steps.get-image-tag.outputs.image-tag }}" \
+            "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:latest"
+          docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:latest"
+          docker tag "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-topic-generator:${{ steps.get-image-tag.outputs.image-tag }}" \
+            "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-topic-generator:latest"
+          docker push "${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-topic-generator:latest"
 
       - name: Get AWS Account ID
         if: ${{ inputs.deploy_to_ecs }}
@@ -119,12 +159,40 @@ jobs:
           account_id=$(aws sts get-caller-identity --query Account --output text)
           echo "account-id=${account_id}" >> "$GITHUB_OUTPUT"
 
+      - name: Resolve Aurora secret ARN
+        if: ${{ inputs.deploy_to_ecs }}
+        id: resolve-aurora-secret
+        run: |
+          secret_name="meshica-${{ inputs.environment }}-aurora-master-password"
+          secret_arn=$(aws secretsmanager describe-secret --secret-id "${secret_name}" --query ARN --output text)
+          echo "secret-arn=${secret_arn}" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve ML API key secret ARNs
+        if: ${{ inputs.deploy_to_ecs }}
+        id: resolve-ml-secrets
+        run: |
+          anthropic_secret_name="meshica-${{ inputs.environment }}-anthropic-api-key"
+          google_maps_secret_name="meshica-${{ inputs.environment }}-google-maps-api-key"
+          anthropic_secret_arn=$(aws secretsmanager describe-secret --secret-id "${anthropic_secret_name}" --query ARN --output text)
+          google_maps_secret_arn=$(aws secretsmanager describe-secret --secret-id "${google_maps_secret_name}" --query ARN --output text)
+          echo "anthropic-secret-arn=${anthropic_secret_arn}" >> "$GITHUB_OUTPUT"
+          echo "google-maps-secret-arn=${google_maps_secret_arn}" >> "$GITHUB_OUTPUT"
+
       - name: Prepare task definition
         if: ${{ inputs.deploy_to_ecs }}
         id: prepare-task-def
         run: |
           sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
+              -e "s|DESTINATION_RECOMMENDER_IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
+              -e "s|TOPIC_GENERATOR_IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-topic-generator:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
+              -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
+              -e "s|ANTHROPIC_API_KEY_SECRET_ARN|${{ steps.resolve-ml-secrets.outputs.anthropic-secret-arn }}|g" \
+              -e "s|GOOGLE_MAPS_API_KEY_SECRET_ARN|${{ steps.resolve-ml-secrets.outputs.google-maps-secret-arn }}|g" \
+              -e "s|meshica-python-dev-task|meshica-python-${{ inputs.environment }}-task|g" \
+              -e "s|meshica-dev-task-role|meshica-${{ inputs.environment }}-task-role|g" \
+              -e "s|meshica-dev-task-exec-role|meshica-${{ inputs.environment }}-task-exec-role|g" \
+              -e "s|/ecs/meshica-dev/python|/ecs/meshica-${{ inputs.environment }}/python|g" \
               .github/task-definitions/python-task-def.json > python-task-def-final.json
           cat python-task-def-final.json
 

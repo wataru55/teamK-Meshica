@@ -1,6 +1,6 @@
 # ML Python Multi-Container Serving
 
-- Status: Draft
+- Status: Implemented pending deploy
 - 関連 issue: TBD
 - 対応する exec plan: [docs/exec-plans/active/2026-05-01-ml-python-multi-container-serving.md](/Users/s28022/src/github.com/CARookiesTraining2026/fresh26-team-k/docs/exec-plans/active/2026-05-01-ml-python-multi-container-serving.md)
 - 対象領域: `ml`, `infra`, `backend`
@@ -145,7 +145,12 @@ topic-generator:
 - `LLM_TIMEOUT_SECONDS`
 - `GRPC_PORT=50053`
 
-API keys は Secrets Manager または SSM Parameter Store から ECS secrets として渡す。Terraform state に平文を置かない。
+API keys は Secrets Manager から ECS secrets として渡す。Terraform state に平文を置かない。
+
+Secret 名:
+
+- `meshica-<env>-anthropic-api-key`
+- `meshica-<env>-google-maps-api-key`
 
 ## 8. Backend 連携
 
@@ -222,7 +227,7 @@ OpenTelemetry は必須ではないが、topic-generator README にある ADOT �
 
 ## 13. 未確定事項
 
-- API keys の Secrets Manager 名と Terraform 管理範囲。
+- API key secret value の投入手順。
 - 800 users/day のピーク集中率。初期 task resource は `2048/4096` とする。
 - topic-generator を呼ぶ backend 側 feature の入口。
 - health check を gRPC health protocol で実装するか、ECS 起動確認だけに留めるか。

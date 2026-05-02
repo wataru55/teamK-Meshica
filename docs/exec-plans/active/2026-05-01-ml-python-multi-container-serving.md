@@ -84,7 +84,7 @@
 
 ## 未確定事項
 
-- Secrets Manager / SSM Parameter Store の API key 名。
+- API key secret value の投入手順。
 - 800 users/day のピーク集中率。
 - topic-generator の product integration timing。
 - gRPC health check を今回入れるか後続に回すか。
@@ -94,3 +94,4 @@
 - 2026-05-01: 方針を 1 task definition / 3 containers / 3 ports として確定。
 - 2026-05-01: design doc と exec plan を作成。
 - 2026-05-02: 利用想定を 800 users/day に更新し、初期 resource を `2048/4096` 基準へ変更。
+- 2026-05-02: ECR / ECS task definition / Service Connect / security group / Aurora SG / GitHub Actions の実装を追加。deploy 前に Terraform plan と ECS 起動確認が必要。

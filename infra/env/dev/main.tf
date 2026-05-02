@@ -6,7 +6,9 @@ data "aws_iam_policy_document" "task_exec_role_secret_access" {
       "secretsmanager:GetSecretValue"
     ]
     resources = [
-      module.aurora.master_password_secret_arn
+      module.aurora.master_password_secret_arn,
+      aws_secretsmanager_secret.anthropic_api_key.arn,
+      aws_secretsmanager_secret.google_maps_api_key.arn
     ]
   }
 }
@@ -81,6 +83,16 @@ data "aws_secretsmanager_secret_version" "cognito_oidc_credentials" {
   count = var.cognito_oidc_credentials_enabled ? 1 : 0
 
   secret_id = aws_secretsmanager_secret.cognito_oidc_credentials.id
+}
+
+resource "aws_secretsmanager_secret" "anthropic_api_key" {
+  name        = "${local.service_name}-${local.env}-anthropic-api-key"
+  description = "Anthropic API key used by ML Python services."
+}
+
+resource "aws_secretsmanager_secret" "google_maps_api_key" {
+  name        = "${local.service_name}-${local.env}-google-maps-api-key"
+  description = "Google Maps API key used by destination-recommender."
 }
 
 module "cognito" {
@@ -160,12 +172,14 @@ module "ecs_task_go" {
 
 # Python Task Definition
 module "ecs_task_python" {
-  source               = "../../modules/ecs/task"
-  service_name         = "${local.service_name}-python"
-  container_definition = local.python_container_definition
-  env                  = local.env
-  task_role_arn        = module.roles.task_role_arn
-  task_exec_role_arn   = module.roles.task_exec_role_arn
+  source                 = "../../modules/ecs/task"
+  service_name           = "${local.service_name}-python"
+  container_definition   = local.python_container_definition
+  env                    = local.env
+  task_role_arn          = module.roles.task_role_arn
+  task_exec_role_arn     = module.roles.task_exec_role_arn
+  task_cpu_allocation    = 2048
+  task_memory_allocation = 4096
 }
 
 module "ecs_task_match_worker" {
@@ -242,8 +256,10 @@ module "ecs_task_match_worker" {
 
 locals {
   # ECRリポジトリURL
-  ecr_go_repository_url     = data.terraform_remote_state.dev_ecr.outputs.ecr_go_repository_url
-  ecr_python_repository_url = data.terraform_remote_state.dev_ecr.outputs.ecr_python_repository_url
+  ecr_go_repository_url                      = data.terraform_remote_state.dev_ecr.outputs.ecr_go_repository_url
+  ecr_python_repository_url                  = data.terraform_remote_state.dev_ecr.outputs.ecr_python_repository_url
+  ecr_destination_recommender_repository_url = data.terraform_remote_state.dev_ecr.outputs.ecr_destination_recommender_repository_url
+  ecr_topic_generator_repository_url         = data.terraform_remote_state.dev_ecr.outputs.ecr_topic_generator_repository_url
 
   # Go Container Definition
   go_container_definition = jsonencode([
@@ -325,6 +341,14 @@ locals {
         {
           name  = "AUTH_START_LOGIN_CALLBACK_URL_MOBILE"
           value = "meshica-dev://auth/callback"
+        },
+        {
+          name  = "DESTINATION_RECOMMENDER_PROVIDER"
+          value = "grpc"
+        },
+        {
+          name  = "DESTINATION_RECOMMENDER_ENDPOINT"
+          value = "destination-recommender:50052"
         }
       ]
       secrets = [
@@ -401,8 +425,8 @@ locals {
     {
       name      = "python-ml"
       image     = "${local.ecr_python_repository_url}:latest"
-      cpu       = 512
-      memory    = 1024
+      cpu       = 256
+      memory    = 512
       essential = true
       portMappings = [
         {
@@ -417,7 +441,146 @@ locals {
         options = {
           "awslogs-group"         = "/ecs/${local.service_name}-${local.env}/python"
           "awslogs-region"        = "ap-northeast-1"
-          "awslogs-stream-prefix" = "ecs"
+          "awslogs-stream-prefix" = "match-maker"
+        }
+      }
+    },
+    {
+      name      = "destination-recommender"
+      image     = "${local.ecr_destination_recommender_repository_url}:latest"
+      cpu       = 512
+      memory    = 1536
+      essential = true
+      command   = ["-m", "destination_recommender.cmd.main", "--port", "50052"]
+      portMappings = [
+        {
+          name          = "destination-grpc"
+          containerPort = 50052
+          protocol      = "tcp"
+          appProtocol   = "grpc"
+        }
+      ]
+      environment = [
+        {
+          name  = "DB_SSLMODE"
+          value = "require"
+        },
+        {
+          name  = "USER_REPOSITORY_PROVIDER"
+          value = "sqlalchemy"
+        },
+        {
+          name  = "LLM_PROVIDER"
+          value = "anthropic"
+        },
+        {
+          name  = "SEARCH_NEARBY_PROVIDER"
+          value = "google"
+        }
+      ]
+      secrets = [
+        {
+          name      = "DB_HOST"
+          valueFrom = "${module.aurora.master_password_secret_arn}:host::"
+        },
+        {
+          name      = "DB_PORT"
+          valueFrom = "${module.aurora.master_password_secret_arn}:port::"
+        },
+        {
+          name      = "DB_NAME"
+          valueFrom = "${module.aurora.master_password_secret_arn}:dbname::"
+        },
+        {
+          name      = "DB_USER"
+          valueFrom = "${module.aurora.master_password_secret_arn}:username::"
+        },
+        {
+          name      = "DB_PASSWORD"
+          valueFrom = "${module.aurora.master_password_secret_arn}:password::"
+        },
+        {
+          name      = "ANTHROPIC_API_KEY"
+          valueFrom = aws_secretsmanager_secret.anthropic_api_key.arn
+        },
+        {
+          name      = "GOOGLE_MAPS_API_KEY"
+          valueFrom = aws_secretsmanager_secret.google_maps_api_key.arn
+        }
+      ]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = "/ecs/${local.service_name}-${local.env}/python"
+          "awslogs-region"        = "ap-northeast-1"
+          "awslogs-stream-prefix" = "destination-recommender"
+        }
+      }
+    },
+    {
+      name      = "topic-generator"
+      image     = "${local.ecr_topic_generator_repository_url}:latest"
+      cpu       = 512
+      memory    = 1536
+      essential = true
+      portMappings = [
+        {
+          name          = "topic-grpc"
+          containerPort = 50053
+          protocol      = "tcp"
+          appProtocol   = "grpc"
+        }
+      ]
+      environment = [
+        {
+          name  = "DB_SSLMODE"
+          value = "require"
+        },
+        {
+          name  = "USER_REPOSITORY_PROVIDER"
+          value = "sqlalchemy"
+        },
+        {
+          name  = "GRPC_PORT"
+          value = "50053"
+        },
+        {
+          name  = "LLM_PROVIDER"
+          value = "anthropic"
+        }
+      ]
+      secrets = [
+        {
+          name      = "DB_HOST"
+          valueFrom = "${module.aurora.master_password_secret_arn}:host::"
+        },
+        {
+          name      = "DB_PORT"
+          valueFrom = "${module.aurora.master_password_secret_arn}:port::"
+        },
+        {
+          name      = "DB_NAME"
+          valueFrom = "${module.aurora.master_password_secret_arn}:dbname::"
+        },
+        {
+          name      = "DB_USER"
+          valueFrom = "${module.aurora.master_password_secret_arn}:username::"
+        },
+        {
+          name      = "DB_PASSWORD"
+          valueFrom = "${module.aurora.master_password_secret_arn}:password::"
+        },
+        {
+          name      = "ANTHROPIC_API_KEY"
+          valueFrom = aws_secretsmanager_secret.anthropic_api_key.arn
+        }
+      ]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = "/ecs/${local.service_name}-${local.env}/python"
+          "awslogs-region"        = "ap-northeast-1"
+          "awslogs-stream-prefix" = "topic-generator"
         }
       }
     }
@@ -467,7 +630,7 @@ module "ecs_python_security_group" {
   env            = local.env
   vpc_id         = local.vpc_id
 
-  security_group_ingress_ports = [50051]
+  security_group_ingress_ports = [50051, 50052, 50053]
   security_group_ingress_sgs   = [module.ecs_go_security_group.security_group_id, module.ecs_match_worker_security_group.security_group_id]
   security_group_egress_cidrs  = ["0.0.0.0/0"]
 }
@@ -599,6 +762,18 @@ module "ecs_service_python" {
       discovery_name    = "python"
       client_alias_port = 50051
       client_alias_dns  = "python"
+    },
+    {
+      port_name         = "destination-grpc"
+      discovery_name    = "destination-recommender"
+      client_alias_port = 50052
+      client_alias_dns  = "destination-recommender"
+    },
+    {
+      port_name         = "topic-grpc"
+      discovery_name    = "topic-generator"
+      client_alias_port = 50053
+      client_alias_dns  = "topic-generator"
     }
   ]
 
@@ -651,6 +826,7 @@ module "aurora" {
   allowed_security_group_ids = concat(
     [
       module.ecs_go_security_group.security_group_id,
+      module.ecs_python_security_group.security_group_id,
       module.ecs_match_worker_security_group.security_group_id
     ],
     var.enable_aurora_bastion ? [module.aurora_bastion_security_group[0].security_group_id] : []
