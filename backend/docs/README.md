@@ -23,6 +23,7 @@
 | `design-doc/buddy-location-validation.md` | バディ招待 API の位置情報保存、2km 圏内 validation、失敗通知方針 |
 | `design-doc/avatar-direct-upload.md` | S3 presigned POST による avatar 直接アップロードの backend 観点仕様 |
 | `design-doc/destination-recommendation-domain-model.md` | 目的地レコメンドの backend domain model 設計方針 |
+| `design-doc/topic-recommendation-domain-model.md` | トピックレコメンドの backend domain model 設計方針 |
 | `design-doc/matchmaking-status-reset-after-match.md` | マッチ成立後に user の matchmaking status を `none` に戻す仕様変更 |
 | `design-doc/cancel-matchmaking-stream-close.md` | `CancelMatchmaking` 後に Start stream を閉じるための調査と対応方針 |
 | `design-doc/matchmaking-organization-batching.md` | match worker が organization ごとに waiting candidates を分割する仕様 |
