@@ -182,9 +182,9 @@ jobs:
         if: ${{ inputs.deploy_to_ecs }}
         id: prepare-task-def
         run: |
-          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
-              -e "s|DESTINATION_RECOMMENDER_IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
+          sed -e "s|DESTINATION_RECOMMENDER_IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-destination-recommender:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|TOPIC_GENERATOR_IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-topic-generator:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
+              -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-python:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
               -e "s|ANTHROPIC_API_KEY_SECRET_ARN|${{ steps.resolve-ml-secrets.outputs.anthropic-secret-arn }}|g" \
               -e "s|GOOGLE_MAPS_API_KEY_SECRET_ARN|${{ steps.resolve-ml-secrets.outputs.google-maps-secret-arn }}|g" \
