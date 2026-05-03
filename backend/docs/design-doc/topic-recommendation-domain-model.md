@@ -185,6 +185,27 @@ topic generator が返した topic を backend domain で扱うための value o
 - topic 専用テーブルを作らないため、`GeneratedTopic` 自体は永続化対象ではない。
 - bot 投稿文を作るための一時的な domain value として扱う。
 
+### GeneratedTopics
+
+1 回のトピックレコメンドで party に提案する topic 集合を表す value object。
+
+保持するもの:
+
+- `topics []GeneratedTopic`
+
+保証すること:
+
+- topic 数は `PartyTopicRecommendationTopicCount = 3` である。
+- rank は `1..3` が一意に存在する。
+- rank が重複している topic 集合は生成できない。
+- rank が範囲外の topic 集合は生成できない。
+- `Topics()` は rank 順の copy を返す。
+
+補足:
+
+- topic の本文重複は許可する。
+- `PartyTopicRecommendation.RecordRecommendationResult` は `GeneratedTopics` を受け取り、rank の整合性が取れた topic 集合だけを成功として記録する。
+
 ## 7. Repository
 
 ### PartyTopicRecommendationRepository

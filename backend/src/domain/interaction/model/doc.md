@@ -1,6 +1,6 @@
 # interaction/model 現状整理
 
-このディレクトリは、`interaction bounded context` における party / chat / bot / 目的地レコメンドの domain model を置く。
+このディレクトリは、`interaction bounded context` における party / chat / bot / 目的地レコメンド / トピックレコメンドの domain model を置く。
 DB テーブル構造をそのまま写すのではなく、domain 上の集約境界と不変条件を優先する。
 
 ## 方針
@@ -75,6 +75,34 @@ interaction context では、party の参加者と chat 操作に関する認可
 
 - 重複判定キーは internal proto の `Destination.id.value` (`PlaceID.value`) を取り込んだ `DestinationID`
 - `IN_PROGRESS` のような transport 都合の status はこの aggregate には持たない
+
+### PartyTopicRecommendation
+
+`party_topic_recommendation.go`
+
+`PartyTopicRecommendation` は party 単位のトピックレコメンド利用状態を表す aggregate root。
+`PartyTopicRecommendationRequest` の集合を所有し、トピックレコメンドに関する party 単位の不変条件を守る。
+
+保持しているもの:
+
+- `partyID PartyID`
+- `requests []PartyTopicRecommendationRequest`
+- `requestIndexByID map[TopicRecommendationRequestID]int`
+
+保証していること:
+
+- 直近 request から 1 分未満の追加 request は受け付けない
+- 同じ `TopicRecommendationRequestID` の request を二重保持しない
+- `requested` status の request だけが結果確定または失敗確定できる
+- `succeeded` status の request は提案 topic 数として必ず 3 を持つ
+- `requested / failed` status の request は提案 topic 数を持たない
+- 一度提案した topic を再度提案してよい
+
+補足:
+
+- party ごとの総利用回数上限は持たない
+- topic 本文や rank は aggregate に保持しない
+- bot message として保存された `MESSAGE.content` が、現状で唯一の topic 表示履歴になる
 
 ## Entity
 
@@ -164,6 +192,31 @@ human participant である `User` とは分離して扱う。
 - status 遷移は `PartyDestinationRecommendation` 経由で行う
 - 子 entity として扱い、単独 repository は作らない
 
+### PartyTopicRecommendationRequest
+
+`party_topic_recommendation_request.go`
+
+`PartyTopicRecommendation` に owned される request entity。
+1 回のトピックレコメンド request と、その終端 status / 提案 topic 数を表す。
+
+保持しているもの:
+
+- `id TopicRecommendationRequestID`
+- `requesterID UserID`
+- `requestedAtUnixMs int64`
+- `status TopicRecommendationRequestStatus`
+- `proposedTopicCount int`
+
+保証していること:
+
+- `succeeded` status の request は `proposedTopicCount = 3` を持つ
+- `requested / failed` status の request は `proposedTopicCount = 0` を持つ
+
+補足:
+
+- status 遷移は `PartyTopicRecommendation` 経由で行う
+- 子 entity として扱い、単独 repository は作らない
+
 ## Value Object
 
 ### ID
@@ -174,6 +227,7 @@ human participant である `User` とは分離して扱う。
 - `MessageID`
 - `DestinationID`
 - `DestinationRecommendationRequestID`
+- `TopicRecommendationRequestID`
 
 ### Party
 
@@ -207,6 +261,22 @@ human participant である `User` とは分離して扱う。
 - `RecommendationRateLimitPolicy`
   - request interval の判定 policy
 
+### Topic Recommendation
+
+- `GeneratedTopic`
+  - topic generator が返した `rank` と `name`
+  - `rank` は正の値
+  - `name` は 1 文字以上
+- `GeneratedTopics`
+  - 1 回のトピックレコメンドで使う `GeneratedTopic` の集合
+  - 件数は `PartyTopicRecommendationTopicCount`
+  - rank は `1..PartyTopicRecommendationTopicCount` が一意に存在する
+  - `Topics()` は rank 順の copy を返す
+- `TopicRecommendationRequestStatus`
+  - 許可値: `requested / succeeded / failed`
+- `PartyTopicRecommendationTopicCount`
+  - 1 回のトピックレコメンドで提案する topic 数。現在は `3`
+
 ## Error
 
 `errors.go`
@@ -233,6 +303,13 @@ human participant である `User` とは分離して扱う。
 - `ErrDestinationRecommendationRequestNotFound`
 - `ErrDestinationRecommendationRequestAlreadyCompleted`
 - `ErrDestinationAlreadyRecommended`
+- `ErrInvalidTopicRecommendationRequestStatus`
+- `ErrInvalidTopicRecommendationTopicCount`
+- `ErrInvalidGeneratedTopic`
+- `ErrTopicRecommendationRateLimited`
+- `ErrTopicRecommendationRequestAlreadyExists`
+- `ErrTopicRecommendationRequestNotFound`
+- `ErrTopicRecommendationRequestAlreadyCompleted`
 
 ## テスト状況
 
@@ -251,8 +328,19 @@ human participant である `User` とは分離して扱う。
   - request 結果確定
   - `no_destination_found` の正常終端
   - 推薦済み destination の重複防止
+- `party_topic_recommendation_test.go`
+  - `TopicRecommendationRequestStatus` の生成
+  - `GeneratedTopic` の制約
+  - `GeneratedTopics` の件数、rank 範囲、rank 重複制約
+  - request status と提案 topic 数の整合性
+  - request interval 制約
+  - request count 上限を持たないこと
+  - request 結果確定
+  - 3 件以外の topic 数を成功扱いしないこと
+  - 重複 topic を許可すること
 
 ## 現状の限界 / 未実装
 
 - `Party` に最大参加人数などの制約はまだない
 - `PartyDestinationRecommendation` repository は `Destination` を aggregate として扱わず、推薦結果表示用の参照データとして同一 transaction 内で `destinations` table に upsert する
+- `PartyTopicRecommendation` repository は未実装
