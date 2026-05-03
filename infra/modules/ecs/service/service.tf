@@ -50,12 +50,20 @@ resource "aws_ecs_service" "service" {
       dynamic "service" {
         for_each = var.ecs_service_connect_services
         content {
-          port_name = service.value.port_name
+          port_name      = service.value.port_name
           discovery_name = service.value.discovery_name
 
           client_alias {
             port     = service.value.client_alias_port
             dns_name = service.value.client_alias_dns
+          }
+
+          dynamic "timeout" {
+            for_each = service.value.idle_timeout_seconds != null || service.value.per_request_timeout_seconds != null ? [1] : []
+            content {
+              idle_timeout_seconds        = service.value.idle_timeout_seconds
+              per_request_timeout_seconds = service.value.per_request_timeout_seconds
+            }
           }
         }
       }

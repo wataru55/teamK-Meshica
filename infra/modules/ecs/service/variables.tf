@@ -162,10 +162,12 @@ variable "ecs_service_connect_namespace" {
 
 variable "ecs_service_connect_services" {
   type = list(object({
-    port_name         = string
-    discovery_name    = string
-    client_alias_port = number
-    client_alias_dns  = string
+    port_name                   = string
+    discovery_name              = string
+    client_alias_port           = number
+    client_alias_dns            = string
+    idle_timeout_seconds        = optional(number)
+    per_request_timeout_seconds = optional(number)
   }))
   description = "Service Connectで公開するサービスのリスト"
   default     = []

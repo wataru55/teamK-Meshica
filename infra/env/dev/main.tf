@@ -764,16 +764,18 @@ module "ecs_service_python" {
       client_alias_dns  = "python"
     },
     {
-      port_name         = "destination-grpc"
-      discovery_name    = "destination-recommender"
-      client_alias_port = 50052
-      client_alias_dns  = "destination-recommender"
+      port_name                   = "destination-grpc"
+      discovery_name              = "destination-recommender"
+      client_alias_port           = 50052
+      client_alias_dns            = "destination-recommender"
+      per_request_timeout_seconds = 60
     },
     {
-      port_name         = "topic-grpc"
-      discovery_name    = "topic-generator"
-      client_alias_port = 50053
-      client_alias_dns  = "topic-generator"
+      port_name                   = "topic-grpc"
+      discovery_name              = "topic-generator"
+      client_alias_port           = 50053
+      client_alias_dns            = "topic-generator"
+      per_request_timeout_seconds = 60
     }
   ]
 
