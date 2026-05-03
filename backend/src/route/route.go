@@ -41,7 +41,7 @@ const (
 	destinationRecommenderProviderStub    = "stub"
 	destinationRecommenderProviderMock    = "mock"
 	destinationRecommenderEndpointEnvKey  = "DESTINATION_RECOMMENDER_ENDPOINT"
-	defaultDestinationRecommenderEndpoint = "matchmaker:50051"
+	defaultDestinationRecommenderEndpoint = "destination-recommender:50052"
 	topicGeneratorProviderEnvKey          = "TOPIC_GENERATOR_PROVIDER"
 	topicGeneratorProviderGRPC            = "grpc"
 	topicGeneratorProviderStub            = "stub"
