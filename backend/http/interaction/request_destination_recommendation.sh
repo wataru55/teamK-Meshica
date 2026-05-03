@@ -3,8 +3,8 @@ set -euo pipefail
 
 
 # stream通信のため.httpが不可なので.sh
-BASE_URL = "http://localhost:8080"
-DEV_BASE_URL = "https://api-dev.tech11-handson.ca26.ca-developers.io"
+BASE_URL="http://localhost:8080"
+DEV_BASE_URL="https://api-dev.tech11-handson.ca26.ca-developers.io"
 BEARER_TOKEN=""
 PARTY_ID=""
 

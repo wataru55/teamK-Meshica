@@ -42,7 +42,14 @@ const (
 	destinationRecommenderProviderMock    = "mock"
 	destinationRecommenderEndpointEnvKey  = "DESTINATION_RECOMMENDER_ENDPOINT"
 	defaultDestinationRecommenderEndpoint = "matchmaker:50051"
+	topicGeneratorProviderEnvKey          = "TOPIC_GENERATOR_PROVIDER"
+	topicGeneratorProviderGRPC            = "grpc"
+	topicGeneratorProviderStub            = "stub"
+	topicGeneratorProviderMock            = "mock"
+	topicGeneratorEndpointEnvKey          = "TOPIC_GENERATOR_ENDPOINT"
+	defaultTopicGeneratorEndpoint         = "topic-generator:50053"
 	destinationRecommendationBotUserID    = "00000000-0000-0000-0000-0000000000b0"
+	topicRecommendationBotUserID          = "00000000-0000-0000-0000-0000000000b1"
 )
 
 func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
@@ -257,6 +264,39 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	)
 	destinationRecommendationPath, destinationRecommendationConnectHandler := interactionv1connect.NewDestinationRecommendationServiceHandler(destinationRecommendationHandler)
 	e.Any(destinationRecommendationPath+"*", echo.WrapHandler(destinationRecommendationConnectHandler))
+
+	topicGenerator, err := newTopicGeneratorFromEnv()
+	if err != nil {
+		panic(err)
+	}
+	topicRecommendationNotifier, err := interactioninfra.NewTopicRecommendationBotNotifier(
+		messageRepository,
+		interactioninfra.NewMessageIDGenerator(),
+		interactionmodel.NewBot(
+			interactionmodel.NewBotID(topicRecommendationBotUserID),
+			mustBotUserName("トピックレコメンド Bot"),
+		),
+	)
+	if err != nil {
+		panic(err)
+	}
+	requestTopicRecommendationUseCase, err := usecase.NewRequestTopicRecommendationUseCase(
+		partyRepository,
+		interactionmodel.NewRecommendationRateLimitPolicy(60_000),
+		interactioninfra.NewPostgresPartyTopicRecommendationRepository(db),
+		interactioninfra.NewTopicRecommendationRequestIDGenerator(),
+		topicGenerator,
+		topicRecommendationNotifier,
+	)
+	if err != nil {
+		panic(err)
+	}
+	topicRecommendationHandler := handler.NewTopicRecommendationHandler(
+		requestTopicRecommendationUseCase,
+		authenticatedUserResolver,
+	)
+	topicRecommendationPath, topicRecommendationConnectHandler := interactionv1connect.NewTopicRecommendationServiceHandler(topicRecommendationHandler)
+	e.Any(topicRecommendationPath+"*", echo.WrapHandler(topicRecommendationConnectHandler))
 }
 
 func newDestinationRecommenderFromEnv() (usecase.DestinationRecommender, error) {
@@ -288,6 +328,38 @@ func newDestinationRecommenderFromEnv() (usecase.DestinationRecommender, error) 
 			"provider", provider,
 		)
 		return nil, errors.New("DESTINATION_RECOMMENDER_PROVIDER must be one of: grpc, stub")
+	}
+}
+
+func newTopicGeneratorFromEnv() (usecase.TopicGenerator, error) {
+	provider := strings.TrimSpace(strings.ToLower(os.Getenv(topicGeneratorProviderEnvKey)))
+	switch provider {
+	case "", topicGeneratorProviderGRPC:
+		endpoint := strings.TrimSpace(os.Getenv(topicGeneratorEndpointEnvKey))
+		if endpoint == "" {
+			endpoint = defaultTopicGeneratorEndpoint
+		}
+		slog.Info(
+			"configuring topic generator",
+			"component", "route",
+			"provider", topicGeneratorProviderGRPC,
+			"endpoint", endpoint,
+		)
+		return mlinfra.NewGRPCTopicGenerator(endpoint)
+	case topicGeneratorProviderStub, topicGeneratorProviderMock:
+		slog.Info(
+			"configuring topic generator",
+			"component", "route",
+			"provider", provider,
+		)
+		return mlinfra.NewMockTopicGenerator(), nil
+	default:
+		slog.Error(
+			"invalid topic generator provider",
+			"component", "route",
+			"provider", provider,
+		)
+		return nil, errors.New("TOPIC_GENERATOR_PROVIDER must be one of: grpc, stub")
 	}
 }
 
