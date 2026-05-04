@@ -14,6 +14,7 @@ import 'package:meshica_mobile_app/presentation/pages/chat/hooks/use_chat_page_e
 import 'package:meshica_mobile_app/presentation/pages/chat/state/chat_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/state/open_external_url_action.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/state/request_destination_recommendation_action.dart';
+import 'package:meshica_mobile_app/presentation/pages/chat/state/request_topic_recommendation_action.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_bottom_area.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_message_list.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_participant_strip.dart';
@@ -29,8 +30,6 @@ class ChatPage extends HookConsumerWidget {
   final List<String>? participantUserIds;
 
   static void _handleAddPressed() {}
-
-  static void _handleTopicRecommendationPressed() {}
 
   static void _clearChatBodyFocus() {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -64,11 +63,20 @@ class ChatPage extends HookConsumerWidget {
     final requestDestinationRecommendationAction = ref.watch(
       requestDestinationRecommendationActionProvider,
     );
+    final requestTopicRecommendationAction = ref.watch(
+      requestTopicRecommendationActionProvider,
+    );
     final isRequestingDestinationRecommendation =
         requestDestinationRecommendationAction is AsyncLoading<void>;
+    final isRequestingTopicRecommendation =
+        requestTopicRecommendationAction is AsyncLoading<void>;
     ref.handleAsyncValue<void>(
       context,
       requestDestinationRecommendationActionProvider,
+    );
+    ref.handleAsyncValue<void>(
+      context,
+      requestTopicRecommendationActionProvider,
     );
     ref.handleAsyncValue<void>(context, openExternalUrlActionProvider);
     final messageController = useTextEditingController();
@@ -225,8 +233,16 @@ class ChatPage extends HookConsumerWidget {
                                 .run(partyId: resolvedPartyId),
                           );
                         },
-                        onTopicRecommendationPressed:
-                            _handleTopicRecommendationPressed,
+                        onTopicRecommendationPressed: () {
+                          unawaited(
+                            ref
+                                .read(
+                                  requestTopicRecommendationActionProvider
+                                      .notifier,
+                                )
+                                .run(partyId: resolvedPartyId),
+                          );
+                        },
                         isAddEnabled: true,
                         isSendEnabled: isSendEnabled,
                         isSending: state.isSending,
@@ -234,7 +250,10 @@ class ChatPage extends HookConsumerWidget {
                             !isRequestingDestinationRecommendation,
                         isRestaurantRecommendationLoading:
                             isRequestingDestinationRecommendation,
-                        isTopicRecommendationEnabled: true,
+                        isTopicRecommendationEnabled:
+                            !isRequestingTopicRecommendation,
+                        isTopicRecommendationLoading:
+                            isRequestingTopicRecommendation,
                         sendErrorText: state.sendError == null
                             ? null
                             : resolveErrorMessage(state.sendError!),

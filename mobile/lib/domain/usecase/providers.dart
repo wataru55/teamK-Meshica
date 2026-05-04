@@ -26,6 +26,7 @@ import 'package:meshica_mobile_app/domain/usecase/refresh_access_token_use_case.
 import 'package:meshica_mobile_app/domain/usecase/request_destination_recommendation_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_login_authorization_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_logout_authorization_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/request_topic_recommendation_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/restore_login_session_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/send_party_message_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/set_developer_dummy_toggle_use_case.dart';
@@ -344,4 +345,12 @@ final requestDestinationRecommendationUseCaseProvider =
       final repository = ref.watch(destinationRecommendationRepositoryProvider);
 
       return RequestDestinationRecommendationUseCase(repository);
+    });
+
+/// 話題レコメンド要求 use case の provider です。
+final requestTopicRecommendationUseCaseProvider =
+    Provider<RequestTopicRecommendationUseCase>((ref) {
+      final repository = ref.watch(topicRecommendationRepositoryProvider);
+
+      return RequestTopicRecommendationUseCase(repository);
     });

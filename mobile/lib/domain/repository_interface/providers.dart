@@ -14,6 +14,7 @@ import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_repos
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/topic_recommendation_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart';
 
 /// チャット Repository 実装を注入するための provider です。
@@ -27,6 +28,12 @@ final destinationRecommendationRepositoryProvider =
       (_) => throw StateError(
         'DestinationRecommendationRepository not initialized',
       ),
+    );
+
+/// 話題レコメンド Repository 実装を注入するための provider です。
+final topicRecommendationRepositoryProvider =
+    Provider<TopicRecommendationRepository>(
+      (_) => throw StateError('TopicRecommendationRepository not initialized'),
     );
 
 /// 認証 Repository 実装を注入するための provider です。

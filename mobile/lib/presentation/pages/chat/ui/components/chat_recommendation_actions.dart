@@ -12,6 +12,7 @@ class ChatRecommendationActions extends StatelessWidget {
     this.isRestaurantRecommendationEnabled = true,
     this.isTopicRecommendationEnabled = true,
     this.isRestaurantRecommendationLoading = false,
+    this.isTopicRecommendationLoading = false,
   });
 
   final String restaurantRecommendationLabel;
@@ -21,6 +22,7 @@ class ChatRecommendationActions extends StatelessWidget {
   final bool isRestaurantRecommendationEnabled;
   final bool isTopicRecommendationEnabled;
   final bool isRestaurantRecommendationLoading;
+  final bool isTopicRecommendationLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +44,7 @@ class ChatRecommendationActions extends StatelessWidget {
             label: topicRecommendationLabel,
             onPressed: onTopicRecommendationPressed,
             enabled: isTopicRecommendationEnabled,
+            isLoading: isTopicRecommendationLoading,
           ),
         ),
       ],

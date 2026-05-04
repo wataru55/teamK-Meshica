@@ -55,6 +55,7 @@ AI エージェントおよび実装者の入口として、まずこのファ�
 | `design-doc/image-upload-base.md` | S3 直接画像アップロードの mobile 基盤仕様 |
 | `design-doc/developer-screen.md` | 開発者画面の mobile 観点仕様 |
 | `design-doc/place-recommend.md` | チャット画面のお店レコメンド機能の mobile 観点仕様 |
+| `design-doc/topic-recommend.md` | チャット画面の話題レコメンド機能の mobile 観点仕様 |
 
 ## まず見る場所
 
@@ -87,10 +88,10 @@ feature ごとの docs に分散記載している内容を、未整備のまま
 
 | 項目 | ステータス | 配置先 |
 | --- | --- | --- |
-| 画面一覧 | WIP | `design-doc/profile.md`、`design-doc/profile-image-upload.md`（Draft）、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/buddy.md`（Draft）、`design-doc/login.md`、`design-doc/logout.md`、`design-doc/matchmaking-mvp.md`、`design-doc/developer-screen.md`、`design-doc/place-recommend.md`（Draft） |
-| ユーザージャーニー | WIP | `design-doc/profile.md`、`design-doc/profile-image-upload.md`（Draft）、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/buddy.md`（Draft）、`design-doc/login.md`、`design-doc/logout.md`、`design-doc/matchmaking-mvp.md`、`design-doc/developer-screen.md`、`design-doc/place-recommend.md`（Draft） |
+| 画面一覧 | WIP | `design-doc/profile.md`、`design-doc/profile-image-upload.md`（Draft）、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/buddy.md`（Draft）、`design-doc/login.md`、`design-doc/logout.md`、`design-doc/matchmaking-mvp.md`、`design-doc/developer-screen.md`、`design-doc/place-recommend.md`（Draft）、`design-doc/topic-recommend.md`（Draft） |
+| ユーザージャーニー | WIP | `design-doc/profile.md`、`design-doc/profile-image-upload.md`（Draft）、`design-doc/chat.md`、`design-doc/history.md`、`design-doc/home.md`（Draft）、`design-doc/buddy.md`（Draft）、`design-doc/login.md`、`design-doc/logout.md`、`design-doc/matchmaking-mvp.md`、`design-doc/developer-screen.md`、`design-doc/place-recommend.md`（Draft）、`design-doc/topic-recommend.md`（Draft） |
 | ナビゲーションルール | WIP | `reference/routing.md` |
-| backend API の利用前提 | WIP | `design-doc/` 配下の `backend への依存` 節、および `rules/architecture.md` の Data / Repository 境界。現在地取得は backend API 非依存として `design-doc/location.md` に記載。S3 直接画像アップロードの backend 依存は `design-doc/image-upload-base.md`、プロフィール avatar 用の結線は `design-doc/profile-image-upload.md` に記載。お店レコメンドの backend 依存は `design-doc/place-recommend.md` に記載 |
+| backend API の利用前提 | WIP | `design-doc/` 配下の `backend への依存` 節、および `rules/architecture.md` の Data / Repository 境界。現在地取得は backend API 非依存として `design-doc/location.md` に記載。S3 直接画像アップロードの backend 依存は `design-doc/image-upload-base.md`、プロフィール avatar 用の結線は `design-doc/profile-image-upload.md` に記載。お店レコメンドの backend 依存は `design-doc/place-recommend.md`、話題レコメンドの backend 依存は `design-doc/topic-recommend.md` に記載 |
 | analytics と観測要件 | TODO | `reference/analytics.md`。各 feature doc では必要 event / observable state を個別に明記する |
 | 機能別仕様 | 随時 | `design-doc/` 配下 |
 

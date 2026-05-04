@@ -16,6 +16,7 @@ import 'package:meshica_mobile_app/data/repository_impl/matchmaking_repository_i
 import 'package:meshica_mobile_app/data/repository_impl/matchmaking_session_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/overall_matching_status_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/profile_repository_impl.dart';
+import 'package:meshica_mobile_app/data/repository_impl/topic_recommendation_repository_impl.dart';
 import 'package:meshica_mobile_app/data/repository_impl/user_activity_status_repository_impl.dart';
 import 'package:meshica_mobile_app/data/service/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
@@ -45,6 +46,11 @@ Future<List<Override>> createProdOverrides() async {
       final apiService = ref.watch(destinationRecommendationApiServiceProvider);
 
       return DestinationRecommendationRepositoryImpl(apiService);
+    }),
+    topicRecommendationRepositoryProvider.overrideWith((ref) {
+      final apiService = ref.watch(topicRecommendationApiServiceProvider);
+
+      return TopicRecommendationRepositoryImpl(apiService);
     }),
     connectAuthTokenResolverProvider.overrideWith((ref) {
       final resolver = ref.watch(authAccessTokenResolverProvider);

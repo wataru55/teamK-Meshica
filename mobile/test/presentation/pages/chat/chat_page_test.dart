@@ -7,10 +7,12 @@ import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/domain/model/chat_message.dart';
 import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
 import 'package:meshica_mobile_app/domain/model/destination_recommendation_outcome.dart';
+import 'package:meshica_mobile_app/domain/model/topic_recommendation_outcome.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/destination_recommendation_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/external_url_launcher_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/topic_recommendation_repository.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_message_list.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/page/chat_page.dart';
 import 'package:meshica_mobile_app/presentation/shared/login_account_info/current_user_id_provider.dart';
@@ -365,8 +367,11 @@ void main() {
       );
       final destinationRecommendationRepository =
           _FakeDestinationRecommendationRepository();
+      final topicRecommendationRepository =
+          _FakeTopicRecommendationRepository();
       addTearDown(chatRepository.close);
       addTearDown(destinationRecommendationRepository.close);
+      addTearDown(topicRecommendationRepository.close);
 
       await tester.pumpWidget(
         _TestApp(
@@ -374,6 +379,9 @@ void main() {
             chatRepositoryProvider.overrideWithValue(chatRepository),
             destinationRecommendationRepositoryProvider.overrideWithValue(
               destinationRecommendationRepository,
+            ),
+            topicRecommendationRepositoryProvider.overrideWithValue(
+              topicRecommendationRepository,
             ),
             currentUserIdProvider.overrideWithValue('user-1'),
           ],
@@ -394,10 +402,74 @@ void main() {
 
       expect(destinationRecommendationRepository.callCount, 1);
       expect(destinationRecommendationRepository.lastPartyId, 'party-1');
+      expect(topicRecommendationRepository.callCount, 0);
 
       destinationRecommendationRepository.add(
         DestinationRecommendationOutcome.succeeded,
       );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(Duration.zero);
+      });
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 220));
+      expect(
+        find.byKey(const ValueKey('chat_recommendation_button_loading')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('話題のレコメンド押下で話題レコメンドactionを1回だけ実行する', (
+      WidgetTester tester,
+    ) async {
+      _configureSurfaceSize(tester);
+      final chatRepository = _FakeChatRepository(
+        messages: List<ChatMessage>.generate(2, _message),
+        participants: const [
+          ChatParticipant(userId: 'user-1', name: 'Taro'),
+          ChatParticipant(userId: 'user-2', name: 'Hanako'),
+        ],
+      );
+      final destinationRecommendationRepository =
+          _FakeDestinationRecommendationRepository();
+      final topicRecommendationRepository =
+          _FakeTopicRecommendationRepository();
+      addTearDown(chatRepository.close);
+      addTearDown(destinationRecommendationRepository.close);
+      addTearDown(topicRecommendationRepository.close);
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            chatRepositoryProvider.overrideWithValue(chatRepository),
+            destinationRecommendationRepositoryProvider.overrideWithValue(
+              destinationRecommendationRepository,
+            ),
+            topicRecommendationRepositoryProvider.overrideWithValue(
+              topicRecommendationRepository,
+            ),
+            currentUserIdProvider.overrideWithValue('user-1'),
+          ],
+          child: const ChatPage(groupId: 'party-1'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('話題のレコメンド'));
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('chat_recommendation_button_loading')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('話題のレコメンド'));
+      await tester.pump();
+
+      expect(topicRecommendationRepository.callCount, 1);
+      expect(topicRecommendationRepository.lastPartyId, 'party-1');
+      expect(destinationRecommendationRepository.callCount, 0);
+
+      topicRecommendationRepository.add(TopicRecommendationOutcome.succeeded);
       await tester.runAsync(() async {
         await Future<void>.delayed(Duration.zero);
       });
@@ -553,7 +625,7 @@ final class _FakeExternalUrlLauncherRepository
 final class _FakeDestinationRecommendationRepository
     implements DestinationRecommendationRepository {
   final StreamController<DestinationRecommendationOutcome> _controller =
-      StreamController<DestinationRecommendationOutcome>();
+      StreamController<DestinationRecommendationOutcome>.broadcast();
 
   int callCount = 0;
   String? lastPartyId;
@@ -570,6 +642,34 @@ final class _FakeDestinationRecommendationRepository
 
   @override
   Stream<DestinationRecommendationOutcome> requestDestinationRecommendation({
+    required String partyId,
+  }) {
+    callCount += 1;
+    lastPartyId = partyId;
+    return _controller.stream;
+  }
+}
+
+final class _FakeTopicRecommendationRepository
+    implements TopicRecommendationRepository {
+  final StreamController<TopicRecommendationOutcome> _controller =
+      StreamController<TopicRecommendationOutcome>.broadcast();
+
+  int callCount = 0;
+  String? lastPartyId;
+
+  void add(TopicRecommendationOutcome outcome) {
+    _controller.add(outcome);
+  }
+
+  Future<void> close() async {
+    if (!_controller.isClosed) {
+      await _controller.close();
+    }
+  }
+
+  @override
+  Stream<TopicRecommendationOutcome> requestTopicRecommendation({
     required String partyId,
   }) {
     callCount += 1;

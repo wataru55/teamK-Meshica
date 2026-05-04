@@ -14,6 +14,7 @@ import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_re
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_matchmaking_session_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_profile_repository.dart';
+import 'package:meshica_mobile_app/data/repository_impl/fake/mock_topic_recommendation_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/fake/mock_user_activity_status_repository.dart';
 import 'package:meshica_mobile_app/data/repository_impl/local_image_picker_repository_impl.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/google/protobuf/timestamp.pb.dart'
@@ -35,6 +36,9 @@ Future<List<Override>> createMockOverrides() async {
   final chatRepository = MockChatRepository();
   final destinationRecommendationRepository =
       MockDestinationRecommendationRepository(chatRepository: chatRepository);
+  final topicRecommendationRepository = MockTopicRecommendationRepository(
+    chatRepository: chatRepository,
+  );
   final historyRepository = MockHistoryRepository();
   final matchmakingSessionRepository = MockMatchmakingSessionRepository();
   final profileRepository = MockProfileRepository();
@@ -59,6 +63,9 @@ Future<List<Override>> createMockOverrides() async {
     chatRepositoryProvider.overrideWithValue(chatRepository),
     destinationRecommendationRepositoryProvider.overrideWithValue(
       destinationRecommendationRepository,
+    ),
+    topicRecommendationRepositoryProvider.overrideWithValue(
+      topicRecommendationRepository,
     ),
     historyRepositoryProvider.overrideWithValue(historyRepository),
     authRepositoryProvider.overrideWithValue(authRepository),

@@ -11,6 +11,7 @@ import 'package:meshica_mobile_app/data/service/connect/generated/public/auth/v1
 import 'package:meshica_mobile_app/data/service/connect/generated/public/community/v1/user.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/destination-recommendation.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.connect.client.dart';
+import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/topic-recommendation.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.connect.client.dart';
 import 'package:meshica_mobile_app/data/service/destination_recommendation_api_service.dart';
 import 'package:meshica_mobile_app/data/service/destination_recommendation_api_service_connect.dart';
@@ -37,6 +38,8 @@ import 'package:meshica_mobile_app/data/service/party_participants_api_service.d
 import 'package:meshica_mobile_app/data/service/party_participants_api_service_connect.dart';
 import 'package:meshica_mobile_app/data/service/profile_api_service.dart';
 import 'package:meshica_mobile_app/data/service/profile_api_service_connect.dart';
+import 'package:meshica_mobile_app/data/service/topic_recommendation_api_service.dart';
+import 'package:meshica_mobile_app/data/service/topic_recommendation_api_service_connect.dart';
 
 export 'auth_access_token_resolver.dart';
 export 'auth_browser_service.dart';
@@ -75,6 +78,8 @@ export 'party_participants_api_service.dart';
 export 'party_participants_api_service_connect.dart';
 export 'profile_api_service.dart';
 export 'profile_api_service_connect.dart';
+export 'topic_recommendation_api_service.dart';
+export 'topic_recommendation_api_service_connect.dart';
 
 /// チャット API service の実装を返します。
 ///
@@ -98,6 +103,17 @@ final destinationRecommendationApiServiceProvider =
       final transport = ref.watch(connectStreamingTransportProvider);
       return ConnectDestinationRecommendationApiService(
         DestinationRecommendationServiceClient(transport),
+      );
+    });
+
+/// 話題レコメンド API service の実装を返します。
+///
+/// server streaming RPC のため、streaming 専用 transport を使います。
+final topicRecommendationApiServiceProvider =
+    Provider<TopicRecommendationApiService>((ref) {
+      final transport = ref.watch(connectStreamingTransportProvider);
+      return ConnectTopicRecommendationApiService(
+        TopicRecommendationServiceClient(transport),
       );
     });
 
