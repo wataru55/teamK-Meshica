@@ -1,6 +1,6 @@
 resource "aws_lb" "alb" {
   name                       = local.alb_name
-  internal                   = false # 外部LBなのでfalse
+  internal                   = var.alb_internal
   enable_deletion_protection = local.alb_deletion_protect
 
   load_balancer_type = "application" # ロードバランサーの種類(ALBなのでapplicationを指定)

@@ -94,6 +94,12 @@ variable "auth_api_auth_provider" {
   default     = "cognito"
 }
 
+variable "loadtest_go_desired_count" {
+  type        = number
+  description = "負荷試験用 Go API ECS service の desired count。stub 認証のため通常は 0、試験時だけ 1 以上にする"
+  default     = 0
+}
+
 variable "cognito_login_callback_urls" {
   type        = list(string)
   description = "Cognito Hosted UI の login callback URLs"

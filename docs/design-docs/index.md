@@ -5,6 +5,8 @@
 ## 文書一覧
 
 - `core-beliefs.md`: agent-first 開発の基本思想
+- `load-testing-auth-bypass.md`: PERMAN 認証を使わず負荷試験用 user で RPC を叩くための設計
+- `load-testing.md`: ランチ時間帯のマッチング集中を想定した負荷試験設計
 - `ml-python-multi-container-serving.md`: ML Python 系 gRPC services を既存 ECS Python task に multi-container 同居させる serving 設計
 - `repo-topology.md`: `mobile`、`backend`、`ml` の分割構造と責務
 - `../WORKFLOW.md`: AI 駆動開発の基本ワークフロー

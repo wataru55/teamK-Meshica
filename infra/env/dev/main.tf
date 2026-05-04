@@ -135,6 +135,18 @@ resource "aws_cloudwatch_log_group" "go" {
   }
 }
 
+resource "aws_cloudwatch_log_group" "go_loadtest" {
+  name              = "/ecs/${local.service_name}-${local.env}/go-loadtest"
+  retention_in_days = 7
+
+  tags = {
+    Name        = "${local.service_name}-${local.env}-go-loadtest-logs"
+    ServiceName = local.service_name
+    Environment = local.env
+    Purpose     = "loadtest"
+  }
+}
+
 # CloudWatch Logs for Python
 resource "aws_cloudwatch_log_group" "python" {
   name              = "/ecs/${local.service_name}-${local.env}/python"
@@ -168,6 +180,20 @@ module "ecs_task_go" {
   task_exec_role_arn     = module.roles.task_exec_role_arn
   task_cpu_allocation    = 1024
   task_memory_allocation = 2048
+}
+
+module "ecs_task_go_loadtest" {
+  source                 = "../../modules/ecs/task"
+  service_name           = "${local.service_name}-go-loadtest"
+  container_definition   = local.go_loadtest_container_definition
+  env                    = local.env
+  task_role_arn          = module.roles.task_role_arn
+  task_exec_role_arn     = module.roles.task_exec_role_arn
+  task_cpu_allocation    = 1024
+  task_memory_allocation = 2048
+  task_additional_tags = {
+    Purpose = "loadtest"
+  }
 }
 
 # Python Task Definition
@@ -420,6 +446,31 @@ locals {
     }
   ])
 
+  go_loadtest_container_definition = jsonencode([
+    for container in jsondecode(local.go_container_definition) : merge(
+      container,
+      {
+        logConfiguration = merge(container.logConfiguration, {
+          options = merge(container.logConfiguration.options, {
+            "awslogs-group" = "/ecs/${local.service_name}-${local.env}/go-loadtest"
+          })
+        })
+      },
+      container.name == "go-api" ? {
+        environment = [
+          for env_var in container.environment :
+          env_var.name == "AUTH_API_AUTH_PROVIDER" ? {
+            name  = env_var.name
+            value = "stub"
+            } : env_var.name == "OTEL_SERVICE_NAME" ? {
+            name  = env_var.name
+            value = "${local.service_name}-go-loadtest-${local.env}"
+          } : env_var
+        ]
+      } : {}
+    )
+  ])
+
   # Python Container Definition
   python_container_definition = jsonencode([
     {
@@ -622,6 +673,50 @@ module "ecs_go_security_group" {
   security_group_egress_cidrs  = ["0.0.0.0/0"]
 }
 
+module "loadtest_generator_security_group" {
+  source         = "../../modules/security_group"
+  service_name   = local.service_name
+  service_suffix = "loadtest-generator"
+  env            = local.env
+  vpc_id         = local.vpc_id
+
+  security_group_ingress_ports = []
+  security_group_egress_cidrs  = ["0.0.0.0/0"]
+  security_group_additional_tags = {
+    Purpose = "loadtest"
+  }
+}
+
+module "loadtest_alb_security_group" {
+  source         = "../../modules/security_group"
+  service_name   = local.service_name
+  service_suffix = "loadtest-alb"
+  env            = local.env
+  vpc_id         = local.vpc_id
+
+  security_group_ingress_ports = [80]
+  security_group_ingress_sgs   = [module.loadtest_generator_security_group.security_group_id]
+  security_group_egress_cidrs  = ["0.0.0.0/0"]
+  security_group_additional_tags = {
+    Purpose = "loadtest"
+  }
+}
+
+module "ecs_go_loadtest_security_group" {
+  source         = "../../modules/security_group"
+  service_name   = local.service_name
+  service_suffix = "ecs-go-loadtest"
+  env            = local.env
+  vpc_id         = local.vpc_id
+
+  security_group_ingress_ports = [8080]
+  security_group_ingress_sgs   = [module.loadtest_alb_security_group.security_group_id]
+  security_group_egress_cidrs  = ["0.0.0.0/0"]
+  security_group_additional_tags = {
+    Purpose = "loadtest"
+  }
+}
+
 # Security Group for Python ECS
 module "ecs_python_security_group" {
   source         = "../../modules/security_group"
@@ -631,8 +726,23 @@ module "ecs_python_security_group" {
   vpc_id         = local.vpc_id
 
   security_group_ingress_ports = [50051, 50052, 50053]
-  security_group_ingress_sgs   = [module.ecs_go_security_group.security_group_id, module.ecs_match_worker_security_group.security_group_id]
-  security_group_egress_cidrs  = ["0.0.0.0/0"]
+  security_group_ingress_sgs = [
+    module.ecs_go_security_group.security_group_id,
+    module.ecs_match_worker_security_group.security_group_id
+  ]
+  security_group_egress_cidrs = ["0.0.0.0/0"]
+}
+
+resource "aws_security_group_rule" "python_ingress_from_go_loadtest" {
+  for_each = toset(["50051", "50052", "50053"])
+
+  type                     = "ingress"
+  security_group_id        = module.ecs_python_security_group.security_group_id
+  source_security_group_id = module.ecs_go_loadtest_security_group.security_group_id
+  protocol                 = "tcp"
+  from_port                = tonumber(each.value)
+  to_port                  = tonumber(each.value)
+  description              = "Allow load-test Go API to call Python services"
 }
 
 module "ecs_match_worker_security_group" {
@@ -693,6 +803,26 @@ module "alb" {
   alb_vpc_id                         = local.vpc_id
 }
 
+module "loadtest_alb" {
+  source         = "../../modules/ecs/service/alb"
+  service_name   = local.service_name
+  service_suffix = "loadtest"
+  env            = local.env
+
+  alb_internal                       = true
+  alb_subnet_ids                     = local.private_subnet_ids
+  alb_security_group_ids             = [module.loadtest_alb_security_group.security_group_id]
+  alb_enable_redirect_http_to_https  = false
+  alb_enable_https_listener          = false
+  alb_target_group_port              = 8080
+  alb_target_group_health_check_port = 8080
+  alb_target_group_health_check_path = "/health"
+  alb_vpc_id                         = local.vpc_id
+  alb_additional_tags = {
+    Purpose = "loadtest"
+  }
+}
+
 module "frontdoor" {
   source = "../../modules/frontdoor"
   providers = {
@@ -738,6 +868,32 @@ module "ecs_service_go" {
   ecs_service_additional_tags = {}
 
   depends_on = [module.ecs_task_go, aws_cloudwatch_log_group.go]
+}
+
+module "ecs_service_go_loadtest" {
+  source         = "../../modules/ecs/service"
+  service_name   = local.service_name
+  service_suffix = "go-loadtest"
+  env            = local.env
+
+  ecs_service_cluster_arn                     = data.aws_ecs_cluster.cluster.arn
+  ecs_service_subnets                         = local.private_subnet_ids
+  ecs_service_security_groups                 = [module.ecs_go_loadtest_security_group.security_group_id]
+  ecs_service_task_definition_arn             = data.aws_ecs_task_definition.task_definition_go_loadtest.arn_without_revision
+  ecs_service_alb_target_group_arn            = module.loadtest_alb.alb_target_group_arn
+  ecs_service_alb_target_group_container_name = "go-api"
+  ecs_service_alb_target_group_container_port = 8080
+  ecs_service_task_desired_count              = var.loadtest_go_desired_count
+
+  ecs_service_connect_enabled   = false
+  ecs_service_connect_namespace = module.service_connect_namespace.namespace_arn
+  ecs_service_connect_services  = []
+
+  ecs_service_additional_tags = {
+    Purpose = "loadtest"
+  }
+
+  depends_on = [module.ecs_task_go_loadtest, aws_cloudwatch_log_group.go_loadtest]
 }
 
 # Python ECS Service (Service Connect only)
@@ -840,4 +996,14 @@ module "aurora" {
   deletion_protection = false
 
   performance_insights_enabled = false
+}
+
+resource "aws_security_group_rule" "aurora_ingress_from_go_loadtest" {
+  type                     = "ingress"
+  security_group_id        = module.aurora.security_group_id
+  source_security_group_id = module.ecs_go_loadtest_security_group.security_group_id
+  protocol                 = "tcp"
+  from_port                = module.aurora.port
+  to_port                  = module.aurora.port
+  description              = "Allow load-test Go API to connect to Aurora"
 }

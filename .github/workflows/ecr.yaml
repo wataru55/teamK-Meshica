@@ -28,6 +28,16 @@ on:
         required: true
         default: true
         type: boolean
+      deploy_go_loadtest:
+        description: Also register and update the load-test Go ECS service with stub auth.
+        required: true
+        default: false
+        type: boolean
+      loadtest_desired_count:
+        description: Desired count for the load-test Go ECS service when deploy_go_loadtest is true.
+        required: true
+        default: 0
+        type: number
 
 permissions:
   id-token: write
@@ -319,6 +329,21 @@ jobs:
               .github/task-definitions/go-task-def.json > go-task-def-final.json
           cat go-task-def-final.json
 
+      - name: Prepare load-test Go task definition
+        if: ${{ inputs.deploy_to_ecs && inputs.deploy_go_loadtest }}
+        id: prepare-loadtest-task-def
+        run: |
+          sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
+              -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
+              -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
+              -e "s|meshica-go-loadtest-dev-task|meshica-go-loadtest-${{ inputs.environment }}-task|g" \
+              -e "s|meshica-dev-task-role|meshica-${{ inputs.environment }}-task-role|g" \
+              -e "s|meshica-dev-task-exec-role|meshica-${{ inputs.environment }}-task-exec-role|g" \
+              -e "s|meshica-go-loadtest-dev|meshica-go-loadtest-${{ inputs.environment }}|g" \
+              -e "s|/ecs/meshica-dev/go-loadtest|/ecs/meshica-${{ inputs.environment }}/go-loadtest|g" \
+              .github/task-definitions/go-loadtest-task-def.json > go-loadtest-task-def-final.json
+          cat go-loadtest-task-def-final.json
+
       - name: Prepare match worker task definition
         if: ${{ inputs.deploy_to_ecs }}
         id: prepare-match-worker-task-def
@@ -345,6 +370,16 @@ jobs:
             --output text)
           echo "task-def-arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
 
+      - name: Register load-test Go task definition
+        if: ${{ inputs.deploy_to_ecs && inputs.deploy_go_loadtest }}
+        id: register-loadtest-task-def
+        run: |
+          task_def_arn=$(aws ecs register-task-definition \
+            --cli-input-json file://go-loadtest-task-def-final.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+          echo "task-def-arn=${task_def_arn}" >> "$GITHUB_OUTPUT"
+
       - name: Register match worker task definition
         if: ${{ inputs.deploy_to_ecs }}
         id: register-match-worker-task-def
@@ -364,6 +399,16 @@ jobs:
             --task-definition ${{ steps.register-task-def.outputs.task-def-arn }} \
             --force-new-deployment
 
+      - name: Update load-test Go ECS service
+        if: ${{ inputs.deploy_to_ecs && inputs.deploy_go_loadtest }}
+        run: |
+          aws ecs update-service \
+            --cluster meshica-${{ inputs.environment }}-cluster \
+            --service meshica-go-loadtest-${{ inputs.environment }}-service \
+            --task-definition ${{ steps.register-loadtest-task-def.outputs.task-def-arn }} \
+            --desired-count ${{ inputs.loadtest_desired_count }} \
+            --force-new-deployment
+
       - name: Update match worker ECS service
         if: ${{ inputs.deploy_to_ecs }}
         run: |
@@ -379,3 +424,10 @@ jobs:
           aws ecs wait services-stable \
             --cluster meshica-${{ inputs.environment }}-cluster \
             --services meshica-go-${{ inputs.environment }}-service meshica-match-worker-${{ inputs.environment }}-service
+
+      - name: Wait for load-test Go service stability
+        if: ${{ inputs.deploy_to_ecs && inputs.deploy_go_loadtest }}
+        run: |
+          aws ecs wait services-stable \
+            --cluster meshica-${{ inputs.environment }}-cluster \
+            --services meshica-go-loadtest-${{ inputs.environment }}-service

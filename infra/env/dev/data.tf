@@ -32,6 +32,12 @@ data "aws_ecs_task_definition" "task_definition_go" {
   depends_on = [module.ecs_task_go]
 }
 
+data "aws_ecs_task_definition" "task_definition_go_loadtest" {
+  task_definition = module.ecs_task_go_loadtest.task_family_name
+
+  depends_on = [module.ecs_task_go_loadtest]
+}
+
 # Pythonタスク定義（このモジュールで作成したものを参照）
 data "aws_ecs_task_definition" "task_definition_python" {
   task_definition = module.ecs_task_python.task_family_name

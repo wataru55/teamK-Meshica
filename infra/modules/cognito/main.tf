@@ -61,15 +61,16 @@ resource "aws_cognito_identity_provider" "oidc" {
   attribute_mapping = var.oidc_attribute_mapping
 
   provider_details = {
-    attributes_request_method = var.oidc_attributes_request_method
-    authorize_scopes          = var.oidc_authorize_scopes
-    client_id                 = var.oidc_client_id
-    client_secret             = var.oidc_client_secret
-    oidc_issuer               = var.oidc_issuer
-    authorize_url             = var.oidc_authorization_endpoint
-    token_url                 = var.oidc_token_endpoint
-    attributes_url            = var.oidc_userinfo_endpoint
-    jwks_uri                  = var.oidc_jwks_uri
+    attributes_request_method     = var.oidc_attributes_request_method
+    attributes_url_add_attributes = "false"
+    authorize_scopes              = var.oidc_authorize_scopes
+    client_id                     = var.oidc_client_id
+    client_secret                 = var.oidc_client_secret
+    oidc_issuer                   = var.oidc_issuer
+    authorize_url                 = var.oidc_authorization_endpoint
+    token_url                     = var.oidc_token_endpoint
+    attributes_url                = var.oidc_userinfo_endpoint
+    jwks_uri                      = var.oidc_jwks_uri
   }
 }
 

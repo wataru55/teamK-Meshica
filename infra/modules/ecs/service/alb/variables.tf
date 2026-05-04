@@ -45,6 +45,12 @@ variable "alb_security_group_ids" {
   default     = []
 }
 
+variable "alb_internal" {
+  type        = bool
+  description = "ALB を internal にするか。true の場合は VPC 内向け ALB として作成する"
+  default     = false
+}
+
 # ALBのログ格納用S3バケット設定
 variable "alb_log_transition_in_days" {
   type        = number

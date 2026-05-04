@@ -77,7 +77,7 @@ resource "aws_ecs_service" "service" {
   # TODO: ロードバランサー設定がBGデプロイで変わるかはチェックする
   lifecycle {
     ignore_changes = [
-      # task_definition,
+      task_definition,
       # load_balancer,
     ]
   }

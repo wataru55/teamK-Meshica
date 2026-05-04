@@ -43,6 +43,16 @@ output "api_base_url" {
   value       = "https://${module.frontdoor.frontdoor_fqdn}"
 }
 
+output "loadtest_api_internal_url" {
+  description = "負荷試験用 Go API internal ALB のベース URL。loadtest_generator_security_group を付けた EC2 からのみ利用する"
+  value       = "http://${module.loadtest_alb.alb_fqdn}"
+}
+
+output "loadtest_generator_security_group_id" {
+  description = "負荷試験用 EC2 に付与する Security Group ID"
+  value       = module.loadtest_generator_security_group.security_group_id
+}
+
 output "image_base_url" {
   description = "画像配信のベース URL"
   value       = "https://${module.frontdoor.frontdoor_fqdn}${trimsuffix(module.frontdoor.image_path_prefix, "/")}"
