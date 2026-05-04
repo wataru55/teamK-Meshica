@@ -6,6 +6,7 @@ import sys
 from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
+from sentry_ml import init_sentry
 
 from matching.interface.server import _ALGORITHM_NAME
 from matching.interface.server import build_server
@@ -104,8 +105,9 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    # Load `.env` (if present) into ``os.environ`` for local dev.
-    # No-op in prod containers where env is provided by the orchestrator.
+    # Initialize Sentry before any other startup work so failures during
+    # bootstrap (e.g. .env / DB URL composition / arg parsing) are captured.
+    init_sentry("match-maker-v2")
     load_dotenv()
     args = _parse_args(argv)
     serve(

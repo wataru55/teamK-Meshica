@@ -2,6 +2,7 @@ import argparse
 import os
 
 from dotenv import load_dotenv
+from sentry_ml import init_sentry
 from sqlalchemy.engine import URL
 
 from destination_recommender.infra.server import build_server
@@ -74,6 +75,9 @@ def build_database_url() -> str | None:
 def main() -> None:
     """目的地推薦の gRPC サーバーを起動する"""
 
+    # Initialize Sentry first so failures during bootstrap (arg parsing,
+    # DB URL composition, server build) are captured.
+    init_sentry("destination-recommender")
     args = parse_args()
     database_url = build_database_url()
 

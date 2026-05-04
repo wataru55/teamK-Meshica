@@ -2,6 +2,7 @@ import argparse
 import os
 
 from dotenv import load_dotenv
+from sentry_ml import init_sentry
 from sqlalchemy.engine import URL
 
 from topic_generator.infra.server import build_server
@@ -86,6 +87,9 @@ def build_database_url() -> str | None:
 
 def main() -> None:
     """gRPC サーバーを起動する"""
+    # Initialize Sentry first so failures during bootstrap (arg parsing,
+    # DB URL composition, server build) are captured.
+    init_sentry("topic-generator")
     args = parse_args()
     if args.max_workers <= 0:
         raise ValueError("max-workers must be positive")
