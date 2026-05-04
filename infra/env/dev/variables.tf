@@ -124,6 +124,18 @@ variable "loadtest_generator_root_volume_size" {
   default     = 32
 }
 
+variable "loadtest_artifact_bucket_name" {
+  type        = string
+  description = "負荷試験 runner artifact を置く S3 bucket 名"
+  default     = "meshica-dev-image-assets"
+}
+
+variable "loadtest_artifact_prefix" {
+  type        = string
+  description = "負荷試験 runner artifact を置く S3 prefix"
+  default     = "loadtest-artifacts/dev"
+}
+
 variable "cognito_login_callback_urls" {
   type        = list(string)
   description = "Cognito Hosted UI の login callback URLs"

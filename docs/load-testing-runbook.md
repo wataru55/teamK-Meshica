@@ -534,7 +534,366 @@ runner は最低限この metric を出す。
 
 ### 7.6 EC2 上での実行方法
 
-load generator EC2 に SSM で入った後、repo を取得して backend の Go command を実行する。
+EC2 では repo を `git clone` しない。Mac で Linux binary を build し、S3 経由で load generator EC2 に配布する。
+
+理由:
+
+- private repo の GitHub credentials を EC2 に置かない。
+- EC2 上で Go toolchain / dependency download を必須にしない。
+- 負荷試験時に必要な file を `loadtest-runner` binary と `users-file` だけに絞る。
+
+前提:
+
+- load generator EC2 は Terraform で作成済み。
+- load-test Go API ECS service は `loadtest_go_desired_count=1` で起動済み。
+- dev Aurora に load test users が seed 済み。
+- artifact 配布用 S3 bucket / prefix が決まっている。
+- load generator EC2 role に、その S3 prefix への `s3:GetObject` 権限がある。
+
+この手順の変数例:
+
+```bash
+export AWS_REGION="ap-northeast-1"
+export LOADTEST_ARTIFACT_BUCKET="<your-artifact-bucket>"
+export LOADTEST_ARTIFACT_PREFIX="meshica/loadtest/dev"
+```
+
+#### Step 1: Mac で Terraform output を確認する
+
+```bash
+terraform -chdir=infra/env/dev output -raw loadtest_api_internal_url
+terraform -chdir=infra/env/dev output -raw loadtest_generator_instance_id
+terraform -chdir=infra/env/dev output -raw loadtest_generator_ssm_start_session_command
+```
+
+`loadtest_api_internal_url` は EC2 上で `LOADTEST_API_BASE_URL` として使う。
+
+#### Step 2: load-test Go API service を起動する
+
+まだ起動していない場合だけ実行する。
+
+```bash
+terraform -chdir=infra/env/dev apply \
+  -var='enable_loadtest_generator_ec2=true' \
+  -var='loadtest_go_desired_count=1'
+```
+
+#### Step 3: dev Aurora に load test users を seed する
+
+ローカル DB に作った users は dev Aurora には存在しない。dev で runner を動かす前に、dev Aurora にも同じ `44444444-...-000000000001` から `...000000000500` の users を作る。
+
+seed SQL はこれを使う。
+
+```text
+backend/scripts/seed-loadtest-users-local.sql
+```
+
+dev Aurora への接続方法は環境の運用に合わせる。SQL を実行した後、次で 500 件あることを確認する。
+
+```sql
+SELECT COUNT(*)
+FROM users
+WHERE organization_id = '11111111-1111-1111-1111-111111111144';
+```
+
+期待値:
+
+```text
+500
+```
+
+再実行時は、同じ SQL が `match_making_status = 'none'` に戻す。過去 run の party / membership が残っている場合は、後述の cleanup を先に実行する。
+
+#### Step 4: Mac で loadtest-runner を Linux binary にする
+
+`c7i.large` は x86_64 なので `GOARCH=amd64` にする。
+
+```bash
+cd /Users/s28022/src/github.com/CARookiesTraining2026/fresh26-team-k/backend
+
+GOOS=linux GOARCH=amd64 go build \
+  -o /tmp/loadtest-runner \
+  ./src/cmd/loadtest-runner
+```
+
+users-file も `/tmp` に置く。
+
+```bash
+cp loadtest-users-local.json /tmp/loadtest-users-local.json
+```
+
+#### Step 5: Mac から S3 に upload する
+
+```bash
+aws s3 cp /tmp/loadtest-runner \
+  "s3://${LOADTEST_ARTIFACT_BUCKET}/${LOADTEST_ARTIFACT_PREFIX}/loadtest-runner" \
+  --region "${AWS_REGION}"
+
+aws s3 cp /tmp/loadtest-users-local.json \
+  "s3://${LOADTEST_ARTIFACT_BUCKET}/${LOADTEST_ARTIFACT_PREFIX}/loadtest-users-local.json" \
+  --region "${AWS_REGION}"
+```
+
+#### Step 6: Mac から SSM で EC2 に入る
+
+Terraform output のコマンドを使う。
+
+```bash
+aws ssm start-session \
+  --target "$(terraform -chdir=infra/env/dev output -raw loadtest_generator_instance_id)" \
+  --region ap-northeast-1
+```
+
+#### Step 7: EC2 上で artifact を download する
+
+EC2 の shell で実行する。
+
+```bash
+export AWS_REGION="ap-northeast-1"
+export LOADTEST_ARTIFACT_BUCKET="<your-artifact-bucket>"
+export LOADTEST_ARTIFACT_PREFIX="meshica/loadtest/dev"
+
+aws s3 cp \
+  "s3://${LOADTEST_ARTIFACT_BUCKET}/${LOADTEST_ARTIFACT_PREFIX}/loadtest-runner" \
+  ./loadtest-runner \
+  --region "${AWS_REGION}"
+
+aws s3 cp \
+  "s3://${LOADTEST_ARTIFACT_BUCKET}/${LOADTEST_ARTIFACT_PREFIX}/loadtest-users-local.json" \
+  ./loadtest-users-local.json \
+  --region "${AWS_REGION}"
+
+chmod +x ./loadtest-runner
+```
+
+確認:
+
+```bash
+ls -lh ./loadtest-runner ./loadtest-users-local.json
+./loadtest-runner --help
+```
+
+`aws s3 cp` が `AccessDenied` になる場合は、load generator EC2 role に対象 S3 prefix の `s3:GetObject` がない。
+
+#### Step 8: EC2 から load-test API の health check を行う
+
+Terraform output の `loadtest_api_internal_url` を設定する。
+
+```bash
+export LOADTEST_API_BASE_URL="<terraform output -raw loadtest_api_internal_url の値>"
+
+curl -i "${LOADTEST_API_BASE_URL}/health"
+```
+
+期待:
+
+```text
+HTTP/1.1 200
+```
+
+ここが通らない場合は、次を確認する。
+
+- load-test Go API ECS service の desired count が `1` 以上か。
+- target group が healthy か。
+- EC2 に `loadtest_generator_security_group_id` が付いているか。
+- loadtest internal ALB の SG が EC2 SG からの `80` を許可しているか。
+
+#### Step 9: 1 user status stream smoke
+
+```bash
+./loadtest-runner \
+  --base-url "${LOADTEST_API_BASE_URL}" \
+  --users-file ./loadtest-users-local.json \
+  --scenario dev-status-smoke \
+  --users 1 \
+  --status-streams 1 \
+  --start-users 0 \
+  --duration 20s \
+  --run-id dev-status-smoke-001
+```
+
+期待:
+
+```json
+"status_stream": {
+  "opened": 1,
+  "success": 1,
+  "errors": 0
+}
+```
+
+#### Step 10: 50 users StartMatchmakingV2 smoke
+
+実行前に test users の状態を clean にする。seed SQL を再実行するか、cleanup SQL を実行してから行う。
+
+```bash
+./loadtest-runner \
+  --base-url "${LOADTEST_API_BASE_URL}" \
+  --users-file ./loadtest-users-local.json \
+  --scenario dev-start-v2-50 \
+  --users 50 \
+  --status-streams 0 \
+  --start-users 50 \
+  --ramp-up 10s \
+  --duration 120s \
+  --run-id dev-start-v2-50-001
+```
+
+期待:
+
+```json
+"start_v2": {
+  "count": 50,
+  "success": 50,
+  "errors": 0,
+  "party_id_count": 50
+}
+```
+
+`party_id_count` が `50` 未満なら、match-worker / Python ML service / DB / timeout を確認する。
+
+#### Step 11: 500 users StartMatchmakingV2
+
+50 users が通った後だけ実施する。
+
+```bash
+./loadtest-runner \
+  --base-url "${LOADTEST_API_BASE_URL}" \
+  --users-file ./loadtest-users-local.json \
+  --scenario dev-start-v2-500 \
+  --users 500 \
+  --status-streams 0 \
+  --start-users 500 \
+  --ramp-up 60s \
+  --duration 180s \
+  --run-id dev-start-v2-500-001
+```
+
+見る値:
+
+- `start_v2.success`
+- `start_v2.errors`
+- `start_v2.party_id_count`
+- `start_v2.first_response_ms.p95`
+- `start_v2.first_response_ms.p99`
+- ECS Go loadtest service CPU / memory
+- match-worker CPU / memory
+- Python service CPU / memory
+- Aurora CPU / connections
+
+#### Step 12: 500 users + status stream
+
+最後に、home 画面の stream 維持も含める。
+
+```bash
+./loadtest-runner \
+  --base-url "${LOADTEST_API_BASE_URL}" \
+  --users-file ./loadtest-users-local.json \
+  --scenario dev-start-v2-500-status \
+  --users 500 \
+  --status-streams 500 \
+  --start-users 500 \
+  --ramp-up 60s \
+  --duration 180s \
+  --run-id dev-start-v2-500-status-001
+```
+
+見る値:
+
+- `status_stream.opened`
+- `status_stream.success`
+- `status_stream.errors`
+- `status_stream.message_count`
+- `start_v2.party_id_count`
+- ALB target 5xx
+- Go ECS task connection / CPU / memory
+
+#### Step 13: 結果を保存する
+
+runner の JSON は file に残す。
+
+```bash
+./loadtest-runner ... | tee "result-dev-start-v2-500-001.json"
+```
+
+Mac に持ち帰る場合は S3 に upload する。
+
+```bash
+aws s3 cp result-dev-start-v2-500-001.json \
+  "s3://${LOADTEST_ARTIFACT_BUCKET}/${LOADTEST_ARTIFACT_PREFIX}/results/result-dev-start-v2-500-001.json" \
+  --region "${AWS_REGION}"
+```
+
+#### Step 14: cleanup する
+
+test organization に限定して戻す。
+
+```sql
+DELETE FROM party_memberships
+WHERE user_id IN (
+  SELECT id
+  FROM users
+  WHERE organization_id = '11111111-1111-1111-1111-111111111144'
+);
+
+DELETE FROM parties
+WHERE id NOT IN (
+  SELECT DISTINCT party_id
+  FROM party_memberships
+);
+
+UPDATE users
+SET match_making_status = 'none'
+WHERE organization_id = '11111111-1111-1111-1111-111111111144';
+```
+
+試験後は load-test Go API と EC2 も止める。
+
+```bash
+terraform -chdir=infra/env/dev apply \
+  -var='enable_loadtest_generator_ec2=false' \
+  -var='loadtest_go_desired_count=0'
+```
+
+必要なら S3 artifact も削除する。
+
+```bash
+aws s3 rm "s3://${LOADTEST_ARTIFACT_BUCKET}/${LOADTEST_ARTIFACT_PREFIX}/" \
+  --recursive \
+  --region "${AWS_REGION}"
+```
+
+### 7.6.1 S3 権限がない場合
+
+現状の load generator EC2 role は SSM 権限だけで作っている。S3 経由で binary を配布するには、対象 S3 prefix への read 権限を追加する。
+
+必要な最小権限:
+
+```json
+{
+  "Effect": "Allow",
+  "Action": ["s3:GetObject"],
+  "Resource": "arn:aws:s3:::<your-artifact-bucket>/meshica/loadtest/dev/*"
+}
+```
+
+runner の結果を EC2 から S3 に upload するなら、同じ prefix に `s3:PutObject` も必要である。
+
+```json
+{
+  "Effect": "Allow",
+  "Action": ["s3:GetObject", "s3:PutObject"],
+  "Resource": "arn:aws:s3:::<your-artifact-bucket>/meshica/loadtest/dev/*"
+}
+```
+
+S3 権限をまだ足していない場合は、先に Terraform で EC2 role にこの policy を追加してから Step 5 に進む。
+
+### 7.6.2 repo clone 方式を使う場合
+
+repo clone 方式も可能だが、GitHub credentials を EC2 に置く必要があるため初回は推奨しない。
+
+使う場合の手順:
 
 ```bash
 sudo dnf install -y git
@@ -542,36 +901,7 @@ git clone <repo-url>
 cd fresh26-team-k/backend
 ```
 
-endpoint は Terraform output の `loadtest_api_internal_url` を使う。
-
-```bash
-export LOADTEST_API_BASE_URL="http://internal-meshica-loadtest-dev-alb-xxxx.ap-northeast-1.elb.amazonaws.com"
-```
-
-まず既存 client で 1 user smoke を行う。
-
-```bash
-go run ./src/cmd/matchmaking-client \
-  --base-url "$LOADTEST_API_BASE_URL" \
-  --bearer-token "00000000-0000-0000-0000-000000000001" \
-  --rpc get-status \
-  --timeout 10s
-```
-
-次に loadtest runner を実行する。
-
-```bash
-go run ./src/cmd/loadtest-runner \
-  --base-url "$LOADTEST_API_BASE_URL" \
-  --users-file ./loadtest-users-500.json \
-  --scenario smoke \
-  --users 10 \
-  --status-streams 10 \
-  --start-users 10 \
-  --ramp-up 30s \
-  --duration 2m \
-  --run-id loadtest-20260504-smoke
-```
+この場合も、実行する scenario と確認項目は Step 8 以降と同じである。
 
 ### 7.7 ghz
 

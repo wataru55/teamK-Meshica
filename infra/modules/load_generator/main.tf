@@ -30,6 +30,29 @@ resource "aws_iam_role_policy_attachment" "ssm_core" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
+data "aws_iam_policy_document" "artifact_s3_access" {
+  count = var.artifact_bucket_name == "" ? 0 : 1
+
+  statement {
+    sid = "ReadWriteLoadtestArtifacts"
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject"
+    ]
+    resources = [
+      "arn:aws:s3:::${var.artifact_bucket_name}/${trimsuffix(var.artifact_prefix, "/")}/*"
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "artifact_s3_access" {
+  count = var.artifact_bucket_name == "" ? 0 : 1
+
+  name   = "${var.service_name}-${var.env}-loadtest-generator-artifacts"
+  role   = aws_iam_role.this.id
+  policy = data.aws_iam_policy_document.artifact_s3_access[0].json
+}
+
 resource "aws_iam_instance_profile" "this" {
   name = "${var.service_name}-${var.env}-loadtest-generator-profile"
   role = aws_iam_role.this.name

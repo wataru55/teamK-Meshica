@@ -151,3 +151,5 @@
 - 2026-05-04: `terraform fmt`、`terraform validate`、YAML parse、task definition JSON parse、`python3 scripts/lint_repo_rules.py` は通過。`terraform plan` は手元の AWS token expired により未実行。
 - 2026-05-04: dev Terraform に optional な load generator EC2 module を追加。`enable_loadtest_generator_ec2=true` のときだけ private subnet に SSM 接続用 EC2 を作成する。
 - 2026-05-04: 負荷試験ツール選定を runbook に追記。server streaming RPC を扱うため、主ツールは Go 製 `backend/src/cmd/loadtest-runner` とし、k6 / vegeta / ghz は補助用途に限定する方針にした。
+- 2026-05-04: `backend/src/cmd/loadtest-runner` を追加。users-file から test users を読み込み、`SubscribeMyMatchmakingStatus` と `StartMatchmakingV2` を並列実行して JSON summary を出力する。
+- 2026-05-04: EC2 上での実行手順を runbook に具体化。Mac で Linux binary を build し、S3 経由で load generator EC2 に配布して smoke / 50 / 500 users を順に実行する手順を追加。

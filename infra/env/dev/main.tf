@@ -788,13 +788,15 @@ module "loadtest_generator" {
 
   source = "../../modules/load_generator"
 
-  service_name       = local.service_name
-  env                = local.env
-  subnet_id          = local.private_subnet_ids[0]
-  security_group_ids = [module.loadtest_generator_security_group.security_group_id]
-  instance_type      = var.loadtest_generator_instance_type
-  key_name           = var.loadtest_generator_key_name
-  root_volume_size   = var.loadtest_generator_root_volume_size
+  service_name         = local.service_name
+  env                  = local.env
+  subnet_id            = local.private_subnet_ids[0]
+  security_group_ids   = [module.loadtest_generator_security_group.security_group_id]
+  instance_type        = var.loadtest_generator_instance_type
+  key_name             = var.loadtest_generator_key_name
+  root_volume_size     = var.loadtest_generator_root_volume_size
+  artifact_bucket_name = var.loadtest_artifact_bucket_name
+  artifact_prefix      = var.loadtest_artifact_prefix
 }
 
 # ALB

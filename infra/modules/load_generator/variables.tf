@@ -41,3 +41,15 @@ variable "root_volume_size" {
   description = "root volume size in GiB"
   default     = 32
 }
+
+variable "artifact_bucket_name" {
+  type        = string
+  description = "Load generator が runner artifact を読み書きする S3 bucket 名。空文字の場合は S3 権限を付与しない"
+  default     = ""
+}
+
+variable "artifact_prefix" {
+  type        = string
+  description = "Load generator が runner artifact を読み書きする S3 prefix"
+  default     = "loadtest-artifacts/dev"
+}
