@@ -52,3 +52,6 @@ USER_REPOSITORY_PROVIDER=sqlalchemy
 ローカルの `docker-compose.yaml` で起動した PostgreSQL に接続する場合、デフォルトでは `<repo名>_meshica-network` に参加します。
 `DB_HOST` が `127.0.0.1` または `localhost` の場合、Docker 実行時は `postgres` に変換します。
 別の DB に接続する場合は `DB_HOST` などの DB 環境変数を上書きしてください。
+
+<!-- CI baseline: develop の ty check 結果を可視化するための throwaway 変更（merge しない） -->
+
