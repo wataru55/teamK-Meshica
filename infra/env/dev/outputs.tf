@@ -53,6 +53,21 @@ output "loadtest_generator_security_group_id" {
   value       = module.loadtest_generator_security_group.security_group_id
 }
 
+output "loadtest_generator_instance_id" {
+  description = "負荷試験用 load generator EC2 instance ID"
+  value       = var.enable_loadtest_generator_ec2 ? module.loadtest_generator[0].instance_id : null
+}
+
+output "loadtest_generator_private_ip" {
+  description = "負荷試験用 load generator EC2 private IP"
+  value       = var.enable_loadtest_generator_ec2 ? module.loadtest_generator[0].private_ip : null
+}
+
+output "loadtest_generator_ssm_start_session_command" {
+  description = "負荷試験用 load generator EC2 に SSM Session Manager で接続するコマンド"
+  value       = var.enable_loadtest_generator_ec2 ? "aws ssm start-session --target ${module.loadtest_generator[0].instance_id} --region ap-northeast-1" : null
+}
+
 output "image_base_url" {
   description = "画像配信のベース URL"
   value       = "https://${module.frontdoor.frontdoor_fqdn}${trimsuffix(module.frontdoor.image_path_prefix, "/")}"

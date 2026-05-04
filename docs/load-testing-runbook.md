@@ -90,7 +90,9 @@ match-worker
    - 500 / 1000 / 3000 users。
    - `users.id` を bearer token として使う。
 5. load generator EC2 を作る。
-   - Terraform output の `loadtest_generator_security_group_id` を EC2 に付ける。
+   - Terraform で `enable_loadtest_generator_ec2=true` を指定して作る。
+   - EC2 は private subnet に配置し、Terraform output の `loadtest_generator_security_group_id` が付く。
+   - SSM Session Manager で接続する。SSH / public IP は使わない。
    - Terraform output の `loadtest_api_internal_url` を endpoint にする。
 6. smoke する。
    - `Authorization: Bearer <test-user-id>` で `GetMyMatchmakingStatus` が通ること。
@@ -246,14 +248,338 @@ user を分けることで、次が現実に近くなる。
 
 ## 7. Tool の使い分け
 
-### 7.1 ghz
+### 7.1 結論
+
+今回の主ツールは、repo 内に Go 製の負荷試験 runner を追加して使う。
+
+理由は、Meshica の重要 API が Connect の server streaming RPC だからである。`StartMatchmakingV2` は request を送って終わりではなく、stream を開いたまま match 成立 response を待つ。`SubscribeMyMatchmakingStatus` も home 画面相当の stream を維持する。そのため、単純な HTTP request generator だけでは実際の user journey を再現しにくい。
+
+使い分けは次の通り。
+
+| tool | 今回の位置付け | 使う場面 | 使わない場面 |
+| --- | --- | --- | --- |
+| Go loadtest runner | 主ツール | 500 users / stream / match journey / chat 連携 | なし |
+| `backend/src/cmd/matchmaking-client` | 疎通確認用 | 1 user smoke、手動 debug | 500 users 並列試験 |
+| k6 | 補助 | REST 風 HTTP endpoint、軽い scenario report | Connect server streaming の本命試験 |
+| vegeta | 補助 | `/health` や unary HTTP の単純 RPS | user ごとの状態を持つ matchmaking |
+| ghz | 補助候補 | protobuf/gRPC unary の単体測定 | Connect server streaming の end-to-end |
+
+初回は次の順に使う。
+
+1. `backend/src/cmd/matchmaking-client` で 1 user の `StartMatchmakingV2` と `SubscribeMyMatchmakingStatus` を確認する。
+2. Go loadtest runner で 10 users smoke を実行する。
+3. Go loadtest runner で 50 / 500 users に増やす。
+4. 必要になった API 単体測定だけ k6 / vegeta / ghz を足す。
+
+### 7.2 なぜ k6 / vegeta を主ツールにしないか
+
+vegeta は HTTP request を一定 rate で投げる用途に強い。`/health`、単純な unary endpoint、固定 payload の RPS 測定には使える。ただし、次のような Meshica 固有の状態遷移は表現しにくい。
+
+- user ごとに異なる `Authorization: Bearer <user_id>` を持つ。
+- 500 users がそれぞれ stream を開き続ける。
+- `StartMatchmakingV2` stream の response を待って party id を取り出す。
+- match 後に `ListParties` / `SendPartyMessage` へ進む。
+- user ごとの成功 / timeout / stream close reason を集計する。
+
+k6 は scenario 管理と report が強い。ただし今回の主経路は Connect の generated client を使った server streaming RPC であり、Go の generated client を直接使う方が実装が単純で、実アプリの通信に近い。k6 は後から HTTP API の補助測定に使う。
+
+したがって、負荷試験の本体は Go で書く。
+
+### 7.3 Go loadtest runner の実装方針
+
+新しい command を追加する。
+
+```text
+backend/src/cmd/loadtest-runner
+```
+
+この runner は、既存の [backend/src/cmd/matchmaking-client/main.go](/Users/s28022/src/github.com/CARookiesTraining2026/fresh26-team-k/backend/src/cmd/matchmaking-client/main.go) と同じく generated Connect client を使う。ただし、1 user 手動実行ではなく、複数 user を並列に動かして metric を集計する。
+
+起動例:
+
+```bash
+go run ./src/cmd/loadtest-runner \
+  --base-url "$LOADTEST_API_BASE_URL" \
+  --users-file ./loadtest-users-500.json \
+  --scenario smoke \
+  --users 10 \
+  --status-streams 10 \
+  --start-users 10 \
+  --ramp-up 30s \
+  --duration 2m \
+  --run-id loadtest-20260504-smoke
+```
+
+500 users high peak:
+
+```bash
+go run ./src/cmd/loadtest-runner \
+  --base-url "$LOADTEST_API_BASE_URL" \
+  --users-file ./loadtest-users-500.json \
+  --scenario high-peak \
+  --users 500 \
+  --status-streams 500 \
+  --start-users 500 \
+  --ramp-up 1m \
+  --duration 10m \
+  --run-id loadtest-20260504-500-high-peak
+```
+
+`users-file` は DB に seed 済みの user id を持つ。
+
+```json
+[
+  {
+    "user_id": "00000000-0000-0000-0000-000000000001",
+    "authorization": "Bearer 00000000-0000-0000-0000-000000000001"
+  },
+  {
+    "user_id": "00000000-0000-0000-0000-000000000002",
+    "authorization": "Bearer 00000000-0000-0000-0000-000000000002"
+  }
+]
+```
+
+runner は次を行う。
+
+1. `users-file` を読む。
+2. user ごとに goroutine を立てる。
+3. 指定人数分の `SubscribeMyMatchmakingStatus` stream を開く。
+4. 指定人数分の `StartMatchmakingV2` stream を ramp-up 内に分散して開始する。
+5. `StartMatchmakingV2` stream の最初の response、party id 返却、stream close、error、timeout を記録する。
+6. match 成立後、必要に応じて `ListParties` / `ListPartyParticipants` / `SendPartyMessage` を呼ぶ。
+7. 最後に JSON と CSV で summary を出す。
+
+最初の実装で対応する scenario は 3 つでよい。
+
+| scenario | 目的 | 動作 |
+| --- | --- | --- |
+| `smoke` | 疎通確認 | 1-10 users、status stream、start-v2 |
+| `baseline` | 基準値 | 50 users、status stream、10-20 users start |
+| `high-peak` | 昼ピーク | 500 users、500 status streams、500 users start |
+
+### 7.4 Go loadtest runner のコード骨子
+
+`StartMatchmakingV2` は既存 `matchmaking-client` と同じ呼び方でよい。違いは、user ごとに goroutine で実行し、latency と結果を channel に流す点である。
+
+```go
+type UserToken struct {
+    UserID        string `json:"user_id"`
+    Authorization string `json:"authorization"`
+}
+
+type StartResult struct {
+    UserID      string
+    StartedAt   time.Time
+    FirstByteAt *time.Time
+    ClosedAt    time.Time
+    PartyID     string
+    Err         error
+}
+
+func runStartV2(
+    ctx context.Context,
+    client matchmakingv1connect.MatchmakingServiceClient,
+    user UserToken,
+    latitude float64,
+    longitude float64,
+) StartResult {
+    startedAt := time.Now()
+    req := connect.NewRequest(&matchmakingv1.StartMatchmakingV2Request{
+        Latitude:  latitude,
+        Longitude: longitude,
+    })
+    req.Header().Set("Authorization", user.Authorization)
+
+    stream, err := client.StartMatchmakingV2(ctx, req)
+    if err != nil {
+        return StartResult{UserID: user.UserID, StartedAt: startedAt, ClosedAt: time.Now(), Err: err}
+    }
+
+    var firstByteAt *time.Time
+    var partyID string
+    for stream.Receive() {
+        now := time.Now()
+        if firstByteAt == nil {
+            firstByteAt = &now
+        }
+        if stream.Msg().GetPartyId() != "" {
+            partyID = stream.Msg().GetPartyId()
+        }
+    }
+    if err := stream.Err(); err != nil {
+        return StartResult{UserID: user.UserID, StartedAt: startedAt, FirstByteAt: firstByteAt, ClosedAt: time.Now(), PartyID: partyID, Err: err}
+    }
+    return StartResult{UserID: user.UserID, StartedAt: startedAt, FirstByteAt: firstByteAt, ClosedAt: time.Now(), PartyID: partyID}
+}
+```
+
+`SubscribeMyMatchmakingStatus` は一定時間 stream を維持し、受信件数と disconnect reason を記録する。
+
+```go
+type StreamResult struct {
+    UserID       string
+    OpenedAt     time.Time
+    ClosedAt     time.Time
+    MessageCount int
+    Err          error
+}
+
+func runStatusStream(
+    ctx context.Context,
+    client matchmakingv1connect.MatchmakingServiceClient,
+    user UserToken,
+) StreamResult {
+    openedAt := time.Now()
+    req := connect.NewRequest(&matchmakingv1.SubscribeMyMatchmakingStatusRequest{})
+    req.Header().Set("Authorization", user.Authorization)
+
+    stream, err := client.SubscribeMyMatchmakingStatus(ctx, req)
+    if err != nil {
+        return StreamResult{UserID: user.UserID, OpenedAt: openedAt, ClosedAt: time.Now(), Err: err}
+    }
+
+    count := 0
+    for stream.Receive() {
+        count++
+    }
+    return StreamResult{
+        UserID:       user.UserID,
+        OpenedAt:     openedAt,
+        ClosedAt:     time.Now(),
+        MessageCount: count,
+        Err:          stream.Err(),
+    }
+}
+```
+
+runner の main は、まずこの程度でよい。
+
+```go
+func main() {
+    cfg := parseFlags()
+    users := loadUsers(cfg.UsersFile)
+    client := matchmakingv1connect.NewMatchmakingServiceClient(http.DefaultClient, cfg.BaseURL)
+
+    ctx, cancel := context.WithTimeout(context.Background(), cfg.Duration)
+    defer cancel()
+
+    results := make(chan any, cfg.Users*2)
+
+    for _, user := range users[:cfg.StatusStreams] {
+        go func(user UserToken) {
+            results <- runStatusStream(ctx, client, user)
+        }(user)
+    }
+
+    for i, user := range users[:cfg.StartUsers] {
+        delay := time.Duration(i) * cfg.RampUp / time.Duration(cfg.StartUsers)
+        go func(user UserToken, delay time.Duration) {
+            timer := time.NewTimer(delay)
+            defer timer.Stop()
+            select {
+            case <-ctx.Done():
+                return
+            case <-timer.C:
+                results <- runStartV2(ctx, client, user, cfg.Latitude, cfg.Longitude)
+            }
+        }(user, delay)
+    }
+
+    summary := collectUntilDone(ctx, results)
+    printSummary(summary)
+}
+```
+
+### 7.5 集計する metric
+
+runner は最低限この metric を出す。
+
+| metric | 意味 |
+| --- | --- |
+| `start_v2_count` | `StartMatchmakingV2` 実行数 |
+| `start_v2_success_count` | stream が error なしで閉じた数 |
+| `start_v2_error_count` | Connect error / timeout 数 |
+| `start_v2_first_response_p50/p90/p95/p99` | stream 開始から最初の response まで |
+| `start_v2_total_p50/p90/p95/p99` | stream 開始から close まで |
+| `start_v2_party_id_count` | party id を受け取った数 |
+| `status_stream_open_count` | status stream 開始数 |
+| `status_stream_error_count` | status stream error 数 |
+| `status_stream_message_count` | status stream 受信 message 数 |
+
+出力例:
+
+```json
+{
+  "run_id": "loadtest-20260504-500-high-peak",
+  "scenario": "high-peak",
+  "users": 500,
+  "status_streams": 500,
+  "start_users": 500,
+  "start_v2": {
+    "count": 500,
+    "success": 493,
+    "errors": 7,
+    "first_response_ms": {"p50": 120, "p90": 420, "p95": 780, "p99": 1800},
+    "total_ms": {"p50": 5200, "p90": 9200, "p95": 13000, "p99": 28000},
+    "party_id_count": 480
+  },
+  "status_stream": {
+    "opened": 500,
+    "errors": 3,
+    "messages": 2400
+  }
+}
+```
+
+### 7.6 EC2 上での実行方法
+
+load generator EC2 に SSM で入った後、repo を取得して backend の Go command を実行する。
+
+```bash
+sudo dnf install -y git
+git clone <repo-url>
+cd fresh26-team-k/backend
+```
+
+endpoint は Terraform output の `loadtest_api_internal_url` を使う。
+
+```bash
+export LOADTEST_API_BASE_URL="http://internal-meshica-loadtest-dev-alb-xxxx.ap-northeast-1.elb.amazonaws.com"
+```
+
+まず既存 client で 1 user smoke を行う。
+
+```bash
+go run ./src/cmd/matchmaking-client \
+  --base-url "$LOADTEST_API_BASE_URL" \
+  --bearer-token "00000000-0000-0000-0000-000000000001" \
+  --rpc get-status \
+  --timeout 10s
+```
+
+次に loadtest runner を実行する。
+
+```bash
+go run ./src/cmd/loadtest-runner \
+  --base-url "$LOADTEST_API_BASE_URL" \
+  --users-file ./loadtest-users-500.json \
+  --scenario smoke \
+  --users 10 \
+  --status-streams 10 \
+  --start-users 10 \
+  --ramp-up 30s \
+  --duration 2m \
+  --run-id loadtest-20260504-smoke
+```
+
+### 7.7 ghz
 
 `ghz` は API 単体の latency / RPS 測定に向いている。
 
 使う場面:
 
 - `GetMyMatchmakingStatus` の単純な latency
-- `StartMatchmakingV2` の API 単体 latency
 - unary gRPC の限界把握
 
 注意:
@@ -261,7 +587,7 @@ user を分けることで、次が現実に近くなる。
 - streaming RPC と mobile に近い user journey は表現しづらい。
 - user ごとの token ローテーションや match 後の chat 導線は独自 client の方が扱いやすい。
 
-### 7.2 独自 Go load client
+### 7.8 独自 Go load client
 
 Meshica の本命は独自 Go load client が向いている。
 
@@ -275,9 +601,25 @@ Meshica の本命は独自 Go load client が向いている。
 
 初回実施では、まず小さい独自 client を作るのがよい。
 
-### 7.3 k6
+### 7.9 k6
 
 k6 は report / scenario 管理が強い。HTTP endpoint や simple gRPC には便利だが、今回の server streaming と mobile journey をどこまで自然に書けるかは事前確認が必要。
+
+### 7.10 vegeta
+
+vegeta は軽量な HTTP load generator として使う。
+
+使う場面:
+
+- `/health` の RPS 確認
+- ALB 経由の単純な到達確認
+- unary Connect endpoint に対する固定 payload の単純 load
+
+使わない場面:
+
+- `StartMatchmakingV2` の stream を待つ試験
+- `SubscribeMyMatchmakingStatus` の同時接続試験
+- 500 distinct users の状態遷移を伴う end-to-end 試験
 
 ## 8. 初回の具体的な実施順
 

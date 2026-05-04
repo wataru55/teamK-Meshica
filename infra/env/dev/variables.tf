@@ -100,6 +100,30 @@ variable "loadtest_go_desired_count" {
   default     = 0
 }
 
+variable "enable_loadtest_generator_ec2" {
+  type        = bool
+  description = "負荷試験用 load generator EC2 を作成するか。通常は false、試験時だけ true にする"
+  default     = false
+}
+
+variable "loadtest_generator_instance_type" {
+  type        = string
+  description = "負荷試験用 load generator EC2 の instance type"
+  default     = "c7i.large"
+}
+
+variable "loadtest_generator_key_name" {
+  type        = string
+  description = "負荷試験用 load generator EC2 に割り当てる EC2 Key Pair 名。SSM のみで接続する場合は空文字"
+  default     = ""
+}
+
+variable "loadtest_generator_root_volume_size" {
+  type        = number
+  description = "負荷試験用 load generator EC2 の root volume size in GiB"
+  default     = 32
+}
+
 variable "cognito_login_callback_urls" {
   type        = list(string)
   description = "Cognito Hosted UI の login callback URLs"

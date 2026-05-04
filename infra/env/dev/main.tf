@@ -783,6 +783,20 @@ module "aurora_bastion" {
   key_name           = var.bastion_key_name
 }
 
+module "loadtest_generator" {
+  count = var.enable_loadtest_generator_ec2 ? 1 : 0
+
+  source = "../../modules/load_generator"
+
+  service_name       = local.service_name
+  env                = local.env
+  subnet_id          = local.private_subnet_ids[0]
+  security_group_ids = [module.loadtest_generator_security_group.security_group_id]
+  instance_type      = var.loadtest_generator_instance_type
+  key_name           = var.loadtest_generator_key_name
+  root_volume_size   = var.loadtest_generator_root_volume_size
+}
+
 # ALB
 module "alb" {
   source       = "../../modules/ecs/service/alb"

@@ -149,3 +149,5 @@
 - 2026-05-04: PERMAN 認証を通さない負荷試験方針として、`AUTH_API_AUTH_PROVIDER=stub` の load-test Go ECS service 設計を追加。
 - 2026-05-04: dev Terraform に load-test Go ECS service、internal ALB、load generator 用 SG、専用 log group、outputs を追加。GitHub Actions に load-test service 更新 option を追加。
 - 2026-05-04: `terraform fmt`、`terraform validate`、YAML parse、task definition JSON parse、`python3 scripts/lint_repo_rules.py` は通過。`terraform plan` は手元の AWS token expired により未実行。
+- 2026-05-04: dev Terraform に optional な load generator EC2 module を追加。`enable_loadtest_generator_ec2=true` のときだけ private subnet に SSM 接続用 EC2 を作成する。
+- 2026-05-04: 負荷試験ツール選定を runbook に追記。server streaming RPC を扱うため、主ツールは Go 製 `backend/src/cmd/loadtest-runner` とし、k6 / vegeta / ghz は補助用途に限定する方針にした。
