@@ -153,3 +153,4 @@
 - 2026-05-04: 負荷試験ツール選定を runbook に追記。server streaming RPC を扱うため、主ツールは Go 製 `backend/src/cmd/loadtest-runner` とし、k6 / vegeta / ghz は補助用途に限定する方針にした。
 - 2026-05-04: `backend/src/cmd/loadtest-runner` を追加。users-file から test users を読み込み、`SubscribeMyMatchmakingStatus` と `StartMatchmakingV2` を並列実行して JSON summary を出力する。
 - 2026-05-04: EC2 上での実行手順を runbook に具体化。Mac で Linux binary を build し、S3 経由で load generator EC2 に配布して smoke / 50 / 500 users を順に実行する手順を追加。
+- 2026-05-04: `SubscribeMyMatchmakingStatus` 同時 stream 試験の結果記録 doc `docs/load-testing-results/2026-05-04-dev-subscribe-matchmaking-status.md` を追加。

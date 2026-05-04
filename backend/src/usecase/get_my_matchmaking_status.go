@@ -26,12 +26,5 @@ func (u *getMyMatchmakingStatusUseCase) Execute(ctx context.Context, userID matc
 		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_UNSPECIFIED, err
 	}
 
-	switch status.Value() {
-	case matchmakingmodel.MatchMakingStatusNone, matchmakingmodel.MatchMakingStatusMatched:
-		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_NONE, nil
-	case matchmakingmodel.MatchMakingStatusWaiting:
-		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_WAITING, nil
-	default:
-		return publicmatchmakingv1.MatchmakingStatus_MATCHMAKING_STATUS_UNSPECIFIED, nil
-	}
+	return toPublicMatchmakingStatus(status), nil
 }

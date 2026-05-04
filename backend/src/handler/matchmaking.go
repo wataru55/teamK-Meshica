@@ -30,8 +30,8 @@ type MatchmakingHandler struct {
 	getMyBuddyInviteCodeUseCase    usecase.GetMyBuddyInviteCodeUseCase
 	createBuddyByInviteCodeUseCase usecase.CreateBuddyByInviteCodeUseCase
 	deleteMyBuddyUseCase           usecase.DeleteMyBuddyUseCase
-	getMyBuddyUseCase              usecase.GetMyBuddyUseCase
 	buddyStatusFailureUseCase      usecase.BuddyStatusFailureUseCase
+	getStatusSnapshotUseCase       usecase.GetMyMatchmakingStatusSnapshotUseCase
 	authenticatedUserResolver      authhandler.AuthenticatedUserResolver
 }
 
@@ -44,8 +44,8 @@ func NewMatchmakingHandler(
 	getMyBuddyInviteCodeUseCase usecase.GetMyBuddyInviteCodeUseCase,
 	createBuddyByInviteCodeUseCase usecase.CreateBuddyByInviteCodeUseCase,
 	deleteMyBuddyUseCase usecase.DeleteMyBuddyUseCase,
-	getMyBuddyUseCase usecase.GetMyBuddyUseCase,
 	buddyStatusFailureUseCase usecase.BuddyStatusFailureUseCase,
+	getStatusSnapshotUseCase usecase.GetMyMatchmakingStatusSnapshotUseCase,
 	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
 ) *MatchmakingHandler {
 	return &MatchmakingHandler{
@@ -57,8 +57,8 @@ func NewMatchmakingHandler(
 		getMyBuddyInviteCodeUseCase:    getMyBuddyInviteCodeUseCase,
 		createBuddyByInviteCodeUseCase: createBuddyByInviteCodeUseCase,
 		deleteMyBuddyUseCase:           deleteMyBuddyUseCase,
-		getMyBuddyUseCase:              getMyBuddyUseCase,
 		buddyStatusFailureUseCase:      buddyStatusFailureUseCase,
+		getStatusSnapshotUseCase:       getStatusSnapshotUseCase,
 		authenticatedUserResolver:      authenticatedUserResolver,
 	}
 }
@@ -378,39 +378,9 @@ func (h *MatchmakingHandler) sendMyMatchmakingStatus(
 	userID matchmakingmodel.UserID,
 	stream *connect.ServerStream[matchmakingv1.SubscribeMyMatchmakingStatusResponse],
 ) error {
-	status, err := h.getStatusUseCase.Execute(ctx, userID)
+	res, err := h.getStatusSnapshotUseCase.Execute(ctx, userID)
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
-	}
-
-	failure, err := h.buddyStatusFailureUseCase.Get(ctx, buddymodel.NewUserID(userID.Value()))
-	if err != nil {
-		return connect.NewError(connect.CodeInternal, err)
-	}
-	if failure != nil {
-		if err := stream.Send(&matchmakingv1.SubscribeMyMatchmakingStatusResponse{
-			Status:      status,
-			BuddyStatus: matchmakingv1.BuddyStatus_BUDDY_STATUS_FAILED,
-		}); err != nil {
-			return connect.NewError(connect.CodeInternal, err)
-		}
-		return nil
-	}
-
-	buddyOutput, err := h.getMyBuddyUseCase.Execute(ctx, buddymodel.NewUserID(userID.Value()))
-	buddyStatus := matchmakingv1.BuddyStatus_BUDDY_STATUS_NONE
-	if err != nil {
-		buddyStatus = matchmakingv1.BuddyStatus_BUDDY_STATUS_FAILED
-	} else if buddyOutput.HasBuddy {
-		buddyStatus = matchmakingv1.BuddyStatus_BUDDY_STATUS_SUCCESS
-	}
-
-	res := &matchmakingv1.SubscribeMyMatchmakingStatusResponse{
-		Status:      status,
-		BuddyStatus: buddyStatus,
-	}
-	if err == nil && buddyOutput.HasBuddy && buddyOutput.Buddy != nil && buddyOutput.BuddyUserID != nil {
-		res.Buddy = newMatchmakingBuddyResponse(buddyOutput.Buddy, buddyOutput.BuddyUserID)
 	}
 
 	if err := stream.Send(res); err != nil {

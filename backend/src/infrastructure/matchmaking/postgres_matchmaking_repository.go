@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	buddymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/model"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
 	matchmakingrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/repository"
 	"github.com/google/uuid"
@@ -32,6 +33,64 @@ func (r *PostgresMatchmakingRepository) GetMatchMakingStatusByUserID(ctx context
 	}
 
 	return matchmakingmodel.NewMatchMakingStatus(status)
+}
+
+func (r *PostgresMatchmakingRepository) GetMyMatchmakingStatusSnapshot(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+) (*matchmakingrepository.MyMatchmakingStatusSnapshot, error) {
+	type statusSnapshotRow struct {
+		MatchMakingStatus string         `db:"match_making_status"`
+		BuddyFailed       bool           `db:"buddy_failed"`
+		BuddyID           sql.NullString `db:"buddy_id"`
+		BuddyUserID       sql.NullString `db:"buddy_user_id"`
+	}
+
+	var row statusSnapshotRow
+	if err := r.db.GetContext(ctx, &row, `
+		SELECT
+			u.match_making_status,
+			bsf.user_id IS NOT NULL AS buddy_failed,
+			bm.buddy_id,
+			peer.user_id AS buddy_user_id
+		FROM users u
+		LEFT JOIN buddy_status_failures bsf
+			ON bsf.user_id = u.id
+			AND bsf.status = 'failed'
+		LEFT JOIN buddy_memberships bm
+			ON bm.user_id = u.id
+		LEFT JOIN buddy_memberships peer
+			ON peer.buddy_id = bm.buddy_id
+			AND peer.user_id <> u.id
+		WHERE u.id = $1
+		LIMIT 1
+	`, userID.Value()); err != nil {
+		return nil, err
+	}
+
+	status, err := matchmakingmodel.NewMatchMakingStatus(row.MatchMakingStatus)
+	if err != nil {
+		return nil, err
+	}
+
+	var buddyID *buddymodel.BuddyID
+	if row.BuddyID.Valid {
+		value := buddymodel.NewBuddyID(row.BuddyID.String)
+		buddyID = &value
+	}
+
+	var buddyUserID *buddymodel.UserID
+	if row.BuddyUserID.Valid {
+		value := buddymodel.NewUserID(row.BuddyUserID.String)
+		buddyUserID = &value
+	}
+
+	return &matchmakingrepository.MyMatchmakingStatusSnapshot{
+		MatchMakingStatus: status,
+		BuddyFailed:       row.BuddyFailed,
+		BuddyID:           buddyID,
+		BuddyUserID:       buddyUserID,
+	}, nil
 }
 
 func (r *PostgresMatchmakingRepository) UpdateMatchMakingStatusByUserID(ctx context.Context, userID matchmakingmodel.UserID, status matchmakingmodel.MatchMakingStatus) error {
