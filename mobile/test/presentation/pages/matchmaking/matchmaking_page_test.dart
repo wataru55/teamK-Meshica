@@ -17,7 +17,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('MatchmakingPage', () {
-    testWidgets('初期表示で Searching... とキャンセルが見える', (tester) async {
+    testWidgets('初期表示で Searching とキャンセルが見える', (tester) async {
       await tester.pumpWidget(
         _TestApp(
           overrides: [
@@ -35,11 +35,48 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Searching...'), findsOneWidget);
+      expect(find.text('Searching'), findsOneWidget);
+      expect(find.bySemanticsLabel('Searching...'), findsOneWidget);
       expect(find.text('キャンセル'), findsOneWidget);
       expect(find.text('グループチャットへ'), findsNothing);
       expect(find.byType(CircularIconBadge), findsOneWidget);
       expect(find.byType(CircularIconButton), findsNothing);
+    });
+
+    testWidgets('Searching の文字は固定しドットだけ上下に動く', (tester) async {
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            matchmakingPageControllerProvider.overrideWithValue(
+              const MatchmakingPageState(
+                phase: MatchmakingPhase.searching,
+                currentUserId: 'user-1',
+              ),
+            ),
+            matchmakingPageNavigatorProvider.overrideWithValue(
+              _RecordingMatchmakingPageNavigator(),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      final searchingTop = tester.getTopLeft(find.text('Searching')).dy;
+      final dotTop = tester
+          .getTopLeft(find.byKey(const ValueKey('matchmaking-searching-dot-0')))
+          .dy;
+
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(tester.getTopLeft(find.text('Searching')).dy, searchingTop);
+      expect(
+        tester
+            .getTopLeft(
+              find.byKey(const ValueKey('matchmaking-searching-dot-0')),
+            )
+            .dy,
+        lessThan(dotTop),
+      );
     });
 
     testWidgets('戻る操作を許可しない', (tester) async {
@@ -85,7 +122,8 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Searching...'), findsOneWidget);
+      expect(find.text('Searching'), findsOneWidget);
+      expect(find.bySemanticsLabel('Searching...'), findsOneWidget);
       expect(find.text('キャンセル'), findsNothing);
       expect(find.text('グループチャットへ'), findsNothing);
     });

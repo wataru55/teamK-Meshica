@@ -11,7 +11,7 @@ import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_contr
 import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_state.dart';
 
 /// `HomePage` の初回ロードと、待機状態に応じた自動遷移を扱う hook です。
-void useHomePageEffects({
+VoidCallback useHomePageEffects({
   required BuildContext context,
   required WidgetRef ref,
   required HomePageState? pageData,
@@ -30,10 +30,23 @@ void useHomePageEffects({
     unawaited(const MatchmakingRoute().push<void>(context));
   }
 
-  void scheduleWaitingRedirect() {
+  void openMatchmakingFromCta() {
+    if (!context.mounted) {
+      return;
+    }
+
+    hasTriggeredWaitingRedirect.value = true;
+    unawaited(const MatchmakingRoute().push<void>(context));
+  }
+
+  void scheduleWaitingRedirect({bool resetTriggeredWhenHome = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) {
         return;
+      }
+
+      if (resetTriggeredWhenHome && _isHomeRouteCurrent(context)) {
+        hasTriggeredWaitingRedirect.value = false;
       }
 
       redirectToMatchmaking();
@@ -87,11 +100,7 @@ void useHomePageEffects({
   useEffect(() {
     if (pageData?.shouldRedirectToMatchmaking ?? false) {
       // 現在タブの再タップで /home に戻された場合も、待機画面へ戻す。
-      if (_isHomeRouteCurrent(context)) {
-        hasTriggeredWaitingRedirect.value = false;
-      }
-
-      scheduleWaitingRedirect();
+      scheduleWaitingRedirect(resetTriggeredWhenHome: true);
     }
 
     return null;
@@ -105,8 +114,14 @@ void useHomePageEffects({
     });
     return null;
   }, const []);
+
+  return openMatchmakingFromCta;
 }
 
 bool _isHomeRouteCurrent(BuildContext context) {
+  if (rootNavigatorKey.currentState?.canPop() ?? false) {
+    return false;
+  }
+
   return ModalRoute.of(context)?.isCurrent ?? true;
 }

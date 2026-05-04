@@ -74,7 +74,10 @@ void main() {
 
       expect(find.byType(BottomNavigationBar), findsNothing);
       expect(find.text(t.tabs.home), findsNothing);
-      expect(find.text(t.matchmaking.searching.semantics), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(t.matchmaking.searching.semantics),
+        findsOneWidget,
+      );
     });
 
     testWidgets('ホームからマッチング経由でチャットへ遷移して戻ると下タブ付きホームを表示する', (

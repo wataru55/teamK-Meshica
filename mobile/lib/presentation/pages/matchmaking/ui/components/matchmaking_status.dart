@@ -8,6 +8,8 @@ class _MatchStatusHeadline extends HookWidget {
   });
 
   static const _searchingDuration = Duration(milliseconds: 1400);
+  static const _dotCount = 3;
+  static const _dotPhaseStagger = 0.14;
 
   final double scale;
   final double matchProgress;
@@ -42,6 +44,7 @@ class _MatchStatusHeadline extends HookWidget {
       fontWeight: FontWeight.w900,
       color: colors.matchCtaDeep,
     );
+    final dotStyle = searchingStyle?.copyWith(letterSpacing: 0);
     final headlineSwap = _MatchmakingMotion.intervalProgress(
       matchProgress,
       0.00,
@@ -68,13 +71,37 @@ class _MatchStatusHeadline extends HookWidget {
                     child: Transform.translate(
                       offset: Offset(
                         0,
-                        (-12 * scale * headlineSwap) - (2 * scale * progress),
+                        -12 * scale * headlineSwap,
                       ),
-                      child: Opacity(
-                        opacity: 0.88 + (0.12 * math.sin(progress * math.pi)),
-                        child: Text(
-                          context.t.matchmaking.searching.semantics,
-                          style: searchingStyle,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              context.t.matchmaking.searching.headline,
+                              style: searchingStyle,
+                            ),
+                            for (var index = 0; index < _dotCount; index++)
+                              Transform.translate(
+                                offset: Offset(
+                                  0,
+                                  _dotYOffset(
+                                    progress: progress,
+                                    index: index,
+                                    scale: scale,
+                                  ),
+                                ),
+                                child: Text(
+                                  '.',
+                                  key: ValueKey(
+                                    'matchmaking-searching-dot-$index',
+                                  ),
+                                  style: dotStyle,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
@@ -96,6 +123,17 @@ class _MatchStatusHeadline extends HookWidget {
         );
       },
     );
+  }
+
+  double _dotYOffset({
+    required double progress,
+    required int index,
+    required double scale,
+  }) {
+    final phase = (progress - (index * _dotPhaseStagger)) % 1;
+    final upwardProgress = math.max(0.0, math.sin(phase * math.pi * 2));
+
+    return -5 * scale * upwardProgress;
   }
 }
 

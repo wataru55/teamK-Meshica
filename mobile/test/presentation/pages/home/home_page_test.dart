@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
+import 'package:meshica_mobile_app/core/routing/app_router.dart'
+    show rootNavigatorKey;
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/domain/model/buddy_info.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
@@ -119,6 +121,7 @@ void main() {
       ).thenAnswer((_) => Stream.value(_overallStatus));
 
       final router = _buildHomeRouter();
+      addTearDown(router.dispose);
 
       await tester.pumpWidget(
         _RouterTestApp(
@@ -156,6 +159,7 @@ void main() {
       ).thenAnswer((_) => Stream.value(_overallStatus));
 
       final router = _buildHomeRouter();
+      addTearDown(router.dispose);
 
       await tester.pumpWidget(
         _RouterTestApp(
@@ -181,6 +185,62 @@ void main() {
 
       expect(find.text(_matchmakingPlaceholderText), findsOneWidget);
       expect(find.text(t.home.redirecting), findsNothing);
+    });
+
+    testWidgets('CTA 押下後の waiting 更新では待機画面を二重 push しない', (
+      tester,
+    ) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+
+      final router = _buildHomeRouter();
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _RouterTestApp(
+          router: router,
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+          ],
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      await tester.tap(find.text(t.home.matchStart.label));
+      await _pumpHomePage(tester);
+      expect(find.text(_matchmakingPlaceholderText), findsOneWidget);
+
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.waiting),
+      );
+      await _pumpHomePage(tester);
+      expect(find.text(_matchmakingPlaceholderText), findsOneWidget);
+
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      router.pop();
+      await _pumpHomePage(tester);
+
+      expect(find.text(_matchmakingPlaceholderText), findsNothing);
+      expect(find.text(t.home.matchStart.label), findsOneWidget);
     });
 
     testWidgets('MyBuddyStatus.failed への遷移で SnackBar を表示する', (tester) async {
@@ -386,6 +446,7 @@ Future<void> _pumpHomePage(WidgetTester tester) async {
 
 GoRouter _buildHomeRouter() {
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/home',
     routes: [
       GoRoute(

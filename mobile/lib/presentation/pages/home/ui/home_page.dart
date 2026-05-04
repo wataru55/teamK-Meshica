@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
-import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/domain/model/buddy_invite_code.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
@@ -51,7 +50,11 @@ class HomePage extends HookConsumerWidget {
 
     final pageData = pageState.asData?.value;
 
-    useHomePageEffects(context: context, ref: ref, pageData: pageData);
+    final onMatchStartTap = useHomePageEffects(
+      context: context,
+      ref: ref,
+      pageData: pageData,
+    );
     ref.handleAsyncValue<void>(
       context,
       deleteMyBuddyActionProvider,
@@ -78,6 +81,7 @@ class HomePage extends HookConsumerWidget {
           badgeText: data.waitingCountText,
           badgeStatusText: data.badgeStatusText,
           myBuddy: data.activityStatus.myBuddy,
+          onMatchStartTap: onMatchStartTap,
         );
       },
     );
@@ -180,11 +184,13 @@ class _HomePageContent extends StatelessWidget {
     required this.badgeText,
     required this.badgeStatusText,
     required this.myBuddy,
+    required this.onMatchStartTap,
   });
 
   final String badgeText;
   final String badgeStatusText;
   final MyBuddy myBuddy;
+  final VoidCallback onMatchStartTap;
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +225,7 @@ class _HomePageContent extends StatelessWidget {
                   Expanded(
                     child: _MatchingStartButton(
                       metrics: metrics,
-                      onTap: () => const MatchmakingRoute().push<void>(context),
+                      onTap: onMatchStartTap,
                     ),
                   ),
                   SizedBox(height: metrics.ctaToCardSpacing),
