@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
+from typing import cast
 
 from langgraph.graph import END
 from langgraph.graph import START
@@ -76,7 +78,7 @@ def build_search_nearby_destination_graph(
             for food_type in state["include_food_types"]
         ]
 
-    builder = StateGraph(SearchNearbyDestinationState)
+    builder = StateGraph(cast(Any, SearchNearbyDestinationState))
     builder.add_node("center", center_node.run)
     builder.add_node("type_selector", type_selector_node.run)
     builder.add_node("search_nearby", search_nearby_node.run)

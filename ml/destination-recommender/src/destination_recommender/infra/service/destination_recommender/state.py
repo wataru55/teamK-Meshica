@@ -3,7 +3,9 @@ from __future__ import annotations
 import operator
 from datetime import datetime
 from typing import Annotated
-from typing import TypedDict
+
+from langgraph.types import Overwrite
+from typing_extensions import TypedDict
 
 from destination_recommender.domain.entities import Destination
 from destination_recommender.domain.entities import User
@@ -24,4 +26,14 @@ class SearchNearbyDestinationState(TypedDict):
     include_food_types: list[str]
     food_type: str | None
     candidates: Annotated[list[Destination], operator.add]
+    destinations: list[Destination]
+
+
+class SearchNearbyDestinationStateUpdate(TypedDict, total=False):
+    """近傍目的地検索 workflow の状態更新を表す"""
+
+    center_latitude: float
+    center_longitude: float
+    include_food_types: list[str]
+    candidates: list[Destination] | Overwrite
     destinations: list[Destination]

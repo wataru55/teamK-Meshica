@@ -6,6 +6,7 @@ from langgraph.types import Overwrite
 
 from destination_recommender.domain.entities import Destination
 from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
+from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationStateUpdate
 from destination_recommender.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -14,7 +15,7 @@ logger = get_logger(__name__)
 class DestinationCandidatesDedupeNode:
     """候補となっている目的地一覧の重複排除を担当するノード"""
 
-    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationState:
+    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationStateUpdate:
         """候補となっている目的地一覧の重複を排除する
 
         Parameters
@@ -24,8 +25,8 @@ class DestinationCandidatesDedupeNode:
 
         Returns
         -------
-        SearchNearbyDestinationState
-            出力ステートオブジェクト
+        SearchNearbyDestinationStateUpdate
+            重複排除済み候補の更新
         """
         merged_candidates: list[Destination] = []
         seen_destination_names: set[str] = set()
@@ -40,4 +41,4 @@ class DestinationCandidatesDedupeNode:
             f"len(merged_candidates)={len(merged_candidates)}"
         )
 
-        return cast(SearchNearbyDestinationState, {"candidates": Overwrite(merged_candidates)})
+        return cast(SearchNearbyDestinationStateUpdate, {"candidates": Overwrite(merged_candidates)})

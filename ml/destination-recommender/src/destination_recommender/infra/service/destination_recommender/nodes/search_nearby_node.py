@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from destination_recommender.domain.entities import Destination
 from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
+from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationStateUpdate
 from destination_recommender.infra.service.destination_recommender.tools.search_nearby import ISearchNearby
 from destination_recommender.utils.logger import get_logger
 
@@ -31,13 +32,21 @@ class SearchNearbyNode:
             place_id=destination.place_id,
         )
 
-    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationState:
+    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationStateUpdate:
         """単一 food type の近傍検索を実行する"""
+        center_latitude = state["center_latitude"]
+        center_longitude = state["center_longitude"]
+        food_type = state["food_type"]
+        if center_latitude is None or center_longitude is None:
+            raise ValueError("center coordinates are required before nearby search")
+        if food_type is None:
+            raise ValueError("food_type is required before nearby search")
+
         destinations = self._search_nearby.search_nearby(
-            center_latitude=state["center_latitude"],
-            center_longitude=state["center_longitude"],
+            center_latitude=center_latitude,
+            center_longitude=center_longitude,
             radius_meters=self._radius,
-            include_food_types=[state["food_type"]],
+            include_food_types=[food_type],
             start_at=state["start_at"],
             end_at=state["end_at"],
             max_price_level=state["price_level"],

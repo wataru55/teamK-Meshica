@@ -7,6 +7,7 @@ from pydantic import Field
 
 from destination_recommender.domain.entities import User
 from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
+from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationStateUpdate
 from destination_recommender.infra.service.destination_recommender.tools.llm import ILLM
 from destination_recommender.infra.service.destination_recommender.tools.search_nearby import (
     GooglePlacesNearbyDestination,
@@ -107,7 +108,7 @@ class DestinationTypeSelectorNode:
             reason="fallback due to llm failure",
         )
 
-    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationState:
+    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationStateUpdate:
         """検索に使う food type 一覧を選択する"""
         try:
             type_selection = self.generate(state["users"], state["excluded_destination_names"])
@@ -121,7 +122,4 @@ class DestinationTypeSelectorNode:
             f"DestinationTypeSelectorNode completed: party_id={state['party_id']}, "
             f"include_food_types={type_selection.include_food_types}",
         )
-        return {
-            **state,
-            "include_food_types": type_selection.include_food_types,
-        }
+        return {"include_food_types": type_selection.include_food_types}

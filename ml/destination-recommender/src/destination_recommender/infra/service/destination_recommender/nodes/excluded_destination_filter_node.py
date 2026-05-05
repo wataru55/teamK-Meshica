@@ -6,6 +6,7 @@ from langgraph.types import Overwrite
 
 from destination_recommender.domain.entities import Destination
 from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
+from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationStateUpdate
 from destination_recommender.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -33,13 +34,13 @@ class ExcludedDestinationFilterNode:
             place_id=destination.place_id,
         )
 
-    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationState:
+    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationStateUpdate:
         """除外指定された目的地名に一致する候補を取り除く"""
         excluded_names = {
             self._normalize_name(destination_name) for destination_name in state["excluded_destination_names"]
         }
         if not excluded_names:
-            return cast(SearchNearbyDestinationState, {"candidates": Overwrite(state["candidates"])})
+            return cast(SearchNearbyDestinationStateUpdate, {"candidates": Overwrite(state["candidates"])})
 
         candidates = [
             candidate
@@ -55,4 +56,4 @@ class ExcludedDestinationFilterNode:
             f"before={len(state['candidates'])}, after={len(filtered_candidates)}, "
             f"excluded_destination_count={len(excluded_names)}"
         )
-        return cast(SearchNearbyDestinationState, {"candidates": Overwrite(filtered_candidates)})
+        return cast(SearchNearbyDestinationStateUpdate, {"candidates": Overwrite(filtered_candidates)})

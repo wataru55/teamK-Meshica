@@ -41,7 +41,7 @@ class ClaudeLLM:
                 "langchain-anthropic is required for LLM_PROVIDER=anthropic. Run `uv add langchain-anthropic`."
             ) from exc
         return ChatAnthropic(
-            model=self._model_name,
+            model_name=self._model_name,
             max_tokens=self._max_tokens,
             timeout=self._timeout_seconds,
         )

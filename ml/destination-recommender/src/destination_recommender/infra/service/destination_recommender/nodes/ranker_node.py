@@ -6,6 +6,7 @@ from pydantic import Field
 from destination_recommender.domain.entities import Destination
 from destination_recommender.domain.entities import User
 from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationState
+from destination_recommender.infra.service.destination_recommender.state import SearchNearbyDestinationStateUpdate
 from destination_recommender.infra.service.destination_recommender.tools.llm import ILLM
 from destination_recommender.utils.logger import get_logger
 
@@ -155,11 +156,11 @@ class DestinationRankerNode:
             for rank, candidate in enumerate(candidates, start=1)
         ]
 
-    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationState:
+    def run(self, state: SearchNearbyDestinationState) -> SearchNearbyDestinationStateUpdate:
         """候補一覧を順位付けする"""
         candidates = state["candidates"]
         if not candidates:
-            return {**state, "destinations": []}
+            return {"destinations": []}
         try:
             destinations = self.rank(
                 state["users"],
@@ -180,4 +181,4 @@ class DestinationRankerNode:
             f"DestinationRankerNode completed: party_id={state['party_id']}, len(destinations)={len(destinations)}, "
             f"destinations[0].name={destinations[0].name}"
         )
-        return {**state, "destinations": destinations}
+        return {"destinations": destinations}

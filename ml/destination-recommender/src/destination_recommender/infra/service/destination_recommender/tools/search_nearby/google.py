@@ -218,15 +218,15 @@ class GooglePlacesNearbyDestination:
         field_mask: str | None = None,
     ) -> None:
         """Google Places Nearby Search の利用設定を初期化する"""
+        if not api_key:
+            raise ValueError("GOOGLE_MAPS_API_KEY is required for SEARCH_NEARBY_PROVIDER=google")
+
         self._api_key = api_key
         self._api_endpoint = api_endpoint or self._DEFAULT_API_ENDPOINT
         self._max_result_count = max_result_count if max_result_count is not None else self._DEFAULT_MAX_RESULT_COUNT
         self._language_code = language_code or self._DEFAULT_LANGUAGE_CODE
         self._rank_preference = rank_preference or self._DEFAULT_RANK_PREFERENCE
         self._field_mask = field_mask or self._DEFAULT_FIELD_MASK
-
-        if not self._api_key:
-            raise ValueError("GOOGLE_MAPS_API_KEY is required for SEARCH_NEARBY_PROVIDER=google")
 
     def _build_request(
         self,
