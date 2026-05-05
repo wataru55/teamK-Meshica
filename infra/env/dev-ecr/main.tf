@@ -73,6 +73,16 @@ data "aws_iam_policy_document" "ecs_deploy_policy" {
   }
 
   statement {
+    sid = "DescribeMatchmakingCache"
+    actions = [
+      "elasticache:DescribeReplicationGroups"
+    ]
+    resources = [
+      "arn:aws:elasticache:ap-northeast-1:*:replicationgroup:${local.service_name}-${local.env}-valkey"
+    ]
+  }
+
+  statement {
     sid = "PassRole"
     actions = [
       "iam:PassRole"
