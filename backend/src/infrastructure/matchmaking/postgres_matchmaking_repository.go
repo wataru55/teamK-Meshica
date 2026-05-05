@@ -221,16 +221,18 @@ func (r *PostgresMatchmakingRepository) GetStartMatchmakingV2WatchSnapshot(
 	type watchSnapshotRow struct {
 		MatchMakingStatus string         `db:"match_making_status"`
 		PartyID           sql.NullString `db:"party_id"`
+		PartyCreatedAt    sql.NullTime   `db:"party_created_at"`
 	}
 
 	var row watchSnapshotRow
 	if err := r.db.GetContext(ctx, &row, `
 		SELECT
 			u.match_making_status,
-			active_party.id AS party_id
+			active_party.id AS party_id,
+			active_party.created_at AS party_created_at
 		FROM users u
 		LEFT JOIN LATERAL (
-			SELECT p.id
+			SELECT p.id, p.created_at
 			FROM party_memberships pm
 			INNER JOIN parties p ON p.id = pm.party_id
 			WHERE pm.user_id = u.id
@@ -255,8 +257,15 @@ func (r *PostgresMatchmakingRepository) GetStartMatchmakingV2WatchSnapshot(
 		partyID = &value
 	}
 
+	var partyCreatedAt *time.Time
+	if row.PartyCreatedAt.Valid {
+		value := row.PartyCreatedAt.Time
+		partyCreatedAt = &value
+	}
+
 	return matchmakingrepository.StartMatchmakingV2WatchSnapshot{
 		PartyID:           partyID,
+		PartyCreatedAt:    partyCreatedAt,
 		MatchMakingStatus: status,
 	}, nil
 }

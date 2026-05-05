@@ -70,6 +70,24 @@ Home 画面で `SubscribeMyMatchmakingStatus` stream を張っている users �
   | tee result-dev-combined-status500-start-v2-500-001.json
 ```
 
+### 500 Users Combined With 5s Match Worker Interval
+
+This run changes `MATCH_WORKER_INTERVAL` from `10s` to `5s`.
+
+```bash
+./loadtest-runner \
+  --base-url "$LOADTEST_API_BASE_URL" \
+  --users-file ./loadtest-users-local.json \
+  --scenario dev-combined-status500-start-v2-500-worker-5s \
+  --users 500 \
+  --status-streams 500 \
+  --start-users 500 \
+  --ramp-up 60s \
+  --duration 200s \
+  --run-id dev-combined-status500-start-v2-500-worker-5s-001 \
+  | tee result-dev-combined-status500-start-v2-500-worker-5s-001.json
+```
+
 ## Results
 
 ### 200 Users Combined
@@ -176,6 +194,58 @@ Home 画面で `SubscribeMyMatchmakingStatus` stream を張っている users �
 }
 ```
 
+### 500 Users Combined With 5s Match Worker Interval
+
+```json
+{
+  "run_id": "dev-combined-status500-start-v2-500-worker-5s-001",
+  "scenario": "dev-combined-status500-start-v2-500-worker-5s",
+  "base_url": "<loadtest_api_internal_url>",
+  "users": 500,
+  "status_streams": 500,
+  "start_users": 500,
+  "ramp_up_seconds": 60,
+  "duration_seconds": 200,
+  "started_at": "2026-05-05T03:27:45.566717573Z",
+  "finished_at": "2026-05-05T03:31:05.57406219Z",
+  "start_v2": {
+    "count": 500,
+    "success": 500,
+    "errors": 0,
+    "party_id_count": 500,
+    "message_count": 500,
+    "first_response_ms": {
+      "p50": 10011.5785,
+      "p90": 12198.731000000002,
+      "p95": 15021.022749999998,
+      "p99": 16869.977250000004
+    },
+    "total_ms": {
+      "p50": 10011.661,
+      "p90": 12198.771200000001,
+      "p95": 15021.0666,
+      "p99": 16870.16582
+    }
+  },
+  "status_stream": {
+    "opened": 500,
+    "success": 500,
+    "errors": 0,
+    "message_count": 19882,
+    "total_ms": {
+      "p50": 199996.11849999998,
+      "p90": 200002.43669999996,
+      "p95": 200003.45585,
+      "p99": 200005.22668999998
+    }
+  },
+  "config": {
+    "latitude": 35.681236,
+    "longitude": 139.767125
+  }
+}
+```
+
 ## Observations
 
 - `StartMatchmakingV2` は `200 / 200` 成功した。
@@ -203,6 +273,20 @@ Home 画面で `SubscribeMyMatchmakingStatus` stream を張っている users �
 - Aurora CommitThroughput は最大約 `358 / sec`。
 - Aurora CommitLatency は一時的に約 `1.5ms` まで上昇した。
 
+500 users combined with 5s match worker interval:
+
+- `StartMatchmakingV2` は `500 / 500` 成功した。
+- `StartMatchmakingV2` の error は `0`。
+- `StartMatchmakingV2` は全件 `party_id` を受け取った。
+- `SubscribeMyMatchmakingStatus` は `500 / 500` 成功した。
+- `SubscribeMyMatchmakingStatus` の error は `0`。
+- status stream の `message_count` は `19882`。理論値は `500 streams * 200 seconds / 5 seconds = 20000` であり、ほぼ期待通りに 5 秒ごとの配信ができている。
+- `StartMatchmakingV2` の latency は `p50 10.01s`, `p90 12.20s`, `p95 15.02s`, `p99 16.87s`。
+- Aurora CPU utilization は最大約 `97.5%` まで上昇した。
+- Aurora DatabaseConnections は最大約 `12`。
+- Aurora CommitThroughput は最大約 `276 / sec`。
+- Aurora CommitLatency は一時的に約 `724.9us` まで上昇した。
+
 ## Evaluation
 
 200 users combined は、アプリケーションの結果としては成功である。
@@ -228,6 +312,23 @@ Home 画面で `SubscribeMyMatchmakingStatus` stream を張っている users �
 - CommitThroughput と DatabaseConnections は 200 users combined より大きく増えたため、match worker による party 作成と user status 更新がピークを作っている可能性が高い。
 
 この結果から、`serverless_max_capacity = 3` の dev 環境では、500 users combined を一度は正常に処理できたと言える。ただし、`duration = 200s` のため、10 分以上の長時間維持はまだ未確認である。
+
+`MATCH_WORKER_INTERVAL = 5s` の 500 users combined も、アプリケーションの結果としては成功である。
+
+- `StartMatchmakingV2` の成功率は `100%`。
+- `SubscribeMyMatchmakingStatus` の成功率は `100%`。
+- `MATCH_WORKER_INTERVAL = 10s` と比べて、p90 は `15.49s` から `12.20s` に改善した。
+- p95 は `16.19s` から `15.02s` に改善した。
+- p99 は `18.13s` から `16.87s` に改善した。
+- p50 は `10.17s` から `10.01s` でほぼ同等であり、p50 付近には worker interval 以外の待ち要因が残っている。
+- Aurora CPU は最大 `97.5%` まで上昇したため、5s interval は latency を改善する一方で DB CPU peak を上げる trade-off がある。
+
+Comparison:
+
+| Scenario | Worker interval | Start success | Error | p50 | p90 | p95 | p99 | Aurora CPU peak |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 500 users combined | `10s` | `500 / 500` | `0` | `10.17s` | `15.49s` | `16.19s` | `18.13s` | `80% - 87.5%` |
+| 500 users combined | `5s` | `500 / 500` | `0` | `10.01s` | `12.20s` | `15.02s` | `16.87s` | `97.5%` |
 
 ## Dev And Prod Capacity Comparison
 
@@ -266,5 +367,10 @@ prod でも残る懸念:
 - 200 users combined は成功。
 - 500 users combined も `duration = 200s` では成功。
 - `serverless_max_capacity = 3` の dev 環境では、500 users が Home status stream を維持しながら match start するピークを処理できた。
-- 次は必要に応じて `duration = 600s` で 500 users combined を再実行し、status stream の長時間維持と Aurora の負荷低下後の安定性を確認する。
+- `MATCH_WORKER_INTERVAL = 5s` は、成功率を維持したまま p90 を `15.49s` から `12.20s` に改善した。
+- ただし Aurora CPU peak が `97.5%` まで上がったため、p90 改善と DB headroom の trade-off がある。
+- p90 `5s` を目指すには、worker interval 短縮だけでは不足する可能性が高い。`StartMatchmakingV2` watch interval を `1s` に短縮した上で再測定する。
+- それでも p90 `5s` に届かない場合は、match 成立時に stream へ即時通知する方式を検討する。
+- 次は `StartMatchmakingV2` watch interval `1s` / worker `5s` で 500 users combined を再実行し、latency 改善幅と Aurora CPU の増加幅を確認する。
+- 必要に応じて `duration = 600s` で 500 users combined / worker 5s を再実行し、status stream の長時間維持と Aurora の負荷低下後の安定性を確認する。
 - 500 users combined の長時間試験でも CPU / ACU が張り付き続ける場合は、reader endpoint 活用、Redis / Valkey 導入、または `serverless_max_capacity = 4` を検討する。

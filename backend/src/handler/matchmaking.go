@@ -18,7 +18,10 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-const matchmakingPollInterval = 5 * time.Second
+const (
+	matchmakingPollInterval         = 5 * time.Second
+	startMatchmakingV2WatchInterval = 1 * time.Second
+)
 
 type MatchmakingHandler struct {
 	matchmakingv1connect.UnimplementedMatchmakingServiceHandler
@@ -156,7 +159,7 @@ func (h *MatchmakingHandler) StartMatchmakingV2(
 		return stream.Send(newStartMatchmakingResponse(partyID))
 	}
 
-	ticker := time.NewTicker(matchmakingPollInterval)
+	ticker := time.NewTicker(startMatchmakingV2WatchInterval)
 	defer ticker.Stop()
 
 	for {

@@ -17,5 +17,6 @@ type StartMatchmakingV2WatchQueryRepository interface {
 
 type StartMatchmakingV2WatchSnapshot struct {
 	PartyID           *matchmakingmodel.PartyID
+	PartyCreatedAt    *time.Time
 	MatchMakingStatus matchmakingmodel.MatchMakingStatus
 }

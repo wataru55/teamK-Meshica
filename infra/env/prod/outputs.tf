@@ -68,6 +68,16 @@ output "aurora_master_password_secret_name" {
   value       = module.aurora.master_password_secret_name
 }
 
+output "matchmaking_cache_addr" {
+  description = "Matchmaking status cache Valkey address"
+  value       = module.matchmaking_cache.addr
+}
+
+output "matchmaking_cache_security_group_id" {
+  description = "Matchmaking status cache Valkey security group ID"
+  value       = module.matchmaking_cache.security_group_id
+}
+
 output "bastion_public_ip" {
   description = "Aurora 接続用 Bastion の public IP"
   value       = var.enable_aurora_bastion ? module.aurora_bastion[0].public_ip : null

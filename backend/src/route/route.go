@@ -17,6 +17,7 @@ import (
 	communityrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/community/repository"
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	interactionservice "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/service"
+	matchmakingrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/repository"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler"
 	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	admininfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/admin"
@@ -145,9 +146,24 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	e.Any(adminPath+"*", echo.WrapHandler(adminConnectHandler))
 
 	// Matchmaking Service
-	matchmakingRepository := matchmakinginfra.NewPostgresMatchmakingRepository(db)
+	postgresMatchmakingRepository := matchmakinginfra.NewPostgresMatchmakingRepository(db)
+	var matchmakingRepository matchmakingrepository.MatchmakingRepository = postgresMatchmakingRepository
+	var matchmakingStatusSnapshotRepository matchmakingrepository.MyMatchmakingStatusSnapshotRepository = postgresMatchmakingRepository
+	var startMatchmakingV2Repository usecase.StartMatchmakingV2Repository = postgresMatchmakingRepository
+	var startMatchmakingV2WatchRepository matchmakingrepository.StartMatchmakingV2WatchQueryRepository = postgresMatchmakingRepository
+	matchmakingCache, err := matchmakinginfra.NewMatchmakingCacheFromEnv(context.Background())
+	if err != nil {
+		panic(err)
+	}
+	if matchmakingCache != nil {
+		cachedMatchmakingRepository := matchmakinginfra.NewCachedMatchmakingRepository(postgresMatchmakingRepository, matchmakingCache)
+		matchmakingRepository = cachedMatchmakingRepository
+		matchmakingStatusSnapshotRepository = cachedMatchmakingRepository
+		startMatchmakingV2Repository = cachedMatchmakingRepository
+		startMatchmakingV2WatchRepository = cachedMatchmakingRepository
+	}
 	getMyMatchmakingStatusUseCase := usecase.NewGetMyMatchmakingStatusUseCase(matchmakingRepository)
-	getMyMatchmakingStatusSnapshotUseCase := usecase.NewGetMyMatchmakingStatusSnapshotUseCase(matchmakingRepository)
+	getMyMatchmakingStatusSnapshotUseCase := usecase.NewGetMyMatchmakingStatusSnapshotUseCase(matchmakingStatusSnapshotRepository)
 	getWaitingUserCountUseCase := usecase.NewGetWaitingUserCountUseCase(matchmakingRepository)
 	startMatchmakingUseCase := usecase.NewStartMatchmakingUseCase(matchmakingRepository)
 	cancelMatchmakingUseCase := usecase.NewCancelMatchmakingUseCase(matchmakingRepository)
@@ -156,8 +172,8 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	buddyInviteRepository := buddyinfra.NewPostgresBuddyInviteRepository(db)
 	buddyLocationRepository := buddyinfra.NewPostgresBuddyLocationRepository(db)
 	startMatchmakingV2UseCase := usecase.NewStartMatchmakingV2UseCase(
-		matchmakingRepository,
-		matchmakingRepository,
+		startMatchmakingV2Repository,
+		startMatchmakingV2WatchRepository,
 		buddyLocationRepository,
 	)
 	buddyStatusFailureRepository := buddyinfra.NewPostgresBuddyStatusFailureRepository(db)

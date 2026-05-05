@@ -34,6 +34,30 @@
         {
           "name": "MATCHMAKING_BATCH_LOCK_ID",
           "value": "260421"
+        },
+        {
+          "name": "MATCHMAKING_CACHE_PROVIDER",
+          "value": "redis"
+        },
+        {
+          "name": "MATCHMAKING_CACHE_ADDR",
+          "value": "MATCHMAKING_CACHE_ADDR_VALUE"
+        },
+        {
+          "name": "MATCHMAKING_CACHE_TLS",
+          "value": "true"
+        },
+        {
+          "name": "MATCHMAKING_CACHE_KEY_PREFIX",
+          "value": "meshica-ENVIRONMENT_VALUE"
+        },
+        {
+          "name": "MATCHMAKING_CACHE_TTL_STATUS",
+          "value": "45s"
+        },
+        {
+          "name": "MATCHMAKING_CACHE_TTL_PARTY",
+          "value": "15m"
         }
       ],
       "secrets": [

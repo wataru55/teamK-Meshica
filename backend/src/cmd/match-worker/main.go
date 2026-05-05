@@ -7,6 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	matchmakingrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/repository"
 	dbinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/database"
 	matchmakinginfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/matchmaking"
 	mlinfra "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/ml"
@@ -30,7 +31,21 @@ func main() {
 	}
 	defer db.Close()
 
-	workerRepository := matchmakinginfra.NewPostgresMatchWorkerRepository(db)
+	postgresMatchmakingRepository := matchmakinginfra.NewPostgresMatchmakingRepository(db)
+	var workerRepository matchmakingrepository.MatchWorkerRepository = matchmakinginfra.NewPostgresMatchWorkerRepository(db)
+	matchmakingCache, err := matchmakinginfra.NewMatchmakingCacheFromEnv(ctx)
+	if err != nil {
+		slog.Error("failed to create matchmaking cache", "err", err)
+		os.Exit(1)
+	}
+	if matchmakingCache != nil {
+		defer matchmakingCache.Close()
+		workerRepository = matchmakinginfra.NewCachedMatchWorkerRepository(
+			workerRepository,
+			postgresMatchmakingRepository,
+			matchmakingCache,
+		)
+	}
 
 	algorithmRepository, err := mlinfra.NewGRPCMatchmakingAlgorithmRepository(cfg.MLEndpoint)
 	if err != nil {

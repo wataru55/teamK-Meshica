@@ -314,6 +314,17 @@ jobs:
           secret_arn=$(aws secretsmanager describe-secret --secret-id "${secret_name}" --query ARN --output text)
           echo "secret-arn=${secret_arn}" >> "$GITHUB_OUTPUT"
 
+      - name: Resolve matchmaking cache address
+        if: ${{ inputs.deploy_to_ecs }}
+        id: resolve-matchmaking-cache
+        run: |
+          replication_group_id="meshica-${{ inputs.environment }}-valkey"
+          endpoint=$(aws elasticache describe-replication-groups \
+            --replication-group-id "${replication_group_id}" \
+            --query 'ReplicationGroups[0].NodeGroups[0].PrimaryEndpoint.Address' \
+            --output text)
+          echo "addr=${endpoint}:6379" >> "$GITHUB_OUTPUT"
+
       - name: Prepare task definition
         if: ${{ inputs.deploy_to_ecs }}
         id: prepare-task-def
@@ -321,6 +332,8 @@ jobs:
           sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
               -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
+              -e "s|MATCHMAKING_CACHE_ADDR_VALUE|${{ steps.resolve-matchmaking-cache.outputs.addr }}|g" \
+              -e "s|ENVIRONMENT_VALUE|${{ inputs.environment }}|g" \
               -e "s|meshica-go-dev-task|meshica-go-${{ inputs.environment }}-task|g" \
               -e "s|meshica-dev-task-role|meshica-${{ inputs.environment }}-task-role|g" \
               -e "s|meshica-dev-task-exec-role|meshica-${{ inputs.environment }}-task-exec-role|g" \
@@ -336,6 +349,8 @@ jobs:
           sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
               -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
+              -e "s|MATCHMAKING_CACHE_ADDR_VALUE|${{ steps.resolve-matchmaking-cache.outputs.addr }}|g" \
+              -e "s|ENVIRONMENT_VALUE|${{ inputs.environment }}|g" \
               -e "s|meshica-go-loadtest-dev-task|meshica-go-loadtest-${{ inputs.environment }}-task|g" \
               -e "s|meshica-dev-task-role|meshica-${{ inputs.environment }}-task-role|g" \
               -e "s|meshica-dev-task-exec-role|meshica-${{ inputs.environment }}-task-exec-role|g" \
@@ -351,6 +366,8 @@ jobs:
           sed -e "s|IMAGE_TAG|${{ steps.login-ecr.outputs.registry }}/meshica-${{ inputs.environment }}-go:${{ steps.get-deploy-image-tag.outputs.image-tag }}|g" \
               -e "s|ACCOUNT_ID|${{ steps.get-account-id.outputs.account-id }}|g" \
               -e "s|SECRET_ARN|${{ steps.resolve-aurora-secret.outputs.secret-arn }}|g" \
+              -e "s|MATCHMAKING_CACHE_ADDR_VALUE|${{ steps.resolve-matchmaking-cache.outputs.addr }}|g" \
+              -e "s|ENVIRONMENT_VALUE|${{ inputs.environment }}|g" \
               -e "s|meshica-match-worker-dev-task|meshica-match-worker-${{ inputs.environment }}-task|g" \
               -e "s|meshica-dev-task-role|meshica-${{ inputs.environment }}-task-role|g" \
               -e "s|meshica-dev-task-exec-role|meshica-${{ inputs.environment }}-task-exec-role|g" \

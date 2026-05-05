@@ -244,6 +244,30 @@ module "ecs_task_match_worker" {
         {
           name  = "MATCHMAKING_BATCH_LOCK_ID"
           value = "260421"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_PROVIDER"
+          value = "redis"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_ADDR"
+          value = module.matchmaking_cache.addr
+        },
+        {
+          name  = "MATCHMAKING_CACHE_TLS"
+          value = "true"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_KEY_PREFIX"
+          value = "meshica-dev"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_TTL_STATUS"
+          value = "45s"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_TTL_PARTY"
+          value = "15m"
         }
       ]
       secrets = [
@@ -375,6 +399,30 @@ locals {
         {
           name  = "DESTINATION_RECOMMENDER_ENDPOINT"
           value = "destination-recommender:50052"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_PROVIDER"
+          value = "redis"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_ADDR"
+          value = module.matchmaking_cache.addr
+        },
+        {
+          name  = "MATCHMAKING_CACHE_TLS"
+          value = "true"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_KEY_PREFIX"
+          value = "meshica-dev"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_TTL_STATUS"
+          value = "45s"
+        },
+        {
+          name  = "MATCHMAKING_CACHE_TTL_PARTY"
+          value = "15m"
         }
       ]
       secrets = [
@@ -754,6 +802,28 @@ module "ecs_match_worker_security_group" {
 
   security_group_ingress_ports = []
   security_group_egress_cidrs  = ["0.0.0.0/0"]
+}
+
+module "matchmaking_cache" {
+  source       = "../../modules/elasticache/valkey"
+  service_name = local.service_name
+  env          = local.env
+  vpc_id       = local.vpc_id
+  subnet_ids   = local.private_subnet_ids
+
+  node_type          = "cache.t4g.small"
+  num_cache_clusters = 1
+
+  allowed_security_group_ids = [
+    module.ecs_go_security_group.security_group_id,
+    module.ecs_go_loadtest_security_group.security_group_id,
+    module.ecs_match_worker_security_group.security_group_id
+  ]
+
+  additional_tags = {
+    Name    = "${local.service_name}-${local.env}-matchmaking-cache"
+    Purpose = "matchmaking-status-cache"
+  }
 }
 
 module "aurora_bastion_security_group" {
