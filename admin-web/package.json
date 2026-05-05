@@ -11,6 +11,11 @@
     "test": "vitest run --coverage",
     "knip": "knip"
   },
+  "pnpm": {
+    "overrides": {
+      "postcss": "8.5.10"
+    }
+  },
   "dependencies": {
     "@bufbuild/protobuf": "^2.11.0",
     "@connectrpc/connect": "2.1.1",
