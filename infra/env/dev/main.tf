@@ -231,7 +231,7 @@ module "ecs_task_match_worker" {
         },
         {
           name  = "MATCH_WORKER_INTERVAL"
-          value = "10s"
+          value = "5s"
         },
         {
           name  = "MATCH_MIN_PARTY_SIZE"
