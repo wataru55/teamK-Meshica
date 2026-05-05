@@ -147,3 +147,5 @@ Aurora は正の永続 store のままにし、Redis/Valkey は月額 5,000 円�
 - 2026-05-05: design doc と exec plan を作成。
 - 2026-05-05: Terraform に ElastiCache for Valkey module を追加。dev / prod に single node `cache.t4g.small`、private subnet 配置、Go ECS / match-worker からの 6379 ingress、ECS cache env、outputs を追加。
 - 2026-05-05: Go に Redis/Valkey client と matchmaking repository decorator を追加。API / match-worker で env が `MATCHMAKING_CACHE_PROVIDER=redis` の場合に cache を使う。local docker compose に Valkey container を追加。
+- 2026-05-05: dev に Valkey を apply / deploy し、Flutter 実機でマッチング成立を確認。
+- 2026-05-05: Valkey 有効の 500 users combined 負荷試験を実施。`StartMatchmakingV2` は `500 / 500` 成功、error `0`、p90 `5.03s`。Aurora CPU peak は `33% - 40%`、DatabaseConnections は約 `10` まで低下。結果は `docs/load-testing-results/2026-05-05-dev-combined-matchmaking.md` に記録。

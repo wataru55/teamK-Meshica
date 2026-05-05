@@ -1,6 +1,6 @@
 # 2026-05-05 Dev Combined Matchmaking Load Test
 
-- Status: Running
+- Status: Completed
 - Environment: dev
 - Target: load-test Go API
 - RPCs: `SubscribeMyMatchmakingStatus`, `StartMatchmakingV2`
@@ -86,6 +86,24 @@ This run changes `MATCH_WORKER_INTERVAL` from `10s` to `5s`.
   --duration 200s \
   --run-id dev-combined-status500-start-v2-500-worker-5s-001 \
   | tee result-dev-combined-status500-start-v2-500-worker-5s-001.json
+```
+
+### 500 Users Combined With Valkey Cache
+
+This run keeps `MATCH_WORKER_INTERVAL=5s` and uses ElastiCache for Valkey as the matchmaking status / watch snapshot read cache.
+
+```bash
+./loadtest-runner \
+  --base-url "$LOADTEST_API_BASE_URL" \
+  --users-file ./loadtest-users-local.json \
+  --scenario dev-combined-status500-start-v2-500-valkey \
+  --users 500 \
+  --status-streams 500 \
+  --start-users 500 \
+  --ramp-up 60s \
+  --duration 200s \
+  --run-id dev-combined-status500-start-v2-500-valkey-001 \
+  | tee result-dev-combined-status500-start-v2-500-valkey-001.json
 ```
 
 ## Results
@@ -246,6 +264,58 @@ This run changes `MATCH_WORKER_INTERVAL` from `10s` to `5s`.
 }
 ```
 
+### 500 Users Combined With Valkey Cache
+
+```json
+{
+  "run_id": "dev-combined-status500-start-v2-500-valkey-001",
+  "scenario": "dev-combined-status500-start-v2-500-valkey",
+  "base_url": "<loadtest_api_internal_url>",
+  "users": 500,
+  "status_streams": 500,
+  "start_users": 500,
+  "ramp_up_seconds": 60,
+  "duration_seconds": 200,
+  "started_at": "2026-05-05T07:04:23.263734314Z",
+  "finished_at": "2026-05-05T07:07:43.270429783Z",
+  "start_v2": {
+    "count": 500,
+    "success": 500,
+    "errors": 0,
+    "party_id_count": 500,
+    "message_count": 500,
+    "first_response_ms": {
+      "p50": 3024.5065,
+      "p90": 5025.0277,
+      "p95": 5263.7311,
+      "p99": 6041.5612899999915
+    },
+    "total_ms": {
+      "p50": 3024.54,
+      "p90": 5025.0752,
+      "p95": 5263.7922,
+      "p99": 6041.600219999992
+    }
+  },
+  "status_stream": {
+    "opened": 500,
+    "success": 500,
+    "errors": 0,
+    "message_count": 19833,
+    "total_ms": {
+      "p50": 199995.935,
+      "p90": 200002.0835,
+      "p95": 200003.48619999998,
+      "p99": 200004.38611
+    }
+  },
+  "config": {
+    "latitude": 35.681236,
+    "longitude": 139.767125
+  }
+}
+```
+
 ## Observations
 
 - `StartMatchmakingV2` は `200 / 200` 成功した。
@@ -287,6 +357,25 @@ This run changes `MATCH_WORKER_INTERVAL` from `10s` to `5s`.
 - Aurora CommitThroughput は最大約 `276 / sec`。
 - Aurora CommitLatency は一時的に約 `724.9us` まで上昇した。
 
+500 users combined with Valkey cache:
+
+- `StartMatchmakingV2` は `500 / 500` 成功した。
+- `StartMatchmakingV2` の error は `0`。
+- `StartMatchmakingV2` は全件 `party_id` を受け取った。
+- `SubscribeMyMatchmakingStatus` は `500 / 500` 成功した。
+- `SubscribeMyMatchmakingStatus` の error は `0`。
+- status stream の `message_count` は `19833`。理論値は `500 streams * 200 seconds / 5 seconds = 20000` であり、ほぼ期待通りに 5 秒ごとの配信ができている。
+- `StartMatchmakingV2` の latency は `p50 3.02s`, `p90 5.03s`, `p95 5.26s`, `p99 6.04s`。
+- DB 確認では、負荷試験対象 user の `COUNT(DISTINCT user_id)` は `500` であり、500 users 全員が party に所属した。
+- 同じ時間範囲の `party_memberships` は `502` 件だったため、2 件は直前/直後の確認操作または重複 membership 混入の可能性がある。ただし負荷試験対象 user の unique count は `500` であり、runner の `party_id_count=500` と整合している。
+- Aurora CPU utilization は最大約 `33%` から `40%`。
+- Aurora ACUUtilization は最大約 `40%`。
+- Aurora DatabaseConnections は約 `10`。
+- Aurora Deadlocks は `0`。
+- Aurora DiskQueueDepth は `0`。
+- Aurora FreeableMemory は約 `4.9GB` で安定した。
+- Aurora NetworkReceiveThroughput は一時的に増えたが、継続的な右肩上がりではなかった。
+
 ## Evaluation
 
 200 users combined は、アプリケーションの結果としては成功である。
@@ -323,12 +412,49 @@ This run changes `MATCH_WORKER_INTERVAL` from `10s` to `5s`.
 - p50 は `10.17s` から `10.01s` でほぼ同等であり、p50 付近には worker interval 以外の待ち要因が残っている。
 - Aurora CPU は最大 `97.5%` まで上昇したため、5s interval は latency を改善する一方で DB CPU peak を上げる trade-off がある。
 
+Valkey cache 導入後の 500 users combined も、アプリケーションの結果としては成功である。
+
+- `StartMatchmakingV2` の成功率は `100%`。
+- `SubscribeMyMatchmakingStatus` の成功率は `100%`。
+- `StartMatchmakingV2` は全件 `party_id` を返した。
+- DB 上も負荷試験対象 user の unique matched users は `500` であり、500 users 全員が party に所属した。
+- `MATCH_WORKER_INTERVAL = 5s` / Valkey なしの直前 run と比べて、p50 は `10.01s` から `3.02s` に改善した。
+- p90 は `12.20s` から `5.03s` に改善し、目標にしていた p90 `5s` 付近まで到達した。
+- p95 は `15.02s` から `5.26s` に改善した。
+- p99 は `16.87s` から `6.04s` に改善した。
+- Aurora CPU peak は `97.5%` から `33% - 40%` まで下がり、DB headroom が大きく改善した。
+- Aurora DatabaseConnections は約 `10` で、以前の 500 users combined run の約 `77` と比べると約 `87%` 少ない。ただしこれは connection 数の比較であり、SQL query 数そのものの削減率ではない。
+- Deadlocks / DiskQueueDepth は `0` で、DB lock / disk I/O 待ちの兆候は見られなかった。
+
+この結果から、Valkey cache は `SubscribeMyMatchmakingStatus` と `StartMatchmakingV2` watch の read 負荷を Aurora から外す目的に対して有効だったと判断する。
+
 Comparison:
 
 | Scenario | Worker interval | Start success | Error | p50 | p90 | p95 | p99 | Aurora CPU peak |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 500 users combined | `10s` | `500 / 500` | `0` | `10.17s` | `15.49s` | `16.19s` | `18.13s` | `80% - 87.5%` |
 | 500 users combined | `5s` | `500 / 500` | `0` | `10.01s` | `12.20s` | `15.02s` | `16.87s` | `97.5%` |
+| 500 users combined + Valkey | `5s` | `500 / 500` | `0` | `3.02s` | `5.03s` | `5.26s` | `6.04s` | `33% - 40%` |
+
+Valkey 導入前後の改善率:
+
+| Metric | Before Valkey | After Valkey | Change |
+|---|---:|---:|---:|
+| StartMatchmakingV2 p50 | `10.01s` | `3.02s` | 約 `69.8%` 短縮 |
+| StartMatchmakingV2 p90 | `12.20s` | `5.03s` | 約 `58.8%` 短縮 |
+| StartMatchmakingV2 p95 | `15.02s` | `5.26s` | 約 `65.0%` 短縮 |
+| StartMatchmakingV2 p99 | `16.87s` | `6.04s` | 約 `64.2%` 短縮 |
+| Aurora CPU peak | `97.5%` | `40%` | 約 `59.0%` 低下 |
+| Aurora DatabaseConnections | `77` | `10` | 約 `87.0%` 低下 |
+| StartMatchmakingV2 success | `500 / 500` | `500 / 500` | 維持 |
+| StartMatchmakingV2 errors | `0` | `0` | 維持 |
+
+Notes:
+
+- latency の Before Valkey は、Valkey 導入直前の `MATCH_WORKER_INTERVAL = 5s` run を基準にしている。
+- Aurora CPU peak の Before Valkey も、Valkey 導入直前の `MATCH_WORKER_INTERVAL = 5s` run を基準にしている。
+- Aurora DatabaseConnections の Before Valkey は、500 users combined の高負荷時に観測した約 `77` を基準にしている。
+- DatabaseConnections の改善率は SQL query 数の削減率ではない。SQL query 数の厳密な削減率を見るには、Performance Insights または query count の application metric が必要である。
 
 ## Dev And Prod Capacity Comparison
 
@@ -369,8 +495,7 @@ prod でも残る懸念:
 - `serverless_max_capacity = 3` の dev 環境では、500 users が Home status stream を維持しながら match start するピークを処理できた。
 - `MATCH_WORKER_INTERVAL = 5s` は、成功率を維持したまま p90 を `15.49s` から `12.20s` に改善した。
 - ただし Aurora CPU peak が `97.5%` まで上がったため、p90 改善と DB headroom の trade-off がある。
-- p90 `5s` を目指すには、worker interval 短縮だけでは不足する可能性が高い。`StartMatchmakingV2` watch interval を `1s` に短縮した上で再測定する。
-- それでも p90 `5s` に届かない場合は、match 成立時に stream へ即時通知する方式を検討する。
-- 次は `StartMatchmakingV2` watch interval `1s` / worker `5s` で 500 users combined を再実行し、latency 改善幅と Aurora CPU の増加幅を確認する。
-- 必要に応じて `duration = 600s` で 500 users combined / worker 5s を再実行し、status stream の長時間維持と Aurora の負荷低下後の安定性を確認する。
-- 500 users combined の長時間試験でも CPU / ACU が張り付き続ける場合は、reader endpoint 活用、Redis / Valkey 導入、または `serverless_max_capacity = 4` を検討する。
+- Valkey 導入後は、500 users combined で `StartMatchmakingV2` p90 が `5.03s` まで改善した。
+- Valkey 導入後は、Aurora CPU peak が `33% - 40%` まで低下し、Deadlocks / DiskQueueDepth も `0` のままだった。
+- 現時点では、500 users combined の p90 `5s` 目標は概ね達成できている。
+- 次は必要に応じて `duration = 600s` で Valkey 有効の 500 users combined を再実行し、status stream の長時間維持、Valkey の CPU / memory / evictions、Aurora の負荷低下後の安定性を確認する。
