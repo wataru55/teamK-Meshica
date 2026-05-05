@@ -213,6 +213,54 @@ func (r *PostgresMatchmakingRepository) FindActivePartyByUserIDSince(
 	return &id, nil
 }
 
+func (r *PostgresMatchmakingRepository) GetStartMatchmakingV2WatchSnapshot(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+	since time.Time,
+) (matchmakingrepository.StartMatchmakingV2WatchSnapshot, error) {
+	type watchSnapshotRow struct {
+		MatchMakingStatus string         `db:"match_making_status"`
+		PartyID           sql.NullString `db:"party_id"`
+	}
+
+	var row watchSnapshotRow
+	if err := r.db.GetContext(ctx, &row, `
+		SELECT
+			u.match_making_status,
+			active_party.id AS party_id
+		FROM users u
+		LEFT JOIN LATERAL (
+			SELECT p.id
+			FROM party_memberships pm
+			INNER JOIN parties p ON p.id = pm.party_id
+			WHERE pm.user_id = u.id
+			  AND p.status = 'active'
+			  AND p.created_at >= $2
+			ORDER BY p.created_at DESC, p.id DESC
+			LIMIT 1
+		) active_party ON TRUE
+		WHERE u.id = $1
+	`, userID.Value(), since); err != nil {
+		return matchmakingrepository.StartMatchmakingV2WatchSnapshot{}, err
+	}
+
+	status, err := matchmakingmodel.NewMatchMakingStatus(row.MatchMakingStatus)
+	if err != nil {
+		return matchmakingrepository.StartMatchmakingV2WatchSnapshot{}, err
+	}
+
+	var partyID *matchmakingmodel.PartyID
+	if row.PartyID.Valid {
+		value := matchmakingmodel.NewPartyID(row.PartyID.String)
+		partyID = &value
+	}
+
+	return matchmakingrepository.StartMatchmakingV2WatchSnapshot{
+		PartyID:           partyID,
+		MatchMakingStatus: status,
+	}, nil
+}
+
 func (r *PostgresMatchmakingRepository) CountWaitingUsers(ctx context.Context) (uint32, error) {
 	var count uint32
 	if err := r.db.GetContext(ctx, &count, `

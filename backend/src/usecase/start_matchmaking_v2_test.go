@@ -7,6 +7,7 @@ import (
 
 	buddymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/model"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
+	matchmakingrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/repository"
 )
 
 func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
@@ -29,7 +30,7 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 				started = true
 				return nil
 			},
-		}, stubBuddyLocationRepository{})
+		}, startMatchmakingV2StubRepository{}, stubBuddyLocationRepository{})
 
 		partyID, err := useCase.Execute(context.Background(), StartMatchmakingV2Input{
 			UserID:      matchmakingmodel.NewUserID("user-1"),
@@ -65,7 +66,7 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 				}
 				return nil
 			},
-		}, stubBuddyLocationRepository{})
+		}, startMatchmakingV2StubRepository{}, stubBuddyLocationRepository{})
 
 		partyID, err := useCase.Execute(context.Background(), StartMatchmakingV2Input{
 			UserID:      matchmakingmodel.NewUserID("user-1"),
@@ -85,7 +86,7 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 		t.Parallel()
 
 		locationUpdated := false
-		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{}, stubBuddyLocationRepository{
+		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{}, startMatchmakingV2StubRepository{}, stubBuddyLocationRepository{
 			updateUserLocation: func(_ context.Context, userID buddymodel.UserID, latitude float64, longitude float64) error {
 				locationUpdated = true
 				if got := userID.Value(); got != "user-1" {
@@ -115,7 +116,7 @@ func TestStartMatchmakingV2UseCaseExecute(t *testing.T) {
 		t.Parallel()
 
 		locationUpdated := false
-		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{}, stubBuddyLocationRepository{
+		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{}, startMatchmakingV2StubRepository{}, stubBuddyLocationRepository{
 			hasBuddyAndLocation: func(context.Context, buddymodel.UserID) (bool, error) {
 				return true, nil
 			},
@@ -148,16 +149,20 @@ func TestStartMatchmakingV2UseCaseWatch(t *testing.T) {
 		requestedAt := time.Date(2026, 4, 29, 12, 0, 0, 0, time.UTC)
 		started := false
 		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{
-			findActivePartyByUserIDSince: func(_ context.Context, _ matchmakingmodel.UserID, since time.Time) (*matchmakingmodel.PartyID, error) {
+			startWaitingWithBuddyByUserID: func(context.Context, matchmakingmodel.UserID) error {
+				started = true
+				return nil
+			},
+		}, startMatchmakingV2StubRepository{
+			getStartMatchmakingV2WatchSnapshot: func(_ context.Context, _ matchmakingmodel.UserID, since time.Time) (matchmakingrepository.StartMatchmakingV2WatchSnapshot, error) {
 				if !since.Equal(requestedAt) {
 					t.Fatalf("expected requestedAt %v, got %v", requestedAt, since)
 				}
 				partyID := matchmakingmodel.NewPartyID("party-1")
-				return &partyID, nil
-			},
-			startWaitingWithBuddyByUserID: func(context.Context, matchmakingmodel.UserID) error {
-				started = true
-				return nil
+				return matchmakingrepository.StartMatchmakingV2WatchSnapshot{
+					PartyID:           &partyID,
+					MatchMakingStatus: mustNewStartMatchmakingV2Status(t, matchmakingmodel.MatchMakingStatusWaiting),
+				}, nil
 			},
 		}, stubBuddyLocationRepository{})
 
@@ -184,12 +189,15 @@ func TestStartMatchmakingV2UseCaseWatch(t *testing.T) {
 
 		started := false
 		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{
-			getMatchMakingStatusByUserID: func(context.Context, matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error) {
-				return mustNewStartMatchmakingV2Status(t, matchmakingmodel.MatchMakingStatusWaiting), nil
-			},
 			startWaitingWithBuddyByUserID: func(context.Context, matchmakingmodel.UserID) error {
 				started = true
 				return nil
+			},
+		}, startMatchmakingV2StubRepository{
+			getStartMatchmakingV2WatchSnapshot: func(context.Context, matchmakingmodel.UserID, time.Time) (matchmakingrepository.StartMatchmakingV2WatchSnapshot, error) {
+				return matchmakingrepository.StartMatchmakingV2WatchSnapshot{
+					MatchMakingStatus: mustNewStartMatchmakingV2Status(t, matchmakingmodel.MatchMakingStatusWaiting),
+				}, nil
 			},
 		}, stubBuddyLocationRepository{})
 
@@ -216,12 +224,15 @@ func TestStartMatchmakingV2UseCaseWatch(t *testing.T) {
 
 		started := false
 		useCase := NewStartMatchmakingV2UseCase(startMatchmakingV2StubRepository{
-			getMatchMakingStatusByUserID: func(context.Context, matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error) {
-				return mustNewStartMatchmakingV2Status(t, matchmakingmodel.MatchMakingStatusNone), nil
-			},
 			startWaitingWithBuddyByUserID: func(context.Context, matchmakingmodel.UserID) error {
 				started = true
 				return nil
+			},
+		}, startMatchmakingV2StubRepository{
+			getStartMatchmakingV2WatchSnapshot: func(context.Context, matchmakingmodel.UserID, time.Time) (matchmakingrepository.StartMatchmakingV2WatchSnapshot, error) {
+				return matchmakingrepository.StartMatchmakingV2WatchSnapshot{
+					MatchMakingStatus: mustNewStartMatchmakingV2Status(t, matchmakingmodel.MatchMakingStatusNone),
+				}, nil
 			},
 		}, stubBuddyLocationRepository{})
 
@@ -242,11 +253,13 @@ func TestStartMatchmakingV2UseCaseWatch(t *testing.T) {
 }
 
 var _ StartMatchmakingV2Repository = startMatchmakingV2StubRepository{}
+var _ matchmakingrepository.StartMatchmakingV2WatchQueryRepository = startMatchmakingV2StubRepository{}
 
 type startMatchmakingV2StubRepository struct {
-	findActivePartyByUserIDSince  func(ctx context.Context, userID matchmakingmodel.UserID, since time.Time) (*matchmakingmodel.PartyID, error)
-	getMatchMakingStatusByUserID  func(ctx context.Context, userID matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error)
-	startWaitingWithBuddyByUserID func(ctx context.Context, userID matchmakingmodel.UserID) error
+	findActivePartyByUserIDSince       func(ctx context.Context, userID matchmakingmodel.UserID, since time.Time) (*matchmakingmodel.PartyID, error)
+	getMatchMakingStatusByUserID       func(ctx context.Context, userID matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error)
+	startWaitingWithBuddyByUserID      func(ctx context.Context, userID matchmakingmodel.UserID) error
+	getStartMatchmakingV2WatchSnapshot func(ctx context.Context, userID matchmakingmodel.UserID, since time.Time) (matchmakingrepository.StartMatchmakingV2WatchSnapshot, error)
 }
 
 func (s startMatchmakingV2StubRepository) FindActivePartyByUserIDSince(
@@ -272,6 +285,20 @@ func (s startMatchmakingV2StubRepository) StartWaitingWithBuddyByUserID(ctx cont
 		return nil
 	}
 	return s.startWaitingWithBuddyByUserID(ctx, userID)
+}
+
+func (s startMatchmakingV2StubRepository) GetStartMatchmakingV2WatchSnapshot(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+	since time.Time,
+) (matchmakingrepository.StartMatchmakingV2WatchSnapshot, error) {
+	if s.getStartMatchmakingV2WatchSnapshot == nil {
+		status, _ := matchmakingmodel.NewMatchMakingStatus(matchmakingmodel.MatchMakingStatusWaiting)
+		return matchmakingrepository.StartMatchmakingV2WatchSnapshot{
+			MatchMakingStatus: status,
+		}, nil
+	}
+	return s.getStartMatchmakingV2WatchSnapshot(ctx, userID, since)
 }
 
 func mustNewStartMatchmakingV2Status(t *testing.T, value string) matchmakingmodel.MatchMakingStatus {

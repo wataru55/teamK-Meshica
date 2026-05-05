@@ -155,7 +155,11 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 	createBuddyUseCase := usecase.NewCreateBuddyUseCase(buddyRepository, userRepository, matchmakingRepository)
 	buddyInviteRepository := buddyinfra.NewPostgresBuddyInviteRepository(db)
 	buddyLocationRepository := buddyinfra.NewPostgresBuddyLocationRepository(db)
-	startMatchmakingV2UseCase := usecase.NewStartMatchmakingV2UseCase(matchmakingRepository, buddyLocationRepository)
+	startMatchmakingV2UseCase := usecase.NewStartMatchmakingV2UseCase(
+		matchmakingRepository,
+		matchmakingRepository,
+		buddyLocationRepository,
+	)
 	buddyStatusFailureRepository := buddyinfra.NewPostgresBuddyStatusFailureRepository(db)
 	getMyBuddyInviteCodeUseCase := usecase.NewGetMyBuddyInviteCodeUseCase(buddyInviteRepository, buddyLocationRepository)
 	createBuddyByInviteCodeUseCase := usecase.NewCreateBuddyByInviteCodeUseCase(

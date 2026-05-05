@@ -7,6 +7,7 @@ import (
 	buddymodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/model"
 	buddyrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/buddy/repository"
 	matchmakingmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/model"
+	matchmakingrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/matchmaking/repository"
 )
 
 type StartMatchmakingV2Repository interface {
@@ -29,15 +30,18 @@ type StartMatchmakingV2Input struct {
 
 type startMatchmakingV2UseCase struct {
 	repository         StartMatchmakingV2Repository
+	watchRepository    matchmakingrepository.StartMatchmakingV2WatchQueryRepository
 	locationRepository buddyrepository.BuddyLocationRepository
 }
 
 func NewStartMatchmakingV2UseCase(
 	repository StartMatchmakingV2Repository,
+	watchRepository matchmakingrepository.StartMatchmakingV2WatchQueryRepository,
 	locationRepository buddyrepository.BuddyLocationRepository,
 ) StartMatchmakingV2UseCase {
 	return &startMatchmakingV2UseCase{
 		repository:         repository,
+		watchRepository:    watchRepository,
 		locationRepository: locationRepository,
 	}
 }
@@ -79,19 +83,15 @@ func (u *startMatchmakingV2UseCase) updateLocationIfNeeded(ctx context.Context, 
 }
 
 func (u *startMatchmakingV2UseCase) Watch(ctx context.Context, input StartMatchmakingV2Input) (StartMatchmakingWatchResult, error) {
-	partyID, err := u.repository.FindActivePartyByUserIDSince(ctx, input.UserID, input.RequestedAt)
+	snapshot, err := u.watchRepository.GetStartMatchmakingV2WatchSnapshot(ctx, input.UserID, input.RequestedAt)
 	if err != nil {
 		return StartMatchmakingWatchResult{}, err
 	}
-	if partyID != nil {
-		return StartMatchmakingWatchResult{PartyID: partyID}, nil
+	if snapshot.PartyID != nil {
+		return StartMatchmakingWatchResult{PartyID: snapshot.PartyID}, nil
 	}
 
-	status, err := u.repository.GetMatchMakingStatusByUserID(ctx, input.UserID)
-	if err != nil {
-		return StartMatchmakingWatchResult{}, err
-	}
-	if status.Value() != matchmakingmodel.MatchMakingStatusWaiting {
+	if snapshot.MatchMakingStatus.Value() != matchmakingmodel.MatchMakingStatusWaiting {
 		return StartMatchmakingWatchResult{Canceled: true}, nil
 	}
 
