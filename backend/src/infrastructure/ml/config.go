@@ -12,7 +12,7 @@ const (
 	defaultMinPartySize             = 3
 	defaultLockKey            int64 = 260421
 	defaultMLEndpoint               = "python:50051"
-	enableBuddyMatchingWorker       = false
+	enableBuddyMatchingWorker       = true
 )
 
 type WorkerConfig struct {
