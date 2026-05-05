@@ -993,7 +993,7 @@ module "aurora" {
   master_username = "meshica_admin"
 
   serverless_min_capacity = 0
-  serverless_max_capacity = 2
+  serverless_max_capacity = 3
   instance_count          = 1
   enable_http_endpoint    = true
 
