@@ -211,7 +211,7 @@ return $default(_that.phase,_that.partyId,_that.participants,_that.currentUserId
 
 
 class _MatchmakingPageState extends MatchmakingPageState {
-  const _MatchmakingPageState({this.phase = MatchmakingPhase.searching, this.partyId, final  List<MatchedPartyParticipant> participants = const <MatchedPartyParticipant>[], this.currentUserId, this.currentUserAvatarUrl, this.isCancelling = false, this.error}): _participants = participants,super._();
+  const _MatchmakingPageState({this.phase = MatchmakingPhase.locationChecking, this.partyId, final  List<MatchedPartyParticipant> participants = const <MatchedPartyParticipant>[], this.currentUserId, this.currentUserAvatarUrl, this.isCancelling = false, this.error}): _participants = participants,super._();
   
 
 @override@JsonKey() final  MatchmakingPhase phase;

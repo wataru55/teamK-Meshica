@@ -5,6 +5,9 @@ part 'matchmaking_page_state.freezed.dart';
 
 /// `MatchmakingPage` が扱う表示フェーズです。
 enum MatchmakingPhase {
+  locationChecking,
+  locationRequired,
+  locationFailure,
   searching,
   resolvingMatch,
   matched,
@@ -17,7 +20,7 @@ abstract class MatchmakingPageState with _$MatchmakingPageState {
   const MatchmakingPageState._();
 
   const factory MatchmakingPageState({
-    @Default(MatchmakingPhase.searching) MatchmakingPhase phase,
+    @Default(MatchmakingPhase.locationChecking) MatchmakingPhase phase,
     String? partyId,
     @Default(<MatchedPartyParticipant>[])
     List<MatchedPartyParticipant> participants,

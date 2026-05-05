@@ -3,22 +3,27 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i5;
+import 'dart:async' as _i6;
 
-import 'package:meshica_mobile_app/domain/model/matched_party.dart' as _i2;
-import 'package:meshica_mobile_app/domain/model/my_buddy.dart' as _i7;
-import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart'
-    as _i9;
-import 'package:meshica_mobile_app/domain/model/user_activity_status.dart'
-    as _i3;
-import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart'
-    as _i4;
-import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart'
+import 'package:meshica_mobile_app/domain/model/device_location.dart' as _i3;
+import 'package:meshica_mobile_app/domain/model/device_location_permission_status.dart'
     as _i8;
+import 'package:meshica_mobile_app/domain/model/matched_party.dart' as _i2;
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart' as _i10;
+import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart'
+    as _i12;
+import 'package:meshica_mobile_app/domain/model/user_activity_status.dart'
+    as _i4;
+import 'package:meshica_mobile_app/domain/repository_interface/device_location_repository.dart'
+    as _i7;
+import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart'
+    as _i5;
+import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart'
+    as _i11;
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart'
-    as _i6;
+    as _i9;
 import 'package:meshica_mobile_app/presentation/shared/image_preload/avatar_image_preloader.dart'
-    as _i10;
+    as _i13;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -41,9 +46,15 @@ class _FakeMatchedParty_0 extends _i1.SmartFake implements _i2.MatchedParty {
     : super(parent, parentInvocation);
 }
 
-class _FakeUserActivityStatus_1 extends _i1.SmartFake
-    implements _i3.UserActivityStatus {
-  _FakeUserActivityStatus_1(Object parent, Invocation parentInvocation)
+class _FakeDeviceLocation_1 extends _i1.SmartFake
+    implements _i3.DeviceLocation {
+  _FakeDeviceLocation_1(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeUserActivityStatus_2 extends _i1.SmartFake
+    implements _i4.UserActivityStatus {
+  _FakeUserActivityStatus_2(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -51,116 +62,156 @@ class _FakeUserActivityStatus_1 extends _i1.SmartFake
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockMatchmakingSessionRepository extends _i1.Mock
-    implements _i4.MatchmakingSessionRepository {
+    implements _i5.MatchmakingSessionRepository {
   @override
-  _i5.Stream<String> startMatchmaking() =>
+  _i6.Stream<String> startMatchmaking(_i3.DeviceLocation? location) =>
       (super.noSuchMethod(
-            Invocation.method(#startMatchmaking, []),
-            returnValue: _i5.Stream<String>.empty(),
-            returnValueForMissingStub: _i5.Stream<String>.empty(),
+            Invocation.method(#startMatchmaking, [location]),
+            returnValue: _i6.Stream<String>.empty(),
+            returnValueForMissingStub: _i6.Stream<String>.empty(),
           )
-          as _i5.Stream<String>);
+          as _i6.Stream<String>);
 
   @override
-  _i5.Future<void> cancelMatchmaking() =>
+  _i6.Future<void> cancelMatchmaking() =>
       (super.noSuchMethod(
             Invocation.method(#cancelMatchmaking, []),
-            returnValue: _i5.Future<void>.value(),
-            returnValueForMissingStub: _i5.Future<void>.value(),
+            returnValue: _i6.Future<void>.value(),
+            returnValueForMissingStub: _i6.Future<void>.value(),
           )
-          as _i5.Future<void>);
+          as _i6.Future<void>);
 
   @override
-  _i5.Future<_i2.MatchedParty> getMatchedParty({required String? partyId}) =>
+  _i6.Future<_i2.MatchedParty> getMatchedParty({required String? partyId}) =>
       (super.noSuchMethod(
             Invocation.method(#getMatchedParty, [], {#partyId: partyId}),
-            returnValue: _i5.Future<_i2.MatchedParty>.value(
+            returnValue: _i6.Future<_i2.MatchedParty>.value(
               _FakeMatchedParty_0(
                 this,
                 Invocation.method(#getMatchedParty, [], {#partyId: partyId}),
               ),
             ),
-            returnValueForMissingStub: _i5.Future<_i2.MatchedParty>.value(
+            returnValueForMissingStub: _i6.Future<_i2.MatchedParty>.value(
               _FakeMatchedParty_0(
                 this,
                 Invocation.method(#getMatchedParty, [], {#partyId: partyId}),
               ),
             ),
           )
-          as _i5.Future<_i2.MatchedParty>);
+          as _i6.Future<_i2.MatchedParty>);
+}
+
+/// A class which mocks [DeviceLocationRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockDeviceLocationRepository extends _i1.Mock
+    implements _i7.DeviceLocationRepository {
+  @override
+  _i6.Future<_i8.DeviceLocationPermissionStatus>
+  checkDeviceLocationPermission() =>
+      (super.noSuchMethod(
+            Invocation.method(#checkDeviceLocationPermission, []),
+            returnValue: _i6.Future<_i8.DeviceLocationPermissionStatus>.value(
+              _i8.DeviceLocationPermissionStatus.denied,
+            ),
+            returnValueForMissingStub:
+                _i6.Future<_i8.DeviceLocationPermissionStatus>.value(
+                  _i8.DeviceLocationPermissionStatus.denied,
+                ),
+          )
+          as _i6.Future<_i8.DeviceLocationPermissionStatus>);
+
+  @override
+  _i6.Future<_i3.DeviceLocation> fetchCurrentDeviceLocation() =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchCurrentDeviceLocation, []),
+            returnValue: _i6.Future<_i3.DeviceLocation>.value(
+              _FakeDeviceLocation_1(
+                this,
+                Invocation.method(#fetchCurrentDeviceLocation, []),
+              ),
+            ),
+            returnValueForMissingStub: _i6.Future<_i3.DeviceLocation>.value(
+              _FakeDeviceLocation_1(
+                this,
+                Invocation.method(#fetchCurrentDeviceLocation, []),
+              ),
+            ),
+          )
+          as _i6.Future<_i3.DeviceLocation>);
 }
 
 /// A class which mocks [UserActivityStatusRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockUserActivityStatusRepository extends _i1.Mock
-    implements _i6.UserActivityStatusRepository {
+    implements _i9.UserActivityStatusRepository {
   @override
-  _i5.Future<_i3.UserActivityStatus> getMyActivityStatus() =>
+  _i6.Future<_i4.UserActivityStatus> getMyActivityStatus() =>
       (super.noSuchMethod(
             Invocation.method(#getMyActivityStatus, []),
-            returnValue: _i5.Future<_i3.UserActivityStatus>.value(
-              _FakeUserActivityStatus_1(
+            returnValue: _i6.Future<_i4.UserActivityStatus>.value(
+              _FakeUserActivityStatus_2(
                 this,
                 Invocation.method(#getMyActivityStatus, []),
               ),
             ),
-            returnValueForMissingStub: _i5.Future<_i3.UserActivityStatus>.value(
-              _FakeUserActivityStatus_1(
+            returnValueForMissingStub: _i6.Future<_i4.UserActivityStatus>.value(
+              _FakeUserActivityStatus_2(
                 this,
                 Invocation.method(#getMyActivityStatus, []),
               ),
             ),
           )
-          as _i5.Future<_i3.UserActivityStatus>);
+          as _i6.Future<_i4.UserActivityStatus>);
 
   @override
-  _i5.Stream<_i3.UserActivityStatus> watchMyActivityStatus() =>
+  _i6.Stream<_i4.UserActivityStatus> watchMyActivityStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchMyActivityStatus, []),
-            returnValue: _i5.Stream<_i3.UserActivityStatus>.empty(),
+            returnValue: _i6.Stream<_i4.UserActivityStatus>.empty(),
             returnValueForMissingStub:
-                _i5.Stream<_i3.UserActivityStatus>.empty(),
+                _i6.Stream<_i4.UserActivityStatus>.empty(),
           )
-          as _i5.Stream<_i3.UserActivityStatus>);
+          as _i6.Stream<_i4.UserActivityStatus>);
 
   @override
-  _i5.Stream<_i7.MyBuddy> watchMyBuddy() =>
+  _i6.Stream<_i10.MyBuddy> watchMyBuddy() =>
       (super.noSuchMethod(
             Invocation.method(#watchMyBuddy, []),
-            returnValue: _i5.Stream<_i7.MyBuddy>.empty(),
-            returnValueForMissingStub: _i5.Stream<_i7.MyBuddy>.empty(),
+            returnValue: _i6.Stream<_i10.MyBuddy>.empty(),
+            returnValueForMissingStub: _i6.Stream<_i10.MyBuddy>.empty(),
           )
-          as _i5.Stream<_i7.MyBuddy>);
+          as _i6.Stream<_i10.MyBuddy>);
 }
 
 /// A class which mocks [OverallMatchingStatusRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockOverallMatchingStatusRepository extends _i1.Mock
-    implements _i8.OverallMatchingStatusRepository {
+    implements _i11.OverallMatchingStatusRepository {
   @override
-  _i5.Stream<_i9.OverallMatchingStatus> watchOverallMatchingStatus() =>
+  _i6.Stream<_i12.OverallMatchingStatus> watchOverallMatchingStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchOverallMatchingStatus, []),
-            returnValue: _i5.Stream<_i9.OverallMatchingStatus>.empty(),
+            returnValue: _i6.Stream<_i12.OverallMatchingStatus>.empty(),
             returnValueForMissingStub:
-                _i5.Stream<_i9.OverallMatchingStatus>.empty(),
+                _i6.Stream<_i12.OverallMatchingStatus>.empty(),
           )
-          as _i5.Stream<_i9.OverallMatchingStatus>);
+          as _i6.Stream<_i12.OverallMatchingStatus>);
 }
 
 /// A class which mocks [AvatarImagePreloader].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockAvatarImagePreloader extends _i1.Mock
-    implements _i10.AvatarImagePreloader {
+    implements _i13.AvatarImagePreloader {
   @override
-  _i5.Future<void> preloadNetworkImages(List<String>? urls) =>
+  _i6.Future<void> preloadNetworkImages(List<String>? urls) =>
       (super.noSuchMethod(
             Invocation.method(#preloadNetworkImages, [urls]),
-            returnValue: _i5.Future<void>.value(),
-            returnValueForMissingStub: _i5.Future<void>.value(),
+            returnValue: _i6.Future<void>.value(),
+            returnValueForMissingStub: _i6.Future<void>.value(),
           )
-          as _i5.Future<void>);
+          as _i6.Future<void>);
 }

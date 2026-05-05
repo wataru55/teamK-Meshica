@@ -44,7 +44,9 @@ void main() {
     final profileRepository = container.read(profileRepositoryProvider);
     final histories = await historyRepository.listHistorySummaries();
     final partyId = await matchmakingSessionRepository
-        .startMatchmaking()
+        .startMatchmaking(
+          const DeviceLocation(latitude: 35.681236, longitude: 139.767125),
+        )
         .single;
     final matchedParty = await matchmakingSessionRepository.getMatchedParty(
       partyId: partyId,

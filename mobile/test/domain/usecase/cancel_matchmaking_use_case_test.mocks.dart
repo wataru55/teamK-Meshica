@@ -5,6 +5,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _i4;
 
+import 'package:meshica_mobile_app/domain/model/device_location.dart' as _i5;
 import 'package:meshica_mobile_app/domain/model/matched_party.dart' as _i2;
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart'
     as _i3;
@@ -36,9 +37,9 @@ class _FakeMatchedParty_0 extends _i1.SmartFake implements _i2.MatchedParty {
 class MockMatchmakingSessionRepository extends _i1.Mock
     implements _i3.MatchmakingSessionRepository {
   @override
-  _i4.Stream<String> startMatchmaking() =>
+  _i4.Stream<String> startMatchmaking(_i5.DeviceLocation? location) =>
       (super.noSuchMethod(
-            Invocation.method(#startMatchmaking, []),
+            Invocation.method(#startMatchmaking, [location]),
             returnValue: _i4.Stream<String>.empty(),
             returnValueForMissingStub: _i4.Stream<String>.empty(),
           )

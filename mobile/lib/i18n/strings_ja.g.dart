@@ -587,6 +587,27 @@ class TranslationsMatchmakingErrorJa {
   /// ja: '待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。'
   String get timeoutDescription => '待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。';
 
+  /// ja: '位置情報が必要です'
+  String get locationRequiredTitle => '位置情報が必要です';
+
+  /// ja: '近くのメンバーとマッチングするため、位置情報を許可してからもう一度お試しください。'
+  String get locationRequiredDescription => '近くのメンバーとマッチングするため、位置情報を許可してからもう一度お試しください。';
+
+  /// ja: '現在地を取得できませんでした'
+  String get locationFailureTitle => '現在地を取得できませんでした';
+
+  /// ja: '位置情報を許可してから、もう一度お試しください。'
+  String get locationPermissionDescription => '位置情報を許可してから、もう一度お試しください。';
+
+  /// ja: '端末の位置情報サービスを有効にしてから、もう一度お試しください。'
+  String get locationServiceDisabledDescription => '端末の位置情報サービスを有効にしてから、もう一度お試しください。';
+
+  /// ja: '現在地の取得に時間がかかっています。少し時間をおいて再度お試しください。'
+  String get locationTimeoutDescription => '現在地の取得に時間がかかっています。少し時間をおいて再度お試しください。';
+
+  /// ja: '現在地を利用できません。時間をおいて再度お試しください。'
+  String get locationUnavailableDescription => '現在地を利用できません。時間をおいて再度お試しください。';
+
   /// ja: 'ホームへ戻る'
   String get goHome => 'ホームへ戻る';
 }
@@ -1402,6 +1423,14 @@ extension on Translations {
       'matchmaking.openChat' => 'グループチャットへ',
       'matchmaking.error.timeoutTitle' => '接続がタイムアウトしました',
       'matchmaking.error.timeoutDescription' => '待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。',
+      'matchmaking.error.locationRequiredTitle' => '位置情報が必要です',
+      'matchmaking.error.locationRequiredDescription' =>
+        '近くのメンバーとマッチングするため、位置情報を許可してからもう一度お試しください。',
+      'matchmaking.error.locationFailureTitle' => '現在地を取得できませんでした',
+      'matchmaking.error.locationPermissionDescription' => '位置情報を許可してから、もう一度お試しください。',
+      'matchmaking.error.locationServiceDisabledDescription' => '端末の位置情報サービスを有効にしてから、もう一度お試しください。',
+      'matchmaking.error.locationTimeoutDescription' => '現在地の取得に時間がかかっています。少し時間をおいて再度お試しください。',
+      'matchmaking.error.locationUnavailableDescription' => '現在地を利用できません。時間をおいて再度お試しください。',
       'matchmaking.error.goHome' => 'ホームへ戻る',
       'matchmaking.searching.headline' => 'Searching',
       'matchmaking.searching.semantics' => 'Searching...',

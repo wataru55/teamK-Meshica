@@ -38,6 +38,17 @@ class MatchmakingPage extends HookConsumerWidget {
       final NetworkException error => error.isTimeoutNetworkError,
       _ => false,
     };
+    final errorCopy = _MatchmakingErrorCopy.fromState(
+      context,
+      state,
+      isTimeoutNetworkError: isTimeoutNetworkError,
+    );
+    final showsErrorState = switch (state.phase) {
+      MatchmakingPhase.locationRequired ||
+      MatchmakingPhase.locationFailure ||
+      MatchmakingPhase.error => true,
+      _ => false,
+    };
 
     return PopScope(
       canPop: false,
@@ -74,16 +85,12 @@ class MatchmakingPage extends HookConsumerWidget {
                   color: colors.heroGlow.withValues(alpha: 0.12),
                 ),
               ),
-              if (state.phase == MatchmakingPhase.error)
+              if (showsErrorState)
                 Positioned.fill(
                   child: ErrorStateView(
                     error: errorForDisplay,
-                    titleOverride: isTimeoutNetworkError
-                        ? context.t.matchmaking.error.timeoutTitle
-                        : null,
-                    contentOverride: isTimeoutNetworkError
-                        ? context.t.matchmaking.error.timeoutDescription
-                        : null,
+                    titleOverride: errorCopy?.title,
+                    contentOverride: errorCopy?.content,
                     primaryLabel: context.t.matchmaking.error.goHome,
                     primaryIcon: Icons.home_rounded,
                     primaryIsLoading: state.isCancelling,
@@ -138,5 +145,51 @@ class MatchmakingPage extends HookConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+final class _MatchmakingErrorCopy {
+  const _MatchmakingErrorCopy({required this.title, required this.content});
+
+  final String title;
+  final String content;
+
+  static _MatchmakingErrorCopy? fromState(
+    BuildContext context,
+    MatchmakingPageState state, {
+    required bool isTimeoutNetworkError,
+  }) {
+    return switch (state.phase) {
+      MatchmakingPhase.locationRequired => _MatchmakingErrorCopy(
+        title: context.t.matchmaking.error.locationRequiredTitle,
+        content: context.t.matchmaking.error.locationRequiredDescription,
+      ),
+      MatchmakingPhase.locationFailure => _MatchmakingErrorCopy(
+        title: context.t.matchmaking.error.locationFailureTitle,
+        content: _locationFailureContent(context, state.error),
+      ),
+      MatchmakingPhase.error when isTimeoutNetworkError =>
+        _MatchmakingErrorCopy(
+          title: context.t.matchmaking.error.timeoutTitle,
+          content: context.t.matchmaking.error.timeoutDescription,
+        ),
+      _ => null,
+    };
+  }
+
+  static String _locationFailureContent(BuildContext context, Object? error) {
+    return switch (error) {
+      DeviceLocationException(
+        reason: DeviceLocationFailureReason.permissionDenied,
+      ) =>
+        context.t.matchmaking.error.locationPermissionDescription,
+      DeviceLocationException(
+        reason: DeviceLocationFailureReason.serviceDisabled,
+      ) =>
+        context.t.matchmaking.error.locationServiceDisabledDescription,
+      DeviceLocationException(reason: DeviceLocationFailureReason.timeout) =>
+        context.t.matchmaking.error.locationTimeoutDescription,
+      _ => context.t.matchmaking.error.locationUnavailableDescription,
+    };
   }
 }

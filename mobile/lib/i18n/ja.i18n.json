@@ -118,6 +118,13 @@
     "error": {
       "timeoutTitle": "接続がタイムアウトしました",
       "timeoutDescription": "待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。",
+      "locationRequiredTitle": "位置情報が必要です",
+      "locationRequiredDescription": "近くのメンバーとマッチングするため、位置情報を許可してからもう一度お試しください。",
+      "locationFailureTitle": "現在地を取得できませんでした",
+      "locationPermissionDescription": "位置情報を許可してから、もう一度お試しください。",
+      "locationServiceDisabledDescription": "端末の位置情報サービスを有効にしてから、もう一度お試しください。",
+      "locationTimeoutDescription": "現在地の取得に時間がかかっています。少し時間をおいて再度お試しください。",
+      "locationUnavailableDescription": "現在地を利用できません。時間をおいて再度お試しください。",
       "goHome": "ホームへ戻る"
     },
     "searching": {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:meshica_mobile_app/core/config/mock_app_data.dart';
+import 'package:meshica_mobile_app/domain/model/device_location.dart';
 import 'package:meshica_mobile_app/domain/model/matched_party.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart';
 
@@ -11,7 +12,7 @@ final class MockMatchmakingSessionRepository
   Object? _pendingSessionToken;
 
   @override
-  Stream<String> startMatchmaking() {
+  Stream<String> startMatchmaking(DeviceLocation location) {
     final token = Object();
     _pendingSessionToken = token;
 

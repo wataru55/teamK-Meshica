@@ -5,7 +5,7 @@ import 'package:meshica_mobile_app/data/service/connect/generated/public/matchma
 abstract interface class MatchmakingSessionApiService {
   /// マッチメイキングを開始し、成立時のイベントを stream で受け取ります。
   Stream<StartMatchmakingResponse> startMatchmaking(
-    StartMatchmakingRequest request, {
+    StartMatchmakingV2Request request, {
     connect.AbortSignal? signal,
   });
 

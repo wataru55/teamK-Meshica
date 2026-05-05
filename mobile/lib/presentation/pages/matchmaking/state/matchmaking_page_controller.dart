@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
 import 'package:meshica_mobile_app/core/exception/network_exception_ex.dart';
 import 'package:meshica_mobile_app/core/normalization/string_ex.dart';
+import 'package:meshica_mobile_app/domain/model/device_location.dart';
+import 'package:meshica_mobile_app/domain/model/device_location_permission_status.dart';
 import 'package:meshica_mobile_app/domain/model/matched_party.dart';
 import 'package:meshica_mobile_app/domain/usecase/providers.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_controller.dart';
@@ -41,7 +43,7 @@ class MatchmakingPageController extends _$MatchmakingPageController {
 
     if (!_hasStarted) {
       _hasStarted = true;
-      unawaited(_startMatchmaking());
+      unawaited(Future<void>.microtask(_startMatchmaking));
     }
 
     return MatchmakingPageState.initial(
@@ -92,8 +94,7 @@ class MatchmakingPageController extends _$MatchmakingPageController {
       return;
     }
 
-    if (currentState.phase == MatchmakingPhase.error &&
-        currentState.partyId == null) {
+    if (_shouldCancelWaitingSessionBeforeGoHome(currentState)) {
       _setState(currentState.copyWith(isCancelling: true));
       await _cancelStartMatchmakingSubscription();
 
@@ -113,6 +114,34 @@ class MatchmakingPageController extends _$MatchmakingPageController {
     ref.read(matchmakingPageNavigatorProvider).goHome();
   }
 
+  bool _shouldCancelWaitingSessionBeforeGoHome(
+    MatchmakingPageState currentState,
+  ) {
+    if (currentState.partyId != null) {
+      return false;
+    }
+
+    return switch (currentState.phase) {
+      MatchmakingPhase.error => true,
+      MatchmakingPhase.locationRequired ||
+      MatchmakingPhase.locationFailure => _hasHomeWaitingMatchmaking(),
+      _ => false,
+    };
+  }
+
+  bool _hasHomeWaitingMatchmaking() {
+    if (!ref.exists(homePageControllerProvider)) {
+      return false;
+    }
+
+    return ref
+            .read(homePageControllerProvider)
+            .asData
+            ?.value
+            .shouldRedirectToMatchmaking ??
+        false;
+  }
+
   void _markHomeMatchmakingCancelled() {
     if (!ref.exists(homePageControllerProvider)) {
       return;
@@ -123,10 +152,23 @@ class MatchmakingPageController extends _$MatchmakingPageController {
 
   Future<void> _startMatchmaking() async {
     _startMatchmakingReconnectTimer?.cancel();
+    final location = await _fetchStartLocation();
+    if (location == null || _isDisposed) {
+      return;
+    }
+
+    _setState(
+      state.copyWith(
+        phase: MatchmakingPhase.searching,
+        isCancelling: false,
+        error: null,
+      ),
+    );
+
     final Stream<String> stream;
     try {
       stream = await Future<Stream<String>>.sync(
-        () => ref.read(startMatchmakingUseCaseProvider).execute(),
+        () => ref.read(startMatchmakingUseCaseProvider).execute(location),
       );
     } on Exception catch (error) {
       _setError(error);
@@ -151,6 +193,56 @@ class MatchmakingPageController extends _$MatchmakingPageController {
       onDone: _handleStartMatchmakingDone,
       cancelOnError: true,
     );
+  }
+
+  Future<DeviceLocation?> _fetchStartLocation() async {
+    if (state.phase != MatchmakingPhase.searching) {
+      _setState(
+        state.copyWith(
+          phase: MatchmakingPhase.locationChecking,
+          isCancelling: false,
+          error: null,
+        ),
+      );
+    }
+
+    final DeviceLocationPermissionStatus permissionStatus;
+    try {
+      permissionStatus = await ref
+          .read(checkDeviceLocationPermissionUseCaseProvider)
+          .execute();
+    } on Exception catch (error) {
+      _setLocationRequired(error);
+      return null;
+    }
+
+    switch (permissionStatus) {
+      case DeviceLocationPermissionStatus.deniedForever:
+      case DeviceLocationPermissionStatus.unableToDetermine:
+        _setLocationRequired(
+          PermissionException(
+            message: 'device location permission required',
+            cause: permissionStatus,
+          ),
+        );
+        return null;
+      case DeviceLocationPermissionStatus.denied:
+      case DeviceLocationPermissionStatus.whileInUse:
+      case DeviceLocationPermissionStatus.always:
+        break;
+    }
+
+    try {
+      return await ref
+          .read(fetchCurrentDeviceLocationUseCaseProvider)
+          .execute();
+    } on DeviceLocationException catch (error) {
+      _setLocationFailure(error);
+      return null;
+    } on Exception catch (error) {
+      _setError(error);
+      return null;
+    }
   }
 
   void _handleResolvedPartyId(String partyId) {
@@ -278,6 +370,26 @@ class MatchmakingPageController extends _$MatchmakingPageController {
     _setState(
       state.copyWith(
         phase: MatchmakingPhase.error,
+        isCancelling: false,
+        error: error,
+      ),
+    );
+  }
+
+  void _setLocationRequired(Object error) {
+    _setState(
+      state.copyWith(
+        phase: MatchmakingPhase.locationRequired,
+        isCancelling: false,
+        error: error,
+      ),
+    );
+  }
+
+  void _setLocationFailure(DeviceLocationException error) {
+    _setState(
+      state.copyWith(
+        phase: MatchmakingPhase.locationFailure,
         isCancelling: false,
         error: error,
       ),

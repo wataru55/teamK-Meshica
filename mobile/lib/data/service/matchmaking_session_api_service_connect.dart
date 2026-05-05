@@ -13,10 +13,10 @@ class ConnectMatchmakingSessionApiService
 
   @override
   Stream<StartMatchmakingResponse> startMatchmaking(
-    StartMatchmakingRequest request, {
+    StartMatchmakingV2Request request, {
     connect.AbortSignal? signal,
   }) {
-    return _client.startMatchmaking(request, signal: signal);
+    return _client.startMatchmakingV2(request, signal: signal);
   }
 
   @override

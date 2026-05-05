@@ -4,10 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
+import 'package:meshica_mobile_app/domain/model/device_location.dart';
+import 'package:meshica_mobile_app/domain/model/device_location_permission_status.dart';
 import 'package:meshica_mobile_app/domain/model/matched_party.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/device_location_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
@@ -24,6 +27,7 @@ import 'package:mockito/mockito.dart';
 
 @GenerateNiceMocks([
   MockSpec<MatchmakingSessionRepository>(),
+  MockSpec<DeviceLocationRepository>(),
   MockSpec<UserActivityStatusRepository>(),
   MockSpec<OverallMatchingStatusRepository>(),
   MockSpec<AvatarImagePreloader>(),
@@ -41,7 +45,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
 
@@ -59,12 +63,61 @@ void main() {
 
       await _flushAsyncTasks();
 
-      verify(repository.startMatchmaking()).called(1);
+      verify(repository.startMatchmaking(_deviceLocation)).called(1);
       expect(
         container.read(matchmakingPageControllerProvider).phase,
         MatchmakingPhase.searching,
       );
     });
+
+    test(
+      'permission denied でも現在地取得へ進み startMatchmaking に location を渡す',
+      () async {
+        final repository = MockMatchmakingSessionRepository();
+        final deviceLocationRepository = MockDeviceLocationRepository();
+        final preloader = MockAvatarImagePreloader();
+        final startController = StreamController<String>();
+        addTearDown(startController.close);
+
+        when(
+          deviceLocationRepository.checkDeviceLocationPermission(),
+        ).thenAnswer(
+          (_) async => DeviceLocationPermissionStatus.denied,
+        );
+        when(deviceLocationRepository.fetchCurrentDeviceLocation()).thenAnswer(
+          (_) async => _deviceLocation,
+        );
+        when(
+          repository.startMatchmaking(any),
+        ).thenAnswer((_) => startController.stream);
+        when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
+
+        final container = _createContainer(
+          repository: repository,
+          preloader: preloader,
+          navigator: _RecordingMatchmakingPageNavigator(),
+          deviceLocationRepository: deviceLocationRepository,
+        );
+        addTearDown(container.dispose);
+        final subscription = container.listen(
+          matchmakingPageControllerProvider,
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+
+        await _flushAsyncTasks();
+
+        verify(
+          deviceLocationRepository.checkDeviceLocationPermission(),
+        ).called(1);
+        verify(deviceLocationRepository.fetchCurrentDeviceLocation()).called(1);
+        verify(repository.startMatchmaking(_deviceLocation)).called(1);
+        expect(
+          container.read(matchmakingPageControllerProvider).phase,
+          MatchmakingPhase.searching,
+        );
+      },
+    );
 
     test('partyId 受信後に getMatchedParty を同じ partyId で1回だけ呼ぶ', () async {
       final repository = MockMatchmakingSessionRepository();
@@ -73,7 +126,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(
         repository.getMatchedParty(partyId: 'party-1'),
@@ -109,7 +162,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(
         repository.getMatchedParty(partyId: 'party-1'),
@@ -172,7 +225,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(repository.cancelMatchmaking()).thenAnswer((_) async {
         events.add('cancel');
@@ -227,7 +280,7 @@ void main() {
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
       ).thenAnswer((_) => Stream.value(_overallStatus));
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(repository.cancelMatchmaking()).thenAnswer((_) async {
         events.add('cancel');
@@ -287,16 +340,205 @@ void main() {
   });
 
   group('異常系', () {
+    test(
+      'permission が deniedForever の場合は startMatchmaking と cancel を呼ばない',
+      () async {
+        final repository = MockMatchmakingSessionRepository();
+        final deviceLocationRepository = MockDeviceLocationRepository();
+        final preloader = MockAvatarImagePreloader();
+
+        when(
+          deviceLocationRepository.checkDeviceLocationPermission(),
+        ).thenAnswer(
+          (_) async => DeviceLocationPermissionStatus.deniedForever,
+        );
+        when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
+
+        final container = _createContainer(
+          repository: repository,
+          preloader: preloader,
+          navigator: _RecordingMatchmakingPageNavigator(),
+          deviceLocationRepository: deviceLocationRepository,
+        );
+        addTearDown(container.dispose);
+        final subscription = container.listen(
+          matchmakingPageControllerProvider,
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+
+        await _flushAsyncTasks();
+
+        final state = container.read(matchmakingPageControllerProvider);
+        expect(state.phase, MatchmakingPhase.locationRequired);
+        expect(state.error, isA<PermissionException>());
+        verify(
+          deviceLocationRepository.checkDeviceLocationPermission(),
+        ).called(1);
+        verifyNever(deviceLocationRepository.fetchCurrentDeviceLocation());
+        verifyNever(repository.startMatchmaking(any));
+        verifyNever(repository.cancelMatchmaking());
+      },
+    );
+
+    test(
+      '現在地取得失敗時は startMatchmaking と cancel を呼ばず locationFailure になる',
+      () async {
+        final repository = MockMatchmakingSessionRepository();
+        final deviceLocationRepository = MockDeviceLocationRepository();
+        final preloader = MockAvatarImagePreloader();
+        const locationError = DeviceLocationException(
+          reason: DeviceLocationFailureReason.serviceDisabled,
+          message: 'device location service disabled',
+        );
+
+        when(
+          deviceLocationRepository.checkDeviceLocationPermission(),
+        ).thenAnswer(
+          (_) async => DeviceLocationPermissionStatus.whileInUse,
+        );
+        when(
+          deviceLocationRepository.fetchCurrentDeviceLocation(),
+        ).thenThrow(locationError);
+        when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
+
+        final container = _createContainer(
+          repository: repository,
+          preloader: preloader,
+          navigator: _RecordingMatchmakingPageNavigator(),
+          deviceLocationRepository: deviceLocationRepository,
+        );
+        addTearDown(container.dispose);
+        final subscription = container.listen(
+          matchmakingPageControllerProvider,
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+
+        await _flushAsyncTasks();
+
+        final state = container.read(matchmakingPageControllerProvider);
+        expect(state.phase, MatchmakingPhase.locationFailure);
+        expect(state.error, same(locationError));
+        verify(
+          deviceLocationRepository.checkDeviceLocationPermission(),
+        ).called(1);
+        verify(deviceLocationRepository.fetchCurrentDeviceLocation()).called(1);
+        verifyNever(repository.startMatchmaking(any));
+        verifyNever(repository.cancelMatchmaking());
+      },
+    );
+
+    test(
+      'home の waiting 自動遷移後に locationRequired から戻る時は cancel して同期する',
+      () async {
+        final repository = MockMatchmakingSessionRepository();
+        final deviceLocationRepository = MockDeviceLocationRepository();
+        final userActivityStatusRepository = MockUserActivityStatusRepository();
+        final overallMatchingStatusRepository =
+            MockOverallMatchingStatusRepository();
+        final preloader = MockAvatarImagePreloader();
+        final events = <String>[];
+        final activityStatusController = StreamController<UserActivityStatus>();
+        addTearDown(activityStatusController.close);
+
+        when(
+          deviceLocationRepository.checkDeviceLocationPermission(),
+        ).thenAnswer(
+          (_) async => DeviceLocationPermissionStatus.deniedForever,
+        );
+        when(
+          userActivityStatusRepository.watchMyActivityStatus(),
+        ).thenAnswer((_) => activityStatusController.stream);
+        when(
+          overallMatchingStatusRepository.watchOverallMatchingStatus(),
+        ).thenAnswer((_) => Stream.value(_overallStatus));
+        when(repository.cancelMatchmaking()).thenAnswer((_) async {
+          events.add('cancel');
+        });
+        when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
+
+        final navigator = _RecordingMatchmakingPageNavigator(events: events);
+        final container = _createContainer(
+          repository: repository,
+          preloader: preloader,
+          navigator: navigator,
+          deviceLocationRepository: deviceLocationRepository,
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final homeSubscription = container.listen(
+          homePageControllerProvider,
+          (_, _) {},
+          fireImmediately: true,
+        );
+        addTearDown(homeSubscription.close);
+        unawaited(container.read(homePageControllerProvider.notifier).load());
+        activityStatusController.add(
+          const UserActivityStatus(
+            matchmakingStatus: MatchmakingStatus.waiting,
+          ),
+        );
+        await _flushAsyncTasks();
+        expect(
+          container
+              .read(homePageControllerProvider)
+              .requireValue
+              .shouldRedirectToMatchmaking,
+          isTrue,
+        );
+
+        final subscription = container.listen(
+          matchmakingPageControllerProvider,
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+        await _flushAsyncTasks();
+
+        expect(
+          container.read(matchmakingPageControllerProvider).phase,
+          MatchmakingPhase.locationRequired,
+        );
+        verifyNever(repository.startMatchmaking(any));
+
+        await container
+            .read(matchmakingPageControllerProvider.notifier)
+            .goHome();
+
+        final homeState = container
+            .read(homePageControllerProvider)
+            .requireValue;
+        expect(events, ['cancel', 'home']);
+        expect(homeState.matchmakingStatus, MatchmakingStatus.none);
+        expect(homeState.shouldRedirectToMatchmaking, isFalse);
+        verify(repository.cancelMatchmaking()).called(1);
+      },
+    );
+
     test('startMatchmaking stream が通常の NetworkException で切れたら再接続する', () async {
       final repository = MockMatchmakingSessionRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
       final preloader = MockAvatarImagePreloader();
       final firstStartController = StreamController<String>();
       final secondStartController = StreamController<String>();
       addTearDown(firstStartController.close);
       addTearDown(secondStartController.close);
 
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.whileInUse,
+      );
+      when(deviceLocationRepository.fetchCurrentDeviceLocation()).thenAnswer(
+        (_) async => _deviceLocation,
+      );
       var startMatchmakingCallCount = 0;
-      when(repository.startMatchmaking()).thenAnswer((_) {
+      when(repository.startMatchmaking(any)).thenAnswer((_) {
         startMatchmakingCallCount += 1;
         return switch (startMatchmakingCallCount) {
           1 => firstStartController.stream,
@@ -309,6 +551,7 @@ void main() {
         repository: repository,
         preloader: preloader,
         navigator: _RecordingMatchmakingPageNavigator(),
+        deviceLocationRepository: deviceLocationRepository,
       );
       addTearDown(container.dispose);
       final subscription = container.listen(
@@ -328,7 +571,8 @@ void main() {
       final state = container.read(matchmakingPageControllerProvider);
       expect(state.phase, MatchmakingPhase.searching);
       expect(state.error, isNull);
-      verify(repository.startMatchmaking()).called(2);
+      verify(repository.startMatchmaking(any)).called(2);
+      verify(deviceLocationRepository.fetchCurrentDeviceLocation()).called(2);
     });
 
     test('startMatchmaking stream がタイムアウトしたら error になる', () async {
@@ -338,7 +582,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
 
@@ -361,7 +605,7 @@ void main() {
       final state = container.read(matchmakingPageControllerProvider);
       expect(state.phase, MatchmakingPhase.error);
       expect(state.error, isA<NetworkException>());
-      verify(repository.startMatchmaking()).called(1);
+      verify(repository.startMatchmaking(any)).called(1);
     });
 
     test('partyId未解決のerrorからホームへ戻る時にcancelMatchmakingを実行する', () async {
@@ -372,7 +616,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(repository.cancelMatchmaking()).thenAnswer((_) async {
         events.add('cancel');
@@ -411,7 +655,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(repository.cancelMatchmaking()).thenAnswer((_) async {
         throw const FormatException('cancel failed');
@@ -451,7 +695,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(
         repository.getMatchedParty(partyId: 'party-1'),
@@ -491,7 +735,7 @@ void main() {
       addTearDown(secondStartController.close);
 
       var startMatchmakingCallCount = 0;
-      when(repository.startMatchmaking()).thenAnswer((_) {
+      when(repository.startMatchmaking(any)).thenAnswer((_) {
         startMatchmakingCallCount += 1;
         return switch (startMatchmakingCallCount) {
           1 => firstStartController.stream,
@@ -521,7 +765,7 @@ void main() {
       final state = container.read(matchmakingPageControllerProvider);
       expect(state.phase, MatchmakingPhase.searching);
       expect(state.error, isNull);
-      verify(repository.startMatchmaking()).called(2);
+      verify(repository.startMatchmaking(any)).called(2);
     });
 
     test(
@@ -533,7 +777,7 @@ void main() {
         addTearDown(startController.close);
 
         when(
-          repository.startMatchmaking(),
+          repository.startMatchmaking(any),
         ).thenAnswer((_) => startController.stream);
         when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
 
@@ -564,7 +808,7 @@ void main() {
       final preloader = MockAvatarImagePreloader();
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenThrow(const FormatException('start failed'));
       when(preloader.preloadNetworkImages(any)).thenAnswer((_) async {});
 
@@ -594,7 +838,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(
         repository.getMatchedParty(partyId: 'party-1'),
@@ -632,7 +876,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(repository.cancelMatchmaking()).thenAnswer((_) async {
         throw const FormatException('cancel failed');
@@ -670,7 +914,7 @@ void main() {
       addTearDown(startController.close);
 
       when(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(any),
       ).thenAnswer((_) => startController.stream);
       when(
         repository.getMatchedParty(partyId: 'party-1'),
@@ -708,11 +952,18 @@ ProviderContainer _createContainer({
   required MatchmakingSessionRepository repository,
   required AvatarImagePreloader preloader,
   required MatchmakingPageNavigator navigator,
+  DeviceLocationRepository? deviceLocationRepository,
   List<Override> overrides = const [],
 }) {
+  final resolvedDeviceLocationRepository =
+      deviceLocationRepository ?? _createDefaultDeviceLocationRepository();
+
   return ProviderContainer(
     overrides: [
       matchmakingSessionRepositoryProvider.overrideWithValue(repository),
+      deviceLocationRepositoryProvider.overrideWithValue(
+        resolvedDeviceLocationRepository,
+      ),
       avatarImagePreloaderProvider.overrideWithValue(preloader),
       matchmakingPageNavigatorProvider.overrideWithValue(navigator),
       currentUserIdProvider.overrideWithValue('user-1'),
@@ -722,6 +973,17 @@ ProviderContainer _createContainer({
       ...overrides,
     ],
   );
+}
+
+MockDeviceLocationRepository _createDefaultDeviceLocationRepository() {
+  final repository = MockDeviceLocationRepository();
+  when(repository.checkDeviceLocationPermission()).thenAnswer(
+    (_) async => DeviceLocationPermissionStatus.whileInUse,
+  );
+  when(
+    repository.fetchCurrentDeviceLocation(),
+  ).thenAnswer((_) async => _deviceLocation);
+  return repository;
 }
 
 Future<void> _flushAsyncTasks() async {
@@ -766,6 +1028,11 @@ const _matchedPartyWithImages = MatchedParty(
     MatchedPartyParticipant(userId: 'user-3', name: 'Jiro'),
     MatchedPartyParticipant(userId: 'user-4', name: 'Saburo'),
   ],
+);
+
+const _deviceLocation = DeviceLocation(
+  latitude: 35.681236,
+  longitude: 139.767125,
 );
 
 final _overallStatus = OverallMatchingStatus(

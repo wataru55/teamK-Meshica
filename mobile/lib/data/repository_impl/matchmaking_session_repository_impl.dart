@@ -7,6 +7,7 @@ import 'package:meshica_mobile_app/data/service/connect/generated/public/interac
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart';
 import 'package:meshica_mobile_app/data/service/matchmaking_session_api_service.dart';
 import 'package:meshica_mobile_app/data/service/party_participants_api_service.dart';
+import 'package:meshica_mobile_app/domain/model/device_location.dart';
 import 'package:meshica_mobile_app/domain/model/matched_party.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/matchmaking_session_repository.dart';
 
@@ -23,7 +24,7 @@ final class MatchmakingSessionRepositoryImpl
 
   /// マッチメイキング開始ストリームから、成立済みの `partyId` のみを流します。
   @override
-  Stream<String> startMatchmaking() {
+  Stream<String> startMatchmaking(DeviceLocation location) {
     connect.CancelableSignal? cancelSignal;
     StreamSubscription<StartMatchmakingResponse>? responseSubscription;
     late final StreamController<String> controller;
@@ -34,7 +35,10 @@ final class MatchmakingSessionRepositoryImpl
 
         try {
           final responses = _matchmakingSessionApiService.startMatchmaking(
-            StartMatchmakingRequest(),
+            StartMatchmakingV2Request(
+              latitude: location.latitude,
+              longitude: location.longitude,
+            ),
             signal: cancelSignal,
           );
 

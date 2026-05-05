@@ -8,6 +8,7 @@ import 'package:meshica_mobile_app/data/service/connect/generated/public/interac
 import 'package:meshica_mobile_app/data/service/connect/generated/public/matchmaking/v1/matchmaking.pb.dart';
 import 'package:meshica_mobile_app/data/service/matchmaking_session_api_service.dart';
 import 'package:meshica_mobile_app/data/service/party_participants_api_service.dart';
+import 'package:meshica_mobile_app/domain/model/device_location.dart';
 import 'package:meshica_mobile_app/domain/model/matched_party.dart';
 
 void main() {
@@ -15,7 +16,9 @@ void main() {
     test('startMatchmakingでpartyId未設定イベントを無視して成立イベントだけ返す', () async {
       final matchmakingSessionApiService = FakeMatchmakingSessionApiService(
         startMatchmakingHandler: (request, {signal}) {
-          expect(request, isA<StartMatchmakingRequest>());
+          expect(request, isA<StartMatchmakingV2Request>());
+          expect(request.latitude, 35.681236);
+          expect(request.longitude, 139.767125);
 
           return Stream<StartMatchmakingResponse>.fromIterable([
             StartMatchmakingResponse(),
@@ -29,7 +32,7 @@ void main() {
       );
 
       await expectLater(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(_deviceLocation),
         emitsInOrder(<Object?>['party-1', emitsDone]),
       );
     });
@@ -48,7 +51,11 @@ void main() {
         FakePartyParticipantsApiService(),
       );
 
-      final subscription = repository.startMatchmaking().listen((_) {});
+      final subscription = repository
+          .startMatchmaking(_deviceLocation)
+          .listen(
+            (_) {},
+          );
       final signal = matchmakingSessionApiService.lastStartMatchmakingSignal;
 
       expect(signal, isNotNull);
@@ -144,7 +151,7 @@ void main() {
       );
 
       await expectLater(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(_deviceLocation),
         emitsInOrder(<Object?>['party-1', emitsDone]),
       );
     });
@@ -218,7 +225,7 @@ void main() {
       );
 
       await expectLater(
-        repository.startMatchmaking().drain<void>(),
+        repository.startMatchmaking(_deviceLocation).drain<void>(),
         throwsA(
           isA<NetworkException>()
               .having((exception) => exception.message, 'message', 'HTTP 504')
@@ -255,7 +262,7 @@ void main() {
       );
 
       final expectation = expectLater(
-        repository.startMatchmaking(),
+        repository.startMatchmaking(_deviceLocation),
         emitsInOrder(<Object?>[
           emitsError(isA<NetworkException>()),
           emitsDone,
@@ -321,7 +328,7 @@ void main() {
       );
 
       await expectLater(
-        repository.startMatchmaking().drain<void>(),
+        repository.startMatchmaking(_deviceLocation).drain<void>(),
         throwsA(same(exception)),
       );
     });
@@ -361,7 +368,7 @@ final class FakeMatchmakingSessionApiService
   });
 
   final Stream<StartMatchmakingResponse> Function(
-    StartMatchmakingRequest request, {
+    StartMatchmakingV2Request request, {
     connect.AbortSignal? signal,
   })?
   startMatchmakingHandler;
@@ -370,13 +377,13 @@ final class FakeMatchmakingSessionApiService
   )?
   cancelMatchmakingHandler;
 
-  StartMatchmakingRequest? lastStartMatchmakingRequest;
+  StartMatchmakingV2Request? lastStartMatchmakingRequest;
   connect.AbortSignal? lastStartMatchmakingSignal;
   CancelMatchmakingRequest? lastCancelMatchmakingRequest;
 
   @override
   Stream<StartMatchmakingResponse> startMatchmaking(
-    StartMatchmakingRequest request, {
+    StartMatchmakingV2Request request, {
     connect.AbortSignal? signal,
   }) {
     lastStartMatchmakingRequest = request;
@@ -404,6 +411,11 @@ final class FakeMatchmakingSessionApiService
     return handler(request);
   }
 }
+
+const _deviceLocation = DeviceLocation(
+  latitude: 35.681236,
+  longitude: 139.767125,
+);
 
 final class FakePartyParticipantsApiService
     implements PartyParticipantsApiService {

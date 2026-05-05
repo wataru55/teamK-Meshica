@@ -79,6 +79,67 @@ void main() {
       );
     });
 
+    testWidgets('locationRequired で位置情報必須のホーム導線が出る', (tester) async {
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            matchmakingPageControllerProvider.overrideWithValue(
+              const MatchmakingPageState(
+                phase: MatchmakingPhase.locationRequired,
+                error: PermissionException(
+                  message: 'device location permission required',
+                ),
+              ),
+            ),
+            matchmakingPageNavigatorProvider.overrideWithValue(
+              _RecordingMatchmakingPageNavigator(),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(ErrorStateView), findsOneWidget);
+      expect(find.text('位置情報が必要です'), findsOneWidget);
+      expect(
+        find.text('近くのメンバーとマッチングするため、位置情報を許可してからもう一度お試しください。'),
+        findsOneWidget,
+      );
+      expect(find.text('キャンセル'), findsNothing);
+      expect(find.widgetWithText(PrimaryButton, 'ホームへ戻る'), findsOneWidget);
+    });
+
+    testWidgets('locationFailure で現在地取得失敗のホーム導線が出る', (tester) async {
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            matchmakingPageControllerProvider.overrideWithValue(
+              const MatchmakingPageState(
+                phase: MatchmakingPhase.locationFailure,
+                error: DeviceLocationException(
+                  reason: DeviceLocationFailureReason.serviceDisabled,
+                  message: 'device location service disabled',
+                ),
+              ),
+            ),
+            matchmakingPageNavigatorProvider.overrideWithValue(
+              _RecordingMatchmakingPageNavigator(),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(ErrorStateView), findsOneWidget);
+      expect(find.text('現在地を取得できませんでした'), findsOneWidget);
+      expect(
+        find.text('端末の位置情報サービスを有効にしてから、もう一度お試しください。'),
+        findsOneWidget,
+      );
+      expect(find.text('キャンセル'), findsNothing);
+      expect(find.widgetWithText(PrimaryButton, 'ホームへ戻る'), findsOneWidget);
+    });
+
     testWidgets('戻る操作を許可しない', (tester) async {
       await tester.pumpWidget(
         _TestApp(
