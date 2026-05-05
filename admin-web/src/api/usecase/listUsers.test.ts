@@ -10,6 +10,7 @@ const users = [
     departmentNames: ["CyberAgent", "AI Shift"],
     email: "meshica.taro@example.com",
     id: "user-1",
+    isActive: true,
     name: "飯河 太郎",
     organizationName: "Meshica",
   },

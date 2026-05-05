@@ -49,7 +49,9 @@ describe("useUserActivationToggle", () => {
 
     expect(vi.mocked(activateAdminUser)).toHaveBeenCalledWith("user-1");
     expect(result.current.pendingActivation).toBeNull();
-    expect(result.current.getActivationStatus("user-1")).toBe("active");
+    expect(result.current.getActivationStatus("user-1", "inactive")).toBe(
+      "active",
+    );
     expect(result.current.isActivationPending).toBe(false);
     expect(result.current.togglingActivationUserId).toBeNull();
   });
@@ -75,7 +77,9 @@ describe("useUserActivationToggle", () => {
 
     expect(vi.mocked(deactivateAdminUser)).toHaveBeenCalledWith("user-2");
     expect(result.current.pendingActivation).toBeNull();
-    expect(result.current.getActivationStatus("user-2")).toBe("inactive");
+    expect(result.current.getActivationStatus("user-2", "active")).toBe(
+      "inactive",
+    );
     expect(result.current.isActivationPending).toBe(false);
     expect(result.current.togglingActivationUserId).toBeNull();
   });
@@ -95,8 +99,22 @@ describe("useUserActivationToggle", () => {
     });
 
     expect(result.current.pendingActivation).toBeNull();
-    expect(result.current.getActivationStatus("user-1")).toBe("unknown");
+    expect(result.current.getActivationStatus("user-1", "inactive")).toBe(
+      "inactive",
+    );
     expect(vi.mocked(activateAdminUser)).not.toHaveBeenCalled();
     expect(vi.mocked(deactivateAdminUser)).not.toHaveBeenCalled();
+  });
+
+  it("[正常系] activation override がない場合はDB由来の状態を返す", () => {
+    const store = createStore();
+    const { result } = renderHook(() => useUserActivationToggle(store));
+
+    expect(result.current.getActivationStatus("user-1", "active")).toBe(
+      "active",
+    );
+    expect(result.current.getActivationStatus("user-2", "inactive")).toBe(
+      "inactive",
+    );
   });
 });

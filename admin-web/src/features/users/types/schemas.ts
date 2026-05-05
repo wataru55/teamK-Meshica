@@ -25,6 +25,7 @@ export const adminUserListItemSchema = z.object({
   id: nonEmptyTextSchema,
   name: userNameSchema,
   email: z.string().trim().email(),
+  isActive: z.boolean(),
   organizationName: nonEmptyTextSchema.catch("-"),
   departmentNames: z.array(nonEmptyTextSchema).catch([]),
 });

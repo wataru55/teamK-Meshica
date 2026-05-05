@@ -8,6 +8,7 @@ export const usersListItemSchema = z.object({
   departmentNames: z.array(nonEmptyTextSchema).catch([]),
   email: z.string().trim().email(),
   id: nonEmptyTextSchema,
+  isActive: z.boolean(),
   name: nonEmptyTextSchema,
   organizationName: nonEmptyTextSchema.catch("-"),
 });

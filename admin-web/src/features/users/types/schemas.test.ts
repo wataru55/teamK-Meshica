@@ -14,6 +14,7 @@ describe("adminUserListItemSchema", () => {
         id: "user-1",
         name: "飯河 太郎",
         email: "　meshica.taro@example.com ",
+        isActive: true,
         organizationName: "Meshica",
         departmentNames: ["CyberAgent", "AI Shift"],
       }),
@@ -21,6 +22,7 @@ describe("adminUserListItemSchema", () => {
       id: "user-1",
       name: "飯河 太郎",
       email: "meshica.taro@example.com",
+      isActive: true,
       organizationName: "Meshica",
       departmentNames: ["CyberAgent", "AI Shift"],
     });
@@ -31,6 +33,7 @@ describe("adminUserListItemSchema", () => {
       id: "user-1",
       name: "飯河 太郎",
       email: "meshica.taro@example.com",
+      isActive: true,
       organizationName: "",
       departmentNames: ["CyberAgent", "AI Shift"],
     });
@@ -44,6 +47,7 @@ describe("adminUserListItemSchema", () => {
         id: "user-1",
         name: "soma_yamato",
         email: "meshica.taro@example.com",
+        isActive: true,
         organizationName: "Meshica",
         departmentNames: ["CyberAgent", "AI Shift"],
       }).name,
@@ -55,6 +59,7 @@ describe("adminUserListItemSchema", () => {
       id: "user-1",
       name: "",
       email: "meshica.taro@example.com",
+      isActive: true,
       organizationName: "Meshica",
       departmentNames: ["CyberAgent", "AI Shift"],
     });

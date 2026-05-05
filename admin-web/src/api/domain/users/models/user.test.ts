@@ -25,6 +25,7 @@ describe("usersListItemSchema", () => {
         departmentNames: ["  CyberAgent  ", "AI Shift"],
         email: "  meshica.taro@example.com  ",
         id: "  user-1  ",
+        isActive: true,
         name: "  飯河 太郎  ",
         organizationName: "  Meshica  ",
       }),
@@ -32,6 +33,7 @@ describe("usersListItemSchema", () => {
       departmentNames: ["CyberAgent", "AI Shift"],
       email: "meshica.taro@example.com",
       id: "user-1",
+      isActive: true,
       name: "飯河 太郎",
       organizationName: "Meshica",
     });
@@ -43,6 +45,7 @@ describe("usersListItemSchema", () => {
         departmentNames: ["CyberAgent", ""],
         email: "meshica.taro@example.com",
         id: "user-1",
+        isActive: true,
         name: "飯河 太郎",
         organizationName: "Meshica",
       }).departmentNames,
@@ -55,6 +58,7 @@ describe("usersListItemSchema", () => {
         departmentNames: ["CyberAgent"],
         email: "meshica.taro@example.com",
         id: "user-1",
+        isActive: true,
         name: "飯河 太郎",
         organizationName: "",
       }).organizationName,
@@ -66,6 +70,7 @@ describe("usersListItemSchema", () => {
       departmentNames: [],
       email: "not-an-email",
       id: "user-1",
+      isActive: true,
       name: "飯河 太郎",
       organizationName: "Meshica",
     });
@@ -78,6 +83,7 @@ describe("usersListItemSchema", () => {
       departmentNames: [],
       email: "meshica.taro@example.com",
       id: "   ",
+      isActive: true,
       name: "飯河 太郎",
       organizationName: "Meshica",
     });

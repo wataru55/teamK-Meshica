@@ -33,6 +33,7 @@ const currentUser = {
   departmentNames: ["Admin"],
   email: "admin@example.com",
   id: "user-1",
+  isActive: true,
   name: "管理者 太郎",
   organizationName: "Meshica",
 } satisfies UserListItem;

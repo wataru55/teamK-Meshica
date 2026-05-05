@@ -51,6 +51,7 @@ describe("UserManagementContainer", () => {
           departmentNames: ["CyberAgent", "AI Shift"],
           email: "meshica.taro@example.com",
           id: "user-1",
+          isActive: true,
           name: "飯河 太郎",
           organizationName: "Meshica",
         },
@@ -58,6 +59,7 @@ describe("UserManagementContainer", () => {
           departmentNames: [],
           email: "meshica.hanako@example.com",
           id: "user-2",
+          isActive: false,
           name: "飯河 花子",
           organizationName: "Meshica",
         },
@@ -66,8 +68,8 @@ describe("UserManagementContainer", () => {
     const activationToggleResult = {
       activationActionLabel: "Deactivate",
       activationErrorMessage: null,
-      getActivationStatus: (userId: string) =>
-        userId === "user-1" ? "active" : "unknown",
+      getActivationStatus: (userId, baseStatus) =>
+        userId === "user-1" ? "active" : baseStatus,
       isActivationPending: false,
       onActivationDialogOpenChange: vi.fn(),
       onConfirmActivationToggle: vi.fn(),
@@ -121,7 +123,7 @@ describe("UserManagementContainer", () => {
           id: "user-2",
           name: "飯河 花子",
           organizationName: "Meshica",
-          status: "unknown",
+          status: "inactive",
         },
       ],
       searchState: {
@@ -157,7 +159,7 @@ describe("UserManagementContainer", () => {
     useUserActivationToggleMock.mockReturnValue({
       activationActionLabel: "Activate",
       activationErrorMessage: "活性化エラー",
-      getActivationStatus: () => "unknown",
+      getActivationStatus: (_userId, baseStatus) => baseStatus,
       isActivationPending: false,
       onActivationDialogOpenChange: vi.fn(),
       onConfirmActivationToggle: vi.fn(),

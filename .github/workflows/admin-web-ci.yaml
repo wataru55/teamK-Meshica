@@ -1,62 +1,68 @@
 name: Destination Recommender CI
 
 on:
-    workflow_call:
+  workflow_call:
 
 jobs:
-    test:
-        name: Destination Recommender Test
-        runs-on: ubuntu-latest
-        defaults:
-            run:
-                working-directory: admin-web/
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v6
-            - uses: pnpm/action-setup@v6
-              name: Install pnpm
-              with:
-                  version: 10
-                  cache: true
-            - name: Install dependencies
-              run: pnpm install
-            - name: Run tests
-              run: pnpm test
+  test:
+    name: Destination Recommender Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-web/
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+        name: Install pnpm
+        with:
+          version: 10
+          cache: true
+          package_json_file: admin-web/package.json
+          cache_dependency_path: admin-web/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install
+      - name: Run tests
+        run: pnpm test
 
-    lint:
-        name: Destination Recommender Lint
-        runs-on: ubuntu-latest
-        defaults:
-            run:
-                working-directory: admin-web/
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v6
-            - uses: pnpm/action-setup@v6
-              name: Install pnpm
-              with:
-                  version: 10
-                  cache: true
-            - name: Install dependencies
-              run: pnpm install
-            - name: Run lint
-              run: pnpm lint
+  lint:
+    name: Destination Recommender Lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-web/
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+        name: Install pnpm
+        with:
+          version: 10
+          cache: true
+          package_json_file: admin-web/package.json
+          cache_dependency_path: admin-web/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install
+      - name: Run lint
+        run: pnpm lint
 
-    knip:
-        name: Destination Recommender Check
-        defaults:
-            run:
-                working-directory: admin-web/
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v6
-            - uses: pnpm/action-setup@v6
-              name: Install pnpm
-              with:
-                  version: 10
-                  cache: true
-            - name: Install dependencies
-              run: pnpm install
-            - name: Run knip
-              run: pnpm knip
+  knip:
+    name: Destination Recommender Check
+    defaults:
+      run:
+        working-directory: admin-web/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+        name: Install pnpm
+        with:
+          version: 10
+          cache: true
+          package_json_file: admin-web/package.json
+          cache_dependency_path: admin-web/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install
+      - name: Run knip
+        run: pnpm knip

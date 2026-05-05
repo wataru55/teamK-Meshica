@@ -183,28 +183,7 @@ function UserStatusActions({
     );
   }
 
-  return (
-    <div className="flex justify-end gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={onActivate}
-        disabled={disabled}
-      >
-        <UserCheck className="size-4" />
-        Activate
-      </Button>
-      <Button
-        variant="destructive"
-        size="sm"
-        onClick={onDeactivate}
-        disabled={disabled}
-      >
-        <UserMinus className="size-4" />
-        Deactivate
-      </Button>
-    </div>
-  );
+  return null;
 }
 
 function UserManagementSearchSection({

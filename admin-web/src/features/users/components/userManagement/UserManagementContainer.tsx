@@ -3,7 +3,11 @@
 import { createStore } from "jotai";
 import { useRef } from "react";
 import { useUserActivationToggle, useUserSearch } from "@/features/users/hooks";
-import type { AdminUserListItem, UserStatus } from "@/features/users/types";
+import type {
+  ActionableUserStatus,
+  AdminUserListItem,
+  UserStatus,
+} from "@/features/users/types";
 import {
   type UserManagementActivationToggleDialogProps,
   UserManagementPresenter,
@@ -13,19 +17,26 @@ import {
 
 function buildUserManagementResultsRows(
   users: AdminUserListItem[],
-  getActivationStatus: (userId: string) => UserStatus,
+  getActivationStatus: (
+    userId: string,
+    baseStatus: ActionableUserStatus,
+  ) => UserStatus,
 ) {
-  return users.map((user) => ({
-    departmentLabel:
-      user.departmentNames.length > 0
-        ? user.departmentNames.join(" / ")
-        : "所属なし",
-    email: user.email,
-    id: user.id,
-    name: user.name,
-    organizationName: user.organizationName,
-    status: getActivationStatus(user.id),
-  }));
+  return users.map((user) => {
+    const baseStatus = user.isActive ? "active" : "inactive";
+
+    return {
+      departmentLabel:
+        user.departmentNames.length > 0
+          ? user.departmentNames.join(" / ")
+          : "所属なし",
+      email: user.email,
+      id: user.id,
+      name: user.name,
+      organizationName: user.organizationName,
+      status: getActivationStatus(user.id, baseStatus),
+    };
+  });
 }
 
 export function UserManagementContainer() {

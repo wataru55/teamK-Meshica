@@ -51,8 +51,9 @@ function getActivationActionLabel(
 function getActivationStatusFromOverrides(
   activationOverrides: UserActivationOverrides,
   userId: string,
+  baseStatus: ActionableUserStatus,
 ): UserStatus {
-  return activationOverrides[userId] ?? "unknown";
+  return activationOverrides[userId] ?? baseStatus;
 }
 
 function isActivationPendingForUser(
@@ -79,7 +80,10 @@ async function runUserActivationToggle(
 export type UseUserActivationToggleResult = {
   activationActionLabel: "Activate" | "Deactivate";
   activationErrorMessage: string | null;
-  getActivationStatus: (userId: string) => UserStatus;
+  getActivationStatus: (
+    userId: string,
+    baseStatus: ActionableUserStatus,
+  ) => UserStatus;
   isActivationPending: boolean;
   togglingActivationUserId: string | null;
   onActivationDialogOpenChange: (open: boolean) => void;
@@ -141,10 +145,11 @@ export function useUserActivationToggle(
   ]);
 
   const getActivationStatus = useCallback(
-    (userId: string): UserStatus =>
+    (userId: string, baseStatus: ActionableUserStatus): UserStatus =>
       getActivationStatusFromOverrides(
         activationToggleStore.activationOverrides,
         userId,
+        baseStatus,
       ),
     [activationToggleStore.activationOverrides],
   );

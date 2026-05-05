@@ -13,6 +13,7 @@ function mapUser(user: User) {
     departmentNames: [],
     email: user.email,
     id: user.id,
+    isActive: user.isActive,
     name: user.name,
     organizationName: user.organization?.name ?? "-",
   });
