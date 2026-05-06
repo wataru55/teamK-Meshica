@@ -247,6 +247,30 @@ func TestNewMessageAllowsNilContent(t *testing.T) {
 	}
 }
 
+func TestNewMessageWithPreviewImage(t *testing.T) {
+	t.Parallel()
+
+	imageURL := "https://example.com/image.png"
+	imageDescription := "ランチ画像"
+	message := NewMessageWithPreviewImage(
+		NewMessageID("message-2"),
+		NewPartyID("party-1"),
+		NewUserID("bot-1"),
+		nil,
+		&imageURL,
+		&imageDescription,
+		1700000004000,
+		1700000005000,
+	)
+
+	if message.PreviewImageURL() == nil || *message.PreviewImageURL() != imageURL {
+		t.Fatalf("expected preview image url %q, got %v", imageURL, message.PreviewImageURL())
+	}
+	if message.PreviewImageDescription() == nil || *message.PreviewImageDescription() != imageDescription {
+		t.Fatalf("expected preview image description %q, got %v", imageDescription, message.PreviewImageDescription())
+	}
+}
+
 func TestNewMessageContent(t *testing.T) {
 	t.Parallel()
 
@@ -368,10 +392,10 @@ func TestNewBotMessagePlanCopiesDestinations(t *testing.T) {
 	}
 
 	destinations := []Destination{
-		NewDestination(NewDestinationID("dest-a"), "A", 35.0, 139.0, "https://example.com/a"),
+		NewDestination(NewDestinationID("dest-a"), "A", 35.0, 139.0, "https://example.com/a", testStringPtr("https://example.com/a.png")),
 	}
 	plan := NewBotMessagePlan(kind, destinations)
-	destinations[0] = NewDestination(NewDestinationID("dest-b"), "B", 35.0, 139.0, "https://example.com/b")
+	destinations[0] = NewDestination(NewDestinationID("dest-b"), "B", 35.0, 139.0, "https://example.com/b", testStringPtr("https://example.com/b.png"))
 
 	got := plan.Destinations()
 	if len(got) != 1 {
@@ -380,6 +404,10 @@ func TestNewBotMessagePlanCopiesDestinations(t *testing.T) {
 	if got[0].Name() != "A" {
 		t.Fatalf("expected destination name %q, got %q", "A", got[0].Name())
 	}
+}
+
+func testStringPtr(value string) *string {
+	return &value
 }
 
 func TestRecommendationRateLimitPolicyAllows(t *testing.T) {

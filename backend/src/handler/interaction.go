@@ -330,6 +330,12 @@ func newMessageResponse(message *interactionmodel.Message) *interactionv1.Messag
 	if message.Content() != nil {
 		response.Content = message.Content().Value()
 	}
+	if previewImageURL := message.PreviewImageURL(); previewImageURL != nil {
+		response.OgpImageUrl = previewImageURL
+	}
+	if previewImageDescription := message.PreviewImageDescription(); previewImageDescription != nil {
+		response.OgpImageDescription = previewImageDescription
+	}
 	return response
 }
 

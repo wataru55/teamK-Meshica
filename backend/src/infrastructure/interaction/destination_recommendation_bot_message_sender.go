@@ -40,11 +40,13 @@ func (s *DestinationRecommendationBotMessageSender) Send(
 	}
 
 	nowUnixMilli := time.Now().UnixMilli()
-	message := interactionmodel.NewMessage(
+	message := interactionmodel.NewMessageWithPreviewImage(
 		messageID,
 		partyID,
 		interactionmodel.NewUserID(botID.Value()),
 		&content,
+		botMessagePreviewImageURL(plan),
+		botMessagePreviewImageDescription(plan),
 		nowUnixMilli,
 		nowUnixMilli,
 	)
@@ -73,4 +75,27 @@ func botMessageContent(plan interactionmodel.BotMessagePlan) string {
 	default:
 		return "目的地レコメンド結果を送信します。"
 	}
+}
+
+func botMessagePreviewImageURL(plan interactionmodel.BotMessagePlan) *string {
+	if plan.Kind().Value() != interactionmodel.BotMessageKindDestinationURL {
+		return nil
+	}
+	destinations := plan.Destinations()
+	if len(destinations) == 0 {
+		return nil
+	}
+	return destinations[0].ImageURL()
+}
+
+func botMessagePreviewImageDescription(plan interactionmodel.BotMessagePlan) *string {
+	if plan.Kind().Value() != interactionmodel.BotMessageKindDestinationURL {
+		return nil
+	}
+	destinations := plan.Destinations()
+	if len(destinations) == 0 {
+		return nil
+	}
+	name := destinations[0].Name()
+	return &name
 }

@@ -21,12 +21,14 @@ type PostgresMessageRepository struct {
 }
 
 type messageRow struct {
-	ID              string         `db:"id"`
-	PartyID         string         `db:"party_id"`
-	SenderID        string         `db:"sender_id"`
-	Content         sql.NullString `db:"content"`
-	CreatedAtUnixMs int64          `db:"created_at_unix_ms"`
-	UpdatedAtUnixMs int64          `db:"updated_at_unix_ms"`
+	ID                      string         `db:"id"`
+	PartyID                 string         `db:"party_id"`
+	SenderID                string         `db:"sender_id"`
+	Content                 sql.NullString `db:"content"`
+	PreviewImageURL         sql.NullString `db:"ogp_image_url"`
+	PreviewImageDescription sql.NullString `db:"ogp_image_description"`
+	CreatedAtUnixMs         int64          `db:"created_at_unix_ms"`
+	UpdatedAtUnixMs         int64          `db:"updated_at_unix_ms"`
 }
 
 func NewPostgresMessageRepository(db *sqlx.DB) *PostgresMessageRepository {
@@ -43,6 +45,8 @@ SELECT
 	m.party_id,
 	m.sender_id,
 	m.content,
+	m.ogp_image_url,
+	m.ogp_image_description,
 	CAST(EXTRACT(EPOCH FROM m.created_at) * 1000 AS BIGINT) AS created_at_unix_ms,
 	CAST(EXTRACT(EPOCH FROM m.updated_at) * 1000 AS BIGINT) AS updated_at_unix_ms
 FROM messages AS m
@@ -70,6 +74,8 @@ SELECT
 	m.party_id,
 	m.sender_id,
 	m.content,
+	m.ogp_image_url,
+	m.ogp_image_description,
 	CAST(EXTRACT(EPOCH FROM m.created_at) * 1000 AS BIGINT) AS created_at_unix_ms,
 	CAST(EXTRACT(EPOCH FROM m.updated_at) * 1000 AS BIGINT) AS updated_at_unix_ms
 FROM messages AS m
@@ -114,6 +120,8 @@ INSERT INTO messages (
 	party_id,
 	sender_id,
 	content,
+	ogp_image_url,
+	ogp_image_description,
 	created_at,
 	updated_at
 ) VALUES (
@@ -121,8 +129,10 @@ INSERT INTO messages (
 	$2,
 	$3,
 	$4,
-	TO_TIMESTAMP($5::double precision / 1000.0),
-	TO_TIMESTAMP($6::double precision / 1000.0)
+	$5,
+	$6,
+	TO_TIMESTAMP($7::double precision / 1000.0),
+	TO_TIMESTAMP($8::double precision / 1000.0)
 )
 `
 
@@ -138,6 +148,8 @@ INSERT INTO messages (
 		message.PartyID().Value(),
 		message.SenderID().Value(),
 		content,
+		stringPtrValue(message.PreviewImageURL()),
+		stringPtrValue(message.PreviewImageDescription()),
 		message.CreatedAtUnixMs(),
 		message.UpdatedAtUnixMs(),
 	)
@@ -157,14 +169,30 @@ func (r messageRow) toDomain() (*interactionmodel.Message, error) {
 		content = &value
 	}
 
-	return interactionmodel.NewMessage(
+	return interactionmodel.NewMessageWithPreviewImage(
 		interactionmodel.NewMessageID(r.ID),
 		interactionmodel.NewPartyID(r.PartyID),
 		interactionmodel.NewUserID(r.SenderID),
 		content,
+		nullStringPtr(r.PreviewImageURL),
+		nullStringPtr(r.PreviewImageDescription),
 		r.CreatedAtUnixMs,
 		r.UpdatedAtUnixMs,
 	), nil
+}
+
+func nullStringPtr(value sql.NullString) *string {
+	if !value.Valid {
+		return nil
+	}
+	return &value.String
+}
+
+func stringPtrValue(value *string) any {
+	if value == nil {
+		return nil
+	}
+	return *value
 }
 
 func recordMessageRepositoryError(span trace.Span, err error) {

@@ -21,15 +21,17 @@ type PostgresListPartiesQueryRepository struct {
 }
 
 type listPartiesRow struct {
-	PartyID                string         `db:"party_id"`
-	PartyStatus            string         `db:"party_status"`
-	PartyCreatedAtUnixMs   int64          `db:"party_created_at_unix_ms"`
-	PartyUpdatedAtUnixMs   int64          `db:"party_updated_at_unix_ms"`
-	LastMessageID          sql.NullString `db:"last_message_id"`
-	LastMessageSenderID    sql.NullString `db:"last_message_sender_id"`
-	LastMessageContent     sql.NullString `db:"last_message_content"`
-	LastMessageCreatedAtMs sql.NullInt64  `db:"last_message_created_at_unix_ms"`
-	LastMessageUpdatedAtMs sql.NullInt64  `db:"last_message_updated_at_unix_ms"`
+	PartyID                     string         `db:"party_id"`
+	PartyStatus                 string         `db:"party_status"`
+	PartyCreatedAtUnixMs        int64          `db:"party_created_at_unix_ms"`
+	PartyUpdatedAtUnixMs        int64          `db:"party_updated_at_unix_ms"`
+	LastMessageID               sql.NullString `db:"last_message_id"`
+	LastMessageSenderID         sql.NullString `db:"last_message_sender_id"`
+	LastMessageContent          sql.NullString `db:"last_message_content"`
+	LastMessagePreviewImageURL  sql.NullString `db:"last_message_ogp_image_url"`
+	LastMessagePreviewImageDesc sql.NullString `db:"last_message_ogp_image_description"`
+	LastMessageCreatedAtMs      sql.NullInt64  `db:"last_message_created_at_unix_ms"`
+	LastMessageUpdatedAtMs      sql.NullInt64  `db:"last_message_updated_at_unix_ms"`
 }
 
 func NewPostgresListPartiesQueryRepository(db *sqlx.DB) *PostgresListPartiesQueryRepository {
@@ -57,6 +59,8 @@ SELECT
 	lm.id AS last_message_id,
 	lm.sender_id AS last_message_sender_id,
 	lm.content AS last_message_content,
+	lm.ogp_image_url AS last_message_ogp_image_url,
+	lm.ogp_image_description AS last_message_ogp_image_description,
 	CAST(EXTRACT(EPOCH FROM lm.created_at) * 1000 AS BIGINT) AS last_message_created_at_unix_ms,
 	CAST(EXTRACT(EPOCH FROM lm.updated_at) * 1000 AS BIGINT) AS last_message_updated_at_unix_ms
 FROM parties AS p
@@ -67,6 +71,8 @@ LEFT JOIN LATERAL (
 		m.id,
 		m.sender_id,
 		m.content,
+		m.ogp_image_url,
+		m.ogp_image_description,
 		m.created_at,
 		m.updated_at
 	FROM messages AS m
@@ -131,11 +137,13 @@ func (r listPartiesRow) toSummary() (interactionrepository.ListPartiesSummary, e
 			content = &value
 		}
 
-		lastMessage = interactionmodel.NewMessage(
+		lastMessage = interactionmodel.NewMessageWithPreviewImage(
 			interactionmodel.NewMessageID(r.LastMessageID.String),
 			interactionmodel.NewPartyID(r.PartyID),
 			interactionmodel.NewUserID(r.LastMessageSenderID.String),
 			content,
+			nullStringPtr(r.LastMessagePreviewImageURL),
+			nullStringPtr(r.LastMessagePreviewImageDesc),
 			r.LastMessageCreatedAtMs.Int64,
 			r.LastMessageUpdatedAtMs.Int64,
 		)

@@ -100,6 +100,7 @@ func (r *DestinationRecommender) Recommend(
 				"url", destination.GetUrl(),
 				"latitude", destination.GetLatitude(),
 				"longitude", destination.GetLongitude(),
+				"image_url", destination.GetImageUrl(),
 			)
 		}
 		logger.Info(
@@ -109,6 +110,7 @@ func (r *DestinationRecommender) Recommend(
 			"latitude", destination.GetLatitude(),
 			"longitude", destination.GetLongitude(),
 			"url", destination.GetUrl(),
+			"image_url", destination.GetImageUrl(),
 		)
 		destinations = append(destinations, interactionmodel.NewDestination(
 			interactionmodel.NewDestinationID(destination.GetId().GetValue()),
@@ -116,6 +118,7 @@ func (r *DestinationRecommender) Recommend(
 			float64(destination.GetLatitude()),
 			float64(destination.GetLongitude()),
 			destination.GetUrl(),
+			nonEmptyStringPtr(destination.GetImageUrl()),
 		))
 	}
 	logger.Info("destination recommender response mapped", "destination_count", len(destinations))
@@ -138,4 +141,11 @@ func placeIDsFromDestinationIDs(destinationIDs []interactionmodel.DestinationID)
 		})
 	}
 	return placeIDs
+}
+
+func nonEmptyStringPtr(value string) *string {
+	if value == "" {
+		return nil
+	}
+	return &value
 }
