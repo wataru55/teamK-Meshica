@@ -65,7 +65,7 @@ void main() {
       await _pumpProfileFrame(tester);
 
       expect(find.text('Taro'), findsOneWidget);
-      expect(find.text('@user-1'), findsOneWidget);
+      expect(find.text('@user-1'), findsNothing);
       expect(find.text('Meshica'), findsOneWidget);
       expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
       expect(find.text('ログアウト'), findsNothing);
@@ -133,7 +133,7 @@ void main() {
       await _pumpProfileFrame(tester);
 
       expect(find.text('Hanako'), findsOneWidget);
-      expect(find.text('@user-2'), findsOneWidget);
+      expect(find.text('@user-2'), findsNothing);
       expect(find.text('Meshica Lab'), findsOneWidget);
       expect(find.text('Hi'), findsOneWidget);
       expect(find.byIcon(Icons.settings_rounded), findsNothing);

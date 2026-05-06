@@ -27,14 +27,6 @@ class ProfileNameSection extends StatelessWidget {
             letterSpacing: -1.2,
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          profile.formattedUserId,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: colors.onBrandPrimary.withValues(alpha: 0.82),
-            fontSize: 18,
-          ),
-        ),
         const SizedBox(height: 18),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 384),
