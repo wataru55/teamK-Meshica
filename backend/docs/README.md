@@ -28,6 +28,7 @@
 | `design-doc/cancel-matchmaking-stream-close.md` | `CancelMatchmaking` 後に Start stream を閉じるための調査と対応方針 |
 | `design-doc/matchmaking-organization-batching.md` | match worker が organization ごとに waiting candidates を分割する仕様 |
 | `design-doc/matchmaking-status-cache.md` | Redis/Valkey を read cache として使い matchmaking status / StartMatchmakingV2 watch の Aurora read を減らす設計 |
+| `design-doc/backend-otel-api-instrumentation.md` | Go API の主要 RPC に対する OpenTelemetry 計装範囲と未計装箇所の整理 |
 
 ## MVP 機能に対する backend の責務
 

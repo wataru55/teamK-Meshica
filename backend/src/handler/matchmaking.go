@@ -15,6 +15,10 @@ import (
 	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
 	"github.com/google/uuid"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -22,6 +26,8 @@ const (
 	matchmakingPollInterval         = 5 * time.Second
 	startMatchmakingV2WatchInterval = 1 * time.Second
 )
+
+var matchmakingHandlerTracer = otel.Tracer("backend/src/handler/matchmaking")
 
 type MatchmakingHandler struct {
 	matchmakingv1connect.UnimplementedMatchmakingServiceHandler
@@ -138,10 +144,19 @@ func (h *MatchmakingHandler) StartMatchmakingV2(
 	req *connect.Request[matchmakingv1.StartMatchmakingV2Request],
 	stream *connect.ServerStream[matchmakingv1.StartMatchmakingResponse],
 ) error {
+	ctx, span := matchmakingHandlerTracer.Start(ctx, "MatchmakingHandler.StartMatchmakingV2")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.matchmaking.v1.MatchmakingService"),
+		attribute.String("rpc.method", "StartMatchmakingV2"),
+	)
+
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return err
+		return recordMatchmakingError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 
 	requestedAt := time.Now()
 	input := usecase.StartMatchmakingV2Input{
@@ -153,10 +168,18 @@ func (h *MatchmakingHandler) StartMatchmakingV2(
 
 	partyID, err := h.startMatchmakingV2UseCase.Execute(ctx, input)
 	if err != nil {
-		return mapBuddyError(err)
+		mappedErr := mapBuddyError(err)
+		return recordMatchmakingError(span, mappedErr)
 	}
 	if partyID != nil {
-		return stream.Send(newStartMatchmakingResponse(partyID))
+		span.SetAttributes(
+			attribute.String("meshica.party_id", partyID.Value()),
+			attribute.String("meshica.stream_outcome", "immediate_match"),
+		)
+		if err := stream.Send(newStartMatchmakingResponse(partyID)); err != nil {
+			return recordConnectError(span, connect.CodeInternal, err)
+		}
+		return nil
 	}
 
 	ticker := time.NewTicker(startMatchmakingV2WatchInterval)
@@ -165,20 +188,29 @@ func (h *MatchmakingHandler) StartMatchmakingV2(
 	for {
 		select {
 		case <-ctx.Done():
+			span.SetAttributes(attribute.String("meshica.stream_outcome", "client_closed"))
 			h.cancelMatchmakingOnStreamClose(userID)
 			return nil
 		case <-ticker.C:
 			result, err := h.startMatchmakingV2UseCase.Watch(ctx, input)
 			if err != nil {
-				return connect.NewError(connect.CodeInternal, err)
+				return recordConnectError(span, connect.CodeInternal, err)
 			}
 			if result.Canceled {
+				span.SetAttributes(attribute.String("meshica.stream_outcome", "canceled"))
 				return nil
 			}
 			if result.PartyID == nil {
 				continue
 			}
-			return stream.Send(newStartMatchmakingResponse(result.PartyID))
+			span.SetAttributes(
+				attribute.String("meshica.party_id", result.PartyID.Value()),
+				attribute.String("meshica.stream_outcome", "matched"),
+			)
+			if err := stream.Send(newStartMatchmakingResponse(result.PartyID)); err != nil {
+				return recordConnectError(span, connect.CodeInternal, err)
+			}
+			return nil
 		}
 	}
 }
@@ -187,13 +219,22 @@ func (h *MatchmakingHandler) CancelMatchmaking(
 	ctx context.Context,
 	req *connect.Request[matchmakingv1.CancelMatchmakingRequest],
 ) (*connect.Response[matchmakingv1.CancelMatchmakingResponse], error) {
+	ctx, span := matchmakingHandlerTracer.Start(ctx, "MatchmakingHandler.CancelMatchmaking")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.matchmaking.v1.MatchmakingService"),
+		attribute.String("rpc.method", "CancelMatchmaking"),
+	)
+
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return nil, err
+		return nil, recordMatchmakingError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 
 	if err := h.cancelMatchmakingUseCase.Execute(ctx, userID); err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, recordConnectError(span, connect.CodeInternal, err)
 	}
 
 	return connect.NewResponse(&matchmakingv1.CancelMatchmakingResponse{}), nil
@@ -247,14 +288,23 @@ func (h *MatchmakingHandler) SubscribeMyMatchmakingStatus(
 	req *connect.Request[matchmakingv1.SubscribeMyMatchmakingStatusRequest],
 	stream *connect.ServerStream[matchmakingv1.SubscribeMyMatchmakingStatusResponse],
 ) error {
+	ctx, span := matchmakingHandlerTracer.Start(ctx, "MatchmakingHandler.SubscribeMyMatchmakingStatus")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.matchmaking.v1.MatchmakingService"),
+		attribute.String("rpc.method", "SubscribeMyMatchmakingStatus"),
+	)
+
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return err
+		return recordMatchmakingError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 	defer h.clearBuddyStatusFailureOnSubscribeClose(userID)
 
 	if err := h.sendMyMatchmakingStatus(ctx, userID, stream); err != nil {
-		return err
+		return recordMatchmakingError(span, err)
 	}
 
 	ticker := time.NewTicker(matchmakingPollInterval)
@@ -263,10 +313,11 @@ func (h *MatchmakingHandler) SubscribeMyMatchmakingStatus(
 	for {
 		select {
 		case <-ctx.Done():
+			span.SetAttributes(attribute.String("meshica.stream_outcome", "client_closed"))
 			return nil
 		case <-ticker.C:
 			if err := h.sendMyMatchmakingStatus(ctx, userID, stream); err != nil {
-				return err
+				return recordMatchmakingError(span, err)
 			}
 		}
 	}
@@ -381,13 +432,22 @@ func (h *MatchmakingHandler) sendMyMatchmakingStatus(
 	userID matchmakingmodel.UserID,
 	stream *connect.ServerStream[matchmakingv1.SubscribeMyMatchmakingStatusResponse],
 ) error {
+	ctx, span := matchmakingHandlerTracer.Start(ctx, "MatchmakingHandler.sendMyMatchmakingStatus")
+	defer span.End()
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
+
 	res, err := h.getStatusSnapshotUseCase.Execute(ctx, userID)
 	if err != nil {
-		return connect.NewError(connect.CodeInternal, err)
+		return recordConnectError(span, connect.CodeInternal, err)
 	}
+	span.SetAttributes(
+		attribute.String("meshica.matchmaking_status", res.GetStatus().String()),
+		attribute.String("meshica.buddy_status", res.GetBuddyStatus().String()),
+		attribute.Bool("meshica.has_buddy", res.GetBuddy() != nil),
+	)
 
 	if err := stream.Send(res); err != nil {
-		return connect.NewError(connect.CodeInternal, err)
+		return recordConnectError(span, connect.CodeInternal, err)
 	}
 	return nil
 }
@@ -435,6 +495,12 @@ func mapBuddyError(err error) error {
 	default:
 		return connect.NewError(connect.CodeInternal, err)
 	}
+}
+
+func recordMatchmakingError(span trace.Span, err error) error {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
+	return err
 }
 
 func newMatchmakingBuddyResponse(buddy *buddymodel.Buddy, buddyUserID *buddymodel.UserID) *matchmakingv1.Buddy {
