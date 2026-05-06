@@ -13,6 +13,14 @@ final class MockDeviceLocationRepository implements DeviceLocationRepository {
   }
 
   @override
+  Future<DeviceLocationPermissionStatus>
+  requestDeviceLocationPermission() async {
+    await Future<void>.delayed(mockRepositoryLatency);
+
+    return DeviceLocationPermissionStatus.whileInUse;
+  }
+
+  @override
   Future<DeviceLocation> fetchCurrentDeviceLocation() async {
     await Future<void>.delayed(mockRepositoryLatency);
 

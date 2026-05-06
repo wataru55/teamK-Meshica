@@ -72,6 +72,21 @@ void main() {
       expect(service.requestPermissionCount, 0);
       expect(service.getCurrentPositionCount, 1);
     });
+
+    test('permission request 結果を domain enum へ変換し現在位置は取得しない', () async {
+      final service = FakeDeviceLocationService(
+        requestedPermission: geolocator.LocationPermission.whileInUse,
+      );
+      final repository = DeviceLocationRepositoryImpl(service);
+
+      final status = await repository.requestDeviceLocationPermission();
+
+      expect(status, DeviceLocationPermissionStatus.whileInUse);
+      expect(service.requestPermissionCount, 1);
+      expect(service.checkPermissionCount, 0);
+      expect(service.isLocationServiceEnabledCount, 0);
+      expect(service.getCurrentPositionCount, 0);
+    });
   });
 
   group('異常系', () {
@@ -238,6 +253,24 @@ void main() {
       expect(exception.reason, DeviceLocationFailureReason.unavailable);
       expect(exception.cause, same(cause));
     });
+
+    test(
+      'permission request 中の PlatformException を unavailable へ変換する',
+      () async {
+        final cause = PlatformException(code: 'permission_unavailable');
+        final service = FakeDeviceLocationService(
+          requestPermissionException: cause,
+        );
+        final repository = DeviceLocationRepositoryImpl(service);
+
+        final exception = await _captureDeviceLocationExceptionFromPermission(
+          repository.requestDeviceLocationPermission(),
+        );
+
+        expect(exception.reason, DeviceLocationFailureReason.unavailable);
+        expect(exception.cause, same(cause));
+      },
+    );
   });
 }
 
@@ -292,6 +325,7 @@ final class FakeDeviceLocationService implements DeviceLocationService {
     this.requestedPermission = geolocator.LocationPermission.whileInUse,
     this.position,
     this.checkPermissionException,
+    this.requestPermissionException,
     this.getCurrentPositionException,
   });
 
@@ -300,6 +334,7 @@ final class FakeDeviceLocationService implements DeviceLocationService {
   final geolocator.LocationPermission requestedPermission;
   final geolocator.Position? position;
   final Exception? checkPermissionException;
+  final Exception? requestPermissionException;
   final Exception? getCurrentPositionException;
   int isLocationServiceEnabledCount = 0;
   int checkPermissionCount = 0;
@@ -327,6 +362,11 @@ final class FakeDeviceLocationService implements DeviceLocationService {
   @override
   Future<geolocator.LocationPermission> requestPermission() async {
     requestPermissionCount += 1;
+    final exception = requestPermissionException;
+    if (exception != null) {
+      throw exception;
+    }
+
     return requestedPermission;
   }
 

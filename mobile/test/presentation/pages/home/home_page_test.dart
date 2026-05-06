@@ -12,12 +12,14 @@ import 'package:meshica_mobile_app/core/routing/app_router.dart'
     show rootNavigatorKey;
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/domain/model/buddy_info.dart';
+import 'package:meshica_mobile_app/domain/model/device_location_permission_status.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
 import 'package:meshica_mobile_app/domain/model/organization_model.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/device_location_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
@@ -34,6 +36,7 @@ import '../../../test_i18n.dart';
   MockSpec<UserActivityStatusRepository>(),
   MockSpec<OverallMatchingStatusRepository>(),
   MockSpec<ProfileRepository>(),
+  MockSpec<DeviceLocationRepository>(),
 ])
 import 'home_page_test.mocks.dart';
 
@@ -80,12 +83,16 @@ void main() {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
       final activityStatusController = _stubActivityStatusStream(
         userActivityStatusRepository,
       );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
       ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.whileInUse,
+      );
 
       await tester.pumpWidget(
         buildLocalizedTestApp(
@@ -116,12 +123,16 @@ void main() {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
       final activityStatusController = _stubActivityStatusStream(
         userActivityStatusRepository,
       );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
       ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.whileInUse,
+      );
 
       await tester.pumpWidget(
         buildLocalizedTestApp(
@@ -395,12 +406,16 @@ void main() {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
       final activityStatusController = _stubActivityStatusStream(
         userActivityStatusRepository,
       );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
       ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.whileInUse,
+      );
 
       final router = _buildHomeRouter();
       addTearDown(router.dispose);
@@ -414,6 +429,9 @@ void main() {
             ),
             overallMatchingStatusRepositoryProvider.overrideWithValue(
               overallMatchingStatusRepository,
+            ),
+            deviceLocationRepositoryProvider.overrideWithValue(
+              deviceLocationRepository,
             ),
           ],
         ),
@@ -443,6 +461,120 @@ void main() {
 
       expect(find.text(_matchmakingPlaceholderText), findsNothing);
       expect(find.text(t.home.matchStart.label), findsOneWidget);
+    });
+
+    testWidgets('CTA 押下時は permission request 完了後に待機画面へ遷移する', (
+      tester,
+    ) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      final requestCompleter = Completer<DeviceLocationPermissionStatus>();
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.denied,
+      );
+      when(
+        deviceLocationRepository.requestDeviceLocationPermission(),
+      ).thenAnswer((_) => requestCompleter.future);
+
+      final router = _buildHomeRouter();
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _RouterTestApp(
+          router: router,
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+            deviceLocationRepositoryProvider.overrideWithValue(
+              deviceLocationRepository,
+            ),
+          ],
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      await tester.tap(find.text(t.home.matchStart.label));
+      await tester.pump();
+
+      expect(find.text(_matchmakingPlaceholderText), findsNothing);
+      verify(
+        deviceLocationRepository.checkDeviceLocationPermission(),
+      ).called(1);
+      verify(
+        deviceLocationRepository.requestDeviceLocationPermission(),
+      ).called(1);
+
+      requestCompleter.complete(DeviceLocationPermissionStatus.whileInUse);
+      await _pumpHomePage(tester);
+
+      expect(find.text(_matchmakingPlaceholderText), findsOneWidget);
+      verifyNever(deviceLocationRepository.fetchCurrentDeviceLocation());
+    });
+
+    testWidgets('CTA 押下時の permission 拒否では待機画面へ遷移しない', (tester) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.deniedForever,
+      );
+
+      final router = _buildHomeRouter();
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _RouterTestApp(
+          router: router,
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+            deviceLocationRepositoryProvider.overrideWithValue(
+              deviceLocationRepository,
+            ),
+          ],
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      await tester.tap(find.text(t.home.matchStart.label));
+      await _pumpHomePage(tester);
+
+      expect(find.text(_matchmakingPlaceholderText), findsNothing);
+      expect(
+        find.text(t.matchmaking.error.locationPermissionDescription),
+        findsOneWidget,
+      );
+      verifyNever(deviceLocationRepository.requestDeviceLocationPermission());
+      verifyNever(deviceLocationRepository.fetchCurrentDeviceLocation());
     });
 
     testWidgets('MyBuddyStatus.failed への遷移で SnackBar を表示する', (tester) async {

@@ -122,6 +122,21 @@ class MockDeviceLocationRepository extends _i1.Mock
           as _i6.Future<_i8.DeviceLocationPermissionStatus>);
 
   @override
+  _i6.Future<_i8.DeviceLocationPermissionStatus>
+  requestDeviceLocationPermission() =>
+      (super.noSuchMethod(
+            Invocation.method(#requestDeviceLocationPermission, []),
+            returnValue: _i6.Future<_i8.DeviceLocationPermissionStatus>.value(
+              _i8.DeviceLocationPermissionStatus.denied,
+            ),
+            returnValueForMissingStub:
+                _i6.Future<_i8.DeviceLocationPermissionStatus>.value(
+                  _i8.DeviceLocationPermissionStatus.denied,
+                ),
+          )
+          as _i6.Future<_i8.DeviceLocationPermissionStatus>);
+
+  @override
   _i6.Future<_i3.DeviceLocation> fetchCurrentDeviceLocation() =>
       (super.noSuchMethod(
             Invocation.method(#fetchCurrentDeviceLocation, []),

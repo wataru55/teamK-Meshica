@@ -9,6 +9,7 @@ import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/app_success_snack_bar.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_state.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/state/matchmaking_start_action_provider.dart';
 
 /// `HomePage` の初回ロードと、待機状態に応じた自動遷移を扱う hook です。
 VoidCallback useHomePageEffects({
@@ -30,8 +31,15 @@ VoidCallback useHomePageEffects({
     unawaited(const MatchmakingRoute().push<void>(context));
   }
 
-  void openMatchmakingFromCta() {
+  Future<void> openMatchmakingFromCta() async {
     if (!context.mounted) {
+      return;
+    }
+
+    final canStart = await ref
+        .read(ensureMatchmakingLocationPermissionActionProvider.notifier)
+        .run();
+    if (!canStart || !context.mounted) {
       return;
     }
 
@@ -115,7 +123,7 @@ VoidCallback useHomePageEffects({
     return null;
   }, const []);
 
-  return openMatchmakingFromCta;
+  return () => unawaited(openMatchmakingFromCta());
 }
 
 bool _isHomeRouteCurrent(BuildContext context) {

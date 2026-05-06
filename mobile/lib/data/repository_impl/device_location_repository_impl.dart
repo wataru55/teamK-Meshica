@@ -14,22 +14,64 @@ final class DeviceLocationRepositoryImpl implements DeviceLocationRepository {
 
   final DeviceLocationService _service;
 
+  DeviceLocationPermissionStatus _toDomainPermission(
+    geolocator.LocationPermission permission,
+  ) {
+    return switch (permission) {
+      geolocator.LocationPermission.denied =>
+        DeviceLocationPermissionStatus.denied,
+      geolocator.LocationPermission.deniedForever =>
+        DeviceLocationPermissionStatus.deniedForever,
+      geolocator.LocationPermission.whileInUse =>
+        DeviceLocationPermissionStatus.whileInUse,
+      geolocator.LocationPermission.always =>
+        DeviceLocationPermissionStatus.always,
+      geolocator.LocationPermission.unableToDetermine =>
+        DeviceLocationPermissionStatus.unableToDetermine,
+    };
+  }
+
   @override
   Future<DeviceLocationPermissionStatus> checkDeviceLocationPermission() async {
     try {
       final permission = await _service.checkPermission();
-      return switch (permission) {
-        geolocator.LocationPermission.denied =>
-          DeviceLocationPermissionStatus.denied,
-        geolocator.LocationPermission.deniedForever =>
-          DeviceLocationPermissionStatus.deniedForever,
-        geolocator.LocationPermission.whileInUse =>
-          DeviceLocationPermissionStatus.whileInUse,
-        geolocator.LocationPermission.always =>
-          DeviceLocationPermissionStatus.always,
-        geolocator.LocationPermission.unableToDetermine =>
-          DeviceLocationPermissionStatus.unableToDetermine,
-      };
+      return _toDomainPermission(permission);
+    } on geolocator.PermissionDeniedException catch (e, st) {
+      Error.throwWithStackTrace(
+        DeviceLocationException.fromReason(
+          reason: DeviceLocationFailureReason.permissionDenied,
+          cause: e,
+          stackTrace: st,
+        ),
+        st,
+      );
+    } on PlatformException catch (e, st) {
+      Error.throwWithStackTrace(
+        DeviceLocationException.fromReason(
+          reason: DeviceLocationFailureReason.unavailable,
+          cause: e,
+          stackTrace: st,
+        ),
+        st,
+      );
+    } on Exception catch (e, st) {
+      Error.throwWithStackTrace(
+        DeviceLocationException.fromReason(
+          reason: DeviceLocationFailureReason.unavailable,
+          cause: e,
+          stackTrace: st,
+        ),
+        st,
+      );
+    }
+  }
+
+  @override
+  Future<DeviceLocationPermissionStatus>
+  requestDeviceLocationPermission() async {
+    try {
+      final permission = await _service.requestPermission();
+      return _toDomainPermission(permission);
     } on geolocator.PermissionDeniedException catch (e, st) {
       Error.throwWithStackTrace(
         DeviceLocationException.fromReason(

@@ -24,6 +24,7 @@ import 'package:meshica_mobile_app/domain/usecase/open_external_url_use_case.dar
 import 'package:meshica_mobile_app/domain/usecase/pick_local_image_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/refresh_access_token_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_destination_recommendation_use_case.dart';
+import 'package:meshica_mobile_app/domain/usecase/request_device_location_permission_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_login_authorization_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_logout_authorization_use_case.dart';
 import 'package:meshica_mobile_app/domain/usecase/request_topic_recommendation_use_case.dart';
@@ -274,6 +275,14 @@ final checkDeviceLocationPermissionUseCaseProvider =
       final repository = ref.watch(deviceLocationRepositoryProvider);
 
       return CheckDeviceLocationPermissionUseCase(repository);
+    });
+
+/// 端末位置情報 permission リクエスト use case の provider です。
+final requestDeviceLocationPermissionUseCaseProvider =
+    Provider<RequestDeviceLocationPermissionUseCase>((ref) {
+      final repository = ref.watch(deviceLocationRepositoryProvider);
+
+      return RequestDeviceLocationPermissionUseCase(repository);
     });
 
 /// 端末現在地取得 use case の provider です。

@@ -3,20 +3,25 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i5;
+import 'dart:async' as _i6;
 
-import 'package:meshica_mobile_app/domain/model/my_buddy.dart' as _i6;
+import 'package:meshica_mobile_app/domain/model/device_location.dart' as _i4;
+import 'package:meshica_mobile_app/domain/model/device_location_permission_status.dart'
+    as _i12;
+import 'package:meshica_mobile_app/domain/model/my_buddy.dart' as _i7;
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart'
-    as _i8;
+    as _i9;
 import 'package:meshica_mobile_app/domain/model/profile.dart' as _i3;
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart'
     as _i2;
+import 'package:meshica_mobile_app/domain/repository_interface/device_location_repository.dart'
+    as _i11;
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart'
-    as _i7;
+    as _i8;
 import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart'
-    as _i9;
+    as _i10;
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart'
-    as _i4;
+    as _i5;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -45,105 +50,166 @@ class _FakeProfile_1 extends _i1.SmartFake implements _i3.Profile {
     : super(parent, parentInvocation);
 }
 
+class _FakeDeviceLocation_2 extends _i1.SmartFake
+    implements _i4.DeviceLocation {
+  _FakeDeviceLocation_2(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
 /// A class which mocks [UserActivityStatusRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockUserActivityStatusRepository extends _i1.Mock
-    implements _i4.UserActivityStatusRepository {
+    implements _i5.UserActivityStatusRepository {
   @override
-  _i5.Future<_i2.UserActivityStatus> getMyActivityStatus() =>
+  _i6.Future<_i2.UserActivityStatus> getMyActivityStatus() =>
       (super.noSuchMethod(
             Invocation.method(#getMyActivityStatus, []),
-            returnValue: _i5.Future<_i2.UserActivityStatus>.value(
+            returnValue: _i6.Future<_i2.UserActivityStatus>.value(
               _FakeUserActivityStatus_0(
                 this,
                 Invocation.method(#getMyActivityStatus, []),
               ),
             ),
-            returnValueForMissingStub: _i5.Future<_i2.UserActivityStatus>.value(
+            returnValueForMissingStub: _i6.Future<_i2.UserActivityStatus>.value(
               _FakeUserActivityStatus_0(
                 this,
                 Invocation.method(#getMyActivityStatus, []),
               ),
             ),
           )
-          as _i5.Future<_i2.UserActivityStatus>);
+          as _i6.Future<_i2.UserActivityStatus>);
 
   @override
-  _i5.Stream<_i2.UserActivityStatus> watchMyActivityStatus() =>
+  _i6.Stream<_i2.UserActivityStatus> watchMyActivityStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchMyActivityStatus, []),
-            returnValue: _i5.Stream<_i2.UserActivityStatus>.empty(),
+            returnValue: _i6.Stream<_i2.UserActivityStatus>.empty(),
             returnValueForMissingStub:
-                _i5.Stream<_i2.UserActivityStatus>.empty(),
+                _i6.Stream<_i2.UserActivityStatus>.empty(),
           )
-          as _i5.Stream<_i2.UserActivityStatus>);
+          as _i6.Stream<_i2.UserActivityStatus>);
 
   @override
-  _i5.Stream<_i6.MyBuddy> watchMyBuddy() =>
+  _i6.Stream<_i7.MyBuddy> watchMyBuddy() =>
       (super.noSuchMethod(
             Invocation.method(#watchMyBuddy, []),
-            returnValue: _i5.Stream<_i6.MyBuddy>.empty(),
-            returnValueForMissingStub: _i5.Stream<_i6.MyBuddy>.empty(),
+            returnValue: _i6.Stream<_i7.MyBuddy>.empty(),
+            returnValueForMissingStub: _i6.Stream<_i7.MyBuddy>.empty(),
           )
-          as _i5.Stream<_i6.MyBuddy>);
+          as _i6.Stream<_i7.MyBuddy>);
 }
 
 /// A class which mocks [OverallMatchingStatusRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockOverallMatchingStatusRepository extends _i1.Mock
-    implements _i7.OverallMatchingStatusRepository {
+    implements _i8.OverallMatchingStatusRepository {
   @override
-  _i5.Stream<_i8.OverallMatchingStatus> watchOverallMatchingStatus() =>
+  _i6.Stream<_i9.OverallMatchingStatus> watchOverallMatchingStatus() =>
       (super.noSuchMethod(
             Invocation.method(#watchOverallMatchingStatus, []),
-            returnValue: _i5.Stream<_i8.OverallMatchingStatus>.empty(),
+            returnValue: _i6.Stream<_i9.OverallMatchingStatus>.empty(),
             returnValueForMissingStub:
-                _i5.Stream<_i8.OverallMatchingStatus>.empty(),
+                _i6.Stream<_i9.OverallMatchingStatus>.empty(),
           )
-          as _i5.Stream<_i8.OverallMatchingStatus>);
+          as _i6.Stream<_i9.OverallMatchingStatus>);
 }
 
 /// A class which mocks [ProfileRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockProfileRepository extends _i1.Mock implements _i9.ProfileRepository {
+class MockProfileRepository extends _i1.Mock implements _i10.ProfileRepository {
   @override
-  _i5.Future<_i3.Profile> getUserProfile({required String? userId}) =>
+  _i6.Future<_i3.Profile> getUserProfile({required String? userId}) =>
       (super.noSuchMethod(
             Invocation.method(#getUserProfile, [], {#userId: userId}),
-            returnValue: _i5.Future<_i3.Profile>.value(
+            returnValue: _i6.Future<_i3.Profile>.value(
               _FakeProfile_1(
                 this,
                 Invocation.method(#getUserProfile, [], {#userId: userId}),
               ),
             ),
-            returnValueForMissingStub: _i5.Future<_i3.Profile>.value(
+            returnValueForMissingStub: _i6.Future<_i3.Profile>.value(
               _FakeProfile_1(
                 this,
                 Invocation.method(#getUserProfile, [], {#userId: userId}),
               ),
             ),
           )
-          as _i5.Future<_i3.Profile>);
+          as _i6.Future<_i3.Profile>);
 
   @override
-  _i5.Future<_i3.Profile> updateMyProfile(_i3.ProfileUpdateInput? input) =>
+  _i6.Future<_i3.Profile> updateMyProfile(_i3.ProfileUpdateInput? input) =>
       (super.noSuchMethod(
             Invocation.method(#updateMyProfile, [input]),
-            returnValue: _i5.Future<_i3.Profile>.value(
+            returnValue: _i6.Future<_i3.Profile>.value(
               _FakeProfile_1(
                 this,
                 Invocation.method(#updateMyProfile, [input]),
               ),
             ),
-            returnValueForMissingStub: _i5.Future<_i3.Profile>.value(
+            returnValueForMissingStub: _i6.Future<_i3.Profile>.value(
               _FakeProfile_1(
                 this,
                 Invocation.method(#updateMyProfile, [input]),
               ),
             ),
           )
-          as _i5.Future<_i3.Profile>);
+          as _i6.Future<_i3.Profile>);
+}
+
+/// A class which mocks [DeviceLocationRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockDeviceLocationRepository extends _i1.Mock
+    implements _i11.DeviceLocationRepository {
+  @override
+  _i6.Future<_i12.DeviceLocationPermissionStatus>
+  checkDeviceLocationPermission() =>
+      (super.noSuchMethod(
+            Invocation.method(#checkDeviceLocationPermission, []),
+            returnValue: _i6.Future<_i12.DeviceLocationPermissionStatus>.value(
+              _i12.DeviceLocationPermissionStatus.denied,
+            ),
+            returnValueForMissingStub:
+                _i6.Future<_i12.DeviceLocationPermissionStatus>.value(
+                  _i12.DeviceLocationPermissionStatus.denied,
+                ),
+          )
+          as _i6.Future<_i12.DeviceLocationPermissionStatus>);
+
+  @override
+  _i6.Future<_i12.DeviceLocationPermissionStatus>
+  requestDeviceLocationPermission() =>
+      (super.noSuchMethod(
+            Invocation.method(#requestDeviceLocationPermission, []),
+            returnValue: _i6.Future<_i12.DeviceLocationPermissionStatus>.value(
+              _i12.DeviceLocationPermissionStatus.denied,
+            ),
+            returnValueForMissingStub:
+                _i6.Future<_i12.DeviceLocationPermissionStatus>.value(
+                  _i12.DeviceLocationPermissionStatus.denied,
+                ),
+          )
+          as _i6.Future<_i12.DeviceLocationPermissionStatus>);
+
+  @override
+  _i6.Future<_i4.DeviceLocation> fetchCurrentDeviceLocation() =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchCurrentDeviceLocation, []),
+            returnValue: _i6.Future<_i4.DeviceLocation>.value(
+              _FakeDeviceLocation_2(
+                this,
+                Invocation.method(#fetchCurrentDeviceLocation, []),
+              ),
+            ),
+            returnValueForMissingStub: _i6.Future<_i4.DeviceLocation>.value(
+              _FakeDeviceLocation_2(
+                this,
+                Invocation.method(#fetchCurrentDeviceLocation, []),
+              ),
+            ),
+          )
+          as _i6.Future<_i4.DeviceLocation>);
 }

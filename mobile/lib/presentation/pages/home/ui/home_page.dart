@@ -25,6 +25,7 @@ import 'package:meshica_mobile_app/presentation/pages/home/state/buddy_card_acti
 import 'package:meshica_mobile_app/presentation/pages/home/state/buddy_view_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/buddy_view_state.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/state/home_page_controller.dart';
+import 'package:meshica_mobile_app/presentation/pages/home/state/matchmaking_start_action_provider.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/ui/hooks/use_home_page_effects.dart';
 import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_error_message.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
@@ -53,6 +54,9 @@ class HomePage extends HookConsumerWidget {
     // Riverpod の AsyncValue を監視し、表示内容と遷移判定の入力にする。
     final controllerProvider = homePageControllerProvider;
     final pageState = ref.watch(controllerProvider);
+    final matchStartPermissionAction = ref.watch(
+      ensureMatchmakingLocationPermissionActionProvider,
+    );
 
     final pageData = pageState.asData?.value;
 
@@ -67,6 +71,16 @@ class HomePage extends HookConsumerWidget {
       onError: (context, _, _) => showAppSuccessSnackBar(
         context,
         message: context.t.home.buddy.unlinkFailed,
+        variant: AppSuccessSnackBarVariant.error,
+      ),
+      showDefaultErrorDialog: false,
+    );
+    ref.handleAsyncValue<void>(
+      context,
+      ensureMatchmakingLocationPermissionActionProvider,
+      onError: (context, error, _) => showAppSuccessSnackBar(
+        context,
+        message: _matchStartLocationErrorMessage(context, error),
         variant: AppSuccessSnackBarVariant.error,
       ),
       showDefaultErrorDialog: false,
@@ -87,7 +101,9 @@ class HomePage extends HookConsumerWidget {
           badgeText: data.waitingCountText,
           badgeStatusText: data.badgeStatusText,
           myBuddy: data.activityStatus.myBuddy,
-          onMatchStartTap: onMatchStartTap,
+          onMatchStartTap: matchStartPermissionAction.isLoading
+              ? null
+              : onMatchStartTap,
         );
       },
     );
@@ -126,6 +142,18 @@ class HomePage extends HookConsumerWidget {
       ),
     );
   }
+}
+
+String _matchStartLocationErrorMessage(BuildContext context, Object error) {
+  return switch (error) {
+    DeviceLocationException(
+      reason: DeviceLocationFailureReason.serviceDisabled,
+    ) =>
+      context.t.matchmaking.error.locationServiceDisabledDescription,
+    DeviceLocationException(reason: DeviceLocationFailureReason.timeout) =>
+      context.t.matchmaking.error.locationTimeoutDescription,
+    _ => context.t.matchmaking.error.locationPermissionDescription,
+  };
 }
 
 class _HomeProgressState extends StatelessWidget {
@@ -196,7 +224,7 @@ class _HomePageContent extends StatelessWidget {
   final String badgeText;
   final String badgeStatusText;
   final MyBuddy myBuddy;
-  final VoidCallback onMatchStartTap;
+  final VoidCallback? onMatchStartTap;
 
   @override
   Widget build(BuildContext context) {

@@ -382,6 +382,12 @@ final class FakeDeviceLocationRepository implements DeviceLocationRepository {
   }
 
   @override
+  Future<DeviceLocationPermissionStatus>
+  requestDeviceLocationPermission() async {
+    return permissionStatus;
+  }
+
+  @override
   Future<DeviceLocation> fetchCurrentDeviceLocation() async {
     fetchCallCount += 1;
     if (fetchCallCount > locations.length) {

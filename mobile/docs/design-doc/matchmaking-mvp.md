@@ -60,8 +60,8 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 - `HomePage`（`lib/presentation/pages/home/ui/home_page.dart`）
   - 画面 Appear 時に `MatchmakingServiceClient.subscribeMyMatchmakingStatus(SubscribeMyMatchmakingStatusRequest())` の購読を開始する
   - `SubscribeMyMatchmakingStatusResponse.status == WAITING` の場合は、ホーム画面を描画しきる前に `MatchmakingRoute` へ自動遷移する
-  - `SubscribeMyMatchmakingStatusResponse.status == NONE` の場合のみ、マッチ開始 CTA 押下で `MatchmakingRoute().push<void>(context)` を呼ぶ
-  - `StartMatchmakingV2` と現在地取得の実行責務は `MatchmakingPage` 側に置く
+  - `SubscribeMyMatchmakingStatusResponse.status == NONE` の場合のみ、マッチ開始 CTA 押下で位置情報 permission を確認し、未許可なら OS の permission request を完了してから `MatchmakingRoute().push<void>(context)` を呼ぶ
+  - `StartMatchmakingV2` と現在地取得の実行責務は `MatchmakingPage` 側に置き、Home 側では現在地を取得しない
 - `MatchmakingPage`（`lib/presentation/pages/matchmaking/ui/matchmaking_page.dart`）
   - Route は top-level の `/matchmaking` とし、`StatefulShellRoute` 配下へは置かない
   - 画面 Appear を契機に位置情報 permission を確認し、実行直前の現在地を取得してから `MatchmakingServiceClient.startMatchmakingV2(StartMatchmakingV2Request(latitude, longitude))` を開始する
@@ -83,25 +83,27 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 2. `HomePage` の Appear を契機に `MatchmakingServiceClient.subscribeMyMatchmakingStatus(SubscribeMyMatchmakingStatusRequest())` の購読を開始する
 3. `SubscribeMyMatchmakingStatusResponse.status == NONE` の場合、ユーザーが `HomePage` のマッチ開始 CTA を押す
 4. `SubscribeMyMatchmakingStatusResponse.status == WAITING` の場合、ホーム画面を描画しきる前に `MatchmakingRoute` へ自動遷移する
-5. `MatchmakingRoute` へ遷移し、`MatchmakingPage` の初期化を開始する
-6. `MatchmakingPage` の Appear を契機に `CheckDeviceLocationPermissionUseCase` で現在地取得へ進める permission かを確認する
-7. permission が `deniedForever` / `unableToDetermine`、または permission check が失敗した場合は `StartMatchmakingV2` を呼ばず、位置情報が必要な error state を表示する
-8. permission が取得可能な状態なら `FetchCurrentDeviceLocationUseCase` で現在地を 1 回取得する。`denied` は OS の permission request へ進める余地があるため、`location.md` と buddy action と同じく取得処理へ進める
-9. 現在地取得に失敗した場合は `StartMatchmakingV2` を呼ばず、reason に応じた位置情報 error state を表示する
-10. 現在地取得に成功したら `MatchmakingServiceClient.startMatchmakingV2(StartMatchmakingV2Request(latitude, longitude))` を開始し、stream を購読する
-11. `party_id` をまだ受け取っていない間は Searching 状態を表示する
-12. Searching 状態ではキャンセルボタンを表示し、押下時に `MatchmakingServiceClient.cancelMatchmaking(CancelMatchmakingRequest())` を実行する
-13. キャンセル時は `StartMatchmakingV2` の購読を終了し、`HomeTabRoute` へ戻る
-14. `StartMatchmakingResponse.party_id` を含む response を受け取ったら、stream の待機を終える
-15. 受け取った `party_id` をそのまま `ListPartyParticipantsRequest.party_id` に入れて `InteractionServiceClient.listPartyParticipants(...)` を 1 回実行する
-16. `ListPartyParticipantsResponse.users` を受け取ったら、各 `User.avatar_url` を読み込み、画面表示に必要なアバターを準備する
-17. 参加者情報取得と avatar 読み込みが完了した時点で通信を終了し、画面を Matched 状態へ切り替える
-18. waiting 中に `StartMatchmakingV2` の subscribe が通信断や app lifecycle 変更で切断されても、mobile はそれを backend 側の待機終了とは扱わない
-19. `MatchmakingPage` が再び Appear した場合、または再接続で `StartMatchmakingV2` を再実行する場合は、その実行直前に現在地を再取得し、古い緯度経度を使い回さない
-20. `HomePage` に戻った場合は `subscribeMyMatchmakingStatus` の最新 status で再同期し、`WAITING` なら再び `MatchmakingRoute` へ自動遷移する
-21. Matched 状態では、参加メンバー全員のアバターを表示し、キャンセルボタンを非表示にする
-22. ユーザーが `グループチャットへ` ボタンを押す
-23. `GroupChatRoute(groupId: partyId)` でマッチング画面を置き換えてチャット画面へ遷移する
+5. CTA 押下時は遷移前に `CheckDeviceLocationPermissionUseCase` で permission を確認し、`denied` なら `RequestDeviceLocationPermissionUseCase` で OS の permission request を行う
+6. permission が `whileInUse` / `always` になった場合のみ `MatchmakingRoute` へ遷移し、`deniedForever` / `unableToDetermine` / request 後も拒否の場合は遷移しない
+7. `MatchmakingRoute` へ遷移し、`MatchmakingPage` の初期化を開始する
+8. `MatchmakingPage` の Appear を契機に `CheckDeviceLocationPermissionUseCase` で現在地取得へ進める permission かを確認する
+9. permission が `deniedForever` / `unableToDetermine`、または permission check が失敗した場合は `StartMatchmakingV2` を呼ばず、位置情報が必要な error state を表示する
+10. permission が取得可能な状態なら `FetchCurrentDeviceLocationUseCase` で現在地を 1 回取得する。`denied` は OS の permission request へ進める余地があるため、`location.md` と buddy action と同じく取得処理へ進める
+11. 現在地取得に失敗した場合は `StartMatchmakingV2` を呼ばず、reason に応じた位置情報 error state を表示する
+12. 現在地取得に成功したら `MatchmakingServiceClient.startMatchmakingV2(StartMatchmakingV2Request(latitude, longitude))` を開始し、stream を購読する
+13. `party_id` をまだ受け取っていない間は Searching 状態を表示する
+14. Searching 状態ではキャンセルボタンを表示し、押下時に `MatchmakingServiceClient.cancelMatchmaking(CancelMatchmakingRequest())` を実行する
+15. キャンセル時は `StartMatchmakingV2` の購読を終了し、`HomeTabRoute` へ戻る
+16. `StartMatchmakingResponse.party_id` を含む response を受け取ったら、stream の待機を終える
+17. 受け取った `party_id` をそのまま `ListPartyParticipantsRequest.party_id` に入れて `InteractionServiceClient.listPartyParticipants(...)` を 1 回実行する
+18. `ListPartyParticipantsResponse.users` を受け取ったら、各 `User.avatar_url` を読み込み、画面表示に必要なアバターを準備する
+19. 参加者情報取得と avatar 読み込みが完了した時点で通信を終了し、画面を Matched 状態へ切り替える
+20. waiting 中に `StartMatchmakingV2` の subscribe が通信断や app lifecycle 変更で切断されても、mobile はそれを backend 側の待機終了とは扱わない
+21. `MatchmakingPage` が再び Appear した場合、または再接続で `StartMatchmakingV2` を再実行する場合は、その実行直前に現在地を再取得し、古い緯度経度を使い回さない
+22. `HomePage` に戻った場合は `subscribeMyMatchmakingStatus` の最新 status で再同期し、`WAITING` なら再び `MatchmakingRoute` へ自動遷移する
+23. Matched 状態では、参加メンバー全員のアバターを表示し、キャンセルボタンを非表示にする
+24. ユーザーが `グループチャットへ` ボタンを押す
+25. `GroupChatRoute(groupId: partyId)` でマッチング画面を置き換えてチャット画面へ遷移する
 
 ## 8. 画面・状態
 
@@ -235,7 +237,8 @@ mobile 観点でマッチメイキング MVP を定義するドキュメント�
 
 ## 12. テスト観点
 
-- `HomePage` のマッチ開始 CTA 押下で `MatchmakingRoute` への遷移が発火する
+- `HomePage` のマッチ開始 CTA 押下で遷移前に位置情報 permission 確認が行われ、`denied` の場合は permission request 完了後に `MatchmakingRoute` への遷移が発火する
+- `HomePage` の permission check / request が `deniedForever` / `unableToDetermine` / request 後拒否を返した場合は、`MatchmakingRoute` へ遷移せず現在地取得も行わない
 - `MatchmakingPage` 表示時に位置情報 permission 確認が 1 回行われる
 - permission が `deniedForever` / `unableToDetermine` の場合、`startMatchmakingV2` と `cancelMatchmaking` が呼ばれず location required state になる
 - permission が `denied` / `whileInUse` / `always` の場合、現在地取得へ進む
