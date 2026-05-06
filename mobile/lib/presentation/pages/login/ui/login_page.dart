@@ -36,7 +36,7 @@ class LoginPage extends HookConsumerWidget {
     });
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: colors.loginBackground,
         systemNavigationBarIconBrightness: Brightness.dark,
