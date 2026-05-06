@@ -19,18 +19,8 @@ class _HeroCopy extends StatelessWidget {
 
     return Column(
       children: [
-        Text(
-          context.t.home.heroTitle,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineLarge?.copyWith(
-            fontSize: metrics.titleFontSize,
-            height: 1.2,
-            letterSpacing: -0.9,
-            color: colors.heading.withValues(alpha: 0.96),
-          ),
-        ),
-        SizedBox(height: 18 * metrics.scale),
         Container(
+          key: const ValueKey<String>('home.hero.badge'),
           padding: EdgeInsets.symmetric(
             horizontal: metrics.badgeHorizontalPadding,
             vertical: metrics.badgeVerticalPadding,
@@ -100,6 +90,7 @@ class _BuddyCard extends ConsumerWidget {
     );
 
     return Container(
+      key: const ValueKey<String>('home.buddy.card'),
       padding: EdgeInsets.fromLTRB(
         metrics.buddyCardHorizontalPadding,
         metrics.buddyCardTopPadding,
@@ -145,13 +136,6 @@ class _BuddyCard extends ConsumerWidget {
                 _showBuddyInviteCodeInputDialog(context: context, ref: ref),
               ),
             ),
-          if (viewState.hasContractError) ...[
-            SizedBox(height: metrics.buddyTextSpacing),
-            _BuddyInlineWarning(
-              icon: Icons.info_outline_rounded,
-              message: context.t.home.buddy.contractError,
-            ),
-          ],
         ],
       ),
     );
@@ -182,6 +166,8 @@ class _BuddyUnlinkedCard extends StatelessWidget {
         Text(
           context.t.home.buddy.title,
           textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.labelLarge?.copyWith(
             color: colors.heading,
             fontSize: metrics.buddyTitleFontSize,
@@ -191,6 +177,8 @@ class _BuddyUnlinkedCard extends StatelessWidget {
         Text(
           context.t.home.buddy.description,
           textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodyLarge?.copyWith(
             fontSize: metrics.buddyBodyFontSize,
             height: 1.55,
@@ -200,26 +188,48 @@ class _BuddyUnlinkedCard extends StatelessWidget {
         SizedBox(height: metrics.buddyButtonSpacing),
         Opacity(
           opacity: isEnabled ? 1 : 0.56,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PrimaryButton.icon(
-                label: context.t.home.buddy.inviteCode.showButton,
-                icon: Icons.qr_code_2_rounded,
-                height: metrics.buddyButtonHeight,
-                enabled: isEnabled,
-                onPressed: onInviteCodePressed,
-              ),
-              SizedBox(height: 6 * metrics.scale),
-              TextButton.icon(
-                onPressed: isEnabled ? onInviteCodeInputPressed : null,
-                icon: const Icon(Icons.keyboard_alt_outlined, size: 18),
-                label: Text(context.t.home.buddy.inviteCodeInput.openButton),
-                style: TextButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: metrics.buddyButtonHeight,
+                  child: ElevatedButton.icon(
+                    onPressed: isEnabled ? onInviteCodePressed : null,
+                    icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+                    label: Text(
+                      context.t.home.buddy.inviteCode.showButton,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: Size.zero,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                SizedBox(height: 6 * metrics.scale),
+                TextButton.icon(
+                  onPressed: isEnabled ? onInviteCodeInputPressed : null,
+                  icon: const Icon(Icons.keyboard_alt_outlined, size: 18),
+                  label: Text(
+                    context.t.home.buddy.inviteCodeInput.openButton,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  style: TextButton.styleFrom(
+                    minimumSize: Size.zero,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8 * metrics.scale,
+                      vertical: 4 * metrics.scale,
+                    ),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],

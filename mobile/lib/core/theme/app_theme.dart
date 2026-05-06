@@ -35,7 +35,7 @@ abstract final class AppTheme {
           height: 1.15,
         ),
         bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        labelLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        labelLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
       ).apply(bodyColor: colors.heading, displayColor: colors.heading),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -81,7 +81,7 @@ abstract final class AppTheme {
               ),
               textStyle: const TextStyle(
                 fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ).copyWith(
               overlayColor: WidgetStatePropertyAll(

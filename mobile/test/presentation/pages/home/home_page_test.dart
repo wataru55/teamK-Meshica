@@ -109,6 +109,202 @@ void main() {
       expect(find.text(t.home.redirecting), findsNothing);
     });
 
+    testWidgets('マスコット吹き出しを初回表示後3秒で消し10秒周期で再表示する', (
+      tester,
+    ) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+
+      await tester.pumpWidget(
+        buildLocalizedTestApp(
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+          ],
+          child: const HomePage(),
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      final speechBubbleFinder = find.byKey(
+        const ValueKey<String>('home.matchStart.speechBubble'),
+      );
+      final speechMessages = t.home.matchStart.speeches;
+
+      expect(speechMessages, orderedEquals(_expectedMatchStartSpeeches));
+      expect(speechMessages, isNot(contains('ちょっと話そ')));
+
+      expect(speechBubbleFinder, findsOneWidget);
+      expect(_findSpeechMessage(speechMessages), findsOneWidget);
+
+      final firstSpeechMessage = _visibleSpeechMessage(tester, speechMessages);
+
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(speechBubbleFinder, findsNothing);
+      expect(_findSpeechMessage(speechMessages), findsNothing);
+
+      await tester.pump(const Duration(seconds: 7));
+
+      expect(speechBubbleFinder, findsOneWidget);
+      expect(_findSpeechMessage(speechMessages), findsOneWidget);
+      expect(
+        _visibleSpeechMessage(tester, speechMessages),
+        isNot(firstSpeechMessage),
+      );
+    });
+
+    testWidgets('iPhone 8 相当ではスクロールせず CTA サイズとバディカードを維持する', (
+      tester,
+    ) async {
+      _configureSurfaceSize(tester, size: const Size(375, 667));
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+
+      await tester.pumpWidget(
+        buildLocalizedTestApp(
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+          ],
+          child: const _HomePageWithBottomNavigation(),
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Scrollable), findsNothing);
+      expect(find.byType(SingleChildScrollView), findsNothing);
+      expect(find.text(t.home.matchStart.label), findsOneWidget);
+      expect(find.text(t.home.buddy.title), findsOneWidget);
+      expect(find.text(t.home.buddy.inviteCode.showButton), findsOneWidget);
+
+      final ctaSize = tester.getSize(
+        find.byKey(const ValueKey<String>('home.matchStart.buttonFace')),
+      );
+      final statusBottom = tester.getBottomLeft(find.textContaining('最終更新')).dy;
+      final ctaTop = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('home.matchStart.cta')))
+          .dy;
+      final ctaBottom = tester
+          .getBottomLeft(
+            find.byKey(const ValueKey<String>('home.matchStart.cta')),
+          )
+          .dy;
+      final buddyTop = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('home.buddy.card')))
+          .dy;
+      expect(ctaSize.width, greaterThanOrEqualTo(216));
+      expect(ctaSize.height, greaterThanOrEqualTo(216));
+      expect(ctaSize.width, closeTo(216, 0.01));
+      expect(ctaTop, greaterThanOrEqualTo(statusBottom));
+      expect(buddyTop, greaterThanOrEqualTo(ctaBottom));
+    });
+
+    testWidgets('iPhone 16 Plus 相当では外側余白よりコンポーネント間を広く取る', (
+      tester,
+    ) async {
+      _configureSurfaceSize(tester, size: const Size(430, 932));
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+
+      await tester.pumpWidget(
+        buildLocalizedTestApp(
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+          ],
+          child: const _HomePageWithBottomNavigation(),
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      expect(tester.takeException(), isNull);
+
+      final contentTop = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('home.hero.badge')))
+          .dy;
+      final contentBottom = tester
+          .getBottomLeft(find.byKey(const ValueKey<String>('home.buddy.card')))
+          .dy;
+      final contentCenter = (contentTop + contentBottom) / 2;
+      final bodyBottom = tester.getTopLeft(find.byType(BottomNavigationBar)).dy;
+      final bodyCenter = bodyBottom / 2;
+      final outerTopGap = contentTop;
+      final outerBottomGap = bodyBottom - contentBottom;
+      final statusBottom = tester.getBottomLeft(find.textContaining('最終更新')).dy;
+      final ctaFinder = find.byKey(
+        const ValueKey<String>('home.matchStart.cta'),
+      );
+      final ctaButtonFinder = find.byKey(
+        const ValueKey<String>('home.matchStart.buttonFace'),
+      );
+      final ctaTop = tester.getTopLeft(ctaFinder).dy;
+      final ctaBottom = tester.getBottomLeft(ctaFinder).dy;
+      final ctaSize = tester.getSize(ctaButtonFinder);
+      final ctaButtonSideGap = (382 - ctaSize.width) / 2;
+      final ctaCanvasSize = tester.getSize(
+        find.byKey(const ValueKey<String>('home.matchStart.canvas')),
+      );
+      final buddyTop = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('home.buddy.card')))
+          .dy;
+      final heroToCtaGap = ctaTop - statusBottom;
+      final ctaToBuddyGap = buddyTop - ctaBottom;
+
+      expect(contentCenter, closeTo(bodyCenter, 24));
+      expect(ctaSize.width, greaterThanOrEqualTo(270));
+      expect(ctaButtonSideGap, closeTo((327 - 216) / 2, 1));
+      expect(heroToCtaGap, greaterThan(48));
+      expect(ctaToBuddyGap, greaterThan(48));
+      expect(heroToCtaGap, greaterThan(outerTopGap));
+      expect(ctaToBuddyGap, greaterThan(outerBottomGap));
+      expect(ctaCanvasSize.width, closeTo(ctaSize.width, 0.01));
+      expect(ctaCanvasSize.height, closeTo(ctaSize.height, 0.01));
+    });
+
     testWidgets('waiting 状態では待機画面へ自動遷移する', (tester) async {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
@@ -392,47 +588,6 @@ void main() {
       expect(find.text(t.home.buddy.profileRetry), findsOneWidget);
       expect(find.text(t.home.buddy.unlink), findsOneWidget);
     });
-
-    testWidgets('buddy contract error は page-level error にせずカード近傍に表示する', (
-      tester,
-    ) async {
-      final userActivityStatusRepository = MockUserActivityStatusRepository();
-      final overallMatchingStatusRepository =
-          MockOverallMatchingStatusRepository();
-      final activityStatusController = _stubActivityStatusStream(
-        userActivityStatusRepository,
-      );
-      final buddyController = _stubBuddyStream(userActivityStatusRepository);
-      when(
-        overallMatchingStatusRepository.watchOverallMatchingStatus(),
-      ).thenAnswer((_) => Stream.value(_overallStatus));
-
-      await tester.pumpWidget(
-        buildLocalizedTestApp(
-          overrides: [
-            userActivityStatusRepositoryProvider.overrideWithValue(
-              userActivityStatusRepository,
-            ),
-            overallMatchingStatusRepositoryProvider.overrideWithValue(
-              overallMatchingStatusRepository,
-            ),
-          ],
-          child: const HomePage(),
-        ),
-      );
-      activityStatusController.add(
-        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
-      );
-      await _pumpHomePage(tester);
-
-      buddyController.addError(
-        const ValidationException(message: 'invalid buddy contract'),
-      );
-      await tester.pump();
-
-      expect(find.text(t.home.matchStart.label), findsOneWidget);
-      expect(find.text(t.home.buddy.contractError), findsOneWidget);
-    });
   });
 }
 
@@ -472,13 +627,54 @@ StreamController<UserActivityStatus> _stubActivityStatusStream(
   return controller;
 }
 
-StreamController<MyBuddy> _stubBuddyStream(
-  MockUserActivityStatusRepository repository,
+void _configureSurfaceSize(WidgetTester tester, {required Size size}) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
+}
+
+Finder _findSpeechMessage(List<String> speechMessages) {
+  return find.byWidgetPredicate(
+    (widget) => widget is Text && speechMessages.contains(widget.data),
+  );
+}
+
+String _visibleSpeechMessage(
+  WidgetTester tester,
+  List<String> speechMessages,
 ) {
-  final controller = StreamController<MyBuddy>();
-  when(repository.watchMyBuddy()).thenAnswer((_) => controller.stream);
-  addTearDown(controller.close);
-  return controller;
+  final speechText = tester.widget<Text>(_findSpeechMessage(speechMessages));
+  return speechText.data!;
+}
+
+class _HomePageWithBottomNavigation extends StatelessWidget {
+  const _HomePageWithBottomNavigation();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: const HomePage(),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: 1,
+        onTap: (_) {},
+        items: [
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.history_rounded),
+            label: context.t.tabs.history,
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.home_rounded),
+            label: context.t.tabs.home,
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.person_rounded),
+            label: context.t.tabs.profile,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _RouterTestApp extends StatelessWidget {
@@ -508,6 +704,14 @@ class _RouterTestApp extends StatelessWidget {
 }
 
 const _matchmakingPlaceholderText = 'Matchmaking Placeholder';
+
+const _expectedMatchStartSpeeches = [
+  'おはよー',
+  'おなかすいたね',
+  'ランチ仲間さがそ',
+  '今日はなに食べる？',
+  'いいお店あるかな',
+];
 
 final _overallStatus = OverallMatchingStatus(
   waitingUserCount: 248,

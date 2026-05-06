@@ -517,8 +517,8 @@ class TranslationsHomeBuddyJa {
   /// ja: 'バディ機能'
   String get title => 'バディ機能';
 
-  /// ja: '親しい友人と一緒にマッチングに参加できます。 二人で素敵なランチタイムを。'
-  String get description => '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。';
+  /// ja: '友人と一緒にマッチングに参加'
+  String get description => '友人と一緒にマッチングに参加';
 
   /// ja: 'バディを組む'
   String get cta => 'バディを組む';
@@ -569,8 +569,16 @@ class TranslationsHomeMatchStartJa {
 
   // Translations
 
-  /// ja: 'マッチングを開始'
-  String get label => 'マッチングを開始';
+  /// ja: 'マッチング開始'
+  String get label => 'マッチング開始';
+
+  List<String> get speeches => [
+    'おはよー',
+    'おなかすいたね',
+    'ランチ仲間さがそ',
+    '今日はなに食べる？',
+    'いいお店あるかな',
+  ];
 }
 
 // Path: matchmaking.error
@@ -1383,7 +1391,7 @@ extension on Translations {
       'home.reconnecting' => '待機人数を再接続中',
       'home.redirecting' => '待機画面へ移動しています',
       'home.buddy.title' => 'バディ機能',
-      'home.buddy.description' => '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。',
+      'home.buddy.description' => '友人と一緒にマッチングに参加',
       'home.buddy.cta' => 'バディを組む',
       'home.buddy.failed' => 'バディ連携に失敗しました。もう一度お試しください。',
       'home.buddy.linkedLabel' => 'バディ済み',
@@ -1419,7 +1427,12 @@ extension on Translations {
       'home.buddy.inviteCodeInput.errors.locationUnavailable' => '現在地を利用できません。時間をおいて再度お試しください。',
       'home.buddy.unlinkConfirm.title' => 'バディを解除しますか？',
       'home.buddy.unlinkConfirm.description' => '解除すると、次回からは一人でマッチングに参加します。',
-      'home.matchStart.label' => 'マッチングを開始',
+      'home.matchStart.label' => 'マッチング開始',
+      'home.matchStart.speeches.0' => 'おはよー',
+      'home.matchStart.speeches.1' => 'おなかすいたね',
+      'home.matchStart.speeches.2' => 'ランチ仲間さがそ',
+      'home.matchStart.speeches.3' => '今日はなに食べる？',
+      'home.matchStart.speeches.4' => 'いいお店あるかな',
       'matchmaking.openChat' => 'グループチャットへ',
       'matchmaking.error.timeoutTitle' => '接続がタイムアウトしました',
       'matchmaking.error.timeoutDescription' => '待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。',

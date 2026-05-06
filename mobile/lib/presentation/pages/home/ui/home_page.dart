@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -29,11 +30,16 @@ import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_err
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
+import 'package:rive/rive.dart' as rive;
 
 part 'components/buddy_invite_dialogs.dart';
 part 'components/home_page_content.dart';
 part 'components/home_page_layout_metrics.dart';
 part 'components/home_page_matching_start_button.dart';
+part 'components/home_page_matching_start_cta_effects.dart';
+part 'components/home_page_matching_start_cta_face.dart';
+part 'components/home_page_matching_start_cta_mascot.dart';
+part 'components/home_page_matching_start_speech_bubble.dart';
 
 /// ホーム画面全体のレイアウトと主要セクションの並びを構成するページです。
 class HomePage extends HookConsumerWidget {
@@ -214,6 +220,7 @@ class _HomePageContent extends StatelessWidget {
               width: metrics.contentWidth,
               height: metrics.contentHeight,
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _HeroCopy(
@@ -221,14 +228,12 @@ class _HomePageContent extends StatelessWidget {
                     badgeText: badgeText,
                     badgeStatusText: badgeStatusText,
                   ),
-                  SizedBox(height: metrics.heroToCtaSpacing),
-                  Expanded(
-                    child: _MatchingStartButton(
+                  Flexible(
+                    child: _MatchingStartCta(
                       metrics: metrics,
                       onTap: onMatchStartTap,
                     ),
                   ),
-                  SizedBox(height: metrics.ctaToCardSpacing),
                   _BuddyCard(
                     metrics: metrics,
                     myBuddy: myBuddy,
