@@ -88,30 +88,36 @@ OTel SDK の初期化と一部 RPC の手動 span は実装済みだが、HTTP /
 - `backend/src/handler/interaction.go`
   - `ListParties`
   - `ListPartyMessages`
+  - `ListPartyParticipants`
   - `SendPartyMessage`
+  - `SubscribeMyMessageEvents`
 - `backend/src/usecase/list_parties.go`
 - `backend/src/usecase/list_party_messages.go`
+- `backend/src/usecase/list_party_participants.go`
 - `backend/src/usecase/send_party_message.go`
+- `backend/src/usecase/subscribe_my_message_events.go`
 - `backend/src/infrastructure/interaction/`
   - `PostgresListPartiesQueryRepository.ListPartiesByUserID`
   - `PostgresListPartyMessagesQueryRepository.ListLatestPartyMessages`
   - `PostgresListPartyMessagesQueryRepository.ListPartyMessagesBefore`
   - `PostgresPartyRepository.FindByID`
   - `PostgresMessageRepository.Create`
+- `backend/src/handler/destination_recommendation.go`
+  - `RequestDestinationRecommendation`
+- `backend/src/usecase/request_destination_recommendation.go`
+- `backend/src/handler/topic_recommendation.go`
+  - `RequestTopicRecommendation`
+- `backend/src/usecase/request_topic_recommendation.go`
 
 未完了:
 
 - Echo / Connect の全 request 入口の自動 span
 - PostgreSQL driver / sqlx の自動 span と DB stats metric
 - `MatchmakingService` のうち `StartMatchmaking` / `GetMyMatchmakingStatus` / waiting count 系 RPC
-- `InteractionService` のうち `ListPartyParticipants` / `SubscribeMyMessageEvents`
-- `DestinationRecommendationService`
-- `TopicRecommendationService`
-- buddy invite / buddy relation usecase / repository
+- buddy invite / buddy relation repository
 - matchmaking worker
 - ML gRPC client
 - S3 avatar storage
-- Cognito token verification / sync identity
 - Redis/Valkey cache access
 
 ## 3. 主要 API 優先順位

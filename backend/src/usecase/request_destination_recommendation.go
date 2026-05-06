@@ -8,6 +8,10 @@ import (
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	interactionrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/repository"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
 
 var (
@@ -20,6 +24,8 @@ var (
 	ErrRequestDestinationRecommendationStatusHandlerNotConfigured   = errors.New("destination recommendation status handler is not configured")
 	ErrRequestDestinationRecommendationPartyNotFound                = errors.New("party is not found")
 )
+
+var requestDestinationRecommendationTracer = otel.Tracer("backend/src/usecase/request_destination_recommendation")
 
 type RequestDestinationRecommendationStatus string
 
@@ -108,7 +114,19 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 	ctx context.Context,
 	input RequestDestinationRecommendationInput,
 	onStatus DestinationRecommendationStatusHandler,
-) error {
+) (err error) {
+	ctx, span := requestDestinationRecommendationTracer.Start(ctx, "RequestDestinationRecommendationUseCase.Execute")
+	defer func() {
+		if err != nil {
+			recordRequestDestinationRecommendationUseCaseError(span, err)
+		}
+		span.End()
+	}()
+	span.SetAttributes(
+		attribute.String("meshica.party_id", input.PartyID.Value()),
+		attribute.String("meshica.requester_id", input.RequesterID.Value()),
+	)
+
 	logger := slog.With(
 		"component", "request_destination_recommendation_usecase",
 		"party_id", input.PartyID.Value(),
@@ -119,6 +137,20 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 	if onStatus == nil {
 		logger.Error("destination recommendation status handler is not configured")
 		return ErrRequestDestinationRecommendationStatusHandlerNotConfigured
+	}
+	statusCount := 0
+	originalOnStatus := onStatus
+	onStatus = func(status RequestDestinationRecommendationStatus) error {
+		statusCount++
+		span.SetAttributes(
+			attribute.String("meshica.last_status", string(status)),
+			attribute.Int("meshica.status_count", statusCount),
+		)
+		span.AddEvent(
+			"destination_recommendation.status",
+			trace.WithAttributes(attribute.String("meshica.status", string(status))),
+		)
+		return originalOnStatus(status)
 	}
 	if err := onStatus(RequestDestinationRecommendationStatusInProgress); err != nil {
 		logger.Error("failed to send initial in_progress stream status", "err", err)
@@ -150,6 +182,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 		logger.Error("failed to generate destination recommendation request id", "err", err)
 		return err
 	}
+	span.SetAttributes(attribute.String("meshica.recommendation_request_id", requestID.Value()))
 	logger = logger.With("request_id", requestID.Value(), "requested_at_unix_ms", requestedAtUnixMs)
 	logger.Info("destination recommendation request id generated")
 
@@ -182,6 +215,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 			logger.Error("failed to send rate_limited stream status", "err", err)
 			return err
 		}
+		span.SetAttributes(attribute.String("meshica.recommendation_outcome", "rate_limited"))
 		logger.Info("rate_limited stream status sent")
 		return nil
 	}
@@ -210,6 +244,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 	})
 	if err != nil {
 		logger.Error("destination recommender failed", "err", err)
+		span.SetAttributes(attribute.String("meshica.recommendation_outcome", "failed"))
 		if err := recommendation.RecordRecommendationFailure(requestID); err != nil {
 			logger.Error("failed to record recommendation failure in aggregate", "err", err)
 		}
@@ -234,6 +269,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 		"destination_count", len(destinations),
 		"destination_ids", destinationIDValuesFromDestinations(destinations),
 	)
+	span.SetAttributes(attribute.Int("meshica.destination_count", len(destinations)))
 
 	if err := recommendation.RecordRecommendationResult(requestID, destinationIDsFromDestinations(destinations)); err != nil {
 		logger.Error(
@@ -264,6 +300,7 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 	logger.Info("recommendation result recorded in aggregate")
 
 	if len(destinations) == 0 {
+		span.SetAttributes(attribute.String("meshica.recommendation_outcome", "no_destination_found"))
 		if err := u.repository.Save(ctx, recommendation, nil); err != nil {
 			logger.Error("failed to save no_destination_found result", "err", err)
 			return err
@@ -312,8 +349,14 @@ func (u *requestDestinationRecommendationUseCase) Execute(
 		logger.Error("failed to send succeeded stream status", "err", err)
 		return err
 	}
+	span.SetAttributes(attribute.String("meshica.recommendation_outcome", "succeeded"))
 	logger.Info("destination recommendation request completed")
 	return nil
+}
+
+func recordRequestDestinationRecommendationUseCaseError(span trace.Span, err error) {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
 }
 
 func destinationIDsFromDestinations(destinations []interactionmodel.Destination) []interactionmodel.DestinationID {

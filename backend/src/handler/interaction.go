@@ -141,13 +141,23 @@ func (h *InteractionHandler) ListPartyParticipants(
 	ctx context.Context,
 	req *connect.Request[interactionv1.ListPartyParticipantsRequest],
 ) (*connect.Response[interactionv1.ListPartyParticipantsResponse], error) {
+	ctx, span := interactionHandlerTracer.Start(ctx, "InteractionHandler.ListPartyParticipants")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.interaction.v1.InteractionService"),
+		attribute.String("rpc.method", "ListPartyParticipants"),
+		attribute.String("meshica.party_id", req.Msg.GetPartyId()),
+	)
+
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return nil, err
+		return nil, recordInteractionError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 
 	if strings.TrimSpace(req.Msg.GetPartyId()) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("party_id is required"))
+		return nil, recordConnectError(span, connect.CodeInvalidArgument, errors.New("party_id is required"))
 	}
 
 	users, err := h.listPartyParticipantsUseCase.Execute(ctx, usecase.ListPartyParticipantsInput{
@@ -156,10 +166,11 @@ func (h *InteractionHandler) ListPartyParticipants(
 	})
 	if err != nil {
 		if errors.Is(err, interactionmodel.ErrUserNotInParty) {
-			return nil, connect.NewError(connect.CodePermissionDenied, err)
+			return nil, recordConnectError(span, connect.CodePermissionDenied, err)
 		}
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, recordConnectError(span, connect.CodeInternal, err)
 	}
+	span.SetAttributes(attribute.Int("meshica.participant_count", len(users)))
 
 	return connect.NewResponse(&interactionv1.ListPartyParticipantsResponse{
 		Users: h.newUserResponses(users),
@@ -223,18 +234,47 @@ func (h *InteractionHandler) SubscribeMyMessageEvents(
 	req *connect.Request[interactionv1.SubscribeMyMessageEventsRequest],
 	stream *connect.ServerStream[interactionv1.PartyMessageEvent],
 ) error {
+	ctx, span := interactionHandlerTracer.Start(ctx, "InteractionHandler.SubscribeMyMessageEvents")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.interaction.v1.InteractionService"),
+		attribute.String("rpc.method", "SubscribeMyMessageEvents"),
+	)
+
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return err
+		return recordInteractionError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 
+	eventCount := 0
 	err = h.subscribeMyMessageEventsUseCase.Execute(ctx, userID, func(message *interactionmodel.Message) error {
-		return stream.Send(&interactionv1.PartyMessageEvent{
+		if err := stream.Send(&interactionv1.PartyMessageEvent{
 			Message: newMessageResponse(message),
-		})
+		}); err != nil {
+			span.SetAttributes(attribute.String("meshica.stream_outcome", "send_error"))
+			span.RecordError(err)
+			return err
+		}
+		eventCount++
+		span.AddEvent(
+			"interaction.message_event_sent",
+			trace.WithAttributes(
+				attribute.String("meshica.party_id", message.PartyID().Value()),
+				attribute.String("meshica.message_id", message.ID().Value()),
+			),
+		)
+		return nil
 	})
+	span.SetAttributes(attribute.Int("meshica.message_event_count", eventCount))
 	if err != nil {
-		return connect.NewError(connect.CodeInternal, err)
+		return recordConnectError(span, connect.CodeInternal, err)
+	}
+	if ctx.Err() != nil {
+		span.SetAttributes(attribute.String("meshica.stream_outcome", "client_closed"))
+	} else {
+		span.SetAttributes(attribute.String("meshica.stream_outcome", "completed"))
 	}
 	return nil
 }
