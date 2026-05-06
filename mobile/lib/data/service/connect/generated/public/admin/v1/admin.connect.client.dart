@@ -8,15 +8,15 @@ import "admin.pb.dart" as publicadminv1admin;
 import "admin.connect.spec.dart" as specs;
 
 extension type AdminServiceClient (connect.Transport _transport) {
-  Future<publicadminv1admin.ActivateUserResponse> activateUser(
-    publicadminv1admin.ActivateUserRequest input, {
+  Future<publicadminv1admin.UpdateUserActivationResponse> updateUserActivation(
+    publicadminv1admin.UpdateUserActivationRequest input, {
     connect.Headers? headers,
     connect.AbortSignal? signal,
     Function(connect.Headers)? onHeader,
     Function(connect.Headers)? onTrailer,
   }) {
     return connect.Client(_transport).unary(
-      specs.AdminService.activateUser,
+      specs.AdminService.updateUserActivation,
       input,
       signal: signal,
       headers: headers,
@@ -25,32 +25,15 @@ extension type AdminServiceClient (connect.Transport _transport) {
     );
   }
 
-  Future<publicadminv1admin.DeactivateUserResponse> deactivateUser(
-    publicadminv1admin.DeactivateUserRequest input, {
+  Future<publicadminv1admin.ListUsersResponse> listUsers(
+    publicadminv1admin.ListUsersRequest input, {
     connect.Headers? headers,
     connect.AbortSignal? signal,
     Function(connect.Headers)? onHeader,
     Function(connect.Headers)? onTrailer,
   }) {
     return connect.Client(_transport).unary(
-      specs.AdminService.deactivateUser,
-      input,
-      signal: signal,
-      headers: headers,
-      onHeader: onHeader,
-      onTrailer: onTrailer,
-    );
-  }
-
-  Future<publicadminv1admin.GetAllUsersResponse> getAllUsers(
-    publicadminv1admin.GetAllUsersRequest input, {
-    connect.Headers? headers,
-    connect.AbortSignal? signal,
-    Function(connect.Headers)? onHeader,
-    Function(connect.Headers)? onTrailer,
-  }) {
-    return connect.Client(_transport).unary(
-      specs.AdminService.getAllUsers,
+      specs.AdminService.listUsers,
       input,
       signal: signal,
       headers: headers,

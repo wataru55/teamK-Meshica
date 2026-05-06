@@ -4,12 +4,14 @@ set -euo pipefail
 # stream通信のため.httpが不可なので.sh
 BASE_URL="http://localhost:8080"
 DEV_BASE_URL="https://api-dev.tech11-handson.ca26.ca-developers.io"
-BEARER_TOKEN=""
-PARTY_ID=""
+BEARER_TOKEN="eyJraWQiOiJLYkhCalZTV3QrQ2tDK3NRdk9hNmZFUXpRVngydFRvalRuY3BKRndCcVZ3PSIsImFsZyI6IlJTMjU2In0.eyJzdWIiOiIzNzM0MWE1OC0yMGIxLTcwZTEtYWY0Yi1iNjM1MzYxODU0MGEiLCJjb2duaXRvOmdyb3VwcyI6WyJhcC1ub3J0aGVhc3QtMV9LdmU1ckw2WG1fUGVybWFuIl0sImlzcyI6Imh0dHBzOlwvXC9jb2duaXRvLWlkcC5hcC1ub3J0aGVhc3QtMS5hbWF6b25hd3MuY29tXC9hcC1ub3J0aGVhc3QtMV9LdmU1ckw2WG0iLCJ2ZXJzaW9uIjoyLCJjbGllbnRfaWQiOiIzZGI5M2FwNmczdmxycGxxYjRvcGQ2MGg5cCIsIm9yaWdpbl9qdGkiOiI0NDk0YzE5OS1jYjYwLTQzNmUtYWIxYy0zMmFiYmM1NmNkNTQiLCJ0b2tlbl91c2UiOiJhY2Nlc3MiLCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwiYXV0aF90aW1lIjoxNzc3ODE4ODEzLCJleHAiOjE3Nzc4MjI0MTMsImlhdCI6MTc3NzgxODgxMywianRpIjoiNjA3OTg3YzctNzdkYi00MzAxLTgxZDEtNjkyZTI2MzQ5OGJiIiwidXNlcm5hbWUiOiJQZXJtYW5fUzMzNTMzIn0.jX1E9l5pu82lI346pIl002zE-gBagswlzyYHcWbsRtJQUMPBWrUn1MEAVgN1_yZEgUmlWhYPYzmhOseFiQQLZZvRcaNWEwRX98F8JwlKrP2X8d5GsGkJeN0Qn0XQ4KyC3I786rMY15YZa-ClqcYixhFOWWow7XZuFQ4NUr4-9ugUjzEx3mVNWTHOt32TFt9dbo02gTB1hc52IXSCo-MWjdbQK1_Cl7KlwUlChu2vhcmedlalMpLKuQfGP-OfIlnHat6Rhy_n-_IawHbPTLfTre_Szko1R73PCzU2uJh-qH0nsGxaYp0MVE5EGV-3vyL3ZA9OhS3wyT1CqmQgbQfEww"
+PARTY_ID="8a5fbdf3-e464-435e-a5ee-984928d759e1"
 
 buf curl \
   --schema proto \
   --protocol connect \
   -H "Authorization: Bearer ${BEARER_TOKEN}" \
   --data "{\"party_id\":\"${PARTY_ID}\"}" \
-  "${BASE_URL%/}/public.interaction.v1.TopicRecommendationService/RequestTopicRecommendation"
+  "${DEV_BASE_URL%/}/public.interaction.v1.TopicRecommendationService/RequestTopicRecommendation"
+
+

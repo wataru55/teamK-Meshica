@@ -86,97 +86,6 @@ class Organization extends $pb.GeneratedMessage {
   void clearName() => $_clearField(2);
 }
 
-class Department extends $pb.GeneratedMessage {
-  factory Department({
-    $core.String? id,
-    $core.String? organizationId,
-    $core.String? parentId,
-    $core.String? name,
-  }) {
-    final result = create();
-    if (id != null) result.id = id;
-    if (organizationId != null) result.organizationId = organizationId;
-    if (parentId != null) result.parentId = parentId;
-    if (name != null) result.name = name;
-    return result;
-  }
-
-  Department._();
-
-  factory Department.fromBuffer($core.List<$core.int> data,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
-  factory Department.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
-
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'Department',
-      package:
-          const $pb.PackageName(_omitMessageNames ? '' : 'public.admin.v1'),
-      createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'id')
-    ..aOS(2, _omitFieldNames ? '' : 'organizationId')
-    ..aOS(3, _omitFieldNames ? '' : 'parentId')
-    ..aOS(4, _omitFieldNames ? '' : 'name')
-    ..hasRequiredFields = false;
-
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Department clone() => Department()..mergeFromMessage(this);
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Department copyWith(void Function(Department) updates) =>
-      super.copyWith((message) => updates(message as Department)) as Department;
-
-  @$core.override
-  $pb.BuilderInfo get info_ => _i;
-
-  @$core.pragma('dart2js:noInline')
-  static Department create() => Department._();
-  @$core.override
-  Department createEmptyInstance() => create();
-  static $pb.PbList<Department> createRepeated() => $pb.PbList<Department>();
-  @$core.pragma('dart2js:noInline')
-  static Department getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<Department>(create);
-  static Department? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get id => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set id($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasId() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearId() => $_clearField(1);
-
-  @$pb.TagNumber(2)
-  $core.String get organizationId => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set organizationId($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasOrganizationId() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearOrganizationId() => $_clearField(2);
-
-  @$pb.TagNumber(3)
-  $core.String get parentId => $_getSZ(2);
-  @$pb.TagNumber(3)
-  set parentId($core.String value) => $_setString(2, value);
-  @$pb.TagNumber(3)
-  $core.bool hasParentId() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearParentId() => $_clearField(3);
-
-  @$pb.TagNumber(4)
-  $core.String get name => $_getSZ(3);
-  @$pb.TagNumber(4)
-  set name($core.String value) => $_setString(3, value);
-  @$pb.TagNumber(4)
-  $core.bool hasName() => $_has(3);
-  @$pb.TagNumber(4)
-  void clearName() => $_clearField(4);
-}
-
 class User extends $pb.GeneratedMessage {
   factory User({
     $core.String? id,
@@ -184,7 +93,6 @@ class User extends $pb.GeneratedMessage {
     $core.String? email,
     Organization? organization,
     $core.bool? isActive,
-    $core.Iterable<Department>? departments,
   }) {
     final result = create();
     if (id != null) result.id = id;
@@ -192,7 +100,6 @@ class User extends $pb.GeneratedMessage {
     if (email != null) result.email = email;
     if (organization != null) result.organization = organization;
     if (isActive != null) result.isActive = isActive;
-    if (departments != null) result.departments.addAll(departments);
     return result;
   }
 
@@ -216,9 +123,6 @@ class User extends $pb.GeneratedMessage {
     ..aOM<Organization>(4, _omitFieldNames ? '' : 'organization',
         subBuilder: Organization.create)
     ..aOB(5, _omitFieldNames ? '' : 'isActive')
-    ..pc<Department>(
-        6, _omitFieldNames ? '' : 'departments', $pb.PbFieldType.PM,
-        subBuilder: Department.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -286,57 +190,61 @@ class User extends $pb.GeneratedMessage {
   $core.bool hasIsActive() => $_has(4);
   @$pb.TagNumber(5)
   void clearIsActive() => $_clearField(5);
-
-  @$pb.TagNumber(6)
-  $pb.PbList<Department> get departments => $_getList(5);
 }
 
-class ActivateUserRequest extends $pb.GeneratedMessage {
-  factory ActivateUserRequest({
+class UpdateUserActivationRequest extends $pb.GeneratedMessage {
+  factory UpdateUserActivationRequest({
     $core.String? userId,
+    $core.bool? isActive,
   }) {
     final result = create();
     if (userId != null) result.userId = userId;
+    if (isActive != null) result.isActive = isActive;
     return result;
   }
 
-  ActivateUserRequest._();
+  UpdateUserActivationRequest._();
 
-  factory ActivateUserRequest.fromBuffer($core.List<$core.int> data,
+  factory UpdateUserActivationRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory ActivateUserRequest.fromJson($core.String json,
+  factory UpdateUserActivationRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'ActivateUserRequest',
+      _omitMessageNames ? '' : 'UpdateUserActivationRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'public.admin.v1'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'userId')
+    ..aOB(2, _omitFieldNames ? '' : 'isActive')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ActivateUserRequest clone() => ActivateUserRequest()..mergeFromMessage(this);
+  UpdateUserActivationRequest clone() =>
+      UpdateUserActivationRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ActivateUserRequest copyWith(void Function(ActivateUserRequest) updates) =>
-      super.copyWith((message) => updates(message as ActivateUserRequest))
-          as ActivateUserRequest;
+  UpdateUserActivationRequest copyWith(
+          void Function(UpdateUserActivationRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as UpdateUserActivationRequest))
+          as UpdateUserActivationRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static ActivateUserRequest create() => ActivateUserRequest._();
+  static UpdateUserActivationRequest create() =>
+      UpdateUserActivationRequest._();
   @$core.override
-  ActivateUserRequest createEmptyInstance() => create();
-  static $pb.PbList<ActivateUserRequest> createRepeated() =>
-      $pb.PbList<ActivateUserRequest>();
+  UpdateUserActivationRequest createEmptyInstance() => create();
+  static $pb.PbList<UpdateUserActivationRequest> createRepeated() =>
+      $pb.PbList<UpdateUserActivationRequest>();
   @$core.pragma('dart2js:noInline')
-  static ActivateUserRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ActivateUserRequest>(create);
-  static ActivateUserRequest? _defaultInstance;
+  static UpdateUserActivationRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<UpdateUserActivationRequest>(create);
+  static UpdateUserActivationRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
   $core.String get userId => $_getSZ(0);
@@ -346,48 +254,60 @@ class ActivateUserRequest extends $pb.GeneratedMessage {
   $core.bool hasUserId() => $_has(0);
   @$pb.TagNumber(1)
   void clearUserId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get isActive => $_getBF(1);
+  @$pb.TagNumber(2)
+  set isActive($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasIsActive() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearIsActive() => $_clearField(2);
 }
 
-class ActivateUserResponse extends $pb.GeneratedMessage {
-  factory ActivateUserResponse() => create();
+class UpdateUserActivationResponse extends $pb.GeneratedMessage {
+  factory UpdateUserActivationResponse() => create();
 
-  ActivateUserResponse._();
+  UpdateUserActivationResponse._();
 
-  factory ActivateUserResponse.fromBuffer($core.List<$core.int> data,
+  factory UpdateUserActivationResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory ActivateUserResponse.fromJson($core.String json,
+  factory UpdateUserActivationResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'ActivateUserResponse',
+      _omitMessageNames ? '' : 'UpdateUserActivationResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'public.admin.v1'),
       createEmptyInstance: create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ActivateUserResponse clone() =>
-      ActivateUserResponse()..mergeFromMessage(this);
+  UpdateUserActivationResponse clone() =>
+      UpdateUserActivationResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ActivateUserResponse copyWith(void Function(ActivateUserResponse) updates) =>
-      super.copyWith((message) => updates(message as ActivateUserResponse))
-          as ActivateUserResponse;
+  UpdateUserActivationResponse copyWith(
+          void Function(UpdateUserActivationResponse) updates) =>
+      super.copyWith(
+              (message) => updates(message as UpdateUserActivationResponse))
+          as UpdateUserActivationResponse;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static ActivateUserResponse create() => ActivateUserResponse._();
+  static UpdateUserActivationResponse create() =>
+      UpdateUserActivationResponse._();
   @$core.override
-  ActivateUserResponse createEmptyInstance() => create();
-  static $pb.PbList<ActivateUserResponse> createRepeated() =>
-      $pb.PbList<ActivateUserResponse>();
+  UpdateUserActivationResponse createEmptyInstance() => create();
+  static $pb.PbList<UpdateUserActivationResponse> createRepeated() =>
+      $pb.PbList<UpdateUserActivationResponse>();
   @$core.pragma('dart2js:noInline')
-  static ActivateUserResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ActivateUserResponse>(create);
-  static ActivateUserResponse? _defaultInstance;
+  static UpdateUserActivationResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<UpdateUserActivationResponse>(create);
+  static UpdateUserActivationResponse? _defaultInstance;
 }
 
 class DeactivateUserRequest extends $pb.GeneratedMessage {
@@ -492,49 +412,49 @@ class DeactivateUserResponse extends $pb.GeneratedMessage {
   static DeactivateUserResponse? _defaultInstance;
 }
 
-class GetAllUsersRequest extends $pb.GeneratedMessage {
-  factory GetAllUsersRequest() => create();
+class ListUsersRequest extends $pb.GeneratedMessage {
+  factory ListUsersRequest() => create();
 
-  GetAllUsersRequest._();
+  ListUsersRequest._();
 
-  factory GetAllUsersRequest.fromBuffer($core.List<$core.int> data,
+  factory ListUsersRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory GetAllUsersRequest.fromJson($core.String json,
+  factory ListUsersRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'GetAllUsersRequest',
+      _omitMessageNames ? '' : 'ListUsersRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'public.admin.v1'),
       createEmptyInstance: create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetAllUsersRequest clone() => GetAllUsersRequest()..mergeFromMessage(this);
+  ListUsersRequest clone() => ListUsersRequest()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetAllUsersRequest copyWith(void Function(GetAllUsersRequest) updates) =>
-      super.copyWith((message) => updates(message as GetAllUsersRequest))
-          as GetAllUsersRequest;
+  ListUsersRequest copyWith(void Function(ListUsersRequest) updates) =>
+      super.copyWith((message) => updates(message as ListUsersRequest))
+          as ListUsersRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static GetAllUsersRequest create() => GetAllUsersRequest._();
+  static ListUsersRequest create() => ListUsersRequest._();
   @$core.override
-  GetAllUsersRequest createEmptyInstance() => create();
-  static $pb.PbList<GetAllUsersRequest> createRepeated() =>
-      $pb.PbList<GetAllUsersRequest>();
+  ListUsersRequest createEmptyInstance() => create();
+  static $pb.PbList<ListUsersRequest> createRepeated() =>
+      $pb.PbList<ListUsersRequest>();
   @$core.pragma('dart2js:noInline')
-  static GetAllUsersRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<GetAllUsersRequest>(create);
-  static GetAllUsersRequest? _defaultInstance;
+  static ListUsersRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ListUsersRequest>(create);
+  static ListUsersRequest? _defaultInstance;
 }
 
-class GetAllUsersResponse extends $pb.GeneratedMessage {
-  factory GetAllUsersResponse({
+class ListUsersResponse extends $pb.GeneratedMessage {
+  factory ListUsersResponse({
     $core.Iterable<User>? users,
   }) {
     final result = create();
@@ -542,17 +462,17 @@ class GetAllUsersResponse extends $pb.GeneratedMessage {
     return result;
   }
 
-  GetAllUsersResponse._();
+  ListUsersResponse._();
 
-  factory GetAllUsersResponse.fromBuffer($core.List<$core.int> data,
+  factory ListUsersResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory GetAllUsersResponse.fromJson($core.String json,
+  factory ListUsersResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'GetAllUsersResponse',
+      _omitMessageNames ? '' : 'ListUsersResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'public.admin.v1'),
       createEmptyInstance: create)
@@ -561,38 +481,40 @@ class GetAllUsersResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetAllUsersResponse clone() => GetAllUsersResponse()..mergeFromMessage(this);
+  ListUsersResponse clone() => ListUsersResponse()..mergeFromMessage(this);
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetAllUsersResponse copyWith(void Function(GetAllUsersResponse) updates) =>
-      super.copyWith((message) => updates(message as GetAllUsersResponse))
-          as GetAllUsersResponse;
+  ListUsersResponse copyWith(void Function(ListUsersResponse) updates) =>
+      super.copyWith((message) => updates(message as ListUsersResponse))
+          as ListUsersResponse;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static GetAllUsersResponse create() => GetAllUsersResponse._();
+  static ListUsersResponse create() => ListUsersResponse._();
   @$core.override
-  GetAllUsersResponse createEmptyInstance() => create();
-  static $pb.PbList<GetAllUsersResponse> createRepeated() =>
-      $pb.PbList<GetAllUsersResponse>();
+  ListUsersResponse createEmptyInstance() => create();
+  static $pb.PbList<ListUsersResponse> createRepeated() =>
+      $pb.PbList<ListUsersResponse>();
   @$core.pragma('dart2js:noInline')
-  static GetAllUsersResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<GetAllUsersResponse>(create);
-  static GetAllUsersResponse? _defaultInstance;
+  static ListUsersResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ListUsersResponse>(create);
+  static ListUsersResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
   $pb.PbList<User> get users => $_getList(0);
 }
 
-enum SearchUsersRequest_Search { email, name, notSet }
+enum SearchUsersRequest_Search { userId, email, name, notSet }
 
 class SearchUsersRequest extends $pb.GeneratedMessage {
   factory SearchUsersRequest({
+    $core.String? userId,
     $core.String? email,
     $core.String? name,
   }) {
     final result = create();
+    if (userId != null) result.userId = userId;
     if (email != null) result.email = email;
     if (name != null) result.name = name;
     return result;
@@ -609,8 +531,9 @@ class SearchUsersRequest extends $pb.GeneratedMessage {
 
   static const $core.Map<$core.int, SearchUsersRequest_Search>
       _SearchUsersRequest_SearchByTag = {
-    1: SearchUsersRequest_Search.email,
-    2: SearchUsersRequest_Search.name,
+    1: SearchUsersRequest_Search.userId,
+    2: SearchUsersRequest_Search.email,
+    3: SearchUsersRequest_Search.name,
     0: SearchUsersRequest_Search.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -618,9 +541,10 @@ class SearchUsersRequest extends $pb.GeneratedMessage {
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'public.admin.v1'),
       createEmptyInstance: create)
-    ..oo(0, [1, 2])
-    ..aOS(1, _omitFieldNames ? '' : 'email')
-    ..aOS(2, _omitFieldNames ? '' : 'name')
+    ..oo(0, [1, 2, 3])
+    ..aOS(1, _omitFieldNames ? '' : 'userId')
+    ..aOS(2, _omitFieldNames ? '' : 'email')
+    ..aOS(3, _omitFieldNames ? '' : 'name')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -649,22 +573,31 @@ class SearchUsersRequest extends $pb.GeneratedMessage {
   void clearSearch() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
-  $core.String get email => $_getSZ(0);
+  $core.String get userId => $_getSZ(0);
   @$pb.TagNumber(1)
-  set email($core.String value) => $_setString(0, value);
+  set userId($core.String value) => $_setString(0, value);
   @$pb.TagNumber(1)
-  $core.bool hasEmail() => $_has(0);
+  $core.bool hasUserId() => $_has(0);
   @$pb.TagNumber(1)
-  void clearEmail() => $_clearField(1);
+  void clearUserId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $core.String get name => $_getSZ(1);
+  $core.String get email => $_getSZ(1);
   @$pb.TagNumber(2)
-  set name($core.String value) => $_setString(1, value);
+  set email($core.String value) => $_setString(1, value);
   @$pb.TagNumber(2)
-  $core.bool hasName() => $_has(1);
+  $core.bool hasEmail() => $_has(1);
   @$pb.TagNumber(2)
-  void clearName() => $_clearField(2);
+  void clearEmail() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get name => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set name($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasName() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearName() => $_clearField(3);
 }
 
 class SearchUsersResponse extends $pb.GeneratedMessage {
@@ -724,18 +657,14 @@ class AdminServiceApi {
 
   AdminServiceApi(this._client);
 
-  $async.Future<ActivateUserResponse> activateUser(
-          $pb.ClientContext? ctx, ActivateUserRequest request) =>
-      _client.invoke<ActivateUserResponse>(
-          ctx, 'AdminService', 'ActivateUser', request, ActivateUserResponse());
-  $async.Future<DeactivateUserResponse> deactivateUser(
-          $pb.ClientContext? ctx, DeactivateUserRequest request) =>
-      _client.invoke<DeactivateUserResponse>(ctx, 'AdminService',
-          'DeactivateUser', request, DeactivateUserResponse());
-  $async.Future<GetAllUsersResponse> getAllUsers(
-          $pb.ClientContext? ctx, GetAllUsersRequest request) =>
-      _client.invoke<GetAllUsersResponse>(
-          ctx, 'AdminService', 'GetAllUsers', request, GetAllUsersResponse());
+  $async.Future<UpdateUserActivationResponse> updateUserActivation(
+          $pb.ClientContext? ctx, UpdateUserActivationRequest request) =>
+      _client.invoke<UpdateUserActivationResponse>(ctx, 'AdminService',
+          'UpdateUserActivation', request, UpdateUserActivationResponse());
+  $async.Future<ListUsersResponse> listUsers(
+          $pb.ClientContext? ctx, ListUsersRequest request) =>
+      _client.invoke<ListUsersResponse>(
+          ctx, 'AdminService', 'ListUsers', request, ListUsersResponse());
   $async.Future<SearchUsersResponse> searchUsers(
           $pb.ClientContext? ctx, SearchUsersRequest request) =>
       _client.invoke<SearchUsersResponse>(

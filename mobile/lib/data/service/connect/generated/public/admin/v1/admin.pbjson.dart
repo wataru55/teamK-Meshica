@@ -28,34 +28,6 @@ final $typed_data.Uint8List organizationDescriptor = $convert.base64Decode(
     'CgxPcmdhbml6YXRpb24SJwoPb3JnYW5pemF0aW9uX2lkGAEgASgJUg5vcmdhbml6YXRpb25JZB'
     'ISCgRuYW1lGAIgASgJUgRuYW1l');
 
-@$core.Deprecated('Use departmentDescriptor instead')
-const Department$json = {
-  '1': 'Department',
-  '2': [
-    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
-    {'1': 'organization_id', '3': 2, '4': 1, '5': 9, '10': 'organizationId'},
-    {
-      '1': 'parent_id',
-      '3': 3,
-      '4': 1,
-      '5': 9,
-      '9': 0,
-      '10': 'parentId',
-      '17': true
-    },
-    {'1': 'name', '3': 4, '4': 1, '5': 9, '10': 'name'},
-  ],
-  '8': [
-    {'1': '_parent_id'},
-  ],
-};
-
-/// Descriptor for `Department`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List departmentDescriptor = $convert.base64Decode(
-    'CgpEZXBhcnRtZW50Eg4KAmlkGAEgASgJUgJpZBInCg9vcmdhbml6YXRpb25faWQYAiABKAlSDm'
-    '9yZ2FuaXphdGlvbklkEiAKCXBhcmVudF9pZBgDIAEoCUgAUghwYXJlbnRJZIgBARISCgRuYW1l'
-    'GAQgASgJUgRuYW1lQgwKCl9wYXJlbnRfaWQ=');
-
 @$core.Deprecated('Use userDescriptor instead')
 const User$json = {
   '1': 'User',
@@ -72,14 +44,6 @@ const User$json = {
       '10': 'organization'
     },
     {'1': 'is_active', '3': 5, '4': 1, '5': 8, '10': 'isActive'},
-    {
-      '1': 'departments',
-      '3': 6,
-      '4': 3,
-      '5': 11,
-      '6': '.public.admin.v1.Department',
-      '10': 'departments'
-    },
   ],
 };
 
@@ -87,31 +51,31 @@ const User$json = {
 final $typed_data.Uint8List userDescriptor = $convert.base64Decode(
     'CgRVc2VyEg4KAmlkGAEgASgJUgJpZBISCgRuYW1lGAIgASgJUgRuYW1lEhQKBWVtYWlsGAMgAS'
     'gJUgVlbWFpbBJBCgxvcmdhbml6YXRpb24YBCABKAsyHS5wdWJsaWMuYWRtaW4udjEuT3JnYW5p'
-    'emF0aW9uUgxvcmdhbml6YXRpb24SGwoJaXNfYWN0aXZlGAUgASgIUghpc0FjdGl2ZRI9CgtkZX'
-    'BhcnRtZW50cxgGIAMoCzIbLnB1YmxpYy5hZG1pbi52MS5EZXBhcnRtZW50UgtkZXBhcnRtZW50'
-    'cw==');
+    'emF0aW9uUgxvcmdhbml6YXRpb24SGwoJaXNfYWN0aXZlGAUgASgIUghpc0FjdGl2ZQ==');
 
-@$core.Deprecated('Use activateUserRequestDescriptor instead')
-const ActivateUserRequest$json = {
-  '1': 'ActivateUserRequest',
+@$core.Deprecated('Use updateUserActivationRequestDescriptor instead')
+const UpdateUserActivationRequest$json = {
+  '1': 'UpdateUserActivationRequest',
   '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
+    {'1': 'is_active', '3': 2, '4': 1, '5': 8, '10': 'isActive'},
   ],
 };
 
-/// Descriptor for `ActivateUserRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List activateUserRequestDescriptor =
+/// Descriptor for `UpdateUserActivationRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updateUserActivationRequestDescriptor =
     $convert.base64Decode(
-        'ChNBY3RpdmF0ZVVzZXJSZXF1ZXN0EhcKB3VzZXJfaWQYASABKAlSBnVzZXJJZA==');
+        'ChtVcGRhdGVVc2VyQWN0aXZhdGlvblJlcXVlc3QSFwoHdXNlcl9pZBgBIAEoCVIGdXNlcklkEh'
+        'sKCWlzX2FjdGl2ZRgCIAEoCFIIaXNBY3RpdmU=');
 
-@$core.Deprecated('Use activateUserResponseDescriptor instead')
-const ActivateUserResponse$json = {
-  '1': 'ActivateUserResponse',
+@$core.Deprecated('Use updateUserActivationResponseDescriptor instead')
+const UpdateUserActivationResponse$json = {
+  '1': 'UpdateUserActivationResponse',
 };
 
-/// Descriptor for `ActivateUserResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List activateUserResponseDescriptor =
-    $convert.base64Decode('ChRBY3RpdmF0ZVVzZXJSZXNwb25zZQ==');
+/// Descriptor for `UpdateUserActivationResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updateUserActivationResponseDescriptor =
+    $convert.base64Decode('ChxVcGRhdGVVc2VyQWN0aXZhdGlvblJlc3BvbnNl');
 
 @$core.Deprecated('Use deactivateUserRequestDescriptor instead')
 const DeactivateUserRequest$json = {
@@ -135,18 +99,18 @@ const DeactivateUserResponse$json = {
 final $typed_data.Uint8List deactivateUserResponseDescriptor =
     $convert.base64Decode('ChZEZWFjdGl2YXRlVXNlclJlc3BvbnNl');
 
-@$core.Deprecated('Use getAllUsersRequestDescriptor instead')
-const GetAllUsersRequest$json = {
-  '1': 'GetAllUsersRequest',
+@$core.Deprecated('Use listUsersRequestDescriptor instead')
+const ListUsersRequest$json = {
+  '1': 'ListUsersRequest',
 };
 
-/// Descriptor for `GetAllUsersRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getAllUsersRequestDescriptor =
-    $convert.base64Decode('ChJHZXRBbGxVc2Vyc1JlcXVlc3Q=');
+/// Descriptor for `ListUsersRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listUsersRequestDescriptor =
+    $convert.base64Decode('ChBMaXN0VXNlcnNSZXF1ZXN0');
 
-@$core.Deprecated('Use getAllUsersResponseDescriptor instead')
-const GetAllUsersResponse$json = {
-  '1': 'GetAllUsersResponse',
+@$core.Deprecated('Use listUsersResponseDescriptor instead')
+const ListUsersResponse$json = {
+  '1': 'ListUsersResponse',
   '2': [
     {
       '1': 'users',
@@ -159,17 +123,18 @@ const GetAllUsersResponse$json = {
   ],
 };
 
-/// Descriptor for `GetAllUsersResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getAllUsersResponseDescriptor = $convert.base64Decode(
-    'ChNHZXRBbGxVc2Vyc1Jlc3BvbnNlEisKBXVzZXJzGAEgAygLMhUucHVibGljLmFkbWluLnYxLl'
-    'VzZXJSBXVzZXJz');
+/// Descriptor for `ListUsersResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listUsersResponseDescriptor = $convert.base64Decode(
+    'ChFMaXN0VXNlcnNSZXNwb25zZRIrCgV1c2VycxgBIAMoCzIVLnB1YmxpYy5hZG1pbi52MS5Vc2'
+    'VyUgV1c2Vycw==');
 
 @$core.Deprecated('Use searchUsersRequestDescriptor instead')
 const SearchUsersRequest$json = {
   '1': 'SearchUsersRequest',
   '2': [
-    {'1': 'email', '3': 1, '4': 1, '5': 9, '9': 0, '10': 'email'},
-    {'1': 'name', '3': 2, '4': 1, '5': 9, '9': 0, '10': 'name'},
+    {'1': 'user_id', '3': 1, '4': 1, '5': 9, '9': 0, '10': 'userId'},
+    {'1': 'email', '3': 2, '4': 1, '5': 9, '9': 0, '10': 'email'},
+    {'1': 'name', '3': 3, '4': 1, '5': 9, '9': 0, '10': 'name'},
   ],
   '8': [
     {'1': 'search'},
@@ -178,8 +143,8 @@ const SearchUsersRequest$json = {
 
 /// Descriptor for `SearchUsersRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List searchUsersRequestDescriptor = $convert.base64Decode(
-    'ChJTZWFyY2hVc2Vyc1JlcXVlc3QSFgoFZW1haWwYASABKAlIAFIFZW1haWwSFAoEbmFtZRgCIA'
-    'EoCUgAUgRuYW1lQggKBnNlYXJjaA==');
+    'ChJTZWFyY2hVc2Vyc1JlcXVlc3QSGQoHdXNlcl9pZBgBIAEoCUgAUgZ1c2VySWQSFgoFZW1haW'
+    'wYAiABKAlIAFIFZW1haWwSFAoEbmFtZRgDIAEoCUgAUgRuYW1lQggKBnNlYXJjaA==');
 
 @$core.Deprecated('Use searchUsersResponseDescriptor instead')
 const SearchUsersResponse$json = {
@@ -205,19 +170,14 @@ const $core.Map<$core.String, $core.dynamic> AdminServiceBase$json = {
   '1': 'AdminService',
   '2': [
     {
-      '1': 'ActivateUser',
-      '2': '.public.admin.v1.ActivateUserRequest',
-      '3': '.public.admin.v1.ActivateUserResponse'
+      '1': 'UpdateUserActivation',
+      '2': '.public.admin.v1.UpdateUserActivationRequest',
+      '3': '.public.admin.v1.UpdateUserActivationResponse'
     },
     {
-      '1': 'DeactivateUser',
-      '2': '.public.admin.v1.DeactivateUserRequest',
-      '3': '.public.admin.v1.DeactivateUserResponse'
-    },
-    {
-      '1': 'GetAllUsers',
-      '2': '.public.admin.v1.GetAllUsersRequest',
-      '3': '.public.admin.v1.GetAllUsersResponse'
+      '1': 'ListUsers',
+      '2': '.public.admin.v1.ListUsersRequest',
+      '3': '.public.admin.v1.ListUsersResponse'
     },
     {
       '1': 'SearchUsers',
@@ -230,25 +190,23 @@ const $core.Map<$core.String, $core.dynamic> AdminServiceBase$json = {
 @$core.Deprecated('Use adminServiceDescriptor instead')
 const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
     AdminServiceBase$messageJson = {
-  '.public.admin.v1.ActivateUserRequest': ActivateUserRequest$json,
-  '.public.admin.v1.ActivateUserResponse': ActivateUserResponse$json,
-  '.public.admin.v1.DeactivateUserRequest': DeactivateUserRequest$json,
-  '.public.admin.v1.DeactivateUserResponse': DeactivateUserResponse$json,
-  '.public.admin.v1.GetAllUsersRequest': GetAllUsersRequest$json,
-  '.public.admin.v1.GetAllUsersResponse': GetAllUsersResponse$json,
+  '.public.admin.v1.UpdateUserActivationRequest':
+      UpdateUserActivationRequest$json,
+  '.public.admin.v1.UpdateUserActivationResponse':
+      UpdateUserActivationResponse$json,
+  '.public.admin.v1.ListUsersRequest': ListUsersRequest$json,
+  '.public.admin.v1.ListUsersResponse': ListUsersResponse$json,
   '.public.admin.v1.User': User$json,
   '.public.admin.v1.Organization': Organization$json,
-  '.public.admin.v1.Department': Department$json,
   '.public.admin.v1.SearchUsersRequest': SearchUsersRequest$json,
   '.public.admin.v1.SearchUsersResponse': SearchUsersResponse$json,
 };
 
 /// Descriptor for `AdminService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
 final $typed_data.Uint8List adminServiceDescriptor = $convert.base64Decode(
-    'CgxBZG1pblNlcnZpY2USWwoMQWN0aXZhdGVVc2VyEiQucHVibGljLmFkbWluLnYxLkFjdGl2YX'
-    'RlVXNlclJlcXVlc3QaJS5wdWJsaWMuYWRtaW4udjEuQWN0aXZhdGVVc2VyUmVzcG9uc2USYQoO'
-    'RGVhY3RpdmF0ZVVzZXISJi5wdWJsaWMuYWRtaW4udjEuRGVhY3RpdmF0ZVVzZXJSZXF1ZXN0Gi'
-    'cucHVibGljLmFkbWluLnYxLkRlYWN0aXZhdGVVc2VyUmVzcG9uc2USWAoLR2V0QWxsVXNlcnMS'
-    'Iy5wdWJsaWMuYWRtaW4udjEuR2V0QWxsVXNlcnNSZXF1ZXN0GiQucHVibGljLmFkbWluLnYxLk'
-    'dldEFsbFVzZXJzUmVzcG9uc2USWAoLU2VhcmNoVXNlcnMSIy5wdWJsaWMuYWRtaW4udjEuU2Vh'
-    'cmNoVXNlcnNSZXF1ZXN0GiQucHVibGljLmFkbWluLnYxLlNlYXJjaFVzZXJzUmVzcG9uc2U=');
+    'CgxBZG1pblNlcnZpY2UScwoUVXBkYXRlVXNlckFjdGl2YXRpb24SLC5wdWJsaWMuYWRtaW4udj'
+    'EuVXBkYXRlVXNlckFjdGl2YXRpb25SZXF1ZXN0Gi0ucHVibGljLmFkbWluLnYxLlVwZGF0ZVVz'
+    'ZXJBY3RpdmF0aW9uUmVzcG9uc2USUgoJTGlzdFVzZXJzEiEucHVibGljLmFkbWluLnYxLkxpc3'
+    'RVc2Vyc1JlcXVlc3QaIi5wdWJsaWMuYWRtaW4udjEuTGlzdFVzZXJzUmVzcG9uc2USWAoLU2Vh'
+    'cmNoVXNlcnMSIy5wdWJsaWMuYWRtaW4udjEuU2VhcmNoVXNlcnNSZXF1ZXN0GiQucHVibGljLm'
+    'FkbWluLnYxLlNlYXJjaFVzZXJzUmVzcG9uc2U=');

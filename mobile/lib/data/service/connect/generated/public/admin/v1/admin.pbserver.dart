@@ -21,23 +21,19 @@ import 'admin.pbjson.dart';
 export 'admin.pb.dart';
 
 abstract class AdminServiceBase extends $pb.GeneratedService {
-  $async.Future<$0.ActivateUserResponse> activateUser(
-      $pb.ServerContext ctx, $0.ActivateUserRequest request);
-  $async.Future<$0.DeactivateUserResponse> deactivateUser(
-      $pb.ServerContext ctx, $0.DeactivateUserRequest request);
-  $async.Future<$0.GetAllUsersResponse> getAllUsers(
-      $pb.ServerContext ctx, $0.GetAllUsersRequest request);
+  $async.Future<$0.UpdateUserActivationResponse> updateUserActivation(
+      $pb.ServerContext ctx, $0.UpdateUserActivationRequest request);
+  $async.Future<$0.ListUsersResponse> listUsers(
+      $pb.ServerContext ctx, $0.ListUsersRequest request);
   $async.Future<$0.SearchUsersResponse> searchUsers(
       $pb.ServerContext ctx, $0.SearchUsersRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
-      case 'ActivateUser':
-        return $0.ActivateUserRequest();
-      case 'DeactivateUser':
-        return $0.DeactivateUserRequest();
-      case 'GetAllUsers':
-        return $0.GetAllUsersRequest();
+      case 'UpdateUserActivation':
+        return $0.UpdateUserActivationRequest();
+      case 'ListUsers':
+        return $0.ListUsersRequest();
       case 'SearchUsers':
         return $0.SearchUsersRequest();
       default:
@@ -48,12 +44,11 @@ abstract class AdminServiceBase extends $pb.GeneratedService {
   $async.Future<$pb.GeneratedMessage> handleCall($pb.ServerContext ctx,
       $core.String methodName, $pb.GeneratedMessage request) {
     switch (methodName) {
-      case 'ActivateUser':
-        return activateUser(ctx, request as $0.ActivateUserRequest);
-      case 'DeactivateUser':
-        return deactivateUser(ctx, request as $0.DeactivateUserRequest);
-      case 'GetAllUsers':
-        return getAllUsers(ctx, request as $0.GetAllUsersRequest);
+      case 'UpdateUserActivation':
+        return updateUserActivation(
+            ctx, request as $0.UpdateUserActivationRequest);
+      case 'ListUsers':
+        return listUsers(ctx, request as $0.ListUsersRequest);
       case 'SearchUsers':
         return searchUsers(ctx, request as $0.SearchUsersRequest);
       default:

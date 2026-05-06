@@ -176,12 +176,16 @@ class User extends $pb.GeneratedMessage {
   void clearAvatarUrl() => $_clearField(3);
 }
 
+/// FIXME: botのavatar_urlをbackendで指定できないのはきもい
 class Message extends $pb.GeneratedMessage {
   factory Message({
     $core.String? id,
     $core.String? partyId,
     $core.String? senderId,
     $core.String? content,
+    $core.bool? isBot,
+    $core.String? imageUrl,
+    $core.String? imageDescription,
     $fixnum.Int64? createdAtUnixMs,
     $fixnum.Int64? updatedAtUnixMs,
   }) {
@@ -190,6 +194,9 @@ class Message extends $pb.GeneratedMessage {
     if (partyId != null) result.partyId = partyId;
     if (senderId != null) result.senderId = senderId;
     if (content != null) result.content = content;
+    if (isBot != null) result.isBot = isBot;
+    if (imageUrl != null) result.imageUrl = imageUrl;
+    if (imageDescription != null) result.imageDescription = imageDescription;
     if (createdAtUnixMs != null) result.createdAtUnixMs = createdAtUnixMs;
     if (updatedAtUnixMs != null) result.updatedAtUnixMs = updatedAtUnixMs;
     return result;
@@ -213,8 +220,11 @@ class Message extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'partyId')
     ..aOS(3, _omitFieldNames ? '' : 'senderId')
     ..aOS(4, _omitFieldNames ? '' : 'content')
-    ..aInt64(5, _omitFieldNames ? '' : 'createdAtUnixMs')
-    ..aInt64(6, _omitFieldNames ? '' : 'updatedAtUnixMs')
+    ..aOB(5, _omitFieldNames ? '' : 'isBot')
+    ..aOS(6, _omitFieldNames ? '' : 'imageUrl')
+    ..aOS(7, _omitFieldNames ? '' : 'imageDescription')
+    ..aInt64(8, _omitFieldNames ? '' : 'createdAtUnixMs')
+    ..aInt64(9, _omitFieldNames ? '' : 'updatedAtUnixMs')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -273,22 +283,49 @@ class Message extends $pb.GeneratedMessage {
   void clearContent() => $_clearField(4);
 
   @$pb.TagNumber(5)
-  $fixnum.Int64 get createdAtUnixMs => $_getI64(4);
+  $core.bool get isBot => $_getBF(4);
   @$pb.TagNumber(5)
-  set createdAtUnixMs($fixnum.Int64 value) => $_setInt64(4, value);
+  set isBot($core.bool value) => $_setBool(4, value);
   @$pb.TagNumber(5)
-  $core.bool hasCreatedAtUnixMs() => $_has(4);
+  $core.bool hasIsBot() => $_has(4);
   @$pb.TagNumber(5)
-  void clearCreatedAtUnixMs() => $_clearField(5);
+  void clearIsBot() => $_clearField(5);
 
   @$pb.TagNumber(6)
-  $fixnum.Int64 get updatedAtUnixMs => $_getI64(5);
+  $core.String get imageUrl => $_getSZ(5);
   @$pb.TagNumber(6)
-  set updatedAtUnixMs($fixnum.Int64 value) => $_setInt64(5, value);
+  set imageUrl($core.String value) => $_setString(5, value);
   @$pb.TagNumber(6)
-  $core.bool hasUpdatedAtUnixMs() => $_has(5);
+  $core.bool hasImageUrl() => $_has(5);
   @$pb.TagNumber(6)
-  void clearUpdatedAtUnixMs() => $_clearField(6);
+  void clearImageUrl() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.String get imageDescription => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set imageDescription($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasImageDescription() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearImageDescription() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $fixnum.Int64 get createdAtUnixMs => $_getI64(7);
+  @$pb.TagNumber(8)
+  set createdAtUnixMs($fixnum.Int64 value) => $_setInt64(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasCreatedAtUnixMs() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearCreatedAtUnixMs() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $fixnum.Int64 get updatedAtUnixMs => $_getI64(8);
+  @$pb.TagNumber(9)
+  set updatedAtUnixMs($fixnum.Int64 value) => $_setInt64(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasUpdatedAtUnixMs() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearUpdatedAtUnixMs() => $_clearField(9);
 }
 
 class PartyMessageEvent extends $pb.GeneratedMessage {

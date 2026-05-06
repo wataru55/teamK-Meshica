@@ -4,17 +4,12 @@
 //
 
 import "package:connectrpc/connect.dart" as connect;
-import "topic-recommendation.pb.dart"
-    as publicinteractionv1topic_recommendation;
+import "topic-recommendation.pb.dart" as publicinteractionv1topic_recommendation;
 import "topic-recommendation.connect.spec.dart" as specs;
 
-extension type TopicRecommendationServiceClient(connect.Transport _transport) {
-  Stream<
-    publicinteractionv1topic_recommendation.RequestTopicRecommendationResponse
-  >
-  requestTopicRecommendation(
-    publicinteractionv1topic_recommendation.RequestTopicRecommendationRequest
-    input, {
+extension type TopicRecommendationServiceClient (connect.Transport _transport) {
+  Stream<publicinteractionv1topic_recommendation.RequestTopicRecommendationResponse> requestTopicRecommendation(
+    publicinteractionv1topic_recommendation.RequestTopicRecommendationRequest input, {
     connect.Headers? headers,
     connect.AbortSignal? signal,
     Function(connect.Headers)? onHeader,
