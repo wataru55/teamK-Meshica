@@ -209,7 +209,8 @@ type Destination struct {
 	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	Latitude      float32                `protobuf:"fixed32,4,opt,name=latitude,proto3" json:"latitude,omitempty"`
 	Longitude     float32                `protobuf:"fixed32,5,opt,name=longitude,proto3" json:"longitude,omitempty"`
-	Url           string                 `protobuf:"bytes,6,opt,name=url,proto3" json:"url,omitempty"` // Google MapsのURL (https://www.google.com/maps/place/...)
+	Url           string                 `protobuf:"bytes,6,opt,name=url,proto3" json:"url,omitempty"`                           // Google MapsのURL (https://www.google.com/maps/place/...)
+	ImageUrl      string                 `protobuf:"bytes,7,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"` // 店舗画像のURL
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -286,6 +287,13 @@ func (x *Destination) GetUrl() string {
 	return ""
 }
 
+func (x *Destination) GetImageUrl() string {
+	if x != nil {
+		return x.ImageUrl
+	}
+	return ""
+}
+
 var File_internal_destination_recommender_v1_destination_recommender_proto protoreflect.FileDescriptor
 
 const file_internal_destination_recommender_v1_destination_recommender_proto_rawDesc = "" +
@@ -303,14 +311,15 @@ const file_internal_destination_recommender_v1_destination_recommender_proto_raw
 	"\tblacklist\x18\x06 \x03(\v2,.internal.destination_recommender.v1.PlaceIDR\tblacklist\"\xb6\x01\n" +
 	"$GetDestinationRecommendationResponse\x12T\n" +
 	"\fdestinations\x18\x01 \x03(\v20.internal.destination_recommender.v1.DestinationR\fdestinations\x128\n" +
-	"\ttimestamp\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\"\xbf\x01\n" +
+	"\ttimestamp\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\"\xdc\x01\n" +
 	"\vDestination\x12<\n" +
 	"\x02id\x18\x01 \x01(\v2,.internal.destination_recommender.v1.PlaceIDR\x02id\x12\x12\n" +
 	"\x04rank\x18\x02 \x01(\x05R\x04rank\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1a\n" +
 	"\blatitude\x18\x04 \x01(\x02R\blatitude\x12\x1c\n" +
 	"\tlongitude\x18\x05 \x01(\x02R\tlongitude\x12\x10\n" +
-	"\x03url\x18\x06 \x01(\tR\x03url2\xd5\x01\n" +
+	"\x03url\x18\x06 \x01(\tR\x03url\x12\x1b\n" +
+	"\timage_url\x18\a \x01(\tR\bimageUrl2\xd5\x01\n" +
 	"\x1dDestinationRecommenderService\x12\xb3\x01\n" +
 	"\x1cGetDestinationRecommendation\x12H.internal.destination_recommender.v1.GetDestinationRecommendationRequest\x1aI.internal.destination_recommender.v1.GetDestinationRecommendationResponseB\x8f\x01Z\x8c\x01github.com/CARookiesTraining2026/fresh26-team-k/backend/src/infrastructure/internal/gen/destination_recommender/v1;destination_recommenderv1b\x06proto3"
 

@@ -34,6 +34,7 @@ class FakeDestinationRecommendService:
                 rating_count=None,
                 review=None,
                 place_id="google-place-id-1",
+                image_url="https://lh3.googleusercontent.com/photo-1",
             )
         ]
 
@@ -65,3 +66,6 @@ class TestDestinationRecommenderServicer:
         assert service.received_excluded_destination_names == ["渋谷ラーメン", "渋谷寿司"]
         assert [destination.name for destination in response.destinations] == ["渋谷カフェ"]
         assert [destination.id.value for destination in response.destinations] == ["google-place-id-1"]
+        assert [destination.image_url for destination in response.destinations] == [
+            "https://lh3.googleusercontent.com/photo-1"
+        ]

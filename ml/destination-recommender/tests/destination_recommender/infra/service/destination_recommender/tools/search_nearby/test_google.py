@@ -108,6 +108,7 @@ class TestGooglePlacesNearbyDestination:
         assert received_request["json"]["maxResultCount"] == 3
         assert received_request["headers"]["X-Goog-Api-Key"] == "api-key"
         assert "places.id" in received_request["headers"]["X-Goog-FieldMask"]
+        assert "places.photos" in received_request["headers"]["X-Goog-FieldMask"]
         assert [(destination.rank, destination.name) for destination in destinations] == [
             (1, "渋谷カフェ"),
         ]
@@ -115,6 +116,60 @@ class TestGooglePlacesNearbyDestination:
         assert destinations[0].rating == 4.2
         assert destinations[0].rating_count == 120
         assert destinations[0].review == "落ち着いた店です"
+
+    def test_search_nearby_maps_photo_name(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """[正常系] Places APIから取得したphoto resource nameを保持する"""
+        def fake_post(url: str, json: dict[str, Any], headers: dict[str, str]) -> FakeResponse:
+            return FakeResponse(
+                {
+                    "places": [
+                        _place(
+                            "渋谷カフェ",
+                            photos=[{"name": "places/place-id-1/photos/photo-1"}],
+                        )
+                    ]
+                }
+            )
+
+        def fake_get(url: str, params: dict[str, Any]) -> FakeResponse:
+            raise AssertionError("photo URL should be resolved after ranking")
+
+        monkeypatch.setattr("requests.post", fake_post)
+        monkeypatch.setattr("requests.get", fake_get)
+        tool = GooglePlacesNearbyDestination(api_key="api-key")
+
+        destinations = tool.search_nearby(
+            center_latitude=35.0,
+            center_longitude=139.0,
+            radius_meters=800,
+            include_food_types=["cafe"],
+            max_price_level=2,
+        )
+
+        assert destinations[0].photo_name == "places/place-id-1/photos/photo-1"
+        assert destinations[0].image_url == ""
+
+    def test_resolve_photo_url_fetches_photo_uri(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """[正常系] Google Place Photoから画像URLを取得する"""
+        received_photo_request: dict[str, Any] = {}
+
+        def fake_get(url: str, params: dict[str, Any]) -> FakeResponse:
+            received_photo_request["url"] = url
+            received_photo_request["params"] = params
+            return FakeResponse({"photoUri": "https://lh3.googleusercontent.com/photo-1"})
+
+        monkeypatch.setattr("requests.get", fake_get)
+        tool = GooglePlacesNearbyDestination(api_key="api-key", photo_max_width_px=640)
+
+        image_url = tool.resolve_photo_url("places/place-id-1/photos/photo-1")
+
+        assert received_photo_request["url"] == "https://places.googleapis.com/v1/places/place-id-1/photos/photo-1/media"
+        assert received_photo_request["params"] == {
+            "maxWidthPx": 640,
+            "skipHttpRedirect": "true",
+            "key": "api-key",
+        }
+        assert image_url == "https://lh3.googleusercontent.com/photo-1"
 
     def test_search_nearby_filters_by_price_level(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """[正常系] 価格上限で絞り込む"""

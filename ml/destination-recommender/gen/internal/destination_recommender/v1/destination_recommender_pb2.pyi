@@ -40,17 +40,19 @@ class GetDestinationRecommendationResponse(_message.Message):
     def __init__(self, destinations: _Optional[_Iterable[_Union[Destination, _Mapping]]] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
 
 class Destination(_message.Message):
-    __slots__ = ("id", "rank", "name", "latitude", "longitude", "url")
+    __slots__ = ("id", "rank", "name", "latitude", "longitude", "url", "image_url")
     ID_FIELD_NUMBER: _ClassVar[int]
     RANK_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     LATITUDE_FIELD_NUMBER: _ClassVar[int]
     LONGITUDE_FIELD_NUMBER: _ClassVar[int]
     URL_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_URL_FIELD_NUMBER: _ClassVar[int]
     id: PlaceID
     rank: int
     name: str
     latitude: float
     longitude: float
     url: str
-    def __init__(self, id: _Optional[_Union[PlaceID, _Mapping]] = ..., rank: _Optional[int] = ..., name: _Optional[str] = ..., latitude: _Optional[float] = ..., longitude: _Optional[float] = ..., url: _Optional[str] = ...) -> None: ...
+    image_url: str
+    def __init__(self, id: _Optional[_Union[PlaceID, _Mapping]] = ..., rank: _Optional[int] = ..., name: _Optional[str] = ..., latitude: _Optional[float] = ..., longitude: _Optional[float] = ..., url: _Optional[str] = ..., image_url: _Optional[str] = ...) -> None: ...

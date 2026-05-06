@@ -34,4 +34,5 @@ message Destination {
   float latitude = 4;
   float longitude = 5;
   string url = 6; // Google MapsのURL (https://www.google.com/maps/place/...)
+  string image_url = 7; // 店舗画像のURL
 }

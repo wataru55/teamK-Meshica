@@ -98,6 +98,8 @@ class DestinationRankerNode:
                     rating_count=destination.rating_count,
                     review=destination.review,
                     place_id=destination.place_id,
+                    image_url=destination.image_url,
+                    photo_name=destination.photo_name,
                 )
             )
             seen_names.add(destination.name)
@@ -117,6 +119,8 @@ class DestinationRankerNode:
                     rating_count=candidate.rating_count,
                     review=candidate.review,
                     place_id=candidate.place_id,
+                    image_url=candidate.image_url,
+                    photo_name=candidate.photo_name,
                 )
             )
             seen_names.add(candidate.name)
@@ -152,6 +156,8 @@ class DestinationRankerNode:
                 rating_count=candidate.rating_count,
                 review=candidate.review,
                 place_id=candidate.place_id,
+                image_url=candidate.image_url,
+                photo_name=candidate.photo_name,
             )
             for rank, candidate in enumerate(candidates, start=1)
         ]

@@ -21,12 +21,15 @@ def _destination(name: str, rank: int) -> Destination:
         rating=4.0,
         rating_count=100,
         review="review",
+        place_id=f"place-id-{rank}",
+        photo_name=f"places/place-id-{rank}/photos/photo-{rank}",
     )
 
 
 class FakeSearchNearby:
     def __init__(self) -> None:
         self.received_include_food_types: list[list[str | None]] = []
+        self.received_photo_names: list[str] = []
 
     def search_nearby(
         self,
@@ -41,6 +44,10 @@ class FakeSearchNearby:
             _destination("渋谷カフェ", 2),
             _destination("渋谷寿司", 3),
         ]
+
+    def resolve_photo_url(self, photo_name: str) -> str:
+        self.received_photo_names.append(photo_name)
+        return f"https://lh3.googleusercontent.com/{photo_name.split('/')[-1]}"
 
 
 class FakeLLM:
@@ -104,5 +111,13 @@ class TestDestinationRecommenderService:
             ["ramen_restaurant"],
             ["cafe"],
             ["sushi_restaurant"],
+        ]
+        assert [destination.image_url for destination in destinations] == [
+            "https://lh3.googleusercontent.com/photo-2",
+            "https://lh3.googleusercontent.com/photo-3",
+        ]
+        assert search_nearby.received_photo_names == [
+            "places/place-id-2/photos/photo-2",
+            "places/place-id-3/photos/photo-3",
         ]
         assert llm.received_kwargs[0]["excluded_destination_names"] == ["渋谷ラーメン"]

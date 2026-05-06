@@ -80,6 +80,7 @@ class DestinationRecommenderServicer(destination_recommender_pb2_grpc.Destinatio
                 latitude=destination.latitude,
                 longitude=destination.longitude,
                 url=destination.url,
+                image_url=destination.image_url,
             )
             for destination in recommended_destinations
         ]
