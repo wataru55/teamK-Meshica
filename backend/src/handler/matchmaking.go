@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect"
@@ -327,10 +328,20 @@ func (h *MatchmakingHandler) CreateMyInviteCode(
 	ctx context.Context,
 	req *connect.Request[matchmakingv1.CreateMyInviteCodeRequest],
 ) (*connect.Response[matchmakingv1.CreateMyInviteCodeResponse], error) {
+	ctx, span := matchmakingHandlerTracer.Start(ctx, "MatchmakingHandler.CreateMyInviteCode")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.matchmaking.v1.MatchmakingService"),
+		attribute.String("rpc.method", "CreateMyInviteCode"),
+		attribute.Bool("meshica.has_location", req.Msg.GetLatitude() != 0 || req.Msg.GetLongitude() != 0),
+	)
+
 	loginUserID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return nil, err
+		return nil, recordMatchmakingError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", loginUserID.Value()))
 
 	output, err := h.getMyBuddyInviteCodeUseCase.Execute(ctx, usecase.GetMyBuddyInviteCodeInput{
 		OwnerUserID: buddymodel.NewUserID(loginUserID.Value()),
@@ -338,8 +349,10 @@ func (h *MatchmakingHandler) CreateMyInviteCode(
 		Longitude:   req.Msg.GetLongitude(),
 	})
 	if err != nil {
-		return nil, mapBuddyError(err)
+		mappedErr := mapBuddyError(err)
+		return nil, recordMatchmakingError(span, mappedErr)
 	}
+	span.SetAttributes(attribute.Bool("meshica.has_invite_code", output.Code != ""))
 
 	return connect.NewResponse(&matchmakingv1.CreateMyInviteCodeResponse{
 		Code:      output.Code,
@@ -351,10 +364,21 @@ func (h *MatchmakingHandler) CreateBuddyByInviteCode(
 	ctx context.Context,
 	req *connect.Request[matchmakingv1.CreateBuddyByInviteCodeRequest],
 ) (*connect.Response[matchmakingv1.CreateBuddyByInviteCodeResponse], error) {
+	ctx, span := matchmakingHandlerTracer.Start(ctx, "MatchmakingHandler.CreateBuddyByInviteCode")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.matchmaking.v1.MatchmakingService"),
+		attribute.String("rpc.method", "CreateBuddyByInviteCode"),
+		attribute.Bool("meshica.has_invite_code", strings.TrimSpace(req.Msg.GetCode()) != ""),
+		attribute.Bool("meshica.has_location", req.Msg.GetLatitude() != 0 || req.Msg.GetLongitude() != 0),
+	)
+
 	loginUserID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return nil, err
+		return nil, recordMatchmakingError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", loginUserID.Value()))
 
 	buddy, err := h.createBuddyByInviteCodeUseCase.Execute(ctx, usecase.CreateBuddyByInviteCodeInput{
 		Code:      req.Msg.GetCode(),
@@ -364,13 +388,17 @@ func (h *MatchmakingHandler) CreateBuddyByInviteCode(
 		Longitude: req.Msg.GetLongitude(),
 	})
 	if err != nil {
-		return nil, mapBuddyError(err)
+		mappedErr := mapBuddyError(err)
+		return nil, recordMatchmakingError(span, mappedErr)
 	}
+	span.SetAttributes(attribute.String("meshica.buddy_id", buddy.ID().Value()))
 
 	buddyUserID, err := buddy.BuddyUserIDOf(buddymodel.NewUserID(loginUserID.Value()))
 	if err != nil {
-		return nil, mapBuddyError(err)
+		mappedErr := mapBuddyError(err)
+		return nil, recordMatchmakingError(span, mappedErr)
 	}
+	span.SetAttributes(attribute.String("meshica.buddy_user_id", buddyUserID.Value()))
 
 	return connect.NewResponse(&matchmakingv1.CreateBuddyByInviteCodeResponse{
 		Buddy: newMatchmakingBuddyResponse(buddy, &buddyUserID),
@@ -415,13 +443,23 @@ func (h *MatchmakingHandler) DeleteMyBuddy(
 	ctx context.Context,
 	req *connect.Request[matchmakingv1.DeleteMyBuddyRequest],
 ) (*connect.Response[matchmakingv1.DeleteMyBuddyResponse], error) {
+	ctx, span := matchmakingHandlerTracer.Start(ctx, "MatchmakingHandler.DeleteMyBuddy")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.matchmaking.v1.MatchmakingService"),
+		attribute.String("rpc.method", "DeleteMyBuddy"),
+	)
+
 	loginUserID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return nil, err
+		return nil, recordMatchmakingError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", loginUserID.Value()))
 
 	if err := h.deleteMyBuddyUseCase.Execute(ctx, buddymodel.NewUserID(loginUserID.Value())); err != nil {
-		return nil, mapBuddyError(err)
+		mappedErr := mapBuddyError(err)
+		return nil, recordMatchmakingError(span, mappedErr)
 	}
 
 	return connect.NewResponse(&matchmakingv1.DeleteMyBuddyResponse{}), nil

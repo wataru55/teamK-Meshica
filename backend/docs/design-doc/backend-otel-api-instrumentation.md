@@ -55,12 +55,18 @@ OTel SDK の初期化と一部 RPC の手動 span は実装済みだが、HTTP /
   - `CancelMatchmaking`
   - `SubscribeMyMatchmakingStatus`
   - `sendMyMatchmakingStatus`
+  - `CreateMyInviteCode`
+  - `CreateBuddyByInviteCode`
+  - `DeleteMyBuddy`
 - `backend/src/usecase/start_matchmaking_v2.go`
   - `Execute`
   - `Watch`
   - `updateLocationIfNeeded`
 - `backend/src/usecase/cancel_matchmaking.go`
 - `backend/src/usecase/get_my_matchmaking_status_snapshot.go`
+- `backend/src/usecase/buddy_invite.go`
+- `backend/src/usecase/create_buddy.go`
+- `backend/src/usecase/delete_my_buddy.go`
 - `backend/src/handler/identity.go`
   - `StartLogin`
   - `SyncIdentity`
@@ -97,7 +103,7 @@ OTel SDK の初期化と一部 RPC の手動 span は実装済みだが、HTTP /
 
 - Echo / Connect の全 request 入口の自動 span
 - PostgreSQL driver / sqlx の自動 span と DB stats metric
-- `MatchmakingService` のうち `StartMatchmaking` / `GetMyMatchmakingStatus` / buddy invite / waiting count 系 RPC
+- `MatchmakingService` のうち `StartMatchmaking` / `GetMyMatchmakingStatus` / waiting count 系 RPC
 - `InteractionService` のうち `ListPartyParticipants` / `SubscribeMyMessageEvents`
 - `DestinationRecommendationService`
 - `TopicRecommendationService`
