@@ -9,6 +9,7 @@ abstract final class AppConfig {
     'AUTH_LOGOUT_REDIRECT_URI',
   );
   static const _cognitoUrl = String.fromEnvironment('COGNITO_URL');
+  static const _sentryDsn = String.fromEnvironment('SENTRY_DSN');
   static const _missingApiBaseUrlMessage =
       'API_BASE_URL is not set. Run Flutter with '
       '--dart-define-from-file=dart_defines/<dev|staging|production>.json '
@@ -44,6 +45,10 @@ abstract final class AppConfig {
   static String get authLogoutRedirectUriValue => _authLogoutRedirectUri;
 
   static String get cognitoUrlValue => _cognitoUrl;
+
+  static bool get sentryEnabled => _sentryDsn.isNotEmpty;
+
+  static String get sentryDsn => _sentryDsn;
 
   static bool get isMock => _appMode == 'mock';
 

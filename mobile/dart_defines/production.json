@@ -3,5 +3,6 @@
   "API_BASE_URL": "https://api.tech11-handson.ca26.ca-developers.io",
   "AUTH_REDIRECT_URI": "meshica://auth/callback",
   "AUTH_LOGOUT_REDIRECT_URI": "meshica://auth/logout",
-  "COGNITO_URL": "https://meshica.auth.ap-northeast-1.amazoncognito.com"
+  "COGNITO_URL": "https://meshica.auth.ap-northeast-1.amazoncognito.com",
+  "SENTRY_DSN": "https://ead08a841098ff28b3cbb2b799291439@o4511267774988288.ingest.us.sentry.io/4511329996570624"
 }

@@ -8,6 +8,7 @@ environment:
   flutter: 3.41.6
 
 dependencies:
+  sentry_flutter: 9.19.0
   connectrpc: 1.0.0
   cached_network_image: 3.4.1
   dio: 5.9.2
@@ -32,7 +33,7 @@ dependencies:
   mobile_scanner: 7.2.0
   oauth2: 2.0.5
   pretty_qr_code: 3.6.0
-  rive: ^0.14.6
+  rive: 0.14.6
   slang: 4.14.0
   slang_flutter: 4.14.0
   riverpod_annotation: 4.0.2
@@ -45,6 +46,7 @@ dependencies:
   url_launcher: ^6.3.2
 
 dev_dependencies:
+  sentry_dart_plugin: 3.3.0
   flutter_test:
     sdk: flutter
   flutter_lints: 6.0.0
@@ -59,3 +61,9 @@ flutter:
   assets:
     - assets/animations/
     - assets/images/
+
+sentry:
+  upload_debug_symbols: true
+  upload_source_maps: true
+  project: meshica-client
+  org: cyberagent-z5
