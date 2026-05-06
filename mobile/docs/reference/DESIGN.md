@@ -46,6 +46,12 @@
 | `matchRipple` | `#34D399` | ホーム画面のマッチ開始CTA周辺の波紋とグロー |
 | `statusDangerSurface` | `#FFDAD6` | 警告ダイアログや危険状態アイコンの背景 |
 | `statusDangerForeground` | `#BA1A1A` | 警告アイコンや危険状態の強調色 |
+| `loginBackground` | `#FFF8F4` | ログイン画面の Figma 準拠背景色 |
+| `loginHeading` | `#181D18` | ログイン画面の見出し・説明テキスト |
+| `loginFieldFill` | `#FFF1E4` | ログイン画面のメール入力欄背景 |
+| `loginFieldText` | `#3F4A3D` | ログイン画面のメール入力文字・placeholder |
+| `loginFieldIcon` | `#3F4A3D` | ログイン画面のメール入力アイコン |
+| `loginButton` | `#006A35` | ログイン画面の CTA 背景と入力欄 focus border |
 
 ホーム画面の円形CTAでは、文字色・アイコン・白系の艶感も新しい直書き色を増やさず、`onBrandPrimary` や既存トークンの alpha 調整で表現する。
 

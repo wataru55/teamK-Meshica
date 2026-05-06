@@ -29,14 +29,15 @@
     "profile": "プロフィール"
   },
   "login": {
-    "heading": "もう、飯か",
-    "emailHint": "メールアドレスを入力",
-    "cta": "ログインする",
+    "heading": "Meshicaへようこそ",
+    "authDescription": "ログインにはPerman認証を用います",
+    "emailHint": "@cyberagent.co.jp形式で入力",
+    "cta": "ログイン",
     "failureMessage": "ログインに失敗しました。入力内容を確認して、もう一度お試しください。",
     "validationTitle": "入力内容を確認してください",
     "validation": {
       "emptyEmail": "メールアドレスを入力してください。",
-      "invalidFormat": "社員番号@cyberagent.email の形式で入力してください。"
+      "invalidFormat": "@cyberagent.co.jp形式で入力してください。"
     },
     "status": {
       "starting": "ログインを開始しています",

@@ -26,6 +26,12 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.heroHaloMiddle,
     required this.statusDangerSurface,
     required this.statusDangerForeground,
+    required this.loginBackground,
+    required this.loginHeading,
+    required this.loginFieldFill,
+    required this.loginFieldText,
+    required this.loginFieldIcon,
+    required this.loginButton,
   });
 
   static const light = AppColorTokens(
@@ -52,6 +58,12 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     heroHaloMiddle: Color(0xFFFCF2DF),
     statusDangerSurface: Color(0xFFFFDAD6),
     statusDangerForeground: Color(0xFFBA1A1A),
+    loginBackground: Color(0xFFFFF8F4),
+    loginHeading: Color(0xFF181D18),
+    loginFieldFill: Color(0xFFFFF1E4),
+    loginFieldText: Color(0xFF3F4A3D),
+    loginFieldIcon: Color(0xFF3F4A3D),
+    loginButton: Color(0xFF006A35),
   );
 
   final Color brandPrimary;
@@ -77,6 +89,12 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color heroHaloMiddle;
   final Color statusDangerSurface;
   final Color statusDangerForeground;
+  final Color loginBackground;
+  final Color loginHeading;
+  final Color loginFieldFill;
+  final Color loginFieldText;
+  final Color loginFieldIcon;
+  final Color loginButton;
 
   @override
   AppColorTokens copyWith({
@@ -103,6 +121,12 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? heroHaloMiddle,
     Color? statusDangerSurface,
     Color? statusDangerForeground,
+    Color? loginBackground,
+    Color? loginHeading,
+    Color? loginFieldFill,
+    Color? loginFieldText,
+    Color? loginFieldIcon,
+    Color? loginButton,
   }) {
     return AppColorTokens(
       brandPrimary: brandPrimary ?? this.brandPrimary,
@@ -129,6 +153,12 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       statusDangerSurface: statusDangerSurface ?? this.statusDangerSurface,
       statusDangerForeground:
           statusDangerForeground ?? this.statusDangerForeground,
+      loginBackground: loginBackground ?? this.loginBackground,
+      loginHeading: loginHeading ?? this.loginHeading,
+      loginFieldFill: loginFieldFill ?? this.loginFieldFill,
+      loginFieldText: loginFieldText ?? this.loginFieldText,
+      loginFieldIcon: loginFieldIcon ?? this.loginFieldIcon,
+      loginButton: loginButton ?? this.loginButton,
     );
   }
 
@@ -181,6 +211,16 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
         other.statusDangerForeground,
         t,
       )!,
+      loginBackground: Color.lerp(
+        loginBackground,
+        other.loginBackground,
+        t,
+      )!,
+      loginHeading: Color.lerp(loginHeading, other.loginHeading, t)!,
+      loginFieldFill: Color.lerp(loginFieldFill, other.loginFieldFill, t)!,
+      loginFieldText: Color.lerp(loginFieldText, other.loginFieldText, t)!,
+      loginFieldIcon: Color.lerp(loginFieldIcon, other.loginFieldIcon, t)!,
+      loginButton: Color.lerp(loginButton, other.loginButton, t)!,
     );
   }
 }

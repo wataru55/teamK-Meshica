@@ -139,14 +139,17 @@ class TranslationsLoginJa {
 
   // Translations
 
-  /// ja: 'もう、飯か'
-  String get heading => 'もう、飯か';
+  /// ja: 'Meshicaへようこそ'
+  String get heading => 'Meshicaへようこそ';
 
-  /// ja: 'メールアドレスを入力'
-  String get emailHint => 'メールアドレスを入力';
+  /// ja: 'ログインにはPerman認証を用います'
+  String get authDescription => 'ログインにはPerman認証を用います';
 
-  /// ja: 'ログインする'
-  String get cta => 'ログインする';
+  /// ja: '@cyberagent.co.jp形式で入力'
+  String get emailHint => '@cyberagent.co.jp形式で入力';
+
+  /// ja: 'ログイン'
+  String get cta => 'ログイン';
 
   /// ja: 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。'
   String get failureMessage => 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。';
@@ -481,8 +484,8 @@ class TranslationsLoginValidationJa {
   /// ja: 'メールアドレスを入力してください。'
   String get emptyEmail => 'メールアドレスを入力してください。';
 
-  /// ja: '社員番号@cyberagent.email の形式で入力してください。'
-  String get invalidFormat => '社員番号@cyberagent.email の形式で入力してください。';
+  /// ja: '@cyberagent.co.jp形式で入力してください。'
+  String get invalidFormat => '@cyberagent.co.jp形式で入力してください。';
 }
 
 // Path: login.status
@@ -1365,13 +1368,14 @@ extension on Translations {
       'tabs.history' => '履歴',
       'tabs.home' => 'ホーム',
       'tabs.profile' => 'プロフィール',
-      'login.heading' => 'もう、飯か',
-      'login.emailHint' => 'メールアドレスを入力',
-      'login.cta' => 'ログインする',
+      'login.heading' => 'Meshicaへようこそ',
+      'login.authDescription' => 'ログインにはPerman認証を用います',
+      'login.emailHint' => '@cyberagent.co.jp形式で入力',
+      'login.cta' => 'ログイン',
       'login.failureMessage' => 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。',
       'login.validationTitle' => '入力内容を確認してください',
       'login.validation.emptyEmail' => 'メールアドレスを入力してください。',
-      'login.validation.invalidFormat' => '社員番号@cyberagent.email の形式で入力してください。',
+      'login.validation.invalidFormat' => '@cyberagent.co.jp形式で入力してください。',
       'login.status.starting' => 'ログインを開始しています',
       'login.status.redirecting' => '認証画面を開いています',
       'login.status.completing' => 'ログイン情報を確認しています',
