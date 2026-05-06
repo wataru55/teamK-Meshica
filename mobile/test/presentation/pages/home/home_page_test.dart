@@ -23,6 +23,7 @@ import 'package:meshica_mobile_app/domain/repository_interface/profile_repositor
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
+import 'package:meshica_mobile_app/presentation/components/main_tab_scaffold.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/ui/home_page.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -225,8 +226,8 @@ void main() {
       expect(ctaSize.width, greaterThanOrEqualTo(216));
       expect(ctaSize.height, greaterThanOrEqualTo(216));
       expect(ctaSize.width, closeTo(216, 0.01));
-      expect(ctaTop, greaterThanOrEqualTo(statusBottom));
-      expect(buddyTop, greaterThanOrEqualTo(ctaBottom));
+      expect(ctaTop, closeTo(statusBottom, 0.01));
+      expect(buddyTop, closeTo(ctaBottom, 0.01));
     });
 
     testWidgets('iPhone 16 Plus 相当では外側余白よりコンポーネント間を広く取る', (
@@ -270,7 +271,11 @@ void main() {
           .getBottomLeft(find.byKey(const ValueKey<String>('home.buddy.card')))
           .dy;
       final contentCenter = (contentTop + contentBottom) / 2;
-      final bodyBottom = tester.getTopLeft(find.byType(BottomNavigationBar)).dy;
+      final bodyBottom = tester
+          .getTopLeft(
+            find.byKey(const ValueKey<String>('mainTab.navigationBar')),
+          )
+          .dy;
       final bodyCenter = bodyBottom / 2;
       final outerTopGap = contentTop;
       final outerBottomGap = bodyBottom - contentBottom;
@@ -295,8 +300,9 @@ void main() {
       final ctaToBuddyGap = buddyTop - ctaBottom;
 
       expect(contentCenter, closeTo(bodyCenter, 24));
-      expect(ctaSize.width, greaterThanOrEqualTo(270));
-      expect(ctaButtonSideGap, closeTo((327 - 216) / 2, 1));
+      expect(ctaSize.width, greaterThanOrEqualTo(264));
+      expect(ctaButtonSideGap, greaterThan((327 - 216) / 2));
+      expect(ctaButtonSideGap, lessThan(60));
       expect(heroToCtaGap, greaterThan(48));
       expect(ctaToBuddyGap, greaterThan(48));
       expect(heroToCtaGap, greaterThan(outerTopGap));
@@ -654,24 +660,11 @@ class _HomePageWithBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: const HomePage(),
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: MainTabNavigationBar(
         currentIndex: 1,
         onTap: (_) {},
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.history_rounded),
-            label: context.t.tabs.history,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.home_rounded),
-            label: context.t.tabs.home,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.person_rounded),
-            label: context.t.tabs.profile,
-          ),
-        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meshica_mobile_app/di/mock_overrides.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/main_app.dart';
+import 'package:meshica_mobile_app/presentation/components/main_tab_scaffold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test_i18n.dart';
@@ -37,7 +38,7 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(BottomNavigationBar), findsOneWidget);
+    expect(find.byType(MainTabNavigationBar), findsOneWidget);
     expect(find.text(t.tabs.home), findsOneWidget);
   });
 }

@@ -10,15 +10,21 @@ import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/domain/model/chat_message.dart';
 import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
+import 'package:meshica_mobile_app/domain/model/history_summary.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
+import 'package:meshica_mobile_app/domain/model/organization_model.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
+import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/chat_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/history_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
+import 'package:meshica_mobile_app/presentation/components/main_tab_scaffold.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_navigator.dart';
 import 'package:meshica_mobile_app/presentation/pages/matchmaking/state/matchmaking_page_state.dart';
@@ -42,7 +48,7 @@ void main() {
       );
       await _pumpRoute(tester);
 
-      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byType(MainTabNavigationBar), findsOneWidget);
       expect(find.text(t.tabs.home), findsOneWidget);
     });
 
@@ -72,7 +78,7 @@ void main() {
       );
       await _pumpRoute(tester);
 
-      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.byType(MainTabNavigationBar), findsNothing);
       expect(find.text(t.tabs.home), findsNothing);
       expect(
         find.bySemanticsLabel(t.matchmaking.searching.semantics),
@@ -129,7 +135,7 @@ void main() {
       await tester.pump();
 
       expect(
-        find.byType(BottomNavigationBar, skipOffstage: false),
+        find.byType(MainTabNavigationBar, skipOffstage: false),
         findsOneWidget,
       );
 
@@ -139,14 +145,87 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         AppRoutePaths.home,
       );
-      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byType(MainTabNavigationBar), findsOneWidget);
       expect(find.text(t.tabs.home), findsOneWidget);
 
       router.go(AppRoutePaths.matchmaking);
       await _pumpRouteTransition(tester);
 
-      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.byType(MainTabNavigationBar), findsNothing);
       expect(find.text(t.matchmaking.matched.headline), findsOneWidget);
+    });
+
+    testWidgets('ホームから左右スワイプでメインタブを切り替える', (tester) async {
+      _configureSurfaceSize(tester);
+      final router = GoRouter(
+        initialLocation: AppRoutePaths.home,
+        routes: $appRoutes,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _RouterTestApp(router: router, overrides: _profileOverrides),
+      );
+      await _pumpRoute(tester);
+
+      await tester.drag(_swipeContainerFinder, const Offset(-420, 0));
+      await _pumpRouteTransition(tester);
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutePaths.profile,
+      );
+      expect(find.text(t.tabs.profile), findsOneWidget);
+
+      await tester.drag(_swipeContainerFinder, const Offset(420, 0));
+      await _pumpRouteTransition(tester);
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutePaths.home,
+      );
+      expect(find.text(t.tabs.home), findsOneWidget);
+
+      await tester.drag(_swipeContainerFinder, const Offset(420, 0));
+      await _pumpRouteTransition(tester);
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutePaths.history,
+      );
+      expect(find.text(t.tabs.history), findsOneWidget);
+    });
+
+    testWidgets('メインタブ配下の詳細画面では左右スワイプでタブを切り替えない', (tester) async {
+      _configureSurfaceSize(tester);
+      final router = GoRouter(
+        initialLocation: AppRoutePaths.profile,
+        routes: $appRoutes,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _RouterTestApp(router: router, overrides: _profileOverrides),
+      );
+      await _pumpRoute(tester);
+      router.go(
+        const ProfileEditRoute($extra: _testProfile).location,
+        extra: _testProfile,
+      );
+      await _pumpRouteTransition(tester);
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        '/profile/edit',
+      );
+
+      await tester.drag(_swipeContainerFinder, const Offset(420, 0));
+      await _pumpRouteTransition(tester);
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        '/profile/edit',
+      );
     });
   });
 }
@@ -237,6 +316,7 @@ class _RouterTestApp extends StatelessWidget {
 }
 
 final _homeOverrides = <Override>[
+  historyRepositoryProvider.overrideWithValue(const _FakeHistoryRepository()),
   userActivityStatusRepositoryProvider.overrideWithValue(
     const _FakeUserActivityStatusRepository(),
   ),
@@ -244,6 +324,25 @@ final _homeOverrides = <Override>[
     const _FakeOverallMatchingStatusRepository(),
   ),
 ];
+
+final _profileOverrides = <Override>[
+  ..._homeOverrides,
+  currentUserIdProvider.overrideWithValue(_testProfile.userId),
+  profileRepositoryProvider.overrideWithValue(
+    const _FakeProfileRepository(_testProfile),
+  ),
+];
+
+const _testProfile = Profile(
+  userId: 'user-1',
+  name: 'Taro',
+  organization: OrganizationModel(id: 'org-1', name: 'Meshica'),
+  isLoginUser: true,
+);
+
+Finder get _swipeContainerFinder {
+  return find.byKey(const ValueKey<String>('mainTab.swipeContainer'));
+}
 
 final class _FakeUserActivityStatusRepository
     implements UserActivityStatusRepository {
@@ -267,6 +366,15 @@ final class _FakeUserActivityStatusRepository
   }
 }
 
+final class _FakeHistoryRepository implements HistoryRepository {
+  const _FakeHistoryRepository();
+
+  @override
+  Future<List<HistorySummary>> listHistorySummaries() async {
+    return const <HistorySummary>[];
+  }
+}
+
 final class _FakeOverallMatchingStatusRepository
     implements OverallMatchingStatusRepository {
   const _FakeOverallMatchingStatusRepository();
@@ -278,6 +386,25 @@ final class _FakeOverallMatchingStatusRepository
         waitingUserCount: 0,
         lastUpdatedAt: DateTime(2026, 4, 29, 12),
       ),
+    );
+  }
+}
+
+final class _FakeProfileRepository implements ProfileRepository {
+  const _FakeProfileRepository(this.profile);
+
+  final Profile profile;
+
+  @override
+  Future<Profile> getUserProfile({required String userId}) async {
+    return profile;
+  }
+
+  @override
+  Future<Profile> updateMyProfile(ProfileUpdateInput input) async {
+    return profile.copyWith(
+      name: input.name ?? profile.name,
+      bio: input.bio ?? profile.bio,
     );
   }
 }

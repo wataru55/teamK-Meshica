@@ -124,8 +124,8 @@ class TranslationsTabsJa {
   /// ja: '履歴'
   String get history => '履歴';
 
-  /// ja: 'ホーム'
-  String get home => 'ホーム';
+  /// ja: 'マッチング'
+  String get home => 'マッチング';
 
   /// ja: 'プロフィール'
   String get profile => 'プロフィール';
@@ -1378,7 +1378,7 @@ extension on Translations {
       'common.errorMessages.imageUpload' => '画像の処理に失敗しました。画像ファイルを確認して、もう一度お試しください。',
       'common.errorMessages.unknown' => 'しばらくしてから、もう一度お試しください。',
       'tabs.history' => '履歴',
-      'tabs.home' => 'ホーム',
+      'tabs.home' => 'マッチング',
       'tabs.profile' => 'プロフィール',
       'login.heading' => 'Meshicaへようこそ',
       'login.authDescription' => 'ログインにはPerman認証を用います',
