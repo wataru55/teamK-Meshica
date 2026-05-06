@@ -53,6 +53,10 @@ abstract final class AppConfig {
 
   static bool get isProduction => _appMode == 'production';
 
+  // Temporarily keep the developer screen unavailable on staging.
+  // Remove `&& !isStaging` when staging access should be restored.
+  static bool get canShowDeveloperScreen => !isProduction && !isStaging;
+
   static bool get requiresCognitoUrl => isProduction || isStaging;
 
   static String get apiBaseUrl {

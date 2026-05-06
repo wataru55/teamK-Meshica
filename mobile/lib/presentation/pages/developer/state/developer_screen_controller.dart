@@ -23,7 +23,7 @@ class DeveloperScreenController extends _$DeveloperScreenController {
     ref.watch(currentUserIdProvider);
     ref.watch(currentUserAvatarUrlProvider);
 
-    if (AppConfig.isProduction) {
+    if (!AppConfig.canShowDeveloperScreen) {
       return _buildPageState(
         const DeveloperStorageSnapshot(
           preferences: [],
@@ -38,7 +38,7 @@ class DeveloperScreenController extends _$DeveloperScreenController {
 
   /// 画面表示用の storage snapshot を再取得します。
   Future<void> refresh() async {
-    if (AppConfig.isProduction) {
+    if (!AppConfig.canShowDeveloperScreen) {
       return;
     }
 
@@ -48,7 +48,7 @@ class DeveloperScreenController extends _$DeveloperScreenController {
 
   /// 保存導線検証用の dummy toggle を保存します。
   Future<bool> setDummyToggleEnabled({required bool isEnabled}) async {
-    if (AppConfig.isProduction) {
+    if (!AppConfig.canShowDeveloperScreen) {
       return false;
     }
 
@@ -98,7 +98,7 @@ class DeveloperScreenController extends _$DeveloperScreenController {
 
   /// テスト用に画像 picker を起動し、選択された画像 metadata を state に保持します。
   Future<bool> pickTestImage({required LocalImagePickSource source}) async {
-    if (AppConfig.isProduction) {
+    if (!AppConfig.canShowDeveloperScreen) {
       return false;
     }
 
@@ -157,7 +157,7 @@ class DeveloperScreenController extends _$DeveloperScreenController {
 
   /// 選択済みテスト画像の編集 UI を起動し、編集後 metadata を state に保持します。
   Future<bool> editTestImage() async {
-    if (AppConfig.isProduction) {
+    if (!AppConfig.canShowDeveloperScreen) {
       return false;
     }
 

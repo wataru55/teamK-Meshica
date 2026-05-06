@@ -51,9 +51,9 @@ class MainShellRouteData extends StatefulShellRouteData {
     return MessageEventsLifecycle(
       child: MainTabScaffold(
         navigationShell: navigationShell,
-        onProfileTabLongPress: AppConfig.isProduction
-            ? null
-            : () => showDeveloperScreenModal(context),
+        onProfileTabLongPress: AppConfig.canShowDeveloperScreen
+            ? () => showDeveloperScreenModal(context)
+            : null,
       ),
     );
   }

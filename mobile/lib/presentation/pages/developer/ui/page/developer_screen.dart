@@ -21,7 +21,7 @@ class DeveloperScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (AppConfig.isProduction) {
+    if (!AppConfig.canShowDeveloperScreen) {
       return PlaceholderPageScaffold(
         title: context.t.developerScreen.unavailable.title,
         description: context.t.developerScreen.unavailable.description,
@@ -46,7 +46,7 @@ class DeveloperScreen extends ConsumerWidget {
 
 /// 非 production 環境で開発者画面をモーダルボトムシートとして表示します。
 Future<void> showDeveloperScreenModal(BuildContext context) {
-  if (AppConfig.isProduction) {
+  if (!AppConfig.canShowDeveloperScreen) {
     return Future<void>.value();
   }
 
