@@ -7,7 +7,13 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var listPartyMessagesQueryRepositoryTracer = otel.Tracer("backend/src/infrastructure/interaction/list_party_messages_query_repository")
 
 type PostgresListPartyMessagesQueryRepository struct {
 	db *sqlx.DB
@@ -31,6 +37,15 @@ func (r *PostgresListPartyMessagesQueryRepository) ListLatestPartyMessages(
 	partyID interactionmodel.PartyID,
 	limit int32,
 ) ([]*interactionmodel.Message, error) {
+	ctx, span := listPartyMessagesQueryRepositoryTracer.Start(ctx, "PostgresListPartyMessagesQueryRepository.ListLatestPartyMessages")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("db.system", "postgresql"),
+		attribute.String("db.operation", "SELECT"),
+		attribute.String("meshica.party_id", partyID.Value()),
+		attribute.Int64("meshica.limit", int64(limit)),
+	)
+
 	const query = `
 SELECT
 	m.id,
@@ -45,7 +60,13 @@ ORDER BY m.created_at DESC, m.id DESC
 LIMIT $2
 `
 
-	return r.listByQuery(ctx, query, partyID.Value(), limit)
+	messages, err := r.listByQuery(ctx, query, partyID.Value(), limit)
+	if err != nil {
+		recordListPartyMessagesQueryRepositoryError(span, err)
+		return nil, err
+	}
+	span.SetAttributes(attribute.Int("meshica.message_count", len(messages)))
+	return messages, nil
 }
 
 func (r *PostgresListPartyMessagesQueryRepository) ListPartyMessagesBefore(
@@ -54,6 +75,16 @@ func (r *PostgresListPartyMessagesQueryRepository) ListPartyMessagesBefore(
 	beforeMessageID interactionmodel.MessageID,
 	limit int32,
 ) ([]*interactionmodel.Message, error) {
+	ctx, span := listPartyMessagesQueryRepositoryTracer.Start(ctx, "PostgresListPartyMessagesQueryRepository.ListPartyMessagesBefore")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("db.system", "postgresql"),
+		attribute.String("db.operation", "SELECT"),
+		attribute.String("meshica.party_id", partyID.Value()),
+		attribute.String("meshica.before_message_id", beforeMessageID.Value()),
+		attribute.Int64("meshica.limit", int64(limit)),
+	)
+
 	const query = `
 SELECT
 	m.id,
@@ -73,7 +104,13 @@ ORDER BY m.created_at DESC, m.id DESC
 LIMIT $3
 `
 
-	return r.listByQuery(ctx, query, partyID.Value(), beforeMessageID.Value(), limit)
+	messages, err := r.listByQuery(ctx, query, partyID.Value(), beforeMessageID.Value(), limit)
+	if err != nil {
+		recordListPartyMessagesQueryRepositoryError(span, err)
+		return nil, err
+	}
+	span.SetAttributes(attribute.Int("meshica.message_count", len(messages)))
+	return messages, nil
 }
 
 func (r *PostgresListPartyMessagesQueryRepository) listByQuery(
@@ -115,4 +152,9 @@ func (r listPartyMessagesRow) toDomain() (*interactionmodel.Message, error) {
 		r.CreatedAtUnixMs,
 		r.UpdatedAtUnixMs,
 	), nil
+}
+
+func recordListPartyMessagesQueryRepositoryError(span trace.Span, err error) {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
 }

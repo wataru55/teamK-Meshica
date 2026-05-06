@@ -124,3 +124,4 @@ Go API の主要 RPC を OpenTelemetry で観測できる状態にし、MVP 導�
 - 2026-05-06: 現状の OTel 計装範囲を棚卸しし、design doc と exec plan を作成。
 - 2026-05-06: `MatchmakingService.StartMatchmakingV2` / `CancelMatchmaking` / `SubscribeMyMatchmakingStatus` の handler / usecase span を追加。位置情報の生値は attribute に入れず、user id、party id、status、stream outcome を記録する方針にした。
 - 2026-05-06: `IdentityService.StartLogin` / `SyncIdentity` の handler / usecase / Cognito verifier / user sync repository span を追加。token、email 全体、authorization URL は attribute に入れず、email domain、user id、organization id を記録する方針にした。Cognito 内部の OIDC discovery / JWKS / token verification / userinfo は個別 span ではなく `VerifyAndFetchProfile` span 内の event に畳んだ。
+- 2026-05-06: `InteractionService.ListParties` / `ListPartyMessages` / `SendPartyMessage` の handler / usecase / 主要 repository span を追加。message body は attribute に入れず、user id、party id、message id、件数、limit を記録する方針にした。

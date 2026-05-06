@@ -79,13 +79,26 @@ OTel SDK の初期化と一部 RPC の手動 span は実装済みだが、HTTP /
   - `PostgresUserRepository.Save`
   - `PostgresUserIDLookupRepository.FindByExternalID`
   - `PostgresOrganizationRepository.FindByID`
+- `backend/src/handler/interaction.go`
+  - `ListParties`
+  - `ListPartyMessages`
+  - `SendPartyMessage`
+- `backend/src/usecase/list_parties.go`
+- `backend/src/usecase/list_party_messages.go`
+- `backend/src/usecase/send_party_message.go`
+- `backend/src/infrastructure/interaction/`
+  - `PostgresListPartiesQueryRepository.ListPartiesByUserID`
+  - `PostgresListPartyMessagesQueryRepository.ListLatestPartyMessages`
+  - `PostgresListPartyMessagesQueryRepository.ListPartyMessagesBefore`
+  - `PostgresPartyRepository.FindByID`
+  - `PostgresMessageRepository.Create`
 
 未完了:
 
 - Echo / Connect の全 request 入口の自動 span
 - PostgreSQL driver / sqlx の自動 span と DB stats metric
 - `MatchmakingService` のうち `StartMatchmaking` / `GetMyMatchmakingStatus` / buddy invite / waiting count 系 RPC
-- `InteractionService`
+- `InteractionService` のうち `ListPartyParticipants` / `SubscribeMyMessageEvents`
 - `DestinationRecommendationService`
 - `TopicRecommendationService`
 - buddy invite / buddy relation usecase / repository

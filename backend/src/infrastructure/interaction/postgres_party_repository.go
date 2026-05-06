@@ -8,7 +8,13 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var partyRepositoryTracer = otel.Tracer("backend/src/infrastructure/interaction/party_repository")
 
 type PostgresPartyRepository struct {
 	db *sqlx.DB
@@ -35,6 +41,14 @@ func (r *PostgresPartyRepository) FindByID(
 	ctx context.Context,
 	id interactionmodel.PartyID,
 ) (*interactionmodel.Party, error) {
+	ctx, span := partyRepositoryTracer.Start(ctx, "PostgresPartyRepository.FindByID")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("db.system", "postgresql"),
+		attribute.String("db.operation", "SELECT"),
+		attribute.String("meshica.party_id", id.Value()),
+	)
+
 	const partyQuery = `
 SELECT
 	p.id,
@@ -48,8 +62,10 @@ WHERE p.id = $1
 	var row partyRow
 	if err := r.db.GetContext(ctx, &row, partyQuery, id.Value()); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
+			recordPartyRepositoryError(span, interactionmodel.ErrPartyNotFound)
 			return nil, interactionmodel.ErrPartyNotFound
 		}
+		recordPartyRepositoryError(span, err)
 		return nil, err
 	}
 
@@ -67,19 +83,27 @@ ORDER BY u.name ASC, u.id ASC
 
 	var memberRows []partyMemberRow
 	if err := r.db.SelectContext(ctx, &memberRows, membersQuery, id.Value()); err != nil {
+		recordPartyRepositoryError(span, err)
 		return nil, err
 	}
+	span.SetAttributes(attribute.Int("meshica.party_member_count", len(memberRows)))
 
 	users := make([]interactionmodel.User, 0, len(memberRows))
 	for _, memberRow := range memberRows {
 		user, err := memberRow.toDomain()
 		if err != nil {
+			recordPartyRepositoryError(span, err)
 			return nil, err
 		}
 		users = append(users, user)
 	}
 
 	return row.toDomain(users)
+}
+
+func recordPartyRepositoryError(span trace.Span, err error) {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
 }
 
 func (r *PostgresPartyRepository) FindActiveByUserID(

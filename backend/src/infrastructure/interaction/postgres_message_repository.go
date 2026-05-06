@@ -8,7 +8,13 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var messageRepositoryTracer = otel.Tracer("backend/src/infrastructure/interaction/message_repository")
 
 type PostgresMessageRepository struct {
 	db *sqlx.DB
@@ -91,6 +97,17 @@ func (r *PostgresMessageRepository) Create(
 	ctx context.Context,
 	message *interactionmodel.Message,
 ) error {
+	ctx, span := messageRepositoryTracer.Start(ctx, "PostgresMessageRepository.Create")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("db.system", "postgresql"),
+		attribute.String("db.operation", "INSERT"),
+		attribute.String("meshica.message_id", message.ID().Value()),
+		attribute.String("meshica.party_id", message.PartyID().Value()),
+		attribute.String("meshica.sender_id", message.SenderID().Value()),
+		attribute.Bool("meshica.has_content", message.Content() != nil),
+	)
+
 	const query = `
 INSERT INTO messages (
 	id,
@@ -124,6 +141,9 @@ INSERT INTO messages (
 		message.CreatedAtUnixMs(),
 		message.UpdatedAtUnixMs(),
 	)
+	if err != nil {
+		recordMessageRepositoryError(span, err)
+	}
 	return err
 }
 
@@ -145,4 +165,9 @@ func (r messageRow) toDomain() (*interactionmodel.Message, error) {
 		r.CreatedAtUnixMs,
 		r.UpdatedAtUnixMs,
 	), nil
+}
+
+func recordMessageRepositoryError(span trace.Span, err error) {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
 }

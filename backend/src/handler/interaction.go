@@ -13,7 +13,13 @@ import (
 	interactionrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/repository"
 	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var interactionHandlerTracer = otel.Tracer("backend/src/handler/interaction")
 
 type InteractionHandler struct {
 	interactionv1connect.UnimplementedInteractionServiceHandler
@@ -54,17 +60,27 @@ func (h *InteractionHandler) ListParties(
 	ctx context.Context,
 	req *connect.Request[interactionv1.ListPartiesRequest],
 ) (*connect.Response[interactionv1.ListPartiesResponse], error) {
+	ctx, span := interactionHandlerTracer.Start(ctx, "InteractionHandler.ListParties")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.interaction.v1.InteractionService"),
+		attribute.String("rpc.method", "ListParties"),
+	)
+
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return nil, err
+		return nil, recordInteractionError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 
 	summaries, err := h.listPartiesUseCase.Execute(ctx, usecase.ListPartiesInput{
 		UserID: userID,
 	})
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, recordConnectError(span, connect.CodeInternal, err)
 	}
+	span.SetAttributes(attribute.Int("meshica.party_count", len(summaries)))
 
 	return connect.NewResponse(&interactionv1.ListPartiesResponse{
 		Parties: newPartySummaryResponses(summaries),
@@ -75,13 +91,25 @@ func (h *InteractionHandler) ListPartyMessages(
 	ctx context.Context,
 	req *connect.Request[interactionv1.ListPartyMessagesRequest],
 ) (*connect.Response[interactionv1.ListPartyMessagesResponse], error) {
+	ctx, span := interactionHandlerTracer.Start(ctx, "InteractionHandler.ListPartyMessages")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.interaction.v1.InteractionService"),
+		attribute.String("rpc.method", "ListPartyMessages"),
+		attribute.String("meshica.party_id", req.Msg.GetPartyId()),
+		attribute.Int64("meshica.limit", int64(req.Msg.GetLimit())),
+		attribute.Bool("meshica.has_before_message_id", req.Msg.BeforeMessageId != nil),
+	)
+
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return nil, err
+		return nil, recordInteractionError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 
 	if strings.TrimSpace(req.Msg.GetPartyId()) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("party_id is required"))
+		return nil, recordConnectError(span, connect.CodeInvalidArgument, errors.New("party_id is required"))
 	}
 
 	var beforeMessageID *interactionmodel.MessageID
@@ -98,10 +126,11 @@ func (h *InteractionHandler) ListPartyMessages(
 	})
 	if err != nil {
 		if errors.Is(err, interactionmodel.ErrUserNotInParty) {
-			return nil, connect.NewError(connect.CodePermissionDenied, err)
+			return nil, recordConnectError(span, connect.CodePermissionDenied, err)
 		}
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, recordConnectError(span, connect.CodeInternal, err)
 	}
+	span.SetAttributes(attribute.Int("meshica.message_count", len(messages)))
 
 	return connect.NewResponse(&interactionv1.ListPartyMessagesResponse{
 		Messages: newMessageResponses(messages),
@@ -141,23 +170,34 @@ func (h *InteractionHandler) SendPartyMessage(
 	ctx context.Context,
 	req *connect.Request[interactionv1.SendPartyMessageRequest],
 ) (*connect.Response[interactionv1.SendPartyMessageResponse], error) {
+	ctx, span := interactionHandlerTracer.Start(ctx, "InteractionHandler.SendPartyMessage")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.interaction.v1.InteractionService"),
+		attribute.String("rpc.method", "SendPartyMessage"),
+		attribute.String("meshica.party_id", req.Msg.GetPartyId()),
+		attribute.Bool("meshica.has_content", strings.TrimSpace(req.Msg.GetContent()) != ""),
+	)
+
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return nil, err
+		return nil, recordInteractionError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 
 	if strings.TrimSpace(req.Msg.GetPartyId()) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("party_id is required"))
+		return nil, recordConnectError(span, connect.CodeInvalidArgument, errors.New("party_id is required"))
 	}
 
 	contentValue := strings.TrimSpace(req.Msg.GetContent())
 	if contentValue == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("content is required"))
+		return nil, recordConnectError(span, connect.CodeInvalidArgument, errors.New("content is required"))
 	}
 
 	content, err := interactionmodel.NewMessageContent(contentValue)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, recordConnectError(span, connect.CodeInvalidArgument, err)
 	}
 
 	message, err := h.sendPartyMessageUseCase.Execute(ctx, usecase.SendPartyMessageInput{
@@ -167,10 +207,11 @@ func (h *InteractionHandler) SendPartyMessage(
 	})
 	if err != nil {
 		if errors.Is(err, interactionmodel.ErrUserNotInParty) {
-			return nil, connect.NewError(connect.CodePermissionDenied, err)
+			return nil, recordConnectError(span, connect.CodePermissionDenied, err)
 		}
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, recordConnectError(span, connect.CodeInternal, err)
 	}
+	span.SetAttributes(attribute.String("meshica.message_id", message.ID().Value()))
 
 	return connect.NewResponse(&interactionv1.SendPartyMessageResponse{
 		Message: newMessageResponse(message),
@@ -204,6 +245,12 @@ func (h *InteractionHandler) resolveLoginUserID(ctx context.Context, header http
 		return interactionmodel.UserID{}, connect.NewError(connect.CodeUnauthenticated, err)
 	}
 	return interactionmodel.NewUserID(loginUserID.Value()), nil
+}
+
+func recordInteractionError(span trace.Span, err error) error {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
+	return err
 }
 
 func newPartySummaryResponses(summaries []interactionrepository.ListPartiesSummary) []*interactionv1.PartySummary {

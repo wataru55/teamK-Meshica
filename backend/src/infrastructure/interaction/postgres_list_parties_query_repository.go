@@ -8,7 +8,13 @@ import (
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	interactionrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/repository"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var listPartiesQueryRepositoryTracer = otel.Tracer("backend/src/infrastructure/interaction/list_parties_query_repository")
 
 type PostgresListPartiesQueryRepository struct {
 	db *sqlx.DB
@@ -34,6 +40,14 @@ func (r *PostgresListPartiesQueryRepository) ListPartiesByUserID(
 	ctx context.Context,
 	userID interactionmodel.UserID,
 ) ([]interactionrepository.ListPartiesSummary, error) {
+	ctx, span := listPartiesQueryRepositoryTracer.Start(ctx, "PostgresListPartiesQueryRepository.ListPartiesByUserID")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("db.system", "postgresql"),
+		attribute.String("db.operation", "SELECT"),
+		attribute.String("meshica.login_user_id", userID.Value()),
+	)
+
 	const query = `
 SELECT
 	p.id AS party_id,
@@ -66,19 +80,27 @@ ORDER BY p.updated_at DESC, p.id DESC
 
 	var rows []listPartiesRow
 	if err := r.db.SelectContext(ctx, &rows, query, userID.Value()); err != nil {
+		recordListPartiesQueryRepositoryError(span, err)
 		return nil, err
 	}
+	span.SetAttributes(attribute.Int("meshica.party_count", len(rows)))
 
 	summaries := make([]interactionrepository.ListPartiesSummary, 0, len(rows))
 	for _, row := range rows {
 		summary, err := row.toSummary()
 		if err != nil {
+			recordListPartiesQueryRepositoryError(span, err)
 			return nil, err
 		}
 		summaries = append(summaries, summary)
 	}
 
 	return summaries, nil
+}
+
+func recordListPartiesQueryRepositoryError(span trace.Span, err error) {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
 }
 
 func (r listPartiesRow) toSummary() (interactionrepository.ListPartiesSummary, error) {
