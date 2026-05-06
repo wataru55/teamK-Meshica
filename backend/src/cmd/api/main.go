@@ -31,7 +31,7 @@ func main() {
 	}()
 
 	if err := sentry.Init(sentry.ClientOptions{
-		Dsn: os.Getenv("SENTRY_DSN"),
+		Dsn: os.Getenv("SENTRY_API_DSN"),
 	}); err != nil {
 		log.Printf("sentry initialization failed: %v", err)
 	}
