@@ -10,12 +10,13 @@ from topic_generator.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+load_dotenv()
+
 _REQUIRED_DATABASE_ENV_KEYS = ("DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT", "DB_NAME")
 
 
 def parse_args() -> argparse.Namespace:
     """CLI 引数を解釈する"""
-    load_dotenv()
     parser = argparse.ArgumentParser(description="トピックジェネレーターgRPCサーバー")
     parser.add_argument("--host", default=os.getenv("HOST", "0.0.0.0"), help="gRPCサーバーのホスト")
     parser.add_argument(

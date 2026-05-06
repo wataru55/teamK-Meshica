@@ -1,16 +1,12 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 
 import sentry_sdk
-from dotenv import load_dotenv
-
-_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 
 
 def init_sentry(service_name: str) -> None:
-    load_dotenv(_ENV_PATH, override=False)
+    """Initialize Sentry SDK from environment variables."""
 
     env_key = f"SENTRY_DSN_{service_name.upper().replace('-', '_')}"
     dsn = os.getenv(env_key)

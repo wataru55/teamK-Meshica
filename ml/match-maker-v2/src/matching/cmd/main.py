@@ -105,10 +105,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    # Initialize Sentry before any other startup work so failures during
-    # bootstrap (e.g. .env / DB URL composition / arg parsing) are captured.
-    init_sentry("match-maker-v2")
+    # Load .env first so SENTRY_DSN_* is available, then initialize Sentry
+    # before the rest of bootstrap (DB URL composition / arg parsing) so
+    # those failures are captured.
     load_dotenv()
+    init_sentry("match-maker-v2")
     args = _parse_args(argv)
     serve(
         host=args.host,
