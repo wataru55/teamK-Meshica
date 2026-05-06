@@ -32,9 +32,63 @@ func (c *MatchmakingCache) Close() error {
 }
 
 type CachedMatchmakingRepository struct {
-	origin *PostgresMatchmakingRepository
-	cache  *MatchmakingCache
+	origin cachedMatchmakingOrigin
+	cache  matchmakingCacheStore
 	logger *slog.Logger
+}
+
+type cachedMatchmakingOrigin interface {
+	GetMatchMakingStatusByUserID(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+	) (matchmakingmodel.MatchMakingStatus, error)
+	GetMyMatchmakingStatusSnapshot(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+	) (*matchmakingrepository.MyMatchmakingStatusSnapshot, error)
+	GetStartMatchmakingV2WatchSnapshot(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+		since time.Time,
+	) (matchmakingrepository.StartMatchmakingV2WatchSnapshot, error)
+	UpdateMatchMakingStatusByUserID(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+		status matchmakingmodel.MatchMakingStatus,
+	) error
+	StartWaitingWithBuddyByUserID(ctx context.Context, userID matchmakingmodel.UserID) error
+	FindActivePartyByUserID(ctx context.Context, userID matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error)
+	FindActivePartyByUserIDSince(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+		since time.Time,
+	) (*matchmakingmodel.PartyID, error)
+	CountWaitingUsers(ctx context.Context) (uint32, error)
+}
+
+type matchmakingCacheStore interface {
+	getStatusSnapshot(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+	) (*matchmakingrepository.MyMatchmakingStatusSnapshot, bool)
+	setStatusSnapshot(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+		snapshot *matchmakingrepository.MyMatchmakingStatusSnapshot,
+	)
+	getWatchSnapshot(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+		since time.Time,
+	) (matchmakingrepository.StartMatchmakingV2WatchSnapshot, bool)
+	setWatchSnapshot(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+		snapshot matchmakingrepository.StartMatchmakingV2WatchSnapshot,
+	)
+	deleteUserCaches(ctx context.Context, userID matchmakingmodel.UserID)
+	deleteStatusSnapshot(ctx context.Context, userID matchmakingmodel.UserID)
+	deleteWatchSnapshot(ctx context.Context, userID matchmakingmodel.UserID)
 }
 
 func NewCachedMatchmakingRepository(
@@ -111,7 +165,10 @@ func (r *CachedMatchmakingRepository) StartWaitingWithBuddyByUserID(
 	if err := r.origin.StartWaitingWithBuddyByUserID(ctx, userID); err != nil {
 		return err
 	}
-	r.refreshUserCaches(ctx, userID)
+	snapshot, ok := r.refreshUserCaches(ctx, userID)
+	if ok && snapshot.BuddyUserID != nil {
+		r.refreshUserCaches(ctx, matchmakingmodel.NewUserID(snapshot.BuddyUserID.Value()))
+	}
 	return nil
 }
 
@@ -141,23 +198,32 @@ func (r *CachedMatchmakingRepository) RefreshUserStatusSnapshot(
 	r.refreshUserStatusSnapshot(ctx, userID)
 }
 
-func (r *CachedMatchmakingRepository) refreshUserCaches(ctx context.Context, userID matchmakingmodel.UserID) {
-	if !r.refreshUserStatusSnapshot(ctx, userID) {
+func (r *CachedMatchmakingRepository) refreshUserCaches(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+) (*matchmakingrepository.MyMatchmakingStatusSnapshot, bool) {
+	snapshot, ok := r.refreshUserStatusSnapshot(ctx, userID)
+	if !ok {
 		r.cache.deleteWatchSnapshot(ctx, userID)
-		return
+		return nil, false
 	}
 	r.refreshUserWatchSnapshot(ctx, userID)
+	return snapshot, true
 }
 
-func (r *CachedMatchmakingRepository) refreshUserStatusSnapshot(ctx context.Context, userID matchmakingmodel.UserID) bool {
+func (r *CachedMatchmakingRepository) refreshUserStatusSnapshot(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+) (*matchmakingrepository.MyMatchmakingStatusSnapshot, bool) {
 	snapshot, err := r.origin.GetMyMatchmakingStatusSnapshot(ctx, userID)
 	if err != nil {
 		r.cache.deleteStatusSnapshot(ctx, userID)
 		r.logger.Warn("failed to refresh matchmaking status cache", "user_id", userID.Value(), "err", err)
-		return false
+		return nil, false
 	}
+	r.cache.deleteStatusSnapshot(ctx, userID)
 	r.cache.setStatusSnapshot(ctx, userID, snapshot)
-	return true
+	return snapshot, true
 }
 
 func (r *CachedMatchmakingRepository) refreshUserWatchSnapshot(ctx context.Context, userID matchmakingmodel.UserID) {
@@ -167,6 +233,7 @@ func (r *CachedMatchmakingRepository) refreshUserWatchSnapshot(ctx context.Conte
 		r.logger.Warn("failed to refresh matchmaking watch cache", "user_id", userID.Value(), "err", err)
 		return
 	}
+	r.cache.deleteWatchSnapshot(ctx, userID)
 	r.cache.setWatchSnapshot(ctx, userID, watchSnapshot)
 }
 
@@ -242,6 +309,7 @@ func (r *CachedMatchWorkerRepository) refreshMatchedUser(
 		r.logger.Warn("failed to refresh matched status cache", "user_id", userID.Value(), "err", err)
 		return
 	}
+	r.cache.deleteStatusSnapshot(ctx, userID)
 	r.cache.setStatusSnapshot(ctx, userID, statusSnapshot)
 
 	partyID, err := r.matchmakingLookup.FindActivePartyByUserID(ctx, userID)
@@ -260,6 +328,7 @@ func (r *CachedMatchWorkerRepository) refreshMatchedUser(
 		r.logger.Warn("failed to build matched watch status", "user_id", userID.Value(), "err", err)
 		return
 	}
+	r.cache.deleteWatchSnapshot(ctx, userID)
 	r.cache.setWatchSnapshot(ctx, userID, matchmakingrepository.StartMatchmakingV2WatchSnapshot{
 		PartyID:           partyID,
 		PartyCreatedAt:    &matchedAt,
@@ -274,7 +343,9 @@ func (r *CachedMatchWorkerRepository) refreshWaitingUser(ctx context.Context, us
 		r.logger.Warn("failed to refresh unmatched status cache", "user_id", userID.Value(), "err", err)
 		return
 	}
+	r.cache.deleteStatusSnapshot(ctx, userID)
 	r.cache.setStatusSnapshot(ctx, userID, statusSnapshot)
+	r.cache.deleteWatchSnapshot(ctx, userID)
 	r.cache.setWatchSnapshot(ctx, userID, matchmakingrepository.StartMatchmakingV2WatchSnapshot{
 		MatchMakingStatus: statusSnapshot.MatchMakingStatus,
 	})
