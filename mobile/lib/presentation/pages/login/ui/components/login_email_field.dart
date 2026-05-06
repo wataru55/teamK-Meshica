@@ -21,6 +21,8 @@ class LoginEmailField extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
 
+  static const _baseHeight = 64.0;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -46,6 +48,8 @@ class LoginEmailField extends StatelessWidget {
               fontSize: 16,
               fontWeight: FontWeight.w400,
             ),
+            cursorColor: colors.loginButton,
+            cursorHeight: _scaleFromBase(18),
             textAlignVertical: TextAlignVertical.center,
             decoration: InputDecoration(
               hintText: context.t.login.emailHint,
@@ -56,18 +60,21 @@ class LoginEmailField extends StatelessWidget {
               ),
               filled: true,
               fillColor: colors.loginFieldFill,
-              contentPadding: const EdgeInsets.only(
-                top: 20,
-                right: 24,
-                bottom: 20,
+              contentPadding: EdgeInsets.only(
+                top: _scaleFromBase(20),
+                right: _scaleFromBase(24),
+                bottom: _scaleFromBase(20),
               ),
-              prefixIcon: const Padding(
-                padding: EdgeInsets.only(left: 24, right: 12),
-                child: Icon(Icons.mail_outline_rounded, size: 22),
+              prefixIcon: Padding(
+                padding: EdgeInsets.only(
+                  left: _scaleFromBase(24),
+                  right: _scaleFromBase(12),
+                ),
+                child: const Icon(Icons.mail_outline_rounded, size: 22),
               ),
               prefixIconColor: colors.loginFieldIcon,
               prefixIconConstraints: BoxConstraints(
-                minWidth: 56,
+                minWidth: _scaleFromBase(56),
                 minHeight: height,
               ),
               border: _inputBorder(BorderSide.none),
@@ -106,6 +113,10 @@ class LoginEmailField extends StatelessWidget {
       borderRadius: BorderRadius.circular(999),
       borderSide: borderSide,
     );
+  }
+
+  double _scaleFromBase(double value) {
+    return height * (value / _baseHeight);
   }
 }
 
