@@ -90,22 +90,53 @@ class TestTopicGeneratorNode:
         assert llm.received_prompt is not None
         assert "- プロフィールなし" in llm.received_prompt
 
-    def test_run_returns_fallback_topics_when_llm_fails(self) -> None:
+    def test_run_returns_fallback_topics_when_llm_fails(self, monkeypatch: Any) -> None:
         """[正常系] LLMが失敗した場合はフォールバックトピックを返すことができる"""
+        selected_topic_names = [
+            "今年買ってよかったものは？",
+            "最近行ってよかった飲食店は？",
+            "旅行してみたい場所は？",
+            "最近ハマっていることは？",
+            "仕事中のちょっとした息抜きは？",
+        ]
+
+        def fake_sample(population: tuple[str, ...], k: int) -> list[str]:
+            assert len(population) == 20
+            assert k == 5
+            return selected_topic_names
+
+        monkeypatch.setattr(
+            "topic_generator.infra.service.topic_generator.nodes.topic_generator_node.random.sample",
+            fake_sample,
+        )
         node = TopicGeneratorNode(llm=FailingLLM())
 
         result = node.run({"bios": [Bio(text="生成AIに関心があります")], "topic_count": 5, "topics": []})
 
         assert [(topic.rank, topic.name) for topic in result["topics"]] == [
-            (1, "普段はどのようなお仕事をしていますか？"),
+            (1, "今年買ってよかったものは？"),
             (2, "最近行ってよかった飲食店は？"),
-            (3, "おすすめの生成AI活用法を教えて！"),
+            (3, "旅行してみたい場所は？"),
             (4, "最近ハマっていることは？"),
-            (5, "休日はどのように過ごしていますか？"),
+            (5, "仕事中のちょっとした息抜きは？"),
         ]
 
-    def test_run_falls_back_when_llm_returns_fewer_topics_than_requested(self) -> None:
+    def test_run_falls_back_when_llm_returns_fewer_topics_than_requested(self, monkeypatch: Any) -> None:
         """[正常系] LLMの返却件数が不足した場合は指定件数のfallback topicsを返す"""
+        selected_topic_names = [
+            "最近おすすめしたい本や記事は？",
+            "チームでやってみたい取り組みは？",
+        ]
+
+        def fake_sample(population: tuple[str, ...], k: int) -> list[str]:
+            assert len(population) == 20
+            assert k == 2
+            return selected_topic_names
+
+        monkeypatch.setattr(
+            "topic_generator.infra.service.topic_generator.nodes.topic_generator_node.random.sample",
+            fake_sample,
+        )
         llm = FakeLLM(
             GeneratedTopics(
                 topics=[GeneratedTopic(rank=1, name="普段の仕事")],
@@ -117,6 +148,6 @@ class TestTopicGeneratorNode:
         result = node.run({"bios": [Bio(text="生成AIに関心があります")], "topic_count": 2, "topics": []})
 
         assert [(topic.rank, topic.name) for topic in result["topics"]] == [
-            (1, "普段はどのようなお仕事をしていますか？"),
-            (2, "最近行ってよかった飲食店は？"),
+            (1, "最近おすすめしたい本や記事は？"),
+            (2, "チームでやってみたい取り組みは？"),
         ]
