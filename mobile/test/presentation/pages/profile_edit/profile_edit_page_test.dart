@@ -54,6 +54,60 @@ void main() {
       expect(_saveButton(tester).onPressed, isNotNull);
     });
 
+    testWidgets('ヘッダータイトルは画面中央に表示される', (tester) async {
+      addTearDown(() async {
+        await tester.binding.setSurfaceSize(null);
+      });
+      await tester.binding.setSurfaceSize(const Size(393, 852));
+
+      final repository = MockProfileRepository();
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [profileRepositoryProvider.overrideWithValue(repository)],
+          child: const ProfileEditPage(initialProfile: _initialProfile),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.getCenter(find.text('編集')).dx, closeTo(393 / 2, 1));
+    });
+
+    testWidgets('nameとbioの文字数上限を表示し、上限を超える入力を抑止する', (tester) async {
+      final repository = MockProfileRepository();
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [profileRepositoryProvider.overrideWithValue(repository)],
+          child: const ProfileEditPage(initialProfile: _initialProfile),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('4 / 50'), findsOneWidget);
+      expect(find.text('5 / 500'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextField).first,
+        List.filled(60, 'a').join(),
+      );
+      await tester.pump();
+
+      final nameField = tester.widget<TextField>(find.byType(TextField).first);
+      expect(nameField.controller?.text.runes.length, 50);
+      expect(find.text('50 / 50'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextField).at(1),
+        List.filled(510, 'あ').join(),
+      );
+      await tester.pump();
+
+      final bioField = tester.widget<TextField>(find.byType(TextField).at(1));
+      expect(bioField.controller?.text.runes.length, 500);
+      expect(find.text('500 / 500'), findsOneWidget);
+    });
+
     testWidgets('画像変更CTAから画像ライブラリとカメラ撮影を選べる', (tester) async {
       final repository = MockProfileRepository();
 

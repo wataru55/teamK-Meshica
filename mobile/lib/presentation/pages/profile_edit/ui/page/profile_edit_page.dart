@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meshica_mobile_app/core/routing/app_router.dart';
@@ -19,6 +20,9 @@ import 'package:meshica_mobile_app/presentation/shared/auth/auth_session_control
 import 'package:meshica_mobile_app/presentation/shared/auth/logout_action.dart';
 import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_error_message.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
+
+const _profileNameMaxLength = 50;
+const _profileBioMaxLength = 500;
 
 class ProfileEditPage extends HookConsumerWidget {
   const ProfileEditPage({super.key, required this.initialProfile});
@@ -260,6 +264,10 @@ class ProfileEditPage extends HookConsumerWidget {
     if (name.trim().isEmpty) {
       return false;
     }
+    if (name.runes.length > _profileNameMaxLength ||
+        bio.runes.length > _profileBioMaxLength) {
+      return false;
+    }
 
     return name != loadedState.profile.name ||
         bio != (loadedState.profile.bio ?? '');
@@ -414,15 +422,21 @@ class _Header extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 16, 16),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
       child: Row(
         children: [
-          IconButton(
-            onPressed: isSubmitting ? null : onBackPressed,
-            icon: Icon(
-              Icons.arrow_back_rounded,
-              color: colors.brandPrimary,
-              size: 22,
+          SizedBox(
+            width: 72,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                onPressed: isSubmitting ? null : onBackPressed,
+                icon: Icon(
+                  Icons.arrow_back_rounded,
+                  color: colors.brandPrimary,
+                  size: 22,
+                ),
+              ),
             ),
           ),
           Expanded(
@@ -540,6 +554,7 @@ class _EditProfileBody extends StatelessWidget {
                           label: context.t.profileEdit.fields.name,
                           controller: nameController,
                           onChanged: (_) => onChanged(),
+                          maxLength: _profileNameMaxLength,
                           errorText: isNameValid
                               ? null
                               : context.t.profileEdit.nameRequired,
@@ -551,6 +566,7 @@ class _EditProfileBody extends StatelessWidget {
                           isMultiline: true,
                           minLines: 4,
                           maxLines: 6,
+                          maxLength: _profileBioMaxLength,
                           hintText: context.t.profileEdit.bioPlaceholder,
                         ),
                       ],
@@ -937,6 +953,7 @@ class _EditableField extends StatelessWidget {
     this.isMultiline = false,
     this.minLines,
     this.maxLines,
+    this.maxLength,
   });
 
   final String label;
@@ -947,6 +964,7 @@ class _EditableField extends StatelessWidget {
   final bool isMultiline;
   final int? minLines;
   final int? maxLines;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -969,20 +987,40 @@ class _EditableField extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              label,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: colors.brandPrimary,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-              ),
+            child: Row(
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: colors.brandPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                if (maxLength != null) ...[
+                  const Spacer(),
+                  Text(
+                    context.t.profileEdit.characterCounter(
+                      current: controller.text.runes.length,
+                      max: maxLength!,
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.fieldHint,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: controller,
             onChanged: onChanged,
+            inputFormatters: maxLength == null
+                ? null
+                : [_RuneLengthLimitingTextInputFormatter(maxLength!)],
             minLines: minLines,
             maxLines: maxLines ?? (isMultiline ? 6 : 1),
             keyboardType: isMultiline
@@ -1011,6 +1049,30 @@ class _EditableField extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RuneLengthLimitingTextInputFormatter extends TextInputFormatter {
+  const _RuneLengthLimitingTextInputFormatter(this.maxLength);
+
+  final int maxLength;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.runes.length <= maxLength) {
+      return newValue;
+    }
+
+    final truncated = String.fromCharCodes(
+      newValue.text.runes.take(maxLength),
+    );
+    return TextEditingValue(
+      text: truncated,
+      selection: TextSelection.collapsed(offset: truncated.length),
     );
   }
 }

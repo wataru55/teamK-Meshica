@@ -140,6 +140,78 @@ void main() {
       expect(find.text('ログアウト'), findsNothing);
     });
 
+    testWidgets('長いnameは1行で省略し、長いbioは折り畳みと展開ができる', (tester) async {
+      const longName = 'Meshica Very Long Profile Display Name Taro Yamada';
+      final longBio = List.filled(16, 'ランチをきっかけに部署横断でつながりたいです').join('。');
+      final repository = MockProfileRepository();
+      when(repository.getUserProfile(userId: 'user-2')).thenAnswer(
+        (_) async => Profile(
+          userId: 'user-2',
+          name: longName,
+          organization: const OrganizationModel(
+            id: 'org-2',
+            name: 'Meshica Lab',
+          ),
+          isLoginUser: false,
+          bio: longBio,
+        ),
+      );
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [profileRepositoryProvider.overrideWithValue(repository)],
+          child: const ProfilePage(userId: 'user-2'),
+        ),
+      );
+      await _pumpProfileFrame(tester);
+
+      final nameText = tester.widget<Text>(find.text(longName));
+      expect(nameText.maxLines, 1);
+      expect(nameText.overflow, TextOverflow.ellipsis);
+
+      final collapsedBioText = tester.widget<Text>(find.text(longBio));
+      expect(collapsedBioText.maxLines, 3);
+      expect(collapsedBioText.overflow, TextOverflow.ellipsis);
+      expect(
+        find.ancestor(
+          of: find.text(longBio),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+      expect(find.byType(AnimatedSize), findsOneWidget);
+      expect(find.byType(TextButton), findsOneWidget);
+      expect(find.text('もっと見る'), findsOneWidget);
+
+      await tester.tap(find.text('もっと見る'));
+      await tester.pumpAndSettle();
+
+      final expandedBioText = tester.widget<Text>(find.text(longBio));
+      expect(expandedBioText.maxLines, isNull);
+      expect(
+        find.ancestor(
+          of: find.text(longBio),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('閉じる'), findsOneWidget);
+
+      await tester.tap(find.text('閉じる'));
+      await tester.pumpAndSettle();
+
+      final recollapsedBioText = tester.widget<Text>(find.text(longBio));
+      expect(recollapsedBioText.maxLines, 3);
+      expect(recollapsedBioText.overflow, TextOverflow.ellipsis);
+      expect(
+        find.ancestor(
+          of: find.text(longBio),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('取得失敗時はエラー表示と再試行CTAを出す', (tester) async {
       final repository = MockProfileRepository();
       when(repository.getUserProfile(userId: 'user-2')).thenAnswer(

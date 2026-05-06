@@ -287,6 +287,12 @@ class TranslationsProfileJa {
   /// ja: '自己紹介はまだ設定されていません。'
   String get bioPlaceholder => '自己紹介はまだ設定されていません。';
 
+  /// ja: 'もっと見る'
+  String get bioExpand => 'もっと見る';
+
+  /// ja: '閉じる'
+  String get bioCollapse => '閉じる';
+
   /// ja: '勤務情報'
   String get workInfo => '勤務情報';
 
@@ -379,6 +385,9 @@ class TranslationsProfileEditJa {
 
   /// ja: '名前を入力してください。'
   String get nameRequired => '名前を入力してください。';
+
+  /// ja: '{{current}} / {{max}}'
+  String characterCounter({required Object current, required Object max}) => '${current} / ${max}';
 
   /// ja: 'プロフィール画像を変更できます。'
   String get avatarHint => 'プロフィール画像を変更できます。';
@@ -700,8 +709,8 @@ class TranslationsChatRecommendationsJa {
 
   // Translations
 
-  /// ja: 'お店の再レコメンド'
-  String get restaurant => 'お店の再レコメンド';
+  /// ja: 'お店のレコメンド'
+  String get restaurant => 'お店のレコメンド';
 
   /// ja: '話題のレコメンド'
   String get topic => '話題のレコメンド';
@@ -1466,12 +1475,14 @@ extension on Translations {
       'chat.missingParty.description' => 'チャットルームの情報を確認できません。履歴やマッチ結果から再度開いてください。',
       'chat.missingCurrentUser.title' => 'チャットを表示できません',
       'chat.missingCurrentUser.description' => 'ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。',
-      'chat.recommendations.restaurant' => 'お店の再レコメンド',
+      'chat.recommendations.restaurant' => 'お店のレコメンド',
       'chat.recommendations.topic' => '話題のレコメンド',
       'profile.missingCurrentUser.title' => 'プロフィールを表示できません',
       'profile.missingCurrentUser.description' =>
         'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。',
       'profile.bioPlaceholder' => '自己紹介はまだ設定されていません。',
+      'profile.bioExpand' => 'もっと見る',
+      'profile.bioCollapse' => '閉じる',
       'profile.workInfo' => '勤務情報',
       'profile.organization' => '所属',
       'profile.logout.button' => 'ログアウト',
@@ -1552,6 +1563,8 @@ extension on Translations {
       'history.filters.recentGroups' => '最近のグループ',
       'profileEdit.title' => '編集',
       'profileEdit.nameRequired' => '名前を入力してください。',
+      'profileEdit.characterCounter' =>
+        ({required Object current, required Object max}) => '${current} / ${max}',
       'profileEdit.avatarHint' => 'プロフィール画像を変更できます。',
       'profileEdit.avatarAction' => 'プロフィール画像を変更',
       'profileEdit.avatarRetry' => 'もう一度選ぶ',

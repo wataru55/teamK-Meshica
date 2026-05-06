@@ -160,7 +160,7 @@
       "description": "ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。"
     },
     "recommendations": {
-      "restaurant": "お店の再レコメンド",
+      "restaurant": "お店のレコメンド",
       "topic": "話題のレコメンド"
     }
   },
@@ -170,6 +170,8 @@
       "description": "ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。"
     },
     "bioPlaceholder": "自己紹介はまだ設定されていません。",
+    "bioExpand": "もっと見る",
+    "bioCollapse": "閉じる",
     "workInfo": "勤務情報",
     "organization": "所属",
     "logout": {
@@ -285,6 +287,7 @@
   "profileEdit": {
     "title": "編集",
     "nameRequired": "名前を入力してください。",
+    "characterCounter": "{{current}} / {{max}}",
     "avatarHint": "プロフィール画像を変更できます。",
     "avatarAction": "プロフィール画像を変更",
     "avatarRetry": "もう一度選ぶ",

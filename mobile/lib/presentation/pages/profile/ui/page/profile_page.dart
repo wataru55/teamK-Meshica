@@ -125,7 +125,7 @@ class ProfilePage extends ConsumerWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 ProfileNameSection(profile: profile),
-                                const SizedBox(height: 28),
+                                const SizedBox(height: 14),
                                 ProfileWorkSection(
                                   organizationName: profile.organization.name,
                                 ),
