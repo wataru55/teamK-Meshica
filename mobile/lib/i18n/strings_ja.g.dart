@@ -389,9 +389,6 @@ class TranslationsProfileEditJa {
   /// ja: '{{current}} / {{max}}'
   String characterCounter({required Object current, required Object max}) => '${current} / ${max}';
 
-  /// ja: 'プロフィール画像を変更できます。'
-  String get avatarHint => 'プロフィール画像を変更できます。';
-
   /// ja: 'プロフィール画像を変更'
   String get avatarAction => 'プロフィール画像を変更';
 
@@ -1565,7 +1562,6 @@ extension on Translations {
       'profileEdit.nameRequired' => '名前を入力してください。',
       'profileEdit.characterCounter' =>
         ({required Object current, required Object max}) => '${current} / ${max}',
-      'profileEdit.avatarHint' => 'プロフィール画像を変更できます。',
       'profileEdit.avatarAction' => 'プロフィール画像を変更',
       'profileEdit.avatarRetry' => 'もう一度選ぶ',
       'profileEdit.avatarSourceTitle' => 'プロフィール画像を選択',

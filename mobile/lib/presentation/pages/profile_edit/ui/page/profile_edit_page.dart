@@ -423,11 +423,25 @@ class _Header extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 72,
-            child: Align(
+      child: SizedBox(
+        height: 48,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 80),
+              child: Text(
+                context.t.profileEdit.title,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: colors.heading,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Align(
               alignment: Alignment.centerLeft,
               child: IconButton(
                 onPressed: isSubmitting ? null : onBackPressed,
@@ -438,28 +452,19 @@ class _Header extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: Text(
-              context.t.profileEdit.title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: colors.heading,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 72,
-            child: Align(
+            Align(
               alignment: Alignment.centerRight,
               child: isSubmitting
-                  ? SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
+                  ? Padding(
+                      padding: const EdgeInsets.only(right: 14),
+                      child: SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          valueColor: AlwaysStoppedAnimation(
+                            colors.brandPrimary,
+                          ),
+                        ),
                       ),
                     )
                   : TextButton(
@@ -475,8 +480,8 @@ class _Header extends StatelessWidget {
                       child: Text(context.t.common.save),
                     ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -693,7 +698,7 @@ class _ProfileAvatarSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          statusMessage ?? context.t.profileEdit.avatarHint,
+          statusMessage ?? '',
           style: theme.textTheme.bodySmall?.copyWith(
             color: state.avatarUploadStatus == ProfileAvatarUploadStatus.failure
                 ? colors.statusDangerForeground

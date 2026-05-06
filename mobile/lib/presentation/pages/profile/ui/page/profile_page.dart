@@ -102,39 +102,7 @@ class ProfilePage extends ConsumerWidget {
                         resolvedUserId: resolvedUserId,
                       ),
                     ),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          const Spacer(),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(32),
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  colors.heading.withValues(alpha: 0),
-                                  colors.heading.withValues(alpha: 0.12),
-                                ],
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ProfileNameSection(profile: profile),
-                                const SizedBox(height: 14),
-                                ProfileWorkSection(
-                                  organizationName: profile.organization.name,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    Expanded(child: _ProfileContent(profile: profile)),
                   ],
                 ),
               ),
@@ -178,6 +146,56 @@ class ProfilePage extends ConsumerWidget {
         .read(profilePageControllerProvider(userId: resolvedUserId).notifier)
         .applyUpdatedProfile(updatedProfile);
     showAppSuccessSnackBar(context, message: context.t.common.profileUpdated);
+  }
+}
+
+class _ProfileContent extends StatelessWidget {
+  const _ProfileContent({required this.profile});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(32),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      colors.heading.withValues(alpha: 0),
+                      colors.heading.withValues(alpha: 0.12),
+                    ],
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ProfileNameSection(profile: profile),
+                    const SizedBox(height: 14),
+                    ProfileWorkSection(
+                      organizationName: profile.organization.name,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 

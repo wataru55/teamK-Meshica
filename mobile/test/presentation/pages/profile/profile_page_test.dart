@@ -177,7 +177,7 @@ void main() {
           of: find.text(longBio),
           matching: find.byType(SingleChildScrollView),
         ),
-        findsNothing,
+        findsOneWidget,
       );
       expect(find.byType(AnimatedSize), findsOneWidget);
       expect(find.byType(TextButton), findsOneWidget);
@@ -193,7 +193,7 @@ void main() {
           of: find.text(longBio),
           matching: find.byType(SingleChildScrollView),
         ),
-        findsOneWidget,
+        findsNWidgets(2),
       );
       expect(find.text('閉じる'), findsOneWidget);
 
@@ -208,8 +208,51 @@ void main() {
           of: find.text(longBio),
           matching: find.byType(SingleChildScrollView),
         ),
-        findsNothing,
+        findsOneWidget,
       );
+    });
+
+    testWidgets('小さい画面ではプロフィール本文をスクロールできる', (tester) async {
+      addTearDown(() async {
+        await tester.binding.setSurfaceSize(null);
+      });
+      await tester.binding.setSurfaceSize(const Size(393, 360));
+
+      final longBio = List.filled(20, 'ランチをきっかけに部署横断でつながりたいです').join('。');
+      final repository = MockProfileRepository();
+      when(repository.getUserProfile(userId: 'user-2')).thenAnswer(
+        (_) async => Profile(
+          userId: 'user-2',
+          name: 'Hanako',
+          organization: const OrganizationModel(
+            id: 'org-2',
+            name: 'Meshica Lab',
+          ),
+          isLoginUser: false,
+          bio: longBio,
+        ),
+      );
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [profileRepositoryProvider.overrideWithValue(repository)],
+          child: const ProfilePage(userId: 'user-2'),
+        ),
+      );
+      await _pumpProfileFrame(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
+
+      await tester.tap(find.text('もっと見る'));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -120),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('取得失敗時はエラー表示と再試行CTAを出す', (tester) async {
