@@ -16,7 +16,13 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var cognitoSyncIdentityTracer = otel.Tracer("backend/src/infrastructure/auth/cognito_sync_identity")
 
 type cognitoOIDCConfiguration struct {
 	Issuer           string `json:"issuer"`
@@ -76,30 +82,45 @@ func NewCognitoSyncIdentityVerifierFromEnv() *CognitoSyncIdentityVerifier {
 }
 
 func (v *CognitoSyncIdentityVerifier) VerifyAndFetchProfile(ctx context.Context, accessToken string) (*usecase.SyncIdentityVerifiedProfile, error) {
+	ctx, span := cognitoSyncIdentityTracer.Start(ctx, "CognitoSyncIdentityVerifier.VerifyAndFetchProfile")
+	defer span.End()
+	span.SetAttributes(attribute.String("meshica.provider", "cognito"))
+
 	if strings.TrimSpace(accessToken) == "" {
+		recordCognitoSyncIdentityError(span, usecase.ErrSyncIdentityAccessTokenRequired)
 		return nil, usecase.ErrSyncIdentityAccessTokenRequired
 	}
 
+	span.AddEvent("cognito.load_oidc_configuration")
 	configuration, err := v.loadOIDCConfiguration(ctx)
 	if err != nil {
+		recordCognitoSyncIdentityError(span, err)
 		return nil, err
 	}
 
+	span.AddEvent("cognito.verify_access_token")
 	claims, err := v.verifyAccessToken(ctx, accessToken, configuration)
 	if err != nil {
+		recordCognitoSyncIdentityError(span, err)
 		return nil, err
 	}
 
+	span.AddEvent("cognito.fetch_userinfo")
 	userInfo, err := v.fetchUserInfo(ctx, accessToken, configuration)
 	if err != nil {
+		recordCognitoSyncIdentityError(span, err)
 		return nil, err
 	}
 	if strings.TrimSpace(userInfo.Sub) != strings.TrimSpace(claims.Subject) {
+		recordCognitoSyncIdentityError(span, usecase.ErrSyncIdentityUnauthenticated)
 		return nil, usecase.ErrSyncIdentityUnauthenticated
 	}
 	if strings.TrimSpace(userInfo.Email) == "" {
-		return nil, errors.New("userinfo email is missing")
+		err := errors.New("userinfo email is missing")
+		recordCognitoSyncIdentityError(span, err)
+		return nil, err
 	}
+	span.SetAttributes(attribute.String("meshica.email_domain", cognitoEmailDomain(userInfo.Email)))
 
 	return &usecase.SyncIdentityVerifiedProfile{
 		AuthID: strings.TrimSpace(claims.Subject),
@@ -270,4 +291,17 @@ func deriveOIDCConfigurationURL(userPoolID string) (string, error) {
 		Path:   fmt.Sprintf("/%s/.well-known/openid-configuration", normalizedUserPoolID),
 	}
 	return discoveryURL.String(), nil
+}
+
+func recordCognitoSyncIdentityError(span trace.Span, err error) {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
+}
+
+func cognitoEmailDomain(email string) string {
+	_, domain, ok := strings.Cut(strings.ToLower(strings.TrimSpace(email)), "@")
+	if !ok {
+		return ""
+	}
+	return domain
 }

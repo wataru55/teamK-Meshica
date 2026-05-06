@@ -61,6 +61,18 @@ OTel SDK の初期化と一部 RPC の手動 span は実装済みだが、HTTP /
   - `updateLocationIfNeeded`
 - `backend/src/usecase/cancel_matchmaking.go`
 - `backend/src/usecase/get_my_matchmaking_status_snapshot.go`
+- `backend/src/handler/identity.go`
+  - `StartLogin`
+  - `SyncIdentity`
+- `backend/src/usecase/start_login.go`
+- `backend/src/usecase/sync_identity.go`
+- `backend/src/infrastructure/auth/cognito_sync_identity.go`
+  - `VerifyAndFetchProfile`
+  - OIDC discovery / JWKS fetch / access token verification / userinfo fetch は親 span 内の event として記録
+- `backend/src/infrastructure/community/sync_identity_repository.go`
+  - `FindByAuthID`
+  - `Create`
+  - `ResolveByEmailDomain`
 - `backend/src/infrastructure/community/`
   - `PostgresUserProfileQueryRepository.FindByUserID`
   - `PostgresUserRepository.FindByID`
@@ -72,7 +84,6 @@ OTel SDK の初期化と一部 RPC の手動 span は実装済みだが、HTTP /
 
 - Echo / Connect の全 request 入口の自動 span
 - PostgreSQL driver / sqlx の自動 span と DB stats metric
-- `IdentityService`
 - `MatchmakingService` のうち `StartMatchmaking` / `GetMyMatchmakingStatus` / buddy invite / waiting count 系 RPC
 - `InteractionService`
 - `DestinationRecommendationService`
