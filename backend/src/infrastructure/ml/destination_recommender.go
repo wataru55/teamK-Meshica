@@ -11,6 +11,8 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
+const defaultDestinationRecommendationPriceLevel int32 = 2
+
 type DestinationRecommender struct {
 	endpoint string
 	conn     *grpc.ClientConn
@@ -78,6 +80,7 @@ func (r *DestinationRecommender) Recommend(
 
 	req := &destinationrecommenderv1.GetDestinationRecommendationRequest{
 		PartyId:             input.PartyID.Value(),
+		PriceLevel:          defaultDestinationRecommendationPriceLevel,
 		MaxDestinationCount: int32(input.MaxDestinationCount),
 		Blacklist:           placeIDsFromDestinationIDs(input.BlacklistDestinationIDs),
 	}
