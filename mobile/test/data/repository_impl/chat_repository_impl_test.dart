@@ -121,6 +121,40 @@ void main() {
       expect(request.beforeMessageId, 'message-10');
     });
 
+    test('listPartyMessagesでbotとOGP情報をChatMessageへ変換できる', () async {
+      final apiService = FakeChatApiService(
+        listPartyMessagesHandler: (_) async {
+          return _listPartyMessagesResponseFromProto3Json({
+            'messages': [
+              {
+                'id': 'message-bot',
+                'partyId': 'party-1',
+                'senderId': 'user-1',
+                'isBot': true,
+                'content': 'https://www.google.com/maps/place/mock-lunch',
+                'ogpImageUrl': '   ',
+                'ogpImageDescription': '  Mock Lunch  ',
+                'createdAtUnixMs': '1000',
+                'updatedAtUnixMs': '1000',
+              },
+            ],
+          });
+        },
+      );
+      final repository = ChatRepositoryImpl(apiService);
+
+      final messages = await repository.listPartyMessages(
+        partyId: 'party-1',
+        currentUserId: 'user-1',
+      );
+
+      expect(messages, hasLength(1));
+      expect(messages.single.isBot, isTrue);
+      expect(messages.single.isMine, isFalse);
+      expect(messages.single.ogpImageUrl, isNull);
+      expect(messages.single.ogpImageDescription, 'Mock Lunch');
+    });
+
     test('listPartyParticipantsでレスポンスのusersをChatParticipantへ変換できる', () async {
       final apiService = FakeChatApiService(
         listPartyParticipantsHandler: (request) async {

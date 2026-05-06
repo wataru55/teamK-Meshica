@@ -93,6 +93,7 @@ void main() {
         messages.map((message) => message.content),
         contains('3件の飲食店が見つかりました。'),
       );
+      expect(messages.last.isBot, isTrue);
     });
   });
 }

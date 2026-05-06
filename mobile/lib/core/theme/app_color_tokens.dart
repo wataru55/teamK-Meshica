@@ -21,6 +21,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.fieldHint,
     required this.fieldIcon,
     required this.accent,
+    required this.onAccent,
     required this.heroGlow,
     required this.heroHaloInner,
     required this.heroHaloMiddle,
@@ -53,6 +54,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     fieldHint: Color(0x8C7A6954),
     fieldIcon: Color(0xFF8D745B),
     accent: Color(0xFFC96F4A),
+    onAccent: Color(0xFFFFFFFF),
     heroGlow: Color(0xFFE3A06E),
     heroHaloInner: Color(0xFFF7E8CC),
     heroHaloMiddle: Color(0xFFFCF2DF),
@@ -84,6 +86,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color fieldHint;
   final Color fieldIcon;
   final Color accent;
+  final Color onAccent;
   final Color heroGlow;
   final Color heroHaloInner;
   final Color heroHaloMiddle;
@@ -116,6 +119,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? fieldHint,
     Color? fieldIcon,
     Color? accent,
+    Color? onAccent,
     Color? heroGlow,
     Color? heroHaloInner,
     Color? heroHaloMiddle,
@@ -147,6 +151,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       fieldHint: fieldHint ?? this.fieldHint,
       fieldIcon: fieldIcon ?? this.fieldIcon,
       accent: accent ?? this.accent,
+      onAccent: onAccent ?? this.onAccent,
       heroGlow: heroGlow ?? this.heroGlow,
       heroHaloInner: heroHaloInner ?? this.heroHaloInner,
       heroHaloMiddle: heroHaloMiddle ?? this.heroHaloMiddle,
@@ -198,6 +203,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       fieldHint: Color.lerp(fieldHint, other.fieldHint, t)!,
       fieldIcon: Color.lerp(fieldIcon, other.fieldIcon, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
       heroGlow: Color.lerp(heroGlow, other.heroGlow, t)!,
       heroHaloInner: Color.lerp(heroHaloInner, other.heroHaloInner, t)!,
       heroHaloMiddle: Color.lerp(heroHaloMiddle, other.heroHaloMiddle, t)!,

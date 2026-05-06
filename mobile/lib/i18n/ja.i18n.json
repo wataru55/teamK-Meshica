@@ -148,6 +148,7 @@
   },
   "chat": {
     "messageHint": "メッセージを入力",
+    "botName": "mechicaちゃん",
     "reconnecting": "チャットを再接続中",
     "loadMoreFailed": "過去のメッセージを読み込めませんでした",
     "missingParty": {

@@ -256,6 +256,9 @@ class TranslationsChatJa {
   /// ja: 'メッセージを入力'
   String get messageHint => 'メッセージを入力';
 
+  /// ja: 'mechicaちゃん'
+  String get botName => 'mechicaちゃん';
+
   /// ja: 'チャットを再接続中'
   String get reconnecting => 'チャットを再接続中';
 
@@ -1456,6 +1459,7 @@ extension on Translations {
       'matchmaking.matched.semantics' => 'Matched!!',
       'matchmaking.matched.message' => '素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！',
       'chat.messageHint' => 'メッセージを入力',
+      'chat.botName' => 'mechicaちゃん',
       'chat.reconnecting' => 'チャットを再接続中',
       'chat.loadMoreFailed' => '過去のメッセージを読み込めませんでした',
       'chat.missingParty.title' => 'チャットを表示できません',

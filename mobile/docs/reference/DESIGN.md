@@ -37,6 +37,7 @@
 | `fieldHint` | `#7A6954` at 55% | プレースホルダー文字色 |
 | `fieldIcon` | `#8D745B` | 入力欄アイコン色 |
 | `accent` | `#C96F4A` | 補助アクセント、丸バッジなど |
+| `onAccent` | `#FFFFFF` | accent 面の上に置く文字やアイコン |
 | `heroGlow` | `#E3A06E` | 背景グロー表現 |
 | `heroHaloInner` | `#F7E8CC` | ヒーロー画像内側ハロー |
 | `heroHaloMiddle` | `#FCF2DF` | ヒーロー画像中間ハロー |

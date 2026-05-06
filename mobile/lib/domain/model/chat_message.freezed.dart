@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ChatMessage {
 
- String get messageId; String get partyId; String get senderId; String get content; DateTime get sentAt; DateTime get lastUpdatedAt; bool get isMine;
+ String get messageId; String get partyId; String get senderId; bool get isBot; String get content; String? get ogpImageUrl; String? get ogpImageDescription; DateTime get sentAt; DateTime get lastUpdatedAt; bool get isMine;
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ChatMessageCopyWith<ChatMessage> get copyWith => _$ChatMessageCopyWithImpl<Chat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.messageId, messageId) || other.messageId == messageId)&&(identical(other.partyId, partyId) || other.partyId == partyId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.content, content) || other.content == content)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.lastUpdatedAt, lastUpdatedAt) || other.lastUpdatedAt == lastUpdatedAt)&&(identical(other.isMine, isMine) || other.isMine == isMine));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.messageId, messageId) || other.messageId == messageId)&&(identical(other.partyId, partyId) || other.partyId == partyId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.isBot, isBot) || other.isBot == isBot)&&(identical(other.content, content) || other.content == content)&&(identical(other.ogpImageUrl, ogpImageUrl) || other.ogpImageUrl == ogpImageUrl)&&(identical(other.ogpImageDescription, ogpImageDescription) || other.ogpImageDescription == ogpImageDescription)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.lastUpdatedAt, lastUpdatedAt) || other.lastUpdatedAt == lastUpdatedAt)&&(identical(other.isMine, isMine) || other.isMine == isMine));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,messageId,partyId,senderId,content,sentAt,lastUpdatedAt,isMine);
+int get hashCode => Object.hash(runtimeType,messageId,partyId,senderId,isBot,content,ogpImageUrl,ogpImageDescription,sentAt,lastUpdatedAt,isMine);
 
 @override
 String toString() {
-  return 'ChatMessage(messageId: $messageId, partyId: $partyId, senderId: $senderId, content: $content, sentAt: $sentAt, lastUpdatedAt: $lastUpdatedAt, isMine: $isMine)';
+  return 'ChatMessage(messageId: $messageId, partyId: $partyId, senderId: $senderId, isBot: $isBot, content: $content, ogpImageUrl: $ogpImageUrl, ogpImageDescription: $ogpImageDescription, sentAt: $sentAt, lastUpdatedAt: $lastUpdatedAt, isMine: $isMine)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ChatMessageCopyWith<$Res>  {
   factory $ChatMessageCopyWith(ChatMessage value, $Res Function(ChatMessage) _then) = _$ChatMessageCopyWithImpl;
 @useResult
 $Res call({
- String messageId, String partyId, String senderId, String content, DateTime sentAt, DateTime lastUpdatedAt, bool isMine
+ String messageId, String partyId, String senderId, bool isBot, String content, String? ogpImageUrl, String? ogpImageDescription, DateTime sentAt, DateTime lastUpdatedAt, bool isMine
 });
 
 
@@ -62,13 +62,16 @@ class _$ChatMessageCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? messageId = null,Object? partyId = null,Object? senderId = null,Object? content = null,Object? sentAt = null,Object? lastUpdatedAt = null,Object? isMine = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? messageId = null,Object? partyId = null,Object? senderId = null,Object? isBot = null,Object? content = null,Object? ogpImageUrl = freezed,Object? ogpImageDescription = freezed,Object? sentAt = null,Object? lastUpdatedAt = null,Object? isMine = null,}) {
   return _then(_self.copyWith(
 messageId: null == messageId ? _self.messageId : messageId // ignore: cast_nullable_to_non_nullable
 as String,partyId: null == partyId ? _self.partyId : partyId // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
-as String,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
-as String,sentAt: null == sentAt ? _self.sentAt : sentAt // ignore: cast_nullable_to_non_nullable
+as String,isBot: null == isBot ? _self.isBot : isBot // ignore: cast_nullable_to_non_nullable
+as bool,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String,ogpImageUrl: freezed == ogpImageUrl ? _self.ogpImageUrl : ogpImageUrl // ignore: cast_nullable_to_non_nullable
+as String?,ogpImageDescription: freezed == ogpImageDescription ? _self.ogpImageDescription : ogpImageDescription // ignore: cast_nullable_to_non_nullable
+as String?,sentAt: null == sentAt ? _self.sentAt : sentAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lastUpdatedAt: null == lastUpdatedAt ? _self.lastUpdatedAt : lastUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,isMine: null == isMine ? _self.isMine : isMine // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -156,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String messageId,  String partyId,  String senderId,  String content,  DateTime sentAt,  DateTime lastUpdatedAt,  bool isMine)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String messageId,  String partyId,  String senderId,  bool isBot,  String content,  String? ogpImageUrl,  String? ogpImageDescription,  DateTime sentAt,  DateTime lastUpdatedAt,  bool isMine)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChatMessage() when $default != null:
-return $default(_that.messageId,_that.partyId,_that.senderId,_that.content,_that.sentAt,_that.lastUpdatedAt,_that.isMine);case _:
+return $default(_that.messageId,_that.partyId,_that.senderId,_that.isBot,_that.content,_that.ogpImageUrl,_that.ogpImageDescription,_that.sentAt,_that.lastUpdatedAt,_that.isMine);case _:
   return orElse();
 
 }
@@ -177,10 +180,10 @@ return $default(_that.messageId,_that.partyId,_that.senderId,_that.content,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String messageId,  String partyId,  String senderId,  String content,  DateTime sentAt,  DateTime lastUpdatedAt,  bool isMine)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String messageId,  String partyId,  String senderId,  bool isBot,  String content,  String? ogpImageUrl,  String? ogpImageDescription,  DateTime sentAt,  DateTime lastUpdatedAt,  bool isMine)  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessage():
-return $default(_that.messageId,_that.partyId,_that.senderId,_that.content,_that.sentAt,_that.lastUpdatedAt,_that.isMine);case _:
+return $default(_that.messageId,_that.partyId,_that.senderId,_that.isBot,_that.content,_that.ogpImageUrl,_that.ogpImageDescription,_that.sentAt,_that.lastUpdatedAt,_that.isMine);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +200,10 @@ return $default(_that.messageId,_that.partyId,_that.senderId,_that.content,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String messageId,  String partyId,  String senderId,  String content,  DateTime sentAt,  DateTime lastUpdatedAt,  bool isMine)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String messageId,  String partyId,  String senderId,  bool isBot,  String content,  String? ogpImageUrl,  String? ogpImageDescription,  DateTime sentAt,  DateTime lastUpdatedAt,  bool isMine)?  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessage() when $default != null:
-return $default(_that.messageId,_that.partyId,_that.senderId,_that.content,_that.sentAt,_that.lastUpdatedAt,_that.isMine);case _:
+return $default(_that.messageId,_that.partyId,_that.senderId,_that.isBot,_that.content,_that.ogpImageUrl,_that.ogpImageDescription,_that.sentAt,_that.lastUpdatedAt,_that.isMine);case _:
   return null;
 
 }
@@ -212,13 +215,16 @@ return $default(_that.messageId,_that.partyId,_that.senderId,_that.content,_that
 
 
 class _ChatMessage extends ChatMessage {
-  const _ChatMessage({required this.messageId, required this.partyId, required this.senderId, required this.content, required this.sentAt, required this.lastUpdatedAt, required this.isMine}): super._();
+  const _ChatMessage({required this.messageId, required this.partyId, required this.senderId, this.isBot = false, required this.content, this.ogpImageUrl, this.ogpImageDescription, required this.sentAt, required this.lastUpdatedAt, required this.isMine}): super._();
   
 
 @override final  String messageId;
 @override final  String partyId;
 @override final  String senderId;
+@override@JsonKey() final  bool isBot;
 @override final  String content;
+@override final  String? ogpImageUrl;
+@override final  String? ogpImageDescription;
 @override final  DateTime sentAt;
 @override final  DateTime lastUpdatedAt;
 @override final  bool isMine;
@@ -233,16 +239,16 @@ _$ChatMessageCopyWith<_ChatMessage> get copyWith => __$ChatMessageCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessage&&(identical(other.messageId, messageId) || other.messageId == messageId)&&(identical(other.partyId, partyId) || other.partyId == partyId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.content, content) || other.content == content)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.lastUpdatedAt, lastUpdatedAt) || other.lastUpdatedAt == lastUpdatedAt)&&(identical(other.isMine, isMine) || other.isMine == isMine));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessage&&(identical(other.messageId, messageId) || other.messageId == messageId)&&(identical(other.partyId, partyId) || other.partyId == partyId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.isBot, isBot) || other.isBot == isBot)&&(identical(other.content, content) || other.content == content)&&(identical(other.ogpImageUrl, ogpImageUrl) || other.ogpImageUrl == ogpImageUrl)&&(identical(other.ogpImageDescription, ogpImageDescription) || other.ogpImageDescription == ogpImageDescription)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.lastUpdatedAt, lastUpdatedAt) || other.lastUpdatedAt == lastUpdatedAt)&&(identical(other.isMine, isMine) || other.isMine == isMine));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,messageId,partyId,senderId,content,sentAt,lastUpdatedAt,isMine);
+int get hashCode => Object.hash(runtimeType,messageId,partyId,senderId,isBot,content,ogpImageUrl,ogpImageDescription,sentAt,lastUpdatedAt,isMine);
 
 @override
 String toString() {
-  return 'ChatMessage(messageId: $messageId, partyId: $partyId, senderId: $senderId, content: $content, sentAt: $sentAt, lastUpdatedAt: $lastUpdatedAt, isMine: $isMine)';
+  return 'ChatMessage(messageId: $messageId, partyId: $partyId, senderId: $senderId, isBot: $isBot, content: $content, ogpImageUrl: $ogpImageUrl, ogpImageDescription: $ogpImageDescription, sentAt: $sentAt, lastUpdatedAt: $lastUpdatedAt, isMine: $isMine)';
 }
 
 
@@ -253,7 +259,7 @@ abstract mixin class _$ChatMessageCopyWith<$Res> implements $ChatMessageCopyWith
   factory _$ChatMessageCopyWith(_ChatMessage value, $Res Function(_ChatMessage) _then) = __$ChatMessageCopyWithImpl;
 @override @useResult
 $Res call({
- String messageId, String partyId, String senderId, String content, DateTime sentAt, DateTime lastUpdatedAt, bool isMine
+ String messageId, String partyId, String senderId, bool isBot, String content, String? ogpImageUrl, String? ogpImageDescription, DateTime sentAt, DateTime lastUpdatedAt, bool isMine
 });
 
 
@@ -270,13 +276,16 @@ class __$ChatMessageCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? messageId = null,Object? partyId = null,Object? senderId = null,Object? content = null,Object? sentAt = null,Object? lastUpdatedAt = null,Object? isMine = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? messageId = null,Object? partyId = null,Object? senderId = null,Object? isBot = null,Object? content = null,Object? ogpImageUrl = freezed,Object? ogpImageDescription = freezed,Object? sentAt = null,Object? lastUpdatedAt = null,Object? isMine = null,}) {
   return _then(_ChatMessage(
 messageId: null == messageId ? _self.messageId : messageId // ignore: cast_nullable_to_non_nullable
 as String,partyId: null == partyId ? _self.partyId : partyId // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
-as String,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
-as String,sentAt: null == sentAt ? _self.sentAt : sentAt // ignore: cast_nullable_to_non_nullable
+as String,isBot: null == isBot ? _self.isBot : isBot // ignore: cast_nullable_to_non_nullable
+as bool,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String,ogpImageUrl: freezed == ogpImageUrl ? _self.ogpImageUrl : ogpImageUrl // ignore: cast_nullable_to_non_nullable
+as String?,ogpImageDescription: freezed == ogpImageDescription ? _self.ogpImageDescription : ogpImageDescription // ignore: cast_nullable_to_non_nullable
+as String?,sentAt: null == sentAt ? _self.sentAt : sentAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lastUpdatedAt: null == lastUpdatedAt ? _self.lastUpdatedAt : lastUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,isMine: null == isMine ? _self.isMine : isMine // ignore: cast_nullable_to_non_nullable
 as bool,
