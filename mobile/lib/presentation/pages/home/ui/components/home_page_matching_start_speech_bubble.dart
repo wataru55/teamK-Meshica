@@ -41,7 +41,7 @@ class _MatchingStartSpeechBubble extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Text(message, style: textStyle),
+            child: Text(message, textAlign: TextAlign.start, style: textStyle),
           ),
         ),
       ),

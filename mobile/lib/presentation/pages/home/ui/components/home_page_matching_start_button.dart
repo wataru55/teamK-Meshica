@@ -138,8 +138,8 @@ class _MatchingStartCta extends HookWidget {
                             key: const ValueKey<String>(
                               'home.matchStart.speechBubble',
                             ),
-                            top: -buttonSize * 0.34,
-                            right: buttonSize * 0.08,
+                            left: buttonSize * 0.80,
+                            bottom: buttonSize * 1.40,
                             child: _MatchingStartSpeechBubble(
                               message: speechMessage.value,
                               maxWidth: buttonSize * 0.62,
