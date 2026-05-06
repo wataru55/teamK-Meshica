@@ -102,6 +102,82 @@ func TestCachedMatchmakingRepositoryStartWaitingWithoutBuddyRefreshesRequester(t
 	assertCacheTestUserIDs(t, cache.watchSets, []string{"user-a"})
 }
 
+func TestCachedMatchWorkerRepositoryApplyMatchResultRefreshesMatchedBuddyPeer(t *testing.T) {
+	t.Parallel()
+
+	noneStatus := mustNewCacheTestMatchmakingStatus(t, matchmakingmodel.MatchMakingStatusNone)
+	waitingStatus := mustNewCacheTestMatchmakingStatus(t, matchmakingmodel.MatchMakingStatusWaiting)
+	applied := false
+	origin := &stubCachedMatchWorkerOrigin{
+		applyMatchResult: func(_ context.Context, parties []matchmakingrepository.MatchedParty, unmatchedUserIDs []string) error {
+			applied = true
+			if len(parties) != 1 || !reflect.DeepEqual(parties[0].UserIDs, []string{"user-a"}) {
+				t.Fatalf("unexpected parties: %+v", parties)
+			}
+			if len(unmatchedUserIDs) != 0 {
+				t.Fatalf("unexpected unmatched user ids: %v", unmatchedUserIDs)
+			}
+			return nil
+		},
+	}
+	lookup := &stubMatchWorkerMatchmakingLookup{
+		findBuddyPeerUserIDsByUserIDs: func(_ context.Context, userIDs []string) ([]string, error) {
+			if applied {
+				t.Fatal("expected buddy peer lookup before apply")
+			}
+			assertCacheTestUserIDs(t, userIDs, []string{"user-a"})
+			return []string{"user-b"}, nil
+		},
+		getMyMatchmakingStatusSnapshot: func(_ context.Context, userID matchmakingmodel.UserID) (*matchmakingrepository.MyMatchmakingStatusSnapshot, error) {
+			switch userID.Value() {
+			case "user-a":
+				return newCacheTestStatusSnapshot(noneStatus, "", ""), nil
+			case "user-b":
+				return newCacheTestStatusSnapshot(waitingStatus, "", ""), nil
+			default:
+				t.Fatalf("unexpected status refresh user id %q", userID.Value())
+				return nil, nil
+			}
+		},
+		findActivePartyByUserID: func(_ context.Context, userID matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error) {
+			switch userID.Value() {
+			case "user-a":
+				partyID := matchmakingmodel.NewPartyID("party-1")
+				return &partyID, nil
+			case "user-b":
+				return nil, nil
+			default:
+				t.Fatalf("unexpected active party lookup user id %q", userID.Value())
+				return nil, nil
+			}
+		},
+	}
+	cache := &stubMatchmakingCacheStore{}
+	repository := &CachedMatchWorkerRepository{
+		origin:            origin,
+		matchmakingLookup: lookup,
+		cache:             cache,
+		logger:            slog.Default(),
+	}
+
+	err := repository.ApplyMatchResult(
+		context.Background(),
+		[]matchmakingrepository.MatchedParty{{UserIDs: []string{"user-a"}}},
+		nil,
+	)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !applied {
+		t.Fatal("expected origin apply to be called")
+	}
+
+	assertCacheTestUserIDs(t, cache.statusDeletes, []string{"user-a", "user-b"})
+	assertCacheTestUserIDs(t, cache.statusSets, []string{"user-a", "user-b"})
+	assertCacheTestUserIDs(t, cache.watchDeletes, []string{"user-a", "user-b"})
+	assertCacheTestUserIDs(t, cache.watchSets, []string{"user-a", "user-b"})
+}
+
 type stubCachedMatchmakingOrigin struct {
 	getMatchMakingStatusByUserID       func(context.Context, matchmakingmodel.UserID) (matchmakingmodel.MatchMakingStatus, error)
 	getMyMatchmakingStatusSnapshot     func(context.Context, matchmakingmodel.UserID) (*matchmakingrepository.MyMatchmakingStatusSnapshot, error)
@@ -184,6 +260,86 @@ func (s *stubCachedMatchmakingOrigin) CountWaitingUsers(ctx context.Context) (ui
 		return 0, nil
 	}
 	return s.countWaitingUsers(ctx)
+}
+
+type stubCachedMatchWorkerOrigin struct {
+	tryAdvisoryLock       func(context.Context, int64) (bool, error)
+	releaseAdvisoryLock   func(context.Context, int64) error
+	findWaitingUserIDs    func(context.Context) ([]string, error)
+	findWaitingCandidates func(context.Context) ([]matchmakingrepository.OrganizationWaitingCandidates, error)
+	applyMatchResult      func(context.Context, []matchmakingrepository.MatchedParty, []string) error
+}
+
+var _ matchmakingrepository.MatchWorkerRepository = (*stubCachedMatchWorkerOrigin)(nil)
+
+func (s *stubCachedMatchWorkerOrigin) TryAdvisoryLock(ctx context.Context, lockKey int64) (bool, error) {
+	if s.tryAdvisoryLock == nil {
+		return true, nil
+	}
+	return s.tryAdvisoryLock(ctx, lockKey)
+}
+
+func (s *stubCachedMatchWorkerOrigin) ReleaseAdvisoryLock(ctx context.Context, lockKey int64) error {
+	if s.releaseAdvisoryLock == nil {
+		return nil
+	}
+	return s.releaseAdvisoryLock(ctx, lockKey)
+}
+
+func (s *stubCachedMatchWorkerOrigin) FindWaitingUserIDs(ctx context.Context) ([]string, error) {
+	if s.findWaitingUserIDs == nil {
+		return nil, nil
+	}
+	return s.findWaitingUserIDs(ctx)
+}
+
+func (s *stubCachedMatchWorkerOrigin) FindWaitingCandidates(
+	ctx context.Context,
+) ([]matchmakingrepository.OrganizationWaitingCandidates, error) {
+	if s.findWaitingCandidates == nil {
+		return nil, nil
+	}
+	return s.findWaitingCandidates(ctx)
+}
+
+func (s *stubCachedMatchWorkerOrigin) ApplyMatchResult(
+	ctx context.Context,
+	parties []matchmakingrepository.MatchedParty,
+	unmatchedUserIDs []string,
+) error {
+	if s.applyMatchResult == nil {
+		return nil
+	}
+	return s.applyMatchResult(ctx, parties, unmatchedUserIDs)
+}
+
+type stubMatchWorkerMatchmakingLookup struct {
+	getMyMatchmakingStatusSnapshot func(context.Context, matchmakingmodel.UserID) (*matchmakingrepository.MyMatchmakingStatusSnapshot, error)
+	findActivePartyByUserID        func(context.Context, matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error)
+	findBuddyPeerUserIDsByUserIDs  func(context.Context, []string) ([]string, error)
+}
+
+var _ matchWorkerMatchmakingLookup = (*stubMatchWorkerMatchmakingLookup)(nil)
+
+func (s *stubMatchWorkerMatchmakingLookup) GetMyMatchmakingStatusSnapshot(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+) (*matchmakingrepository.MyMatchmakingStatusSnapshot, error) {
+	return s.getMyMatchmakingStatusSnapshot(ctx, userID)
+}
+
+func (s *stubMatchWorkerMatchmakingLookup) FindActivePartyByUserID(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+) (*matchmakingmodel.PartyID, error) {
+	return s.findActivePartyByUserID(ctx, userID)
+}
+
+func (s *stubMatchWorkerMatchmakingLookup) FindBuddyPeerUserIDsByUserIDs(
+	ctx context.Context,
+	userIDs []string,
+) ([]string, error) {
+	return s.findBuddyPeerUserIDsByUserIDs(ctx, userIDs)
 }
 
 type stubMatchmakingCacheStore struct {

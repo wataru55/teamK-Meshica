@@ -284,6 +284,29 @@ func (r *PostgresMatchmakingRepository) CountWaitingUsers(ctx context.Context) (
 	return count, nil
 }
 
+func (r *PostgresMatchmakingRepository) FindBuddyPeerUserIDsByUserIDs(
+	ctx context.Context,
+	userIDs []string,
+) ([]string, error) {
+	if len(userIDs) == 0 {
+		return nil, nil
+	}
+
+	peerUserIDs := []string{}
+	if err := r.db.SelectContext(ctx, &peerUserIDs, `
+		SELECT DISTINCT peer.user_id
+		FROM buddy_memberships bm
+		INNER JOIN buddy_memberships peer
+			ON peer.buddy_id = bm.buddy_id
+			AND peer.user_id <> bm.user_id
+		WHERE bm.user_id = ANY($1)
+		ORDER BY peer.user_id ASC
+	`, pq.Array(userIDs)); err != nil {
+		return nil, err
+	}
+	return peerUserIDs, nil
+}
+
 func (r *PostgresMatchWorkerRepository) FindWaitingUserIDs(ctx context.Context) ([]string, error) {
 	var userIDs []string
 	if err := r.db.SelectContext(ctx, &userIDs, `
@@ -391,6 +414,10 @@ func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, pa
 		`, pq.Array(matchedUserIDs), noneStatus.Value()); err != nil {
 			return err
 		}
+
+		if err := r.clearMatchedBuddyState(ctx, tx, matchedUserIDs); err != nil {
+			return err
+		}
 	}
 
 	if len(unmatchedUserIDs) > 0 {
@@ -404,6 +431,69 @@ func (r *PostgresMatchWorkerRepository) ApplyMatchResult(ctx context.Context, pa
 	}
 
 	return tx.Commit()
+}
+
+func (r *PostgresMatchWorkerRepository) clearMatchedBuddyState(
+	ctx context.Context,
+	tx *sqlx.Tx,
+	matchedUserIDs []string,
+) error {
+	if len(matchedUserIDs) == 0 {
+		return nil
+	}
+
+	affectedUserIDs, err := r.findMatchedBuddyStateUserIDs(ctx, tx, matchedUserIDs)
+	if err != nil {
+		return err
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM buddies b
+		WHERE EXISTS (
+			SELECT 1
+			FROM buddy_memberships bm
+			WHERE bm.buddy_id = b.id
+			  AND bm.user_id = ANY($1)
+		)
+	`, pq.Array(matchedUserIDs)); err != nil {
+		return err
+	}
+
+	_, err = tx.ExecContext(ctx, `
+		DELETE FROM buddy_status_failures
+		WHERE user_id = ANY($1)
+	`, pq.Array(affectedUserIDs))
+	return err
+}
+
+func (r *PostgresMatchWorkerRepository) findMatchedBuddyStateUserIDs(
+	ctx context.Context,
+	tx *sqlx.Tx,
+	matchedUserIDs []string,
+) ([]string, error) {
+	affectedUserIDs := append([]string(nil), matchedUserIDs...)
+	buddyUserIDs := []string{}
+	if err := tx.SelectContext(ctx, &buddyUserIDs, `
+		SELECT DISTINCT member.user_id
+		FROM buddy_memberships bm
+		INNER JOIN buddy_memberships member
+			ON member.buddy_id = bm.buddy_id
+		WHERE bm.user_id = ANY($1)
+		ORDER BY member.user_id ASC
+	`, pq.Array(matchedUserIDs)); err != nil {
+		return nil, err
+	}
+
+	seen := make(map[string]struct{}, len(affectedUserIDs)+len(buddyUserIDs))
+	dedupedUserIDs := make([]string, 0, len(affectedUserIDs)+len(buddyUserIDs))
+	for _, userID := range append(affectedUserIDs, buddyUserIDs...) {
+		if _, ok := seen[userID]; ok {
+			continue
+		}
+		seen[userID] = struct{}{}
+		dedupedUserIDs = append(dedupedUserIDs, userID)
+	}
+	return dedupedUserIDs, nil
 }
 
 func (r *PostgresMatchWorkerRepository) buildParty(

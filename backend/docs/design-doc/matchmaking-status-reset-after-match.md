@@ -28,6 +28,7 @@ DB schema には引き続き `matched` が許可値として残っているが�
 
 - user の runtime status は `none -> waiting -> none` とする
 - match worker は party / party_memberships を作成した後、成立ユーザーの `match_making_status` を `none` に戻す
+- match worker は成立ユーザーが所属していた buddy も同じ transaction 内で削除し、成立後は buddy 関係を持ち越さない
 - active party の検知は `users.match_making_status` ではなく、既存通り `FindActivePartyByUserID` で行う
 - DB check constraint と domain value object には `matched` を残してよいが、新規処理では `matched` を書き込まない
 
@@ -90,6 +91,8 @@ public proto `proto/public/matchmaking/v1/matchmaking.proto` は `NONE` と `WAI
 
 - `backend/src/infrastructure/matchmaking/postgres_matchmaking_repository.go`
   - `PostgresMatchWorkerRepository.ApplyMatchResult` が成立ユーザーへ書き込む status を `matched` から `none` に変える
+  - 成立ユーザーが所属する `buddies` を削除し、`buddy_memberships` は FK cascade で削除する
+  - 成立ユーザーの `buddy_status_failures` を削除し、成立後に古い buddy failure を表示しない
   - `matchedStatus` 変数と `user.ChangeMatchMakingStatus(matchedStatus)` は不要になる
   - unmatched user は引き続き `waiting` に残す
 - `backend/src/domain/matchmaking/repository/match_worker_repository.go`
@@ -202,4 +205,3 @@ user の `match_making_status` は「現在 matchmaking queue に入っている
 - mobile 側の状態 enum を増やすこと
 - party lifecycle や chat room 作成責務の変更
 - 既存 seed の全面整理
-

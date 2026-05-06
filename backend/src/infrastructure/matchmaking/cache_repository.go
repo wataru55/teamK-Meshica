@@ -239,9 +239,18 @@ func (r *CachedMatchmakingRepository) refreshUserWatchSnapshot(ctx context.Conte
 
 type CachedMatchWorkerRepository struct {
 	origin            matchmakingrepository.MatchWorkerRepository
-	matchmakingLookup *PostgresMatchmakingRepository
-	cache             *MatchmakingCache
+	matchmakingLookup matchWorkerMatchmakingLookup
+	cache             matchmakingCacheStore
 	logger            *slog.Logger
+}
+
+type matchWorkerMatchmakingLookup interface {
+	GetMyMatchmakingStatusSnapshot(
+		ctx context.Context,
+		userID matchmakingmodel.UserID,
+	) (*matchmakingrepository.MyMatchmakingStatusSnapshot, error)
+	FindActivePartyByUserID(ctx context.Context, userID matchmakingmodel.UserID) (*matchmakingmodel.PartyID, error)
+	FindBuddyPeerUserIDsByUserIDs(ctx context.Context, userIDs []string) ([]string, error)
 }
 
 func NewCachedMatchWorkerRepository(
@@ -280,22 +289,58 @@ func (r *CachedMatchWorkerRepository) ApplyMatchResult(
 	parties []matchmakingrepository.MatchedParty,
 	unmatchedUserIDs []string,
 ) error {
+	matchedUserIDs := matchedUserIDsFromParties(parties)
+	buddyPeerUserIDs := r.findMatchedBuddyPeerUserIDs(ctx, matchedUserIDs)
 	if err := r.origin.ApplyMatchResult(ctx, parties, unmatchedUserIDs); err != nil {
 		return err
 	}
 
 	now := time.Now()
+	refreshedUserIDs := make(map[string]struct{}, len(matchedUserIDs)+len(unmatchedUserIDs)+len(buddyPeerUserIDs))
 	for _, party := range parties {
 		for _, rawUserID := range party.UserIDs {
 			userID := matchmakingmodel.NewUserID(rawUserID)
 			r.refreshMatchedUser(ctx, userID, now)
+			refreshedUserIDs[rawUserID] = struct{}{}
 		}
 	}
 	for _, rawUserID := range unmatchedUserIDs {
+		if _, ok := refreshedUserIDs[rawUserID]; ok {
+			continue
+		}
 		userID := matchmakingmodel.NewUserID(rawUserID)
 		r.refreshWaitingUser(ctx, userID)
+		refreshedUserIDs[rawUserID] = struct{}{}
+	}
+	for _, rawUserID := range buddyPeerUserIDs {
+		if _, ok := refreshedUserIDs[rawUserID]; ok {
+			continue
+		}
+		userID := matchmakingmodel.NewUserID(rawUserID)
+		r.refreshWaitingUser(ctx, userID)
+		refreshedUserIDs[rawUserID] = struct{}{}
 	}
 	return nil
+}
+
+func matchedUserIDsFromParties(parties []matchmakingrepository.MatchedParty) []string {
+	userIDs := make([]string, 0)
+	for _, party := range parties {
+		userIDs = append(userIDs, party.UserIDs...)
+	}
+	return userIDs
+}
+
+func (r *CachedMatchWorkerRepository) findMatchedBuddyPeerUserIDs(
+	ctx context.Context,
+	matchedUserIDs []string,
+) []string {
+	peerUserIDs, err := r.matchmakingLookup.FindBuddyPeerUserIDsByUserIDs(ctx, matchedUserIDs)
+	if err != nil {
+		r.logger.Warn("failed to find matched buddy peer user ids", "err", err)
+		return nil
+	}
+	return peerUserIDs
 }
 
 func (r *CachedMatchWorkerRepository) refreshMatchedUser(
