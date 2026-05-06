@@ -134,15 +134,33 @@ func (r *CachedMatchmakingRepository) CountWaitingUsers(ctx context.Context) (ui
 	return r.origin.CountWaitingUsers(ctx)
 }
 
+func (r *CachedMatchmakingRepository) RefreshUserStatusSnapshot(
+	ctx context.Context,
+	userID matchmakingmodel.UserID,
+) {
+	r.refreshUserStatusSnapshot(ctx, userID)
+}
+
 func (r *CachedMatchmakingRepository) refreshUserCaches(ctx context.Context, userID matchmakingmodel.UserID) {
-	snapshot, err := r.origin.GetMyMatchmakingStatusSnapshot(ctx, userID)
-	if err != nil {
-		r.cache.deleteUserCaches(ctx, userID)
-		r.logger.Warn("failed to refresh matchmaking status cache", "user_id", userID.Value(), "err", err)
+	if !r.refreshUserStatusSnapshot(ctx, userID) {
+		r.cache.deleteWatchSnapshot(ctx, userID)
 		return
 	}
-	r.cache.setStatusSnapshot(ctx, userID, snapshot)
+	r.refreshUserWatchSnapshot(ctx, userID)
+}
 
+func (r *CachedMatchmakingRepository) refreshUserStatusSnapshot(ctx context.Context, userID matchmakingmodel.UserID) bool {
+	snapshot, err := r.origin.GetMyMatchmakingStatusSnapshot(ctx, userID)
+	if err != nil {
+		r.cache.deleteStatusSnapshot(ctx, userID)
+		r.logger.Warn("failed to refresh matchmaking status cache", "user_id", userID.Value(), "err", err)
+		return false
+	}
+	r.cache.setStatusSnapshot(ctx, userID, snapshot)
+	return true
+}
+
+func (r *CachedMatchmakingRepository) refreshUserWatchSnapshot(ctx context.Context, userID matchmakingmodel.UserID) {
 	watchSnapshot, err := r.origin.GetStartMatchmakingV2WatchSnapshot(ctx, userID, time.Now().Add(-24*time.Hour))
 	if err != nil {
 		r.cache.deleteWatchSnapshot(ctx, userID)
