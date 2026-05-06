@@ -19,7 +19,7 @@ mobile 観点でログアウト導線、端末内 session 削除、ログアウ�
 - `LoginSession` は Cognito Hosted UI logout endpoint に必要な `clientId` を保持しており、明示ログアウトでは local secure state 削除前にこの値を使って Hosted UI logout を実行する
 - `AuthSessionController.clear()` は in-memory の session state を `null` にするだけで、永続化層には触らない
 - `AuthGateController.restartLogin()` は AuthGate 上の復旧導線として `LogoutUseCase.execute()` → `AuthSessionController.clear()` → 自身の state を `unauthenticated` に遷移する一連の手順を持っており、明示ログアウトと session invalid handler はこれと**同じ手順**を踏む
-- ユーザーが明示的に押せるログアウト導線は未接続であり、暫定配置先はマイページ（自分の `ProfilePage`）とする
+- ユーザーが明示的に押せるログアウト導線はプロフィール編集画面（`EditProfilePage`）下部に配置する
 - `auth_repository_exception_mapper.dart` は Connect `unauthenticated` と `oauth2.AuthorizationException`（Refresh Token grant 失敗を含む）を `AuthException` に変換する。ログアウト対応はこれら `AuthException` 経路を対象にする
 - SecureStorage I/O 失敗など mapper で具体型に分類できない例外は `UnknownDomainException` に丸まる。これは session invalid のシグナルとして扱わない
 - Cognito Hosted UI logout に使う Cognito base URL は env / dart-define の `COGNITO_URL` で管理する。`AUTH_LOGOUT_REDIRECT_URI` と合わせて設定されている場合、明示ログアウトでは Hosted UI logout 成功後だけ local secure state を削除する
@@ -28,14 +28,14 @@ mobile 観点でログアウト導線、端末内 session 削除、ログアウ�
 
 - `login.md` は未ログインから session 確立、Access Token refresh、`AuthGate` の初期判定を担当する
 - 本 doc はログイン済みユーザーの明示ログアウト、session 削除後の routing、認証付き API が 401 / unauthenticated 相当を返したときの再ログイン導線を担当する
-- `profile.md` はプロフィール表示 / 編集を担当する。ログアウトボタンは暫定配置先として `ProfilePage` に置くが、プロフィール API の仕様には含めない。`ProfilePage` 上の表示条件と暫定配置の事実は `profile.md` の UI 仕様 / テスト観点からも本 doc を cross-link する
+- `profile.md` はプロフィール表示 / 編集を担当する。ログアウトボタンは `EditProfilePage` に置くが、プロフィール API の仕様には含めない。`EditProfilePage` 上の表示条件は `profile.md` の UI 仕様 / テスト観点からも本 doc を cross-link する
 - backend 側 logout API、Refresh Token revoke、Cognito User Pool / App Client 設定変更は本 doc の必須範囲に含めない。Cognito Hosted UI logout endpoint の呼び出しは mobile client の明示ログアウト範囲に含める
 
 ### session を破棄する 3 経路の関係
 
 mobile から「ログイン済み → 未ログイン」へ戻す経路は次の 3 つに分かれる。いずれも **`LogoutUseCase.execute()` → `AuthSessionController.clear()` → typed route で `LoginRoute` / `AuthGateRoute` に `go`** という local session 削除の手順を共通化し、各経路で重複実装しない。明示ログアウトだけは、その前段として Hosted UI logout を実行し、成功した場合のみ local secure state 削除へ進む。
 
-1. **明示ログアウト**（本 doc の主担当）: マイページのログアウトボタンから起動する
+1. **明示ログアウト**（本 doc の主担当）: プロフィール編集画面のログアウトボタンから起動する
 2. **AuthGate 復旧**: 既存 `AuthGateController.restartLogin()` を介して AuthGate 表示中に未ログインへ戻す。本 doc では現状維持とし、明示ログアウトと共通化のためだけに API を変えない
 3. **session invalid handler**（本 doc で新設）: 認証後画面の任意の場所で `AuthException` を検知して未ログインへ戻す（詳細は §11「global auth failure handler」を参照）
 
@@ -73,7 +73,7 @@ mobile から「ログイン済み → 未ログイン」へ戻す経路は次�
 
 ## 5. 今回扱う機能範囲
 
-- マイページ上のログアウト導線、確認ダイアログ、各実行状態の UI
+- プロフィール編集画面下部のログアウト導線、確認ダイアログ、各実行状態の UI
 - 端末内 `LoginSession` と pending login transaction の削除、`AuthSessionController` の in-memory clear
 - logout callback を login callback と混同しない前提の整理（Hosted UI logout 起動自体は将来拡張）
 - ログアウト成功後に認証後画面を back stack に残さず `LoginPage` へ戻す routing
@@ -81,10 +81,10 @@ mobile から「ログイン済み → 未ログイン」へ戻す経路は次�
 
 ## 6. 画面一覧
 
-- `ProfilePage`（マイページ）
-  - 暫定のログアウトボタン配置先
-  - 自分のプロフィール表示時のみログアウト導線を表示する
-  - 他ユーザーのプロフィール表示や login identity 未解決時はログアウト導線を表示しない
+- `EditProfilePage`
+  - ログアウトボタン配置先
+  - 自分プロフィールの編集画面下部にログアウト導線を表示する
+  - 他ユーザーのプロフィール表示や login identity 未解決時は編集画面へ遷移しないため、ログアウト導線を表示しない
 - ログアウト確認ダイアログ
   - ユーザーの誤操作を防ぐため、ログアウト実行前に確認する
   - キャンセルとログアウト実行の 2 アクションを持つ
@@ -103,14 +103,15 @@ mobile から「ログイン済み → 未ログイン」へ戻す経路は次�
 ### 明示ログアウト
 
 1. ログイン済みユーザーがマイページを開く
-2. 自分のプロフィール画面でログアウトボタンを押す
-3. mobile は確認ダイアログを表示する
-4. ユーザーがキャンセルした場合、session は維持されマイページへ戻る
-5. ユーザーがログアウトを確定した場合、mobile はログアウト処理中 state に入り、二重押下を防ぐ
-6. local session 削除前に、現在の `LoginSession.clientId`、env `COGNITO_URL`、`AUTH_LOGOUT_REDIRECT_URI` を解決して Hosted UI logout を開く
-7. Hosted UI logout 成功時のみ `LogoutUseCase` を実行し、再インストール時と同じ secure storage resetter で `SecureStorage.clear()` 後に install guard key だけを書き戻す。続けて `AuthSessionController.clear()` で in-memory session を削除する
-8. 成功時は `LoginPage` へ `go` 遷移し、認証後画面へ戻れないようにする
-9. Hosted UI logout または local secure state 削除に失敗した場合はマイページに留まり、統一エラー表示から再試行できるようにする
+2. 自分のプロフィール画面から編集画面を開く
+3. プロフィール編集画面下部でログアウトボタンを押す
+4. mobile は確認ダイアログを表示する
+5. ユーザーがキャンセルした場合、session は維持されプロフィール編集画面へ戻る
+6. ユーザーがログアウトを確定した場合、mobile はログアウト処理中 state に入り、二重押下を防ぐ
+7. local session 削除前に、現在の `LoginSession.clientId`、env `COGNITO_URL`、`AUTH_LOGOUT_REDIRECT_URI` を解決して Hosted UI logout を開く
+8. Hosted UI logout 成功時のみ `LogoutUseCase` を実行し、再インストール時と同じ secure storage resetter で `SecureStorage.clear()` 後に install guard key だけを書き戻す。続けて `AuthSessionController.clear()` で in-memory session を削除する
+9. 成功時は `LoginPage` へ `go` 遷移し、認証後画面へ戻れないようにする
+10. Hosted UI logout または local secure state 削除に失敗した場合はプロフィール編集画面に留まり、統一エラー表示から再試行できるようにする
 
 ### session invalid / 401 相当
 
@@ -120,11 +121,11 @@ mobile から「ログイン済み → 未ログイン」へ戻す経路は次�
 
 ## 8. 画面・状態
 
-### `ProfilePage` のログアウト導線
+### `EditProfilePage` のログアウト導線
 
 - `idle`
-  - 自分のプロフィール画面でログアウトボタンを表示する
-  - 他ユーザー表示、login identity 未解決、プロフィール loading 中は表示しない
+  - 自分プロフィールの編集画面下部でログアウトボタンを表示する
+  - 他ユーザー表示、login identity 未解決、プロフィール loading 中は編集画面へ遷移しないため表示しない
 - `confirming`
   - ログアウト確認ダイアログを表示する
   - キャンセル時は `idle` へ戻る
@@ -170,8 +171,8 @@ Hosted UI logout は明示ログアウトでのみ起動する。session invalid
 
 ## 9. UI 仕様
 
-- ログアウトボタンは暫定でマイページに置く
-- 表示条件は `profilePageControllerProvider` の `data` で `profile.isLoginUser == true` のときに限る。`identity unavailable` / `loading` / `error` / 他ユーザー表示では非表示にする（`profile.md` §8 の状態定義に揃える）
+- ログアウトボタンはプロフィール編集画面下部に置く
+- 表示条件は `ProfileEditPage` の `data` で `profile.isLoginUser == true` のときに限る。`identity unavailable` / `loading` / `error` / 他ユーザー表示では編集画面へ遷移しないため非表示にする（`profile.md` §8 の状態定義に揃える）
 - 危険操作として見えるが、画面全体の主 CTA にはしない。`statusDangerSurface` / `statusDangerForeground` など既存 token を優先する
 - 確認ダイアログは `AppAlertDialog` を土台にし、キャンセル用に `AlertDialogSecondaryButton`、実行用に primary 系ボタンを使う
 - 成功時は専用の snackbar / toast を出さず、`LoginPage` への遷移自体を完了表示として扱う（`<動詞>ActionProvider` の `completeMessage` は設定しない）
@@ -215,9 +216,9 @@ Hosted UI logout は明示ログアウトでのみ起動する。session invalid
   - ユーザー起点の logout は一過性アクションとして `logoutActionProvider`（`<動詞>ActionProvider` 命名規約）に寄せる
   - action は Hosted UI logout、local secure state 削除、`AuthSessionController.clear()` を一連のログアウト処理として扱う
   - action 成功時に UI 側は `ref.handleAsyncValue` の `complete:` から `LoginRoute().go(context)` で back stack を置き換える
-  - Hosted UI logout または local secure state 削除の失敗は `handleAsyncValue` の error 経路で `AlertDialogSheet.error` を出し、マイページに留める。`AsyncValue` を直接 `listen` しない
+  - Hosted UI logout または local secure state 削除の失敗は `handleAsyncValue` の error 経路で `AlertDialogSheet.error` を出し、プロフィール編集画面に留める。`AsyncValue` を直接 `listen` しない
   - Hosted UI logout が失敗した場合は `LogoutUseCase` を呼ばず、local secure state と in-memory session を維持する
-  - `ProfilePage` の root は肥大化させず、ログアウトボタン / 確認 UI が中規模になる場合は `ui/components/` へ切り出す
+  - `ProfileEditPage` の root は肥大化させず、ログアウトボタン / 確認 UI が中規模になる場合は `ui/components/` へ切り出す
 - Routing
   - 画面から URL 文字列を直接扱わず、typed route を使う
   - 明示ログアウト成功時は `LoginRoute().go(context)` を基本とする
@@ -259,8 +260,8 @@ Hosted UI logout は明示ログアウトでのみ起動する。session invalid
   - `COGNITO_URL` と `AUTH_LOGOUT_REDIRECT_URI` が空でない場合に Hosted UI logout endpoint を external user-agent で開き、成功後だけ local secure state を削除する
   - Hosted UI logout 失敗時は `LogoutUseCase.execute()` を呼ばず、local secure state と in-memory session を維持する
   - logout callback を受けても `completeAuthorizationCallback` が呼ばれない
-- `ProfilePage`
-  - 自分のプロフィール画面（`profile.isLoginUser == true`）だけログアウト導線を表示し、他ユーザー表示 / `loading` / `error` / `identity unavailable` では非表示
+- `EditProfilePage`
+  - 自分プロフィールの編集画面（`profile.isLoginUser == true`）だけログアウト導線を表示し、他ユーザー表示 / `loading` / `error` / `identity unavailable` では非表示
   - 確認ダイアログで cancel した場合、`LogoutUseCase.execute()` は呼ばれず session は維持される
   - ログアウト成功時に `LoginPage` へ `go` 遷移し、戻る操作で認証後画面へ戻れない
   - ログアウト失敗時にエラー表示が出て再試行できる
@@ -281,7 +282,7 @@ Hosted UI logout は明示ログアウトでのみ起動する。session invalid
 
 ## 14. 未確定事項
 
-- Figma 上のログアウトボタン最終配置（暫定はマイページ。最終的にどの画面へ移すかは未定）
+- Figma 上のログアウトボタン最終配置（現状はプロフィール編集画面下部。最終的に専用設定画面へ移すかは未定）
 
 ### MVP 範囲外とした項目に残るリスク
 

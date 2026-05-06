@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/domain/model/picked_local_image_file.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
+import 'package:meshica_mobile_app/presentation/components/app_alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/app_success_snack_bar.dart';
+import 'package:meshica_mobile_app/presentation/components/confirm_alert_dialog.dart';
+import 'package:meshica_mobile_app/presentation/components/loading_overlay.dart';
 import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
+import 'package:meshica_mobile_app/presentation/extension/widget_ref_ex.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_state.dart';
+import 'package:meshica_mobile_app/presentation/shared/auth/auth_session_controller.dart';
+import 'package:meshica_mobile_app/presentation/shared/auth/logout_action.dart';
 import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_error_message.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
 
@@ -29,6 +36,14 @@ class ProfileEditPage extends HookConsumerWidget {
     final bioController = useTextEditingController();
     final initializedUserId = useRef<String?>(null);
     final loadedState = pageState.asData?.value;
+    final isLogoutSubmitting = ref.watch(logoutActionProvider).isLoading;
+
+    ref.handleAsyncValue<void>(
+      context,
+      logoutActionProvider,
+      complete: (context, _) => _completeLogout(context),
+      errorTitle: context.t.profile.logout.failureTitle,
+    );
 
     useListenable(nameController);
     useListenable(bioController);
@@ -140,7 +155,10 @@ class ProfileEditPage extends HookConsumerWidget {
       data: (data) => PopScope<Profile?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (didPop || data.isSubmitting || data.isAvatarUploadInProgress) {
+          if (didPop ||
+              data.isSubmitting ||
+              data.isAvatarUploadInProgress ||
+              isLogoutSubmitting) {
             return;
           }
 
@@ -148,73 +166,80 @@ class ProfileEditPage extends HookConsumerWidget {
         },
         child: Scaffold(
           backgroundColor: colors.backgroundBase,
-          body: MeshicaGradientBackground(
-            bottomColor: colors.backgroundBottom.withValues(alpha: 0.82),
-            child: Stack(
-              children: [
-                Positioned(
-                  top: -56,
-                  right: -48,
-                  child: AmbientGlow(
-                    size: 220,
-                    color: colors.heroGlow.withValues(alpha: 0.12),
+          body: LoadingOverlay(
+            isLoading: isLogoutSubmitting,
+            child: MeshicaGradientBackground(
+              bottomColor: colors.backgroundBottom.withValues(alpha: 0.82),
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: -56,
+                    right: -48,
+                    child: AmbientGlow(
+                      size: 220,
+                      color: colors.heroGlow.withValues(alpha: 0.12),
+                    ),
                   ),
-                ),
-                Positioned(
-                  top: 360,
-                  left: -72,
-                  child: AmbientGlow(
-                    size: 240,
-                    color: colors.brandPrimary.withValues(alpha: 0.06),
+                  Positioned(
+                    top: 360,
+                    left: -72,
+                    child: AmbientGlow(
+                      size: 240,
+                      color: colors.brandPrimary.withValues(alpha: 0.06),
+                    ),
                   ),
-                ),
-                SafeArea(
-                  child: Column(
-                    children: [
-                      _Header(
-                        isSubmitting:
-                            data.isSubmitting || data.isAvatarUploadInProgress,
-                        canSave: _canSave(
-                          loadedState: data,
-                          name: nameController.text,
-                          bio: bioController.text,
-                        ),
-                        onBackPressed: () => _closeEditPage(
-                          context,
-                          latestProfile: data.profile,
-                        ),
-                        onSavePressed: () => _saveProfile(
-                          context,
-                          ref,
-                          name: nameController.text,
-                          bio: bioController.text,
-                        ),
-                      ),
-                      Expanded(
-                        child: _EditProfileBody(
-                          state: data,
-                          nameController: nameController,
-                          bioController: bioController,
-                          onChanged: () {
-                            ref
-                                .read(controllerProvider.notifier)
-                                .clearSubmissionError();
-                          },
-                          onSubmissionErrorDismissed: () {
-                            ref
-                                .read(controllerProvider.notifier)
-                                .clearSubmissionError();
-                          },
-                          onAvatarChangePressed: () => _changeAvatar(
+                  SafeArea(
+                    child: Column(
+                      children: [
+                        _Header(
+                          isSubmitting:
+                              data.isSubmitting ||
+                              data.isAvatarUploadInProgress ||
+                              isLogoutSubmitting,
+                          canSave: _canSave(
+                            loadedState: data,
+                            name: nameController.text,
+                            bio: bioController.text,
+                          ),
+                          onBackPressed: () => _closeEditPage(
+                            context,
+                            latestProfile: data.profile,
+                          ),
+                          onSavePressed: () => _saveProfile(
                             context,
                             ref,
+                            name: nameController.text,
+                            bio: bioController.text,
                           ),
                         ),
-                      ),
-                    ],
+                        Expanded(
+                          child: _EditProfileBody(
+                            state: data,
+                            nameController: nameController,
+                            bioController: bioController,
+                            isLogoutSubmitting: isLogoutSubmitting,
+                            onChanged: () {
+                              ref
+                                  .read(controllerProvider.notifier)
+                                  .clearSubmissionError();
+                            },
+                            onSubmissionErrorDismissed: () {
+                              ref
+                                  .read(controllerProvider.notifier)
+                                  .clearSubmissionError();
+                            },
+                            onAvatarChangePressed: () => _changeAvatar(
+                              context,
+                              ref,
+                            ),
+                            onLogoutPressed: () => _confirmLogout(context, ref),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -267,6 +292,39 @@ class ProfileEditPage extends HookConsumerWidget {
     Navigator.of(
       context,
     ).pop<Profile>(latestProfile == initialProfile ? null : latestProfile);
+  }
+
+  void _completeLogout(BuildContext context) {
+    final container = ProviderScope.containerOf(context, listen: false);
+    const LoginRoute().go(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      container.read(authSessionControllerProvider.notifier).clear();
+    });
+  }
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showAlertDialog<bool>(
+      context: context,
+      dialog: ConfirmAlertDialogSheet.error(
+        title: context.t.profile.logout.confirmTitle,
+        message: context.t.profile.logout.confirmMessage,
+        cancelLabel: context.t.common.cancel,
+        onCancelPressed: () => Navigator.of(
+          context,
+          rootNavigator: true,
+        ).pop(false),
+        confirmLabel: context.t.profile.logout.confirmAction,
+        onConfirmPressed: () => Navigator.of(
+          context,
+          rootNavigator: true,
+        ).pop(true),
+      ),
+    );
+    if (!context.mounted || confirmed != true) {
+      return;
+    }
+
+    await ref.read(logoutActionProvider.notifier).run();
   }
 
   Future<void> _changeAvatar(BuildContext context, WidgetRef ref) async {
@@ -430,17 +488,21 @@ class _EditProfileBody extends StatelessWidget {
     required this.state,
     required this.nameController,
     required this.bioController,
+    required this.isLogoutSubmitting,
     required this.onChanged,
     required this.onSubmissionErrorDismissed,
     required this.onAvatarChangePressed,
+    required this.onLogoutPressed,
   });
 
   final ProfileEditPageState state;
   final TextEditingController nameController;
   final TextEditingController bioController;
+  final bool isLogoutSubmitting;
   final VoidCallback onChanged;
   final VoidCallback onSubmissionErrorDismissed;
   final VoidCallback onAvatarChangePressed;
+  final VoidCallback onLogoutPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -513,6 +575,13 @@ class _EditProfileBody extends StatelessWidget {
                         onActionPressed: onSubmissionErrorDismissed,
                       ),
                     ],
+                    if (profile.isLoginUser) ...[
+                      const SizedBox(height: 32),
+                      _LogoutButton(
+                        isLoading: isLogoutSubmitting,
+                        onPressed: onLogoutPressed,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -520,6 +589,40 @@ class _EditProfileBody extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _LogoutButton extends StatelessWidget {
+  const _LogoutButton({required this.isLoading, required this.onPressed});
+
+  final bool isLoading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final labelStyle = Theme.of(context).textTheme.labelLarge;
+
+    return SizedBox(
+      height: 56,
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: isLoading ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colors.statusDangerForeground,
+          backgroundColor: colors.statusDangerSurface.withValues(alpha: 0.92),
+          side: BorderSide(
+            color: colors.statusDangerForeground.withValues(alpha: 0.18),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+          textStyle: labelStyle,
+        ),
+        icon: const Icon(Icons.logout_rounded, size: 22),
+        label: Text(context.t.profile.logout.button),
+      ),
     );
   }
 }
