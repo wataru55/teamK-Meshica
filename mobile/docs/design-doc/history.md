@@ -37,7 +37,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
 - `HistoryPage` 表示時の `ListParties` 実行
 - 履歴一覧の loading / success / empty / error 状態
 - `success` / `empty` 状態での pull-to-refresh 再取得
-- 履歴セルでの作成日時、最新メッセージ、最新メッセージ送信日時の描画
+- 履歴セルでの結成日、最新メッセージ本文の描画
 - 履歴セル押下によるチャット画面への遷移
 
 ## 6. 画面一覧
@@ -74,14 +74,13 @@ mobile 観点で履歴画面を定義するドキュメントです。
   - `Repository` が返す履歴一覧 DomainModel を一覧として描画する
   - `ListPartiesResponse.parties` は、各 `party_id` に紐づく最後のメッセージが新しい順で backend から返る前提とする
   - 各セルには次の情報を表示する
-    - カレンダーアイコン用の日付: `PartySummary.party.created_at_unix_ms`
+    - カレンダーアイコン用の結成日: `PartySummary.party.created_at_unix_ms`
     - チャット遷移用 ID: `PartySummary.party.id`
     - ラストメッセージ本文: `PartySummary.last_message.content`
-    - ラストメッセージ送信日時: `PartySummary.last_message.updated_at_unix_ms`
   - `last_message` が存在しない party では、ラストメッセージ本文の代わりに `チャットを開始しましょう！` を表示する
-  - `last_message` が存在しない party では、最新メッセージ送信日時は表示しない
-  - 日付バッジの月 / 日表示、および最新メッセージ日時の表示文言への整形は mobile 側で行う
-  - 最新メッセージ日時は、当日なら `今日`、前日なら `昨日`、それ以外は日付で表示する
+  - 最新メッセージ送信日時は、`last_message` の有無にかかわらず履歴セルには表示しない
+  - 日付バッジの月 / 日表示の整形は mobile 側で行う
+  - 結成日が端末ローカル時刻の当日なら、日付バッジの月ラベル部分は `今日` と表示し、バッジの強調色を `accent` に切り替える
   - 一覧を下方向へ引くと `ListParties` を再実行できる
   - 共有 message events provider から既存 party の新着 message を受け取った場合、`lastMessage.content` と `lastMessage.sentAt` を更新し、対象セルを先頭へ移動する
   - 未知 party の新着 message、または message event stream の再接続成功時は `ListParties` を再実行する
@@ -103,13 +102,13 @@ mobile 観点で履歴画面を定義するドキュメントです。
 - 履歴セルは現行 `history_cell.dart` の構造を踏襲し、次の要素を最低限表示する
   - 月 / 日のカレンダーバッジ
   - 最新メッセージ本文
-  - 最新メッセージ送信日時
   - 右端の遷移シェブロン
 - セル全体をタップ領域とし、`GroupChatRoute(groupId: party.id)` でチャット画面へ遷移する
 - ラストメッセージ本文は 1 行で省略表示する
 - `last_message` が存在しない場合、本文欄には `チャットを開始しましょう！` を表示する
-- `created_at_unix_ms` と `updated_at_unix_ms` は Unix milliseconds として受け取り、端末ローカル時刻で表示用文字列へ整形する
-- 最新メッセージ送信日時の表示は `今日` / `昨日` / 日付 の 3 パターンに限定する
+- `created_at_unix_ms` は Unix milliseconds として受け取り、端末ローカル時刻でカレンダーバッジ用の月 / 日へ整形する
+- `created_at_unix_ms` が端末ローカル時刻の当日なら、カレンダーバッジの月ラベル部分に `今日` を表示し、バッジの色を `accent` にする
+- `updated_at_unix_ms` は DomainModel の `lastMessage.sentAt` として保持するが、履歴セルの表示には使わない
 - 画面上部のフィルターチップは見た目だけ残し、MVP では表示切り替え機能を持たせない
 - empty 時は、履歴が空であることが分かる簡単な文言のみを表示する
 - empty 専用 CTA は表示しない
@@ -139,9 +138,9 @@ mobile 観点で履歴画面を定義するドキュメントです。
   - `ListPartiesResponse.parties` は、各 `party_id` に紐づく最後のメッセージが新しい順で backend から返る前提とする
   - 一覧の並び順は backend の返却順をそのまま採用する
   - generated protobuf 型から DomainModel への変換は `data` 層で担当する
-  - 表示に必要な文字列整形は `presentation` 層で担当する
+  - カレンダーバッジ表示に必要な文字列整形は `presentation` 層で担当する
   - `last_message` が未設定の party も表示対象に含め、本文欄には `チャットを開始しましょう！` を表示する
-  - `last_message.updated_at_unix_ms` は `今日` / `昨日` / 日付 のいずれかへ整形して表示する
+  - `last_message.updated_at_unix_ms` は DomainModel に保持するが、履歴セルには表示しない
   - 新着 message event の `party_id` が既存履歴に一致する場合は、`Message.content` と `Message.updated_at_unix_ms` を `HistorySummary.lastMessage` へ反映する
   - 新着 message event の `party_id` が既存履歴に存在しない場合、mobile 側で履歴セルを合成せず `ListParties` を再取得する
 
@@ -165,7 +164,7 @@ mobile 観点で履歴画面を定義するドキュメントです。
   - `monthLabel`
   - `dayLabel`
   - `lastMessageContent`
-  - `lastMessageTimestampLabel`
+  - `isToday`
 - チャット遷移は UI で文字列を組み立て直さず、`party.id` をそのまま route 引数に渡す
 
 ## 12. テスト観点
@@ -173,10 +172,11 @@ mobile 観点で履歴画面を定義するドキュメントです。
 - `HistoryPage` 表示時に `listParties` が 1 回だけ呼ばれる
 - `loading` 中は履歴セルではなくローディング表示が出る
 - `success` 時に `created_at_unix_ms` 由来の日付バッジが描画される
-- `success` 時に `last_message.content` と `last_message.updated_at_unix_ms` 由来の表示が描画される
+- `success` 時に `created_at_unix_ms` が当日なら日付バッジに `今日` が描画され、強調色が `accent` になる
+- `success` 時に `last_message.content` 由来の本文が描画される
 - `ListPartiesResponse.parties` が最後のメッセージが新しい順で描画される
-- `last_message.updated_at_unix_ms` が `今日` / `昨日` / 日付 のルールで表示される
-- `last_message` が存在しない party では `チャットを開始しましょう！` が表示され、最新メッセージ送信日時は表示されない
+- `last_message` が存在する party でも最新メッセージ送信日時は表示されない
+- `last_message` が存在しない party では `チャットを開始しましょう！` が表示される
 - セル押下で `party.id` を用いたチャット遷移が発火する
 - `parties` が空なら empty 表示になる
 - empty 時に履歴が空であることが分かる簡単な UI が表示される

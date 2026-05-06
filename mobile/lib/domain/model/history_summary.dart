@@ -11,7 +11,7 @@ abstract class HistorySummary with _$HistorySummary {
   ///
   /// [partyCreatedAt] は Unix milliseconds から変換した UTC の party 作成日時です。
   /// [lastMessage] は最新メッセージが存在する場合だけ保持します。
-  /// 表示用の月日や `今日` / `昨日` などの文字列整形は持ち込みません。
+  /// 表示用の月日などの文字列整形は持ち込みません。
   const factory HistorySummary({
     required String partyId,
     required DateTime partyCreatedAt,

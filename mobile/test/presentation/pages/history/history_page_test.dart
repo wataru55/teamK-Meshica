@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:meshica_mobile_app/core/exception/app_exception.dart';
+import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/domain/model/history_summary.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/history_repository.dart';
@@ -71,10 +72,15 @@ void main() {
       );
       await _pumpHistoryPage(tester);
 
-      expect(find.text('${now.month}月'), findsOneWidget);
+      expect(find.text('今日'), findsOneWidget);
       expect(find.text(now.day.toString().padLeft(2, '0')), findsOneWidget);
       expect(find.text('また行きましょう'), findsOneWidget);
-      expect(find.text('今日'), findsOneWidget);
+      final badgeTop = tester.widget<Container>(
+        find
+            .ancestor(of: find.text('今日'), matching: find.byType(Container))
+            .first,
+      );
+      expect(badgeTop.color, AppColorTokens.light.accent);
 
       await tester.tap(find.text('また行きましょう'));
       await _pumpHistoryPage(tester);
@@ -117,7 +123,7 @@ void main() {
       expect(tester.getSize(cellInkWell).width, closeTo(390, 0.1));
     });
 
-    testWidgets('lastMessage未設定時は案内文言を表示して日時を出さない', (tester) async {
+    testWidgets('lastMessage未設定時は案内文言を表示する', (tester) async {
       final repository = MockHistoryRepository();
       when(repository.listHistorySummaries()).thenAnswer(
         (_) async => <HistorySummary>[
