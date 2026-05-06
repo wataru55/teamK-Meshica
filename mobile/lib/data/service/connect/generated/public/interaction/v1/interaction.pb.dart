@@ -184,8 +184,8 @@ class Message extends $pb.GeneratedMessage {
     $core.String? senderId,
     $core.String? content,
     $core.bool? isBot,
-    $core.String? imageUrl,
-    $core.String? imageDescription,
+    $core.String? ogpImageUrl,
+    $core.String? ogpImageDescription,
     $fixnum.Int64? createdAtUnixMs,
     $fixnum.Int64? updatedAtUnixMs,
   }) {
@@ -195,8 +195,9 @@ class Message extends $pb.GeneratedMessage {
     if (senderId != null) result.senderId = senderId;
     if (content != null) result.content = content;
     if (isBot != null) result.isBot = isBot;
-    if (imageUrl != null) result.imageUrl = imageUrl;
-    if (imageDescription != null) result.imageDescription = imageDescription;
+    if (ogpImageUrl != null) result.ogpImageUrl = ogpImageUrl;
+    if (ogpImageDescription != null)
+      result.ogpImageDescription = ogpImageDescription;
     if (createdAtUnixMs != null) result.createdAtUnixMs = createdAtUnixMs;
     if (updatedAtUnixMs != null) result.updatedAtUnixMs = updatedAtUnixMs;
     return result;
@@ -221,8 +222,8 @@ class Message extends $pb.GeneratedMessage {
     ..aOS(3, _omitFieldNames ? '' : 'senderId')
     ..aOS(4, _omitFieldNames ? '' : 'content')
     ..aOB(5, _omitFieldNames ? '' : 'isBot')
-    ..aOS(6, _omitFieldNames ? '' : 'imageUrl')
-    ..aOS(7, _omitFieldNames ? '' : 'imageDescription')
+    ..aOS(6, _omitFieldNames ? '' : 'ogpImageUrl')
+    ..aOS(7, _omitFieldNames ? '' : 'ogpImageDescription')
     ..aInt64(8, _omitFieldNames ? '' : 'createdAtUnixMs')
     ..aInt64(9, _omitFieldNames ? '' : 'updatedAtUnixMs')
     ..hasRequiredFields = false;
@@ -292,22 +293,22 @@ class Message extends $pb.GeneratedMessage {
   void clearIsBot() => $_clearField(5);
 
   @$pb.TagNumber(6)
-  $core.String get imageUrl => $_getSZ(5);
+  $core.String get ogpImageUrl => $_getSZ(5);
   @$pb.TagNumber(6)
-  set imageUrl($core.String value) => $_setString(5, value);
+  set ogpImageUrl($core.String value) => $_setString(5, value);
   @$pb.TagNumber(6)
-  $core.bool hasImageUrl() => $_has(5);
+  $core.bool hasOgpImageUrl() => $_has(5);
   @$pb.TagNumber(6)
-  void clearImageUrl() => $_clearField(6);
+  void clearOgpImageUrl() => $_clearField(6);
 
   @$pb.TagNumber(7)
-  $core.String get imageDescription => $_getSZ(6);
+  $core.String get ogpImageDescription => $_getSZ(6);
   @$pb.TagNumber(7)
-  set imageDescription($core.String value) => $_setString(6, value);
+  set ogpImageDescription($core.String value) => $_setString(6, value);
   @$pb.TagNumber(7)
-  $core.bool hasImageDescription() => $_has(6);
+  $core.bool hasOgpImageDescription() => $_has(6);
   @$pb.TagNumber(7)
-  void clearImageDescription() => $_clearField(7);
+  void clearOgpImageDescription() => $_clearField(7);
 
   @$pb.TagNumber(8)
   $fixnum.Int64 get createdAtUnixMs => $_getI64(7);

@@ -67,21 +67,21 @@ const Message$json = {
     {'1': 'is_bot', '3': 5, '4': 1, '5': 8, '10': 'isBot'},
     {'1': 'content', '3': 4, '4': 1, '5': 9, '10': 'content'},
     {
-      '1': 'image_url',
+      '1': 'ogp_image_url',
       '3': 6,
       '4': 1,
       '5': 9,
       '9': 0,
-      '10': 'imageUrl',
+      '10': 'ogpImageUrl',
       '17': true
     },
     {
-      '1': 'image_description',
+      '1': 'ogp_image_description',
       '3': 7,
       '4': 1,
       '5': 9,
       '9': 1,
-      '10': 'imageDescription',
+      '10': 'ogpImageDescription',
       '17': true
     },
     {
@@ -100,8 +100,8 @@ const Message$json = {
     },
   ],
   '8': [
-    {'1': '_image_url'},
-    {'1': '_image_description'},
+    {'1': '_ogp_image_url'},
+    {'1': '_ogp_image_description'},
   ],
 };
 
@@ -109,11 +109,11 @@ const Message$json = {
 final $typed_data.Uint8List messageDescriptor = $convert.base64Decode(
     'CgdNZXNzYWdlEg4KAmlkGAEgASgJUgJpZBIZCghwYXJ0eV9pZBgCIAEoCVIHcGFydHlJZBIbCg'
     'lzZW5kZXJfaWQYAyABKAlSCHNlbmRlcklkEhUKBmlzX2JvdBgFIAEoCFIFaXNCb3QSGAoHY29u'
-    'dGVudBgEIAEoCVIHY29udGVudBIgCglpbWFnZV91cmwYBiABKAlIAFIIaW1hZ2VVcmyIAQESMA'
-    'oRaW1hZ2VfZGVzY3JpcHRpb24YByABKAlIAVIQaW1hZ2VEZXNjcmlwdGlvbogBARIrChJjcmVh'
-    'dGVkX2F0X3VuaXhfbXMYCCABKANSD2NyZWF0ZWRBdFVuaXhNcxIrChJ1cGRhdGVkX2F0X3VuaX'
-    'hfbXMYCSABKANSD3VwZGF0ZWRBdFVuaXhNc0IMCgpfaW1hZ2VfdXJsQhQKEl9pbWFnZV9kZXNj'
-    'cmlwdGlvbg==');
+    'dGVudBgEIAEoCVIHY29udGVudBInCg1vZ3BfaW1hZ2VfdXJsGAYgASgJSABSC29ncEltYWdlVX'
+    'JsiAEBEjcKFW9ncF9pbWFnZV9kZXNjcmlwdGlvbhgHIAEoCUgBUhNvZ3BJbWFnZURlc2NyaXB0'
+    'aW9uiAEBEisKEmNyZWF0ZWRfYXRfdW5peF9tcxgIIAEoA1IPY3JlYXRlZEF0VW5peE1zEisKEn'
+    'VwZGF0ZWRfYXRfdW5peF9tcxgJIAEoA1IPdXBkYXRlZEF0VW5peE1zQhAKDl9vZ3BfaW1hZ2Vf'
+    'dXJsQhgKFl9vZ3BfaW1hZ2VfZGVzY3JpcHRpb24=');
 
 @$core.Deprecated('Use partyMessageEventDescriptor instead')
 const PartyMessageEvent$json = {
