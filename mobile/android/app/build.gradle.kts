@@ -42,3 +42,8 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // uCrop 2.2.11 references OkHttp but does not publish it as a transitive dependency.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+}

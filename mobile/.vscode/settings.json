@@ -1,5 +1,5 @@
 {
-    "dart.flutterSdkPath": "~/.local/share/mise/installs/flutter/3.35.7",
+    "dart.flutterSdkPath": "~/.local/share/mise/installs/flutter/3.41.6",
     "[dart]": {
         "editor.formatOnSave": true,
         "editor.formatOnPaste": true,
