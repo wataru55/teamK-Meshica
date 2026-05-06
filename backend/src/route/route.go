@@ -246,6 +246,8 @@ func RegisterRoutes(e *echo.Echo, db *sqlx.DB) {
 		subscribeMyMessageEventsUseCase,
 		authenticatedUserResolver,
 		avatarURLBuilder,
+		interactionmodel.NewBotID(destinationRecommendationBotUserID),
+		interactionmodel.NewBotID(topicRecommendationBotUserID),
 	)
 	interactionPath, interactionConnectHandler := interactionv1connect.NewInteractionServiceHandler(interactionHandler)
 	e.Any(interactionPath+"*", echo.WrapHandler(interactionConnectHandler))

@@ -30,6 +30,7 @@ type InteractionHandler struct {
 	subscribeMyMessageEventsUseCase usecase.SubscribeMyMessageEventsUseCase
 	authenticatedUserResolver       authhandler.AuthenticatedUserResolver
 	avatarURLBuilder                AvatarURLBuilder
+	botUserIDSet                    map[string]struct{}
 }
 
 func NewInteractionHandler(
@@ -40,9 +41,15 @@ func NewInteractionHandler(
 	subscribeMyMessageEventsUseCase usecase.SubscribeMyMessageEventsUseCase,
 	authenticatedUserResolver authhandler.AuthenticatedUserResolver,
 	avatarURLBuilder AvatarURLBuilder,
+	botUserIDs ...interactionmodel.BotID,
 ) *InteractionHandler {
 	if avatarURLBuilder == nil {
 		avatarURLBuilder = NewAvatarURLBuilder("")
+	}
+
+	botUserIDSet := make(map[string]struct{}, len(botUserIDs))
+	for _, botUserID := range botUserIDs {
+		botUserIDSet[botUserID.Value()] = struct{}{}
 	}
 
 	return &InteractionHandler{
@@ -53,6 +60,7 @@ func NewInteractionHandler(
 		subscribeMyMessageEventsUseCase: subscribeMyMessageEventsUseCase,
 		authenticatedUserResolver:       authenticatedUserResolver,
 		avatarURLBuilder:                avatarURLBuilder,
+		botUserIDSet:                    botUserIDSet,
 	}
 }
 
@@ -83,7 +91,7 @@ func (h *InteractionHandler) ListParties(
 	span.SetAttributes(attribute.Int("meshica.party_count", len(summaries)))
 
 	return connect.NewResponse(&interactionv1.ListPartiesResponse{
-		Parties: newPartySummaryResponses(summaries),
+		Parties: h.newPartySummaryResponses(summaries),
 	}), nil
 }
 
@@ -133,7 +141,7 @@ func (h *InteractionHandler) ListPartyMessages(
 	span.SetAttributes(attribute.Int("meshica.message_count", len(messages)))
 
 	return connect.NewResponse(&interactionv1.ListPartyMessagesResponse{
-		Messages: newMessageResponses(messages),
+		Messages: h.newMessageResponses(messages),
 	}), nil
 }
 
@@ -225,7 +233,7 @@ func (h *InteractionHandler) SendPartyMessage(
 	span.SetAttributes(attribute.String("meshica.message_id", message.ID().Value()))
 
 	return connect.NewResponse(&interactionv1.SendPartyMessageResponse{
-		Message: newMessageResponse(message),
+		Message: h.newMessageResponse(message),
 	}), nil
 }
 
@@ -251,7 +259,7 @@ func (h *InteractionHandler) SubscribeMyMessageEvents(
 	eventCount := 0
 	err = h.subscribeMyMessageEventsUseCase.Execute(ctx, userID, func(message *interactionmodel.Message) error {
 		if err := stream.Send(&interactionv1.PartyMessageEvent{
-			Message: newMessageResponse(message),
+			Message: h.newMessageResponse(message),
 		}); err != nil {
 			span.SetAttributes(attribute.String("meshica.stream_outcome", "send_error"))
 			span.RecordError(err)
@@ -293,12 +301,12 @@ func recordInteractionError(span trace.Span, err error) error {
 	return err
 }
 
-func newPartySummaryResponses(summaries []interactionrepository.ListPartiesSummary) []*interactionv1.PartySummary {
+func (h *InteractionHandler) newPartySummaryResponses(summaries []interactionrepository.ListPartiesSummary) []*interactionv1.PartySummary {
 	responses := make([]*interactionv1.PartySummary, 0, len(summaries))
 	for _, summary := range summaries {
 		responses = append(responses, &interactionv1.PartySummary{
 			Party:       newPartyResponse(summary.Party),
-			LastMessage: newMessageResponse(summary.LastMessage),
+			LastMessage: h.newMessageResponse(summary.LastMessage),
 		})
 	}
 	return responses
@@ -315,7 +323,7 @@ func newPartyResponse(party *interactionmodel.Party) *interactionv1.Party {
 	}
 }
 
-func newMessageResponse(message *interactionmodel.Message) *interactionv1.Message {
+func (h *InteractionHandler) newMessageResponse(message *interactionmodel.Message) *interactionv1.Message {
 	if message == nil {
 		return nil
 	}
@@ -324,6 +332,7 @@ func newMessageResponse(message *interactionmodel.Message) *interactionv1.Messag
 		Id:              message.ID().Value(),
 		PartyId:         message.PartyID().Value(),
 		SenderId:        message.SenderID().Value(),
+		IsBot:           h.isBotUserID(message.SenderID()),
 		CreatedAtUnixMs: message.CreatedAtUnixMs(),
 		UpdatedAtUnixMs: message.UpdatedAtUnixMs(),
 	}
@@ -339,12 +348,17 @@ func newMessageResponse(message *interactionmodel.Message) *interactionv1.Messag
 	return response
 }
 
-func newMessageResponses(messages []*interactionmodel.Message) []*interactionv1.Message {
+func (h *InteractionHandler) newMessageResponses(messages []*interactionmodel.Message) []*interactionv1.Message {
 	responses := make([]*interactionv1.Message, 0, len(messages))
 	for _, message := range messages {
-		responses = append(responses, newMessageResponse(message))
+		responses = append(responses, h.newMessageResponse(message))
 	}
 	return responses
+}
+
+func (h *InteractionHandler) isBotUserID(userID interactionmodel.UserID) bool {
+	_, exists := h.botUserIDSet[userID.Value()]
+	return exists
 }
 
 func (h *InteractionHandler) newUserResponses(users []interactionmodel.User) []*interactionv1.User {
