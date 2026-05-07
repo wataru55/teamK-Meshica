@@ -4,7 +4,7 @@ import 'package:meshica_mobile_app/data/service/device_location_service.dart';
 /// `geolocator` を使って端末の現在地を取得する service 実装です。
 final class GeolocatorDeviceLocationService implements DeviceLocationService {
   const GeolocatorDeviceLocationService({
-    geolocator.LocationAccuracy accuracy = geolocator.LocationAccuracy.medium,
+    geolocator.LocationAccuracy accuracy = geolocator.LocationAccuracy.high,
     Duration timeLimit = const Duration(seconds: 10),
   }) : _accuracy = accuracy,
        _timeLimit = timeLimit;
