@@ -26,7 +26,7 @@ make build-runner
 
 ## TestFlight 配布
 
-`release` ブランチへ mobile 変更が push されると、`.github/workflows/mobile-testflight.yaml` が production dart-define で署名付き IPA を作成し、Fastlane で TestFlight にアップロードします。
+mobile 変更が `release` ブランチへ merge されると、`.github/workflows/mobile-testflight.yaml` が production dart-define で署名付き IPA を作成し、Fastlane で TestFlight にアップロードします。
 
 GitHub Actions の `testflight` environment に次の Secrets を登録します。
 
