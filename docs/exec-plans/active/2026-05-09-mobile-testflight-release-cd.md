@@ -4,7 +4,7 @@
 
 release ブランチへ mobile 変更が merge されたら、iOS の production build を署名付き IPA として作成し、TestFlight へアップロードして tester 配布まで進めたい。
 
-GitHub Actions では merge commit が `release` ブランチへ push されるため、配布 workflow は `push` / `branches: [release]` を入口にする。
+GitHub Actions では `release` ブランチ向け pull request の `closed` イベントを入口にし、merged のときだけ配布 job を動かす。
 
 ## 対象範囲
 
@@ -23,7 +23,7 @@ GitHub Actions では merge commit が `release` ブランチへ push される�
 
 ## 方針
 
-1. `release` ブランチへの push を契機に `Mobile TestFlight CD` workflow を起動する。
+1. `release` ブランチ向け PR の merge を契機に `Mobile TestFlight CD` workflow を起動する。
 2. 既存の Flutter format / analyze / test を通してから配布 job へ進む。
 3. `mobile/dart_defines/production.json` を使って Flutter iOS release build を作成する。
 4. GitHub Secrets に入れた Apple Distribution certificate と App Store provisioning profile を CI 上の一時 keychain / Xcode provisioning profiles directory に復元する。
@@ -52,7 +52,7 @@ Variables:
 
 ## 検証観点
 
-- workflow が `release` への push でのみ自動起動し、手動 `workflow_dispatch` でも起動できる
+- workflow が `release` 向け PR の merge でのみ自動配布し、手動 `workflow_dispatch` でも起動できる
 - mobile / proto public / 配布 workflow 変更があったときだけ自動起動する
 - 配布前に既存 Flutter check が成功している
 - Fastlane lane が build number と dart-define file を CI から受け取れる
@@ -61,5 +61,5 @@ Variables:
 
 ## 進捗メモ
 
-- 2026-05-09: 既存 CI は pull_request 前提で、release branch への push CD は未整備であることを確認した。
+- 2026-05-09: 既存 CI は pull_request 前提で、release branch への配布 CD は未整備であることを確認した。
 - 2026-05-09: TestFlight 配布 workflow、Fastlane lane、運用 README を追加する方針にした。
