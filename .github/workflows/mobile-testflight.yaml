@@ -1,11 +1,9 @@
 name: Mobile TestFlight CD
 
 'on':
-  pull_request:
+  push:
     branches:
       - release
-    types:
-      - closed
     paths:
       - 'mobile/**'
       - 'proto/public/**'
@@ -41,12 +39,12 @@ env:
 
 jobs:
   flutter-check:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
     uses: ./.github/workflows/flutter_check.yaml
 
   distribute:
     name: Build and upload IPA
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
     needs: flutter-check
     runs-on: macos-latest
     timeout-minutes: 90
