@@ -24,6 +24,30 @@ make verify ENV=dev
 make build-runner
 ```
 
+## TestFlight 配布
+
+`release` ブランチへ mobile 変更が push されると、`.github/workflows/mobile-testflight.yaml` が production dart-define で署名付き IPA を作成し、Fastlane で TestFlight にアップロードします。
+
+GitHub Actions の `testflight` environment に次の Secrets を登録します。
+
+- `IOS_DISTRIBUTION_CERTIFICATE_BASE64`
+- `IOS_DISTRIBUTION_CERTIFICATE_PASSWORD`
+- `IOS_PROVISIONING_PROFILE_BASE64`
+- `IOS_KEYCHAIN_PASSWORD`
+- `APP_STORE_CONNECT_API_KEY_ID`
+- `APP_STORE_CONNECT_ISSUER_ID`
+- `APP_STORE_CONNECT_API_KEY_CONTENT_BASE64`
+
+App Store Connect API key は、TestFlight の build 情報や tester 配布を更新できるように App Manager 以上の権限で作成します。
+
+`.p12`、`.mobileprovision`、`.p8` は macOS なら次のように base64 化できます。
+
+```bash
+base64 -i path/to/file | pbcopy
+```
+
+デフォルトでは internal tester 向け配布として扱います。手動実行で外部 tester group にも配布する場合は、`external_groups` に group 名を comma-separated で入れます。外部 tester へ通知する場合は `notify_external_testers=true` も選択します。
+
 ## 関連ドキュメント
 
 - `AGENTS.md`
