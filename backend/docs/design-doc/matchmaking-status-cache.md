@@ -193,6 +193,8 @@ meshica:{env}:matchmaking:user:{user_id}:watch
 - `status`: `match_making_status = none`
 - `watch`: `party_id`, `party_created_at`, `match_making_status = none`
 
+この時点で matched user の buddy 関係も DB から削除する。cache 更新時の `status` snapshot は buddy なしの状態を反映し、成立後に古い buddy 表示を残さない。
+
 この更新が `StartMatchmakingV2` stream の即時検知に効く。
 
 ### 9.4 buddy failure

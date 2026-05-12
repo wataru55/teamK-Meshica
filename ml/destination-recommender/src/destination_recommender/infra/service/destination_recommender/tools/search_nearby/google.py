@@ -26,10 +26,11 @@ class GooglePlacesNearbyDestination:
     _DEFAULT_MAX_RESULT_COUNT: int = 20
     _DEFAULT_LANGUAGE_CODE: str = "ja"
     _DEFAULT_RANK_PREFERENCE: str = "DISTANCE"
+    _DEFAULT_PHOTO_MAX_WIDTH_PX: int = 800
     _DEFAULT_FIELD_MASK: str = (
         "places.id,places.displayName,places.location,places.googleMapsUri,places.primaryType,"
         "places.rating,places.userRatingCount,places.priceLevel,places.reviewSummary,"
-        "places.utcOffsetMinutes,places.currentOpeningHours,places.regularOpeningHours"
+        "places.utcOffsetMinutes,places.currentOpeningHours,places.regularOpeningHours,places.photos"
     )
     _PRICE_LEVEL_BY_NAME = {
         "PRICE_LEVEL_FREE": 0,
@@ -216,10 +217,13 @@ class GooglePlacesNearbyDestination:
         language_code: str | None = None,
         rank_preference: str | None = None,
         field_mask: str | None = None,
+        photo_max_width_px: int | None = None,
     ) -> None:
         """Google Places Nearby Search の利用設定を初期化する"""
         if not api_key:
             raise ValueError("GOOGLE_MAPS_API_KEY is required for SEARCH_NEARBY_PROVIDER=google")
+        if photo_max_width_px is not None and photo_max_width_px <= 0:
+            raise ValueError("photo_max_width_px must be greater than 0")
 
         self._api_key = api_key
         self._api_endpoint = api_endpoint or self._DEFAULT_API_ENDPOINT
@@ -227,6 +231,7 @@ class GooglePlacesNearbyDestination:
         self._language_code = language_code or self._DEFAULT_LANGUAGE_CODE
         self._rank_preference = rank_preference or self._DEFAULT_RANK_PREFERENCE
         self._field_mask = field_mask or self._DEFAULT_FIELD_MASK
+        self._photo_max_width_px = photo_max_width_px or self._DEFAULT_PHOTO_MAX_WIDTH_PX
 
     def _build_request(
         self,
@@ -265,6 +270,41 @@ class GooglePlacesNearbyDestination:
         """Google Maps 検索のフォールバック URL を生成する"""
         query = quote_plus(f"{title} {latitude},{longitude}")
         return f"https://www.google.com/maps/search/?api=1&query={query}"
+
+    def _build_photo_media_url(self, photo_name: str) -> str:
+        """Google Places Photo Media API の URL を生成する"""
+        return f"https://places.googleapis.com/v1/{photo_name}/media"
+
+    def _extract_photo_name(self, place: dict[str, Any]) -> str | None:
+        """Google Places のレスポンスから最初の photo resource name を取り出す"""
+        photos = place.get("photos")
+        if not isinstance(photos, list):
+            return None
+        for photo in photos:
+            if not isinstance(photo, dict):
+                continue
+            photo_name = photo.get("name")
+            if isinstance(photo_name, str) and photo_name:
+                return photo_name
+        return None
+
+    def resolve_photo_url(self, photo_name: str) -> str:
+        """Place Photo の media endpoint から画像 URL を取得する"""
+        try:
+            response = requests.get(
+                self._build_photo_media_url(photo_name),
+                params={
+                    "maxWidthPx": self._photo_max_width_px,
+                    "skipHttpRedirect": "true",
+                    "key": self._api_key,
+                },
+            )
+            response.raise_for_status()
+            photo_uri = response.json().get("photoUri")
+        except (ValueError, requests.RequestException) as exc:
+            logger.warning("failed to fetch Google Places photo uri: photo_name=%s error=%s", photo_name, exc)
+            return ""
+        return photo_uri if isinstance(photo_uri, str) else ""
 
     def _build_place_timezone(self, place: dict[str, Any]) -> timezone | None:
         """Google Places のレスポンスからタイムゾーンを解決する"""
@@ -453,6 +493,7 @@ class GooglePlacesNearbyDestination:
             resolved_longitude = float(longitude)
             rating = place.get("rating")
             rating_count = place.get("userRatingCount")
+            photo_name = self._extract_photo_name(place)
             destination = Destination(
                 rank=len(destinations) + 1,
                 name=name,
@@ -468,6 +509,7 @@ class GooglePlacesNearbyDestination:
                 rating_count=int(rating_count) if isinstance(rating_count, int | float) else None,
                 review=((place.get("reviewSummary") or {}).get("text") or {}).get("text"),
                 place_id=str(place.get("id") or ""),
+                photo_name=photo_name or "",
             )
             if start_at is not None and end_at is not None:
                 if not self._destination_opening_hours_contains_window(destination, start_at, end_at):

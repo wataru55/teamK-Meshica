@@ -16,9 +16,30 @@ func NewMockDestinationRecommender() *MockDestinationRecommender {
 	slog.Info("creating mock destination recommender", "component", "mock_destination_recommender")
 	return &MockDestinationRecommender{
 		destinations: []interactionmodel.Destination{
-			interactionmodel.NewDestination(interactionmodel.NewDestinationID("shibuya-sky"), "Shibuya Sky", 35.6584, 139.7020, "https://www.shibuya-scramble-square.com/sky/"),
-			interactionmodel.NewDestination(interactionmodel.NewDestinationID("yoyogi-park"), "Yoyogi Park", 35.6717, 139.6949, "https://www.tokyo-park.or.jp/park/yoyogi/"),
-			interactionmodel.NewDestination(interactionmodel.NewDestinationID("omotesando-hills"), "Omotesando Hills", 35.6672, 139.7086, "https://www.omotesandohills.com/"),
+			interactionmodel.NewDestination(
+				interactionmodel.NewDestinationID("shibuya-sky"),
+				"Shibuya Sky",
+				35.6584,
+				139.7020,
+				"https://maps.google.com/?cid=10662613664951522206&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
+				stringPtr("https://placehold.co/1200x630/png?text=Shibuya+Sky"),
+			),
+			interactionmodel.NewDestination(
+				interactionmodel.NewDestinationID("yoyogi-park"),
+				"Yoyogi Park",
+				35.6717,
+				139.6949,
+				"https://maps.google.com/?cid=895141848775460967&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
+				stringPtr("https://placehold.co/1200x630/png?text=Yoyogi+Park"),
+			),
+			interactionmodel.NewDestination(
+				interactionmodel.NewDestinationID("omotesando-hills"),
+				"Omotesando Hills",
+				35.6672,
+				139.7086,
+				"https://maps.google.com/?cid=14149537846526379260&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
+				stringPtr("https://placehold.co/1200x630/png?text=Omotesando+Hills"),
+			),
 		},
 	}
 }
@@ -52,9 +73,14 @@ func (r *MockDestinationRecommender) Recommend(
 			"destination_id", destination.ID().Value(),
 			"name", destination.Name(),
 			"url", destination.URL(),
+			"image_url", destination.ImageURL(),
 		)
 		destinations = append(destinations, destination)
 	}
 	logger.Info("mock destination recommender returned", "destination_count", len(destinations))
 	return destinations, nil
+}
+
+func stringPtr(value string) *string {
+	return &value
 }

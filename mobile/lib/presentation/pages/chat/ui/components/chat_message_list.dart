@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:meshica_mobile_app/domain/model/chat_message.dart';
 import 'package:meshica_mobile_app/domain/model/chat_participant.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/extension/chat_message_ui_ex.dart';
 import 'package:meshica_mobile_app/presentation/pages/chat/ui/components/chat_message_bubble.dart';
 
@@ -33,24 +34,41 @@ class ChatMessageList extends StatelessWidget {
         final messageIndex = messages.length - 1 - index;
         final message = messages[messageIndex];
         final participant = participantsByUserId[message.senderId];
+        final launchUri = message.contentLaunchUri;
+        final onContentPressed = launchUri == null || onUrlPressed == null
+            ? null
+            : () => onUrlPressed!(launchUri);
 
-        if (message.isMine) {
+        if (!message.isBot && message.isMine) {
           return ChatOutgoingMessage(
             key: ValueKey(message.messageId),
             message: message.content,
             sentTimeLabel: message.sentTimeLabel,
+            contentKind: message.contentKind,
+            ogpImageUrl: message.normalizedOgpImageUrl,
+            ogpImageDescription: message.normalizedOgpImageDescription,
             onUrlPressed: onUrlPressed,
+            onContentPressed: onContentPressed,
           );
         }
 
+        final isBot = message.isBot;
         return ChatIncomingMessage(
           key: ValueKey(message.messageId),
           message: message.content,
           sentTimeLabel: message.sentTimeLabel,
-          senderName: participant?.name,
-          senderImageUrl: participant?.avatarImageUrl,
+          contentKind: message.contentKind,
+          senderName: isBot ? context.t.chat.botName : participant?.name,
+          senderImageUrl: isBot ? null : participant?.avatarImageUrl,
+          senderAssetImagePath: isBot
+              ? ChatMessageUIEx.botAvatarAssetPath
+              : null,
+          isBot: isBot,
+          ogpImageUrl: message.normalizedOgpImageUrl,
+          ogpImageDescription: message.normalizedOgpImageDescription,
           onUrlPressed: onUrlPressed,
-          onSenderPressed: onParticipantPressed == null
+          onContentPressed: onContentPressed,
+          onSenderPressed: onParticipantPressed == null || isBot
               ? null
               : () => onParticipantPressed!(message.senderId),
         );

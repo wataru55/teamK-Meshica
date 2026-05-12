@@ -25,18 +25,19 @@
   },
   "tabs": {
     "history": "履歴",
-    "home": "ホーム",
+    "home": "マッチング",
     "profile": "プロフィール"
   },
   "login": {
-    "heading": "もう、飯か",
-    "emailHint": "メールアドレスを入力",
-    "cta": "ログインする",
+    "heading": "Meshicaへようこそ",
+    "authDescription": "ログインにはPerman認証を用います",
+    "emailHint": "@cyberagent.co.jp形式で入力",
+    "cta": "ログイン",
     "failureMessage": "ログインに失敗しました。入力内容を確認して、もう一度お試しください。",
     "validationTitle": "入力内容を確認してください",
     "validation": {
       "emptyEmail": "メールアドレスを入力してください。",
-      "invalidFormat": "社員番号@cyberagent.email の形式で入力してください。"
+      "invalidFormat": "@cyberagent.co.jp形式で入力してください。"
     },
     "status": {
       "starting": "ログインを開始しています",
@@ -64,7 +65,7 @@
     "redirecting": "待機画面へ移動しています",
     "buddy": {
       "title": "バディ機能",
-      "description": "親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。",
+      "description": "友人と一緒にマッチングに参加",
       "cta": "バディを組む",
       "failed": "バディ連携に失敗しました。もう一度お試しください。",
       "linkedLabel": "バディ済み",
@@ -110,7 +111,14 @@
       }
     },
     "matchStart": {
-      "label": "マッチングを開始"
+      "label": "マッチング開始",
+      "speeches": [
+        "おはよー",
+        "おなかすいたね",
+        "ランチ仲間さがそ",
+        "今日はなに食べる？",
+        "いいお店あるかな"
+      ]
     }
   },
   "matchmaking": {
@@ -140,6 +148,7 @@
   },
   "chat": {
     "messageHint": "メッセージを入力",
+    "botName": "mechicaちゃん",
     "reconnecting": "チャットを再接続中",
     "loadMoreFailed": "過去のメッセージを読み込めませんでした",
     "missingParty": {
@@ -151,7 +160,7 @@
       "description": "ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。"
     },
     "recommendations": {
-      "restaurant": "お店の再レコメンド",
+      "restaurant": "お店のレコメンド",
       "topic": "話題のレコメンド"
     }
   },
@@ -161,6 +170,8 @@
       "description": "ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。"
     },
     "bioPlaceholder": "自己紹介はまだ設定されていません。",
+    "bioExpand": "もっと見る",
+    "bioCollapse": "閉じる",
     "workInfo": "勤務情報",
     "organization": "所属",
     "logout": {
@@ -276,7 +287,7 @@
   "profileEdit": {
     "title": "編集",
     "nameRequired": "名前を入力してください。",
-    "avatarHint": "プロフィール画像を変更できます。",
+    "characterCounter": "{{current}} / {{max}}",
     "avatarAction": "プロフィール画像を変更",
     "avatarRetry": "もう一度選ぶ",
     "avatarSourceTitle": "プロフィール画像を選択",

@@ -12,17 +12,20 @@ import 'package:meshica_mobile_app/core/routing/app_router.dart'
     show rootNavigatorKey;
 import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/domain/model/buddy_info.dart';
+import 'package:meshica_mobile_app/domain/model/device_location_permission_status.dart';
 import 'package:meshica_mobile_app/domain/model/matchmaking_status.dart';
 import 'package:meshica_mobile_app/domain/model/my_buddy.dart';
 import 'package:meshica_mobile_app/domain/model/organization_model.dart';
 import 'package:meshica_mobile_app/domain/model/overall_matching_status.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/domain/model/user_activity_status.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/device_location_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/overall_matching_status_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/user_activity_status_repository.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
+import 'package:meshica_mobile_app/presentation/components/main_tab_scaffold.dart';
 import 'package:meshica_mobile_app/presentation/pages/home/ui/home_page.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -33,6 +36,7 @@ import '../../../test_i18n.dart';
   MockSpec<UserActivityStatusRepository>(),
   MockSpec<OverallMatchingStatusRepository>(),
   MockSpec<ProfileRepository>(),
+  MockSpec<DeviceLocationRepository>(),
 ])
 import 'home_page_test.mocks.dart';
 
@@ -79,12 +83,16 @@ void main() {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
       final activityStatusController = _stubActivityStatusStream(
         userActivityStatusRepository,
       );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
       ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.whileInUse,
+      );
 
       await tester.pumpWidget(
         buildLocalizedTestApp(
@@ -107,6 +115,211 @@ void main() {
       expect(find.text(t.home.waitingCount(count: 248)), findsOneWidget);
       expect(find.textContaining('最終更新'), findsOneWidget);
       expect(find.text(t.home.redirecting), findsNothing);
+    });
+
+    testWidgets('マスコット吹き出しを初回表示後3秒で消し10秒周期で再表示する', (
+      tester,
+    ) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.whileInUse,
+      );
+
+      await tester.pumpWidget(
+        buildLocalizedTestApp(
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+          ],
+          child: const HomePage(),
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      final speechBubbleFinder = find.byKey(
+        const ValueKey<String>('home.matchStart.speechBubble'),
+      );
+      final speechMessages = t.home.matchStart.speeches;
+
+      expect(speechMessages, orderedEquals(_expectedMatchStartSpeeches));
+      expect(speechMessages, isNot(contains('ちょっと話そ')));
+
+      expect(speechBubbleFinder, findsOneWidget);
+      expect(_findSpeechMessage(speechMessages), findsOneWidget);
+
+      final firstSpeechMessage = _visibleSpeechMessage(tester, speechMessages);
+
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(speechBubbleFinder, findsNothing);
+      expect(_findSpeechMessage(speechMessages), findsNothing);
+
+      await tester.pump(const Duration(seconds: 7));
+
+      expect(speechBubbleFinder, findsOneWidget);
+      expect(_findSpeechMessage(speechMessages), findsOneWidget);
+      expect(
+        _visibleSpeechMessage(tester, speechMessages),
+        isNot(firstSpeechMessage),
+      );
+    });
+
+    testWidgets('iPhone 8 相当ではスクロールせず CTA サイズとバディカードを維持する', (
+      tester,
+    ) async {
+      _configureSurfaceSize(tester, size: const Size(375, 667));
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+
+      await tester.pumpWidget(
+        buildLocalizedTestApp(
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+          ],
+          child: const _HomePageWithBottomNavigation(),
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Scrollable), findsNothing);
+      expect(find.byType(SingleChildScrollView), findsNothing);
+      expect(find.text(t.home.matchStart.label), findsOneWidget);
+      expect(find.text(t.home.buddy.title), findsOneWidget);
+      expect(find.text(t.home.buddy.inviteCode.showButton), findsOneWidget);
+
+      final ctaSize = tester.getSize(
+        find.byKey(const ValueKey<String>('home.matchStart.buttonFace')),
+      );
+      final statusBottom = tester.getBottomLeft(find.textContaining('最終更新')).dy;
+      final ctaTop = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('home.matchStart.cta')))
+          .dy;
+      final ctaBottom = tester
+          .getBottomLeft(
+            find.byKey(const ValueKey<String>('home.matchStart.cta')),
+          )
+          .dy;
+      final buddyTop = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('home.buddy.card')))
+          .dy;
+      expect(ctaSize.width, greaterThanOrEqualTo(216));
+      expect(ctaSize.height, greaterThanOrEqualTo(216));
+      expect(ctaSize.width, closeTo(216, 0.01));
+      expect(ctaTop, closeTo(statusBottom, 0.01));
+      expect(buddyTop, closeTo(ctaBottom, 0.01));
+    });
+
+    testWidgets('iPhone 16 Plus 相当では外側余白よりコンポーネント間を広く取る', (
+      tester,
+    ) async {
+      _configureSurfaceSize(tester, size: const Size(430, 932));
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+
+      await tester.pumpWidget(
+        buildLocalizedTestApp(
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+          ],
+          child: const _HomePageWithBottomNavigation(),
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      expect(tester.takeException(), isNull);
+
+      final contentTop = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('home.hero.badge')))
+          .dy;
+      final contentBottom = tester
+          .getBottomLeft(find.byKey(const ValueKey<String>('home.buddy.card')))
+          .dy;
+      final contentCenter = (contentTop + contentBottom) / 2;
+      final bodyBottom = tester
+          .getTopLeft(
+            find.byKey(const ValueKey<String>('mainTab.navigationBar')),
+          )
+          .dy;
+      final bodyCenter = bodyBottom / 2;
+      final outerTopGap = contentTop;
+      final outerBottomGap = bodyBottom - contentBottom;
+      final statusBottom = tester.getBottomLeft(find.textContaining('最終更新')).dy;
+      final ctaFinder = find.byKey(
+        const ValueKey<String>('home.matchStart.cta'),
+      );
+      final ctaButtonFinder = find.byKey(
+        const ValueKey<String>('home.matchStart.buttonFace'),
+      );
+      final ctaTop = tester.getTopLeft(ctaFinder).dy;
+      final ctaBottom = tester.getBottomLeft(ctaFinder).dy;
+      final ctaSize = tester.getSize(ctaButtonFinder);
+      final ctaButtonSideGap = (382 - ctaSize.width) / 2;
+      final ctaCanvasSize = tester.getSize(
+        find.byKey(const ValueKey<String>('home.matchStart.canvas')),
+      );
+      final buddyTop = tester
+          .getTopLeft(find.byKey(const ValueKey<String>('home.buddy.card')))
+          .dy;
+      final heroToCtaGap = ctaTop - statusBottom;
+      final ctaToBuddyGap = buddyTop - ctaBottom;
+
+      expect(contentCenter, closeTo(bodyCenter, 24));
+      expect(ctaSize.width, greaterThanOrEqualTo(264));
+      expect(ctaButtonSideGap, greaterThan((327 - 216) / 2));
+      expect(ctaButtonSideGap, lessThan(60));
+      expect(heroToCtaGap, greaterThan(48));
+      expect(ctaToBuddyGap, greaterThan(48));
+      expect(heroToCtaGap, greaterThan(outerTopGap));
+      expect(ctaToBuddyGap, greaterThan(outerBottomGap));
+      expect(ctaCanvasSize.width, closeTo(ctaSize.width, 0.01));
+      expect(ctaCanvasSize.height, closeTo(ctaSize.height, 0.01));
     });
 
     testWidgets('waiting 状態では待機画面へ自動遷移する', (tester) async {
@@ -193,12 +406,16 @@ void main() {
       final userActivityStatusRepository = MockUserActivityStatusRepository();
       final overallMatchingStatusRepository =
           MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
       final activityStatusController = _stubActivityStatusStream(
         userActivityStatusRepository,
       );
       when(
         overallMatchingStatusRepository.watchOverallMatchingStatus(),
       ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.whileInUse,
+      );
 
       final router = _buildHomeRouter();
       addTearDown(router.dispose);
@@ -212,6 +429,9 @@ void main() {
             ),
             overallMatchingStatusRepositoryProvider.overrideWithValue(
               overallMatchingStatusRepository,
+            ),
+            deviceLocationRepositoryProvider.overrideWithValue(
+              deviceLocationRepository,
             ),
           ],
         ),
@@ -241,6 +461,120 @@ void main() {
 
       expect(find.text(_matchmakingPlaceholderText), findsNothing);
       expect(find.text(t.home.matchStart.label), findsOneWidget);
+    });
+
+    testWidgets('CTA 押下時は permission request 完了後に待機画面へ遷移する', (
+      tester,
+    ) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      final requestCompleter = Completer<DeviceLocationPermissionStatus>();
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.denied,
+      );
+      when(
+        deviceLocationRepository.requestDeviceLocationPermission(),
+      ).thenAnswer((_) => requestCompleter.future);
+
+      final router = _buildHomeRouter();
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _RouterTestApp(
+          router: router,
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+            deviceLocationRepositoryProvider.overrideWithValue(
+              deviceLocationRepository,
+            ),
+          ],
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      await tester.tap(find.text(t.home.matchStart.label));
+      await tester.pump();
+
+      expect(find.text(_matchmakingPlaceholderText), findsNothing);
+      verify(
+        deviceLocationRepository.checkDeviceLocationPermission(),
+      ).called(1);
+      verify(
+        deviceLocationRepository.requestDeviceLocationPermission(),
+      ).called(1);
+
+      requestCompleter.complete(DeviceLocationPermissionStatus.whileInUse);
+      await _pumpHomePage(tester);
+
+      expect(find.text(_matchmakingPlaceholderText), findsOneWidget);
+      verifyNever(deviceLocationRepository.fetchCurrentDeviceLocation());
+    });
+
+    testWidgets('CTA 押下時の permission 拒否では待機画面へ遷移しない', (tester) async {
+      final userActivityStatusRepository = MockUserActivityStatusRepository();
+      final overallMatchingStatusRepository =
+          MockOverallMatchingStatusRepository();
+      final deviceLocationRepository = MockDeviceLocationRepository();
+      final activityStatusController = _stubActivityStatusStream(
+        userActivityStatusRepository,
+      );
+      when(
+        overallMatchingStatusRepository.watchOverallMatchingStatus(),
+      ).thenAnswer((_) => Stream.value(_overallStatus));
+      when(deviceLocationRepository.checkDeviceLocationPermission()).thenAnswer(
+        (_) async => DeviceLocationPermissionStatus.deniedForever,
+      );
+
+      final router = _buildHomeRouter();
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _RouterTestApp(
+          router: router,
+          overrides: [
+            userActivityStatusRepositoryProvider.overrideWithValue(
+              userActivityStatusRepository,
+            ),
+            overallMatchingStatusRepositoryProvider.overrideWithValue(
+              overallMatchingStatusRepository,
+            ),
+            deviceLocationRepositoryProvider.overrideWithValue(
+              deviceLocationRepository,
+            ),
+          ],
+        ),
+      );
+      activityStatusController.add(
+        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
+      );
+      await _pumpHomePage(tester);
+
+      await tester.tap(find.text(t.home.matchStart.label));
+      await _pumpHomePage(tester);
+
+      expect(find.text(_matchmakingPlaceholderText), findsNothing);
+      expect(
+        find.text(t.matchmaking.error.locationPermissionDescription),
+        findsOneWidget,
+      );
+      verifyNever(deviceLocationRepository.requestDeviceLocationPermission());
+      verifyNever(deviceLocationRepository.fetchCurrentDeviceLocation());
     });
 
     testWidgets('MyBuddyStatus.failed への遷移で SnackBar を表示する', (tester) async {
@@ -392,47 +726,6 @@ void main() {
       expect(find.text(t.home.buddy.profileRetry), findsOneWidget);
       expect(find.text(t.home.buddy.unlink), findsOneWidget);
     });
-
-    testWidgets('buddy contract error は page-level error にせずカード近傍に表示する', (
-      tester,
-    ) async {
-      final userActivityStatusRepository = MockUserActivityStatusRepository();
-      final overallMatchingStatusRepository =
-          MockOverallMatchingStatusRepository();
-      final activityStatusController = _stubActivityStatusStream(
-        userActivityStatusRepository,
-      );
-      final buddyController = _stubBuddyStream(userActivityStatusRepository);
-      when(
-        overallMatchingStatusRepository.watchOverallMatchingStatus(),
-      ).thenAnswer((_) => Stream.value(_overallStatus));
-
-      await tester.pumpWidget(
-        buildLocalizedTestApp(
-          overrides: [
-            userActivityStatusRepositoryProvider.overrideWithValue(
-              userActivityStatusRepository,
-            ),
-            overallMatchingStatusRepositoryProvider.overrideWithValue(
-              overallMatchingStatusRepository,
-            ),
-          ],
-          child: const HomePage(),
-        ),
-      );
-      activityStatusController.add(
-        const UserActivityStatus(matchmakingStatus: MatchmakingStatus.none),
-      );
-      await _pumpHomePage(tester);
-
-      buddyController.addError(
-        const ValidationException(message: 'invalid buddy contract'),
-      );
-      await tester.pump();
-
-      expect(find.text(t.home.matchStart.label), findsOneWidget);
-      expect(find.text(t.home.buddy.contractError), findsOneWidget);
-    });
   });
 }
 
@@ -472,13 +765,41 @@ StreamController<UserActivityStatus> _stubActivityStatusStream(
   return controller;
 }
 
-StreamController<MyBuddy> _stubBuddyStream(
-  MockUserActivityStatusRepository repository,
+void _configureSurfaceSize(WidgetTester tester, {required Size size}) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
+}
+
+Finder _findSpeechMessage(List<String> speechMessages) {
+  return find.byWidgetPredicate(
+    (widget) => widget is Text && speechMessages.contains(widget.data),
+  );
+}
+
+String _visibleSpeechMessage(
+  WidgetTester tester,
+  List<String> speechMessages,
 ) {
-  final controller = StreamController<MyBuddy>();
-  when(repository.watchMyBuddy()).thenAnswer((_) => controller.stream);
-  addTearDown(controller.close);
-  return controller;
+  final speechText = tester.widget<Text>(_findSpeechMessage(speechMessages));
+  return speechText.data!;
+}
+
+class _HomePageWithBottomNavigation extends StatelessWidget {
+  const _HomePageWithBottomNavigation();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      extendBody: true,
+      body: const HomePage(),
+      bottomNavigationBar: MainTabNavigationBar(
+        currentIndex: 1,
+        onTap: (_) {},
+      ),
+    );
+  }
 }
 
 class _RouterTestApp extends StatelessWidget {
@@ -508,6 +829,14 @@ class _RouterTestApp extends StatelessWidget {
 }
 
 const _matchmakingPlaceholderText = 'Matchmaking Placeholder';
+
+const _expectedMatchStartSpeeches = [
+  'おはよー',
+  'おなかすいたね',
+  'ランチ仲間さがそ',
+  '今日はなに食べる？',
+  'いいお店あるかな',
+];
 
 final _overallStatus = OverallMatchingStatus(
   waitingUserCount: 248,

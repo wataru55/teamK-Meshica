@@ -23,9 +23,6 @@ class HistoryPage extends ConsumerWidget {
 
     return Scaffold(
       body: MeshicaGradientBackground(
-        topColor: colors.backgroundTop,
-        middleColor: colors.backgroundBase,
-        bottomColor: colors.backgroundBase,
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(

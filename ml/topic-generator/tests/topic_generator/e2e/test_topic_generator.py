@@ -20,18 +20,28 @@ _DEFAULT_LLM_MODEL_NAME = "claude-opus-4-7"
 _DEFAULT_LLM_MAX_TOKENS = 512
 _DEFAULT_LLM_TIMEOUT_SECONDS = 30
 _DEFAULT_TOPIC_COUNT = 3
-_FALLBACK_TOPIC_ROWS = [
-    (1, "普段はどのようなお仕事をしていますか？"),
-    (2, "最近行ってよかった飲食店は？"),
-    (3, "おすすめの生成AI活用法を教えて！"),
-    (4, "最近ハマっていることは？"),
-    (5, "休日はどのように過ごしていますか？"),
-    (6, "最近見て面白かったコンテンツは？"),
-    (7, "仕事で最近学んだことは？"),
-    (8, "渋谷周辺で気になっているお店は？"),
-    (9, "チームや部署で最近流行っていることは？"),
-    (10, "今年挑戦してみたいことは？"),
-]
+_FALLBACK_TOPIC_NAMES = {
+    "普段はどのようなお仕事をしていますか？",
+    "最近行ってよかった飲食店は？",
+    "おすすめの生成AI活用法を教えて！",
+    "最近ハマっていることは？",
+    "休日はどのように過ごしていますか？",
+    "最近見て面白かったコンテンツは？",
+    "仕事で最近学んだことは？",
+    "渋谷周辺で気になっているお店は？",
+    "チームや部署で最近流行っていることは？",
+    "今年挑戦してみたいことは？",
+    "最近試してよかった便利ツールは？",
+    "ランチでよく行くエリアは？",
+    "最近学びたいと思っていることは？",
+    "仕事中のちょっとした息抜きは？",
+    "最近印象に残ったニュースは？",
+    "旅行してみたい場所は？",
+    "今年買ってよかったものは？",
+    "最近おすすめしたい本や記事は？",
+    "チームでやってみたい取り組みは？",
+    "社内で気になっている制度やイベントは？",
+}
 
 pytestmark = [
     pytest.mark.e2e,
@@ -119,6 +129,6 @@ class TestTopicGeneratorE2E:
         assert [rank for rank, _ in topic_rows] == sorted(rank for rank, _ in topic_rows)
         assert all(rank >= 1 for rank, _ in topic_rows)
         assert all(name.strip() for _, name in topic_rows)
-        assert topic_rows != _FALLBACK_TOPIC_ROWS[:topic_count], (
+        assert not all(name in _FALLBACK_TOPIC_NAMES for _, name in topic_rows), (
             "実LLM疎通に失敗して fallback topics が返っている可能性があります"
         )

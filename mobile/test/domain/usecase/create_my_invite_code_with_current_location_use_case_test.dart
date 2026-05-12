@@ -173,6 +173,13 @@ final class FakeDeviceLocationRepository implements DeviceLocationRepository {
   }
 
   @override
+  Future<DeviceLocationPermissionStatus> requestDeviceLocationPermission() {
+    throw UnimplementedError(
+      'requestDeviceLocationPermission is not used in this test',
+    );
+  }
+
+  @override
   Future<DeviceLocation> fetchCurrentDeviceLocation() async {
     fetchCallCount += 1;
 

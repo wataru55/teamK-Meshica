@@ -40,7 +40,8 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - マッチング画面からチャット画面へ遷移する導線
 - 会話履歴の loading / success / empty / error 状態
 - 参加メンバー情報の表示
-- 自分 / 他ユーザーの送信メッセージ描画
+- 自分 / 他ユーザー / bot の送信メッセージ描画
+- OGP 情報付き Google Maps URL メッセージの描画
 - 送信ボタン押下時の `SendPartyMessage` 実行
 - stream で受信した新規メッセージの画面反映
 - `before_message_id` を使った過去メッセージの追加取得
@@ -52,7 +53,9 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - 画面 Appear 時に `listPartyMessages`、`listPartyParticipants` を発火し、共有 message events provider を監視する
   - `ListPartyMessagesResponse.messages` を会話一覧として表示する
   - `ListPartyParticipantsResponse.users` を参加メンバー情報として表示する
-  - `Message.sender_id` とログイン中ユーザー ID の比較で、自分が送信したメッセージかどうかを判定する
+  - `Message.is_bot` が `true` の場合は bot メッセージとして扱い、通常参加者とは別の固定プロフィールアイコンを表示する
+  - `Message.is_bot` が `false` の場合は `Message.sender_id` とログイン中ユーザー ID の比較で、自分が送信したメッセージかどうかを判定する
+  - `Message.ogp_image_url` と `Message.ogp_image_description` の有無に応じて、通常 URL / 店名リンク / OGP カードの吹き出しを出し分ける
   - 送信ボタン押下時に `sendPartyMessage` を発火する
 - `MatchmakingPage`
   - グループチャットへボタン押下時に、対象 `party_id` を `partyId` としてチャット画面へ遷移する
@@ -65,13 +68,15 @@ mobile 観点でチャット画面を定義するドキュメントです。
 3. `ChatPage` の Appear を契機に、対象 `party_id` に対して `InteractionServiceClient.listPartyMessages(...)` と `InteractionServiceClient.listPartyParticipants(...)` を開始し、session scope の共有 message events provider を監視する
 4. 初回データ取得中はチャット画面の loading 状態を表示する
 5. 取得成功時は参加メンバーのプロフィールアイコンと会話履歴を表示する
-6. `subscribeMyMessageEvents` で新規 `PartyMessageEvent.message` を受信したら、現在表示中の `partyId` に一致するものだけ会話一覧へ反映する
-7. ユーザーがメッセージを入力して送信ボタンを押す
-8. `SendPartyMessageRequest(party_id, content)` を使って `sendPartyMessage` を実行する
-9. 送信成功時は入力欄を空にし、チャット継続状態へ戻る
-10. ユーザーがさらに過去のメッセージを見たい場合は、会話一覧を上方向へスクロールし、一覧先頭到達を契機に追加取得する
-11. 追加取得時は `ListPartyMessagesRequest.before_message_id` に現在最古の `message.id` を入れて過去メッセージを取得し、成功時は一覧先頭へ追記する
-12. 初回取得失敗時は error、会話履歴 0 件なら empty を表示し、再試行できるようにする
+6. bot メッセージは `Message.is_bot` をもとに固定プロフィール「mechicaちゃん」として表示し、通常参加者のプロフィール画面へは遷移させない
+7. OGP 情報付きメッセージは `Message.ogp_image_url` と `Message.ogp_image_description` の有無に応じて吹き出し表示を切り替える
+8. `subscribeMyMessageEvents` で新規 `PartyMessageEvent.message` を受信したら、現在表示中の `partyId` に一致するものだけ会話一覧へ反映する
+9. ユーザーがメッセージを入力して送信ボタンを押す
+10. `SendPartyMessageRequest(party_id, content)` を使って `sendPartyMessage` を実行する
+11. 送信成功時は入力欄を空にし、チャット継続状態へ戻る
+12. ユーザーがさらに過去のメッセージを見たい場合は、会話一覧を上方向へスクロールし、一覧先頭到達を契機に追加取得する
+13. 追加取得時は `ListPartyMessagesRequest.before_message_id` に現在最古の `message.id` を入れて過去メッセージを取得し、成功時は一覧先頭へ追記する
+14. 初回取得失敗時は error、会話履歴 0 件なら empty を表示し、再試行できるようにする
 
 ## 8. 画面・状態
 
@@ -83,10 +88,11 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - `subscribeMyMessageEvents` 自体は session scope の共有 provider が保持し、ChatPage はその event を監視する
 - `success`
   - backend から返る `ListPartyMessagesResponse.messages` は最新メッセージ順だが、mobile では時系列順に並べ替えて描画する
-  - 各メッセージは `Message.sender_id` によって自分送信 / 他ユーザー送信を描き分ける
+  - 各メッセージは `Message.is_bot` を優先して bot / 非 bot を判定し、非 bot の場合は `Message.sender_id` によって自分送信 / 他ユーザー送信を描き分ける
   - 参加メンバー一覧は `ListPartyParticipantsResponse.users` をそのまま表示対象にする
   - 参加メンバーのプロフィールアイコンは `User.avatar_url` を契約上の参照先として扱う
   - ただし MVP では `avatar_url` の実データは返らない前提とし、`listPartyParticipants` を発火したうえで stub avatar を表示する
+  - bot メッセージは `ListPartyParticipantsResponse.users` に含まれるユーザーではなく、固定表示名 `mechicaちゃん` と `mobile/assets/images/bot.png` を使って描画する
   - `subscribeMyMessageEvents` で受信した `PartyMessageEvent.message` は、現在表示中の `partyId` に一致する場合だけ既存一覧の末尾へ追記する
   - 一覧先頭までスクロールした場合は、現在最古の `message.id` を `before_message_id` に入れて過去メッセージを追加取得する
   - 追加取得したメッセージは既存一覧の先頭へ追記する
@@ -115,8 +121,20 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - 会話本文はスクロール可能な一覧で表示する
 - 過去メッセージの追加取得は、一覧先頭への到達をトリガーに行う無限スクロールで実装する
 - 自分のメッセージは右寄せ、他ユーザーのメッセージは左寄せで表示する
+- bot メッセージは左寄せで表示し、通常参加者ではなく固定プロフィールとして扱う
+- bot メッセージのプロフィールアイコンは `mobile/assets/images/bot.png` を使う
+- bot メッセージのプロフィールアイコンをタップしてもプロフィール画面へ遷移しない
+- bot メッセージのプロフィールアイコン横の名前は `mechicaちゃん` と表示する
+- `Message.is_bot` が `true` の吹き出しは背景色に `accent` を使い、吹き出し内の文字色は白にする
+- `Message.is_bot` が `true` の場合は、自分メッセージ判定より bot 表示を優先する
 - メッセージ本文は選択可能にし、OS 標準の選択メニューからコピーできるようにする
 - メッセージ本文に `http://`、`https://`、`www.` で始まる URL が含まれる場合は、該当範囲をハイライトし、タップで外部ブラウザまたは対応アプリを開く
+- OGP 表示に使う `Message.ogp_image_url` と `Message.ogp_image_description` は、null ではなく、trim 後に空文字でない場合に「存在する」と扱う
+- `Message.ogp_image_url` と `Message.ogp_image_description` がどちらも存在する場合は、吹き出し内に上から画像、説明文の順で表示する OGP カードとして描画する
+- OGP カードの説明文は `Message.ogp_image_description` を表示し、`Message.content` は Google Maps URL としてカードの遷移先に使う
+- `Message.ogp_image_description` だけが存在する場合は、`Message.ogp_image_description` を店名として表示し、`Message.content` の Google Maps URL を遷移先にしたリンク風テキストの吹き出しとして描画する
+- `Message.ogp_image_url` が存在しても `Message.ogp_image_description` が存在しない場合は、カードに必要な表示名が不足しているため通常 URL 吹き出しへ fallback する
+- `Message.ogp_image_url` と `Message.ogp_image_description` がどちらも存在しない場合は、現在通り `Message.content` の Google Maps URL を吹き出しで表示する
 - 自分メッセージ判定は `Message.sender_id` とログイン中ユーザー ID の比較で行う
 - ログイン中ユーザー ID は mobile 側の認証情報 Provider から取得する
 - 画面下部にはメッセージ入力欄と送信ボタンを固定表示する
@@ -147,7 +165,10 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - `Message.id`
   - `Message.party_id`
   - `Message.sender_id`
+  - `Message.is_bot`
   - `Message.content`
+  - `Message.ogp_image_url`
+  - `Message.ogp_image_description`
   - `Message.created_at_unix_ms`
   - `Message.updated_at_unix_ms`
   - `ListPartyParticipantsRequest.party_id`
@@ -168,7 +189,11 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - 追加取得時は現在最古の `Message.id` を `ListPartyMessagesRequest.before_message_id` に設定する
   - `ListPartyMessagesResponse.messages` は backend から最新メッセージ順で返る前提とする
   - mobile 側では受け取った `ListPartyMessagesResponse.messages` を時系列順に正規化して会話履歴の描画元にする
-  - 自分送信メッセージ判定は `Message.sender_id` を使う
+  - bot メッセージ判定は `Message.is_bot` を使い、`is_bot = true` の場合は `ListPartyParticipantsResponse.users` に送信者が含まれない可能性がある前提で固定 bot 表示にする
+  - 自分送信メッセージ判定は `Message.sender_id` を使う。ただし `Message.is_bot = true` の場合は bot 表示を優先する
+  - `Message.content` は通常メッセージ本文であり、OGP 表示時は Google Maps URL の遷移先として扱う
+  - `Message.ogp_image_url` は OGP カードの画像 URL として扱う
+  - `Message.ogp_image_description` は OGP カード説明文、または画像がない場合の店名リンク表示として扱う
   - `listPartyParticipants` は MVP でも発火する
   - `User.avatar_url` は将来の実データ受け取り用の契約として扱う
   - MVP では `avatar_url` の実データは返らない前提のため、プロフィールアイコン表示は stub avatar を使う
@@ -189,10 +214,16 @@ mobile 観点でチャット画面を定義するドキュメントです。
   - `messageId`
   - `partyId`
   - `senderId`
+  - `isBot`
   - `content`
+  - `ogpImageUrl`
+  - `ogpImageDescription`
   - `sentAt`
   - `lastUpdatedAt`
   - `isMine`
+- 会話メッセージ表示用モデルまたは UI 変換層では、通常 URL / 店名リンク / OGP カードを判定できる表示種別を持たせる
+- `isBot` が `true` の場合は `isMine` より優先して bot 表示にし、送信者表示名と avatar は固定値へ正規化する
+- `ogpImageUrl` と `ogpImageDescription` は optional な契約として扱い、空文字は null 相当へ正規化する
 - 画面 state は「会話履歴」「参加メンバー」「送信中状態」「追加取得中状態」「購読状態」を別々の一時変数として散らさず、1 つの `ChatPageState` に集約して描画判断できる形を優先する
 - 参加メンバー情報は `user.id` を key に引ける形へ変換し、`sender_id` から送信者情報を参照できるようにする
 - 自分メッセージ判定に使うログイン中ユーザー ID は認証情報 Provider から取得し、View が直接 session storage や route 引数を参照しない形を優先する
@@ -224,8 +255,18 @@ mobile 観点でチャット画面を定義するドキュメントです。
 - `loading` 中は会話履歴の代わりにローディング表示が出る
 - `success` 時に `ListPartyMessagesResponse.messages` を時系列順へ正規化した本文が描画される
 - `Message.sender_id` に応じて自分メッセージと他ユーザーメッセージの UI が切り替わる
+- `Message.is_bot = true` の場合は `sender_id` とログイン中ユーザー ID が一致しても bot メッセージとして表示される
+- bot メッセージの吹き出し背景が `accent`、文字色が白になる
+- bot メッセージのプロフィールアイコンに `mobile/assets/images/bot.png` が使われる
+- bot メッセージのプロフィールアイコンをタップしてもプロフィール画面へ遷移しない
+- bot メッセージのプロフィールアイコン横に `mechicaちゃん` と表示される
 - メッセージ本文が選択可能で、OS 標準の選択メニューからコピーできる
 - メッセージ本文内の URL がハイライトされ、タップで外部ブラウザまたは対応アプリを開く
+- `ogp_image_url` と `ogp_image_description` がどちらも存在するメッセージは、画像上・説明文下の OGP カード吹き出しとして表示される
+- OGP カードをタップすると `content` の Google Maps URL を外部ブラウザまたは対応アプリで開く
+- `ogp_image_description` だけが存在するメッセージは、店名を表示したリンク風テキストの吹き出しとして表示され、タップで `content` の Google Maps URL を開く
+- `ogp_image_url` と `ogp_image_description` がどちらも存在しないメッセージは、現在通り `content` の Google Maps URL が吹き出しに表示される
+- `ogp_image_url` だけが存在するメッセージは通常 URL 吹き出しへ fallback する
 - `listPartyParticipants` が発火し、MVP では参加メンバーアイコンに stub avatar が使われる
 - 共有 message events provider で受信した `PartyMessageEvent.message` のうち、現在表示中の `partyId` に一致するものが会話一覧へ反映される
 - `sendPartyMessage` 成功レスポンスの `message` が会話一覧へ即時反映される
@@ -246,12 +287,12 @@ mobile 観点でチャット画面を定義するドキュメントです。
 ## 13. 今回やらないこと
 
 - 添付ファイル送信
-- 画像送信
+- ユーザーが任意画像を送信する機能（OGP 画像の受信表示は本書の対象）
 - 既読状態や未読件数の管理
 - メッセージ編集 / 削除
 - リアクション
 - 入力中インジケーター
-- お店 / 話題の再レコメンド導線の backend 連携
+- お店 / 話題のレコメンド導線の backend 連携
 
 ## 14. 未確定事項
 
@@ -269,7 +310,8 @@ mobile 観点でチャット画面を定義するドキュメントです。
 やってほしいこと:
 1. ChatPage の仕様を本ドキュメントに合わせる
 2. ListPartyMessages / ListPartyParticipants と共有 message events provider を使って初期表示とリアルタイム更新を実装する
-3. Message.sender_id と参加者情報を使って会話表示を組み立てる
-4. 送信ボタンから SendPartyMessage を配線する
-5. backend 依存や未確定事項を prompt ではなく docs に残す
+3. Message.is_bot、Message.sender_id、参加者情報を使って bot / 自分 / 他ユーザーの会話表示を組み立てる
+4. Message.ogp_image_url / Message.ogp_image_description / Message.content を使って通常 URL / 店名リンク / OGP カードの吹き出しを出し分ける
+5. 送信ボタンから SendPartyMessage を配線する
+6. backend 依存や未確定事項を prompt ではなく docs に残す
 ```

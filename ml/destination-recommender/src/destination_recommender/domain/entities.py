@@ -66,3 +66,5 @@ class Destination:
     rating_count: int | None
     review: str | None
     place_id: str = ""
+    image_url: str = ""
+    photo_name: str = ""

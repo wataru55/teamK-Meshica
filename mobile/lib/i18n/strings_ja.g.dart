@@ -124,8 +124,8 @@ class TranslationsTabsJa {
   /// ja: '履歴'
   String get history => '履歴';
 
-  /// ja: 'ホーム'
-  String get home => 'ホーム';
+  /// ja: 'マッチング'
+  String get home => 'マッチング';
 
   /// ja: 'プロフィール'
   String get profile => 'プロフィール';
@@ -139,14 +139,17 @@ class TranslationsLoginJa {
 
   // Translations
 
-  /// ja: 'もう、飯か'
-  String get heading => 'もう、飯か';
+  /// ja: 'Meshicaへようこそ'
+  String get heading => 'Meshicaへようこそ';
 
-  /// ja: 'メールアドレスを入力'
-  String get emailHint => 'メールアドレスを入力';
+  /// ja: 'ログインにはPerman認証を用います'
+  String get authDescription => 'ログインにはPerman認証を用います';
 
-  /// ja: 'ログインする'
-  String get cta => 'ログインする';
+  /// ja: '@cyberagent.co.jp形式で入力'
+  String get emailHint => '@cyberagent.co.jp形式で入力';
+
+  /// ja: 'ログイン'
+  String get cta => 'ログイン';
 
   /// ja: 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。'
   String get failureMessage => 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。';
@@ -253,6 +256,9 @@ class TranslationsChatJa {
   /// ja: 'メッセージを入力'
   String get messageHint => 'メッセージを入力';
 
+  /// ja: 'mechicaちゃん'
+  String get botName => 'mechicaちゃん';
+
   /// ja: 'チャットを再接続中'
   String get reconnecting => 'チャットを再接続中';
 
@@ -280,6 +286,12 @@ class TranslationsProfileJa {
 
   /// ja: '自己紹介はまだ設定されていません。'
   String get bioPlaceholder => '自己紹介はまだ設定されていません。';
+
+  /// ja: 'もっと見る'
+  String get bioExpand => 'もっと見る';
+
+  /// ja: '閉じる'
+  String get bioCollapse => '閉じる';
 
   /// ja: '勤務情報'
   String get workInfo => '勤務情報';
@@ -374,8 +386,8 @@ class TranslationsProfileEditJa {
   /// ja: '名前を入力してください。'
   String get nameRequired => '名前を入力してください。';
 
-  /// ja: 'プロフィール画像を変更できます。'
-  String get avatarHint => 'プロフィール画像を変更できます。';
+  /// ja: '{{current}} / {{max}}'
+  String characterCounter({required Object current, required Object max}) => '${current} / ${max}';
 
   /// ja: 'プロフィール画像を変更'
   String get avatarAction => 'プロフィール画像を変更';
@@ -481,8 +493,8 @@ class TranslationsLoginValidationJa {
   /// ja: 'メールアドレスを入力してください。'
   String get emptyEmail => 'メールアドレスを入力してください。';
 
-  /// ja: '社員番号@cyberagent.email の形式で入力してください。'
-  String get invalidFormat => '社員番号@cyberagent.email の形式で入力してください。';
+  /// ja: '@cyberagent.co.jp形式で入力してください。'
+  String get invalidFormat => '@cyberagent.co.jp形式で入力してください。';
 }
 
 // Path: login.status
@@ -517,8 +529,8 @@ class TranslationsHomeBuddyJa {
   /// ja: 'バディ機能'
   String get title => 'バディ機能';
 
-  /// ja: '親しい友人と一緒にマッチングに参加できます。 二人で素敵なランチタイムを。'
-  String get description => '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。';
+  /// ja: '友人と一緒にマッチングに参加'
+  String get description => '友人と一緒にマッチングに参加';
 
   /// ja: 'バディを組む'
   String get cta => 'バディを組む';
@@ -569,8 +581,16 @@ class TranslationsHomeMatchStartJa {
 
   // Translations
 
-  /// ja: 'マッチングを開始'
-  String get label => 'マッチングを開始';
+  /// ja: 'マッチング開始'
+  String get label => 'マッチング開始';
+
+  List<String> get speeches => [
+    'おはよー',
+    'おなかすいたね',
+    'ランチ仲間さがそ',
+    '今日はなに食べる？',
+    'いいお店あるかな',
+  ];
 }
 
 // Path: matchmaking.error
@@ -686,8 +706,8 @@ class TranslationsChatRecommendationsJa {
 
   // Translations
 
-  /// ja: 'お店の再レコメンド'
-  String get restaurant => 'お店の再レコメンド';
+  /// ja: 'お店のレコメンド'
+  String get restaurant => 'お店のレコメンド';
 
   /// ja: '話題のレコメンド'
   String get topic => '話題のレコメンド';
@@ -1355,15 +1375,16 @@ extension on Translations {
       'common.errorMessages.imageUpload' => '画像の処理に失敗しました。画像ファイルを確認して、もう一度お試しください。',
       'common.errorMessages.unknown' => 'しばらくしてから、もう一度お試しください。',
       'tabs.history' => '履歴',
-      'tabs.home' => 'ホーム',
+      'tabs.home' => 'マッチング',
       'tabs.profile' => 'プロフィール',
-      'login.heading' => 'もう、飯か',
-      'login.emailHint' => 'メールアドレスを入力',
-      'login.cta' => 'ログインする',
+      'login.heading' => 'Meshicaへようこそ',
+      'login.authDescription' => 'ログインにはPerman認証を用います',
+      'login.emailHint' => '@cyberagent.co.jp形式で入力',
+      'login.cta' => 'ログイン',
       'login.failureMessage' => 'ログインに失敗しました。入力内容を確認して、もう一度お試しください。',
       'login.validationTitle' => '入力内容を確認してください',
       'login.validation.emptyEmail' => 'メールアドレスを入力してください。',
-      'login.validation.invalidFormat' => '社員番号@cyberagent.email の形式で入力してください。',
+      'login.validation.invalidFormat' => '@cyberagent.co.jp形式で入力してください。',
       'login.status.starting' => 'ログインを開始しています',
       'login.status.redirecting' => '認証画面を開いています',
       'login.status.completing' => 'ログイン情報を確認しています',
@@ -1383,7 +1404,7 @@ extension on Translations {
       'home.reconnecting' => '待機人数を再接続中',
       'home.redirecting' => '待機画面へ移動しています',
       'home.buddy.title' => 'バディ機能',
-      'home.buddy.description' => '親しい友人と一緒にマッチングに参加できます。\n二人で素敵なランチタイムを。',
+      'home.buddy.description' => '友人と一緒にマッチングに参加',
       'home.buddy.cta' => 'バディを組む',
       'home.buddy.failed' => 'バディ連携に失敗しました。もう一度お試しください。',
       'home.buddy.linkedLabel' => 'バディ済み',
@@ -1419,7 +1440,12 @@ extension on Translations {
       'home.buddy.inviteCodeInput.errors.locationUnavailable' => '現在地を利用できません。時間をおいて再度お試しください。',
       'home.buddy.unlinkConfirm.title' => 'バディを解除しますか？',
       'home.buddy.unlinkConfirm.description' => '解除すると、次回からは一人でマッチングに参加します。',
-      'home.matchStart.label' => 'マッチングを開始',
+      'home.matchStart.label' => 'マッチング開始',
+      'home.matchStart.speeches.0' => 'おはよー',
+      'home.matchStart.speeches.1' => 'おなかすいたね',
+      'home.matchStart.speeches.2' => 'ランチ仲間さがそ',
+      'home.matchStart.speeches.3' => '今日はなに食べる？',
+      'home.matchStart.speeches.4' => 'いいお店あるかな',
       'matchmaking.openChat' => 'グループチャットへ',
       'matchmaking.error.timeoutTitle' => '接続がタイムアウトしました',
       'matchmaking.error.timeoutDescription' => '待機中の接続が時間切れになりました。ホームに戻って、もう一度お試しください。',
@@ -1439,18 +1465,21 @@ extension on Translations {
       'matchmaking.matched.semantics' => 'Matched!!',
       'matchmaking.matched.message' => '素晴らしいメンバーが見つかりました！\nまずは挨拶から始めましょう！',
       'chat.messageHint' => 'メッセージを入力',
+      'chat.botName' => 'mechicaちゃん',
       'chat.reconnecting' => 'チャットを再接続中',
       'chat.loadMoreFailed' => '過去のメッセージを読み込めませんでした',
       'chat.missingParty.title' => 'チャットを表示できません',
       'chat.missingParty.description' => 'チャットルームの情報を確認できません。履歴やマッチ結果から再度開いてください。',
       'chat.missingCurrentUser.title' => 'チャットを表示できません',
       'chat.missingCurrentUser.description' => 'ログイン情報を確認できないため、チャットをまだ表示できません。ログイン後に再度お試しください。',
-      'chat.recommendations.restaurant' => 'お店の再レコメンド',
+      'chat.recommendations.restaurant' => 'お店のレコメンド',
       'chat.recommendations.topic' => '話題のレコメンド',
       'profile.missingCurrentUser.title' => 'プロフィールを表示できません',
       'profile.missingCurrentUser.description' =>
         'ログイン情報を確認できないため、自分のプロフィールをまだ表示できません。ログイン後に再度お試しください。',
       'profile.bioPlaceholder' => '自己紹介はまだ設定されていません。',
+      'profile.bioExpand' => 'もっと見る',
+      'profile.bioCollapse' => '閉じる',
       'profile.workInfo' => '勤務情報',
       'profile.organization' => '所属',
       'profile.logout.button' => 'ログアウト',
@@ -1531,7 +1560,8 @@ extension on Translations {
       'history.filters.recentGroups' => '最近のグループ',
       'profileEdit.title' => '編集',
       'profileEdit.nameRequired' => '名前を入力してください。',
-      'profileEdit.avatarHint' => 'プロフィール画像を変更できます。',
+      'profileEdit.characterCounter' =>
+        ({required Object current, required Object max}) => '${current} / ${max}',
       'profileEdit.avatarAction' => 'プロフィール画像を変更',
       'profileEdit.avatarRetry' => 'もう一度選ぶ',
       'profileEdit.avatarSourceTitle' => 'プロフィール画像を選択',

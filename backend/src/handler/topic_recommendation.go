@@ -13,7 +13,13 @@ import (
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var topicRecommendationHandlerTracer = otel.Tracer("backend/src/handler/topic_recommendation")
 
 type TopicRecommendationHandler struct {
 	interactionv1connect.UnimplementedTopicRecommendationServiceHandler
@@ -36,6 +42,15 @@ func (h *TopicRecommendationHandler) RequestTopicRecommendation(
 	req *connect.Request[interactionv1.RequestTopicRecommendationRequest],
 	stream *connect.ServerStream[interactionv1.RequestTopicRecommendationResponse],
 ) error {
+	ctx, span := topicRecommendationHandlerTracer.Start(ctx, "TopicRecommendationHandler.RequestTopicRecommendation")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.interaction.v1.TopicRecommendationService"),
+		attribute.String("rpc.method", "RequestTopicRecommendation"),
+		attribute.String("meshica.party_id", req.Msg.GetPartyId()),
+	)
+
 	slog.Info(
 		"request topic recommendation rpc received",
 		"component", "topic_recommendation_handler",
@@ -44,12 +59,14 @@ func (h *TopicRecommendationHandler) RequestTopicRecommendation(
 
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
-		return err
+		return recordTopicRecommendationError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 	if strings.TrimSpace(req.Msg.GetPartyId()) == "" {
-		return connect.NewError(connect.CodeInvalidArgument, errors.New("party_id is required"))
+		return recordConnectError(span, connect.CodeInvalidArgument, errors.New("party_id is required"))
 	}
 
+	statusCount := 0
 	err = h.requestTopicRecommendationUseCase.Execute(
 		ctx,
 		usecase.RequestTopicRecommendationInput{
@@ -57,21 +74,36 @@ func (h *TopicRecommendationHandler) RequestTopicRecommendation(
 			RequesterID: userID,
 		},
 		func(status usecase.RequestTopicRecommendationStatus) error {
-			return stream.Send(&interactionv1.RequestTopicRecommendationResponse{
+			statusCount++
+			span.SetAttributes(
+				attribute.String("meshica.last_status", string(status)),
+				attribute.Int("meshica.status_count", statusCount),
+			)
+			span.AddEvent(
+				"topic_recommendation.status_sent",
+				trace.WithAttributes(attribute.String("meshica.status", string(status))),
+			)
+			if err := stream.Send(&interactionv1.RequestTopicRecommendationResponse{
 				Status: newRequestTopicRecommendationStatus(status),
-			})
+			}); err != nil {
+				span.SetAttributes(attribute.String("meshica.stream_outcome", "send_error"))
+				span.RecordError(err)
+				return err
+			}
+			return nil
 		},
 	)
 	if err != nil {
 		if errors.Is(err, interactionmodel.ErrUserNotInParty) {
-			return connect.NewError(connect.CodePermissionDenied, err)
+			return recordConnectError(span, connect.CodePermissionDenied, err)
 		}
 		if errors.Is(err, usecase.ErrRequestTopicRecommendationPartyNotFound) {
-			return connect.NewError(connect.CodeNotFound, err)
+			return recordConnectError(span, connect.CodeNotFound, err)
 		}
-		return connect.NewError(connect.CodeInternal, err)
+		return recordConnectError(span, connect.CodeInternal, err)
 	}
 
+	span.SetAttributes(attribute.String("meshica.stream_outcome", "completed"))
 	return nil
 }
 
@@ -101,4 +133,10 @@ func newRequestTopicRecommendationStatus(
 	default:
 		return interactionv1.RequestTopicRecommendationStatus_REQUEST_TOPIC_RECOMMENDATION_STATUS_UNSPECIFIED
 	}
+}
+
+func recordTopicRecommendationError(span trace.Span, err error) error {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
+	return err
 }

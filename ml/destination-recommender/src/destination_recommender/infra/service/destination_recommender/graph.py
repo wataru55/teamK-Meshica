@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 from typing import cast
@@ -119,6 +120,10 @@ class DestinationRecommenderService(IDestinationRecommendService):
         radius: float
             Google Places API Nearby Searchの半径(メートル)
         """
+        resolve_photo_url = getattr(search_nearby_destination_tool, "resolve_photo_url", None)
+        self._resolve_photo_url: Callable[[str], str] | None = (
+            cast(Callable[[str], str], resolve_photo_url) if callable(resolve_photo_url) else None
+        )
         self._graph = build_search_nearby_destination_graph(
             center_node=DestinationCenterNode(),
             type_selector_node=DestinationTypeSelectorNode(llm=llm),
@@ -130,6 +135,36 @@ class DestinationRecommenderService(IDestinationRecommendService):
             dedupe_node=DestinationCandidatesDedupeNode(),
             ranker_node=DestinationRankerNode(llm=llm),
         )
+
+    def _copy_destination_with_image_url(self, destination: Destination, image_url: str) -> Destination:
+        """画像 URL だけを更新した目的地オブジェクトを作る"""
+        return Destination(
+            rank=destination.rank,
+            name=destination.name,
+            latitude=destination.latitude,
+            longitude=destination.longitude,
+            url=destination.url,
+            opening_hours=destination.opening_hours,
+            rating=destination.rating,
+            rating_count=destination.rating_count,
+            review=destination.review,
+            place_id=destination.place_id,
+            image_url=image_url,
+            photo_name=destination.photo_name,
+        )
+
+    def _resolve_destination_image_urls(self, destinations: list[Destination]) -> list[Destination]:
+        """最終推薦結果の photo resource name から画像 URL を解決する"""
+        if self._resolve_photo_url is None:
+            return destinations
+
+        resolved_destinations: list[Destination] = []
+        for destination in destinations:
+            image_url = destination.image_url
+            if not image_url and destination.photo_name:
+                image_url = self._resolve_photo_url(destination.photo_name)
+            resolved_destinations.append(self._copy_destination_with_image_url(destination, image_url))
+        return resolved_destinations
 
     def recommend(
         self,
@@ -191,4 +226,4 @@ class DestinationRecommenderService(IDestinationRecommendService):
             f"DestinationRecommenderService.recommend completed: party_id={party_id}, "
             f"len(destinations)={len(result['destinations'])}",
         )
-        return result["destinations"]
+        return self._resolve_destination_image_urls(result["destinations"])

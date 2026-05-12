@@ -141,8 +141,11 @@ permission check で `serviceDisabled` / `timeout` は返さない。サービ�
 
 - `pubspec.yaml` に `geolocator` を追加する PR では `mobile/docs/reference/packages.md` も更新する
 - iOS は `NSLocationWhenInUseUsageDescription` を設定する
+- iOS は background location を使わないため、`ios/Podfile` で
+  `geolocator_apple` に `BYPASS_PERMISSION_LOCATION_ALWAYS=1` を設定し、
+  `NSLocationAlwaysAndWhenInUseUsageDescription` を要求されないビルドにする
 - Android は foreground の位置情報取得に必要な permission を manifest に設定する。background location permission は追加しない
-- one-shot 取得の実装では battery と UX のバランスを優先し、`LocationAccuracy.medium`、`timeLimit: 10s` を使う
+- one-shot 取得の実装では Android エミュレータでの安定性と UX を優先し、`LocationAccuracy.high`、`timeLimit: 10s` を使う
 
 ## 9. 実装方針
 

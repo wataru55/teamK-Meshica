@@ -6,15 +6,17 @@ type Destination struct {
 	latitude  float64
 	longitude float64
 	url       string
+	imageURL  *string
 }
 
-func NewDestination(id DestinationID, name string, latitude float64, longitude float64, url string) Destination {
+func NewDestination(id DestinationID, name string, latitude float64, longitude float64, url string, imageURL *string) Destination {
 	return Destination{
 		id:        id,
 		name:      name,
 		latitude:  latitude,
 		longitude: longitude,
 		url:       url,
+		imageURL:  cloneDestinationStringPtr(imageURL),
 	}
 }
 
@@ -36,4 +38,16 @@ func (d Destination) Longitude() float64 {
 
 func (d Destination) URL() string {
 	return d.url
+}
+
+func (d Destination) ImageURL() *string {
+	return cloneDestinationStringPtr(d.imageURL)
+}
+
+func cloneDestinationStringPtr(value *string) *string {
+	if value == nil {
+		return nil
+	}
+	cloned := *value
+	return &cloned
 }

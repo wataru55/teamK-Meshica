@@ -22,6 +22,7 @@ def _destination(name: str, rank: int) -> Destination:
         rating_count=100,
         review="review",
         place_id=f"place-id-{rank}",
+        image_url=f"https://lh3.googleusercontent.com/photo-{rank}",
     )
 
 
@@ -97,6 +98,14 @@ class TestDestinationRankerNode:
             (2, "渋谷カフェ"),
         ]
         assert [destination.place_id for destination in result["destinations"]] == ["place-id-2", "place-id-1"]
+        assert [destination.image_url for destination in result["destinations"]] == [
+            "https://lh3.googleusercontent.com/photo-2",
+            "https://lh3.googleusercontent.com/photo-1",
+        ]
+        assert [destination.photo_name for destination in result["destinations"]] == [
+            "",
+            "",
+        ]
         assert llm.received_prompt is not None
         assert "渋谷カフェ" in llm.received_prompt
         assert llm.received_kwargs is not None

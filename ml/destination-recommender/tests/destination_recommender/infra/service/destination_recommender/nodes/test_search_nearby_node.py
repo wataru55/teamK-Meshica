@@ -18,6 +18,7 @@ def _destination(name: str, rank: int) -> Destination:
         rating_count=10,
         review="review",
         place_id=f"place-id-{rank}",
+        image_url=f"https://lh3.googleusercontent.com/photo-{rank}",
     )
 
 
@@ -84,3 +85,7 @@ class TestSearchNearbyNode:
             (2, "渋谷喫茶"),
         ]
         assert [candidate.place_id for candidate in result["candidates"]] == ["place-id-99", "place-id-100"]
+        assert [candidate.image_url for candidate in result["candidates"]] == [
+            "https://lh3.googleusercontent.com/photo-99",
+            "https://lh3.googleusercontent.com/photo-100",
+        ]

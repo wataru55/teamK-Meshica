@@ -194,19 +194,22 @@ INSERT INTO destinations (
 	name,
 	latitude,
 	longitude,
-	url
+	url,
+	image_url
 ) VALUES (
 	$1,
 	$2,
 	$3,
 	$4,
-	$5
+	$5,
+	$6
 )
 ON CONFLICT (id) DO UPDATE SET
 	name = EXCLUDED.name,
 	latitude = EXCLUDED.latitude,
 	longitude = EXCLUDED.longitude,
 	url = EXCLUDED.url,
+	image_url = COALESCE(EXCLUDED.image_url, destinations.image_url),
 	updated_at = CURRENT_TIMESTAMP
 `
 
@@ -218,6 +221,7 @@ ON CONFLICT (id) DO UPDATE SET
 			"latitude", destination.Latitude(),
 			"longitude", destination.Longitude(),
 			"url", destination.URL(),
+			"image_url", destination.ImageURL(),
 		)
 		if _, err := tx.ExecContext(
 			ctx,
@@ -227,6 +231,7 @@ ON CONFLICT (id) DO UPDATE SET
 			destination.Latitude(),
 			destination.Longitude(),
 			destination.URL(),
+			stringPtrValue(destination.ImageURL()),
 		); err != nil {
 			logger.Error(
 				"failed to upsert destination",

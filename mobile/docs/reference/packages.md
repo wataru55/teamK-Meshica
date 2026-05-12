@@ -33,6 +33,7 @@
 | `oauth2` | Cognito Authorization Code Flow + PKCE の query parameter 生成、callback `state` 検証、token exchange を扱うためのパッケージ。 |
 | `url_launcher` | チャット本文などに含まれる URL を外部ブラウザまたは対応アプリで開くためのパッケージ。 |
 | `pretty_qr_code` | バディ招待コードを raw 6 文字 uppercase hex payload の QR として描画するためのパッケージ。 |
+| `rive` | Rive で作成した `.riv` アニメーション asset を Flutter 画面上で再生するためのパッケージ。 |
 
 ## dev_dependencies
 

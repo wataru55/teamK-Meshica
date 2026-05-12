@@ -92,7 +92,7 @@ void main() {
       }
     });
 
-    testWidgets('入力中は左ボタンからキーボードを閉じられる', (WidgetTester tester) async {
+    testWidgets('入力中も左ボタンを表示しない', (WidgetTester tester) async {
       _configureSurfaceSize(tester);
       final repository = _FakeChatRepository(
         messages: List<ChatMessage>.generate(2, _message),
@@ -118,12 +118,8 @@ void main() {
       await tester.pump();
 
       expect(tester.testTextInput.isVisible, isTrue);
-      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
-
-      await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded));
-      await tester.pump();
-
-      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
+      expect(find.byIcon(Icons.add_rounded), findsNothing);
     });
 
     testWidgets('改行だけの入力はキーボードを閉じると空になる', (
@@ -156,7 +152,7 @@ void main() {
 
       expect(_inputText(tester), '\n\n');
 
-      await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded));
+      await tester.tap(_findSelectableText('メッセージ 0'));
       await tester.pump();
 
       expect(tester.testTextInput.isVisible, isFalse);
@@ -193,7 +189,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField), message);
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded));
+      await tester.tap(_findSelectableText('メッセージ 0'));
       await tester.pump();
 
       expect(tester.testTextInput.isVisible, isFalse);
@@ -354,7 +350,7 @@ void main() {
       expect(_findSelectableText('ランチ行きましょう'), findsOneWidget);
     });
 
-    testWidgets('お店の再レコメンド押下で目的地レコメンドactionを1回だけ実行する', (
+    testWidgets('お店のレコメンド押下で目的地レコメンドactionを1回だけ実行する', (
       WidgetTester tester,
     ) async {
       _configureSurfaceSize(tester);
@@ -390,14 +386,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('お店の再レコメンド'));
+      await tester.tap(find.text('お店のレコメンド'));
       await tester.pump();
       expect(
         find.byKey(const ValueKey('chat_recommendation_button_loading')),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('お店の再レコメンド'));
+      await tester.tap(find.text('お店のレコメンド'));
       await tester.pump();
 
       expect(destinationRecommendationRepository.callCount, 1);

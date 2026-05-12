@@ -1,17 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:meshica_mobile_app/core/routing/app_router.dart';
 import 'package:meshica_mobile_app/core/theme/app_color_tokens.dart';
 import 'package:meshica_mobile_app/domain/model/picked_local_image_file.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
 import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/components/alert_dialog.dart';
+import 'package:meshica_mobile_app/presentation/components/app_alert_dialog.dart';
 import 'package:meshica_mobile_app/presentation/components/app_success_snack_bar.dart';
+import 'package:meshica_mobile_app/presentation/components/confirm_alert_dialog.dart';
+import 'package:meshica_mobile_app/presentation/components/loading_overlay.dart';
 import 'package:meshica_mobile_app/presentation/components/profile_image_icon.dart';
+import 'package:meshica_mobile_app/presentation/extension/widget_ref_ex.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_controller.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/state/profile_edit_page_state.dart';
+import 'package:meshica_mobile_app/presentation/shared/auth/auth_session_controller.dart';
+import 'package:meshica_mobile_app/presentation/shared/auth/logout_action.dart';
 import 'package:meshica_mobile_app/presentation/shared/error_message/resolve_error_message.dart';
 import 'package:meshica_mobile_app/presentation/shared/page_background.dart';
+
+const _profileNameMaxLength = 50;
+const _profileBioMaxLength = 500;
 
 class ProfileEditPage extends HookConsumerWidget {
   const ProfileEditPage({super.key, required this.initialProfile});
@@ -29,6 +40,14 @@ class ProfileEditPage extends HookConsumerWidget {
     final bioController = useTextEditingController();
     final initializedUserId = useRef<String?>(null);
     final loadedState = pageState.asData?.value;
+    final isLogoutSubmitting = ref.watch(logoutActionProvider).isLoading;
+
+    ref.handleAsyncValue<void>(
+      context,
+      logoutActionProvider,
+      complete: (context, _) => _completeLogout(context),
+      errorTitle: context.t.profile.logout.failureTitle,
+    );
 
     useListenable(nameController);
     useListenable(bioController);
@@ -140,7 +159,10 @@ class ProfileEditPage extends HookConsumerWidget {
       data: (data) => PopScope<Profile?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (didPop || data.isSubmitting || data.isAvatarUploadInProgress) {
+          if (didPop ||
+              data.isSubmitting ||
+              data.isAvatarUploadInProgress ||
+              isLogoutSubmitting) {
             return;
           }
 
@@ -148,73 +170,80 @@ class ProfileEditPage extends HookConsumerWidget {
         },
         child: Scaffold(
           backgroundColor: colors.backgroundBase,
-          body: MeshicaGradientBackground(
-            bottomColor: colors.backgroundBottom.withValues(alpha: 0.82),
-            child: Stack(
-              children: [
-                Positioned(
-                  top: -56,
-                  right: -48,
-                  child: AmbientGlow(
-                    size: 220,
-                    color: colors.heroGlow.withValues(alpha: 0.12),
+          body: LoadingOverlay(
+            isLoading: isLogoutSubmitting,
+            child: MeshicaGradientBackground(
+              bottomColor: colors.backgroundBottom.withValues(alpha: 0.82),
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: -56,
+                    right: -48,
+                    child: AmbientGlow(
+                      size: 220,
+                      color: colors.heroGlow.withValues(alpha: 0.12),
+                    ),
                   ),
-                ),
-                Positioned(
-                  top: 360,
-                  left: -72,
-                  child: AmbientGlow(
-                    size: 240,
-                    color: colors.brandPrimary.withValues(alpha: 0.06),
+                  Positioned(
+                    top: 360,
+                    left: -72,
+                    child: AmbientGlow(
+                      size: 240,
+                      color: colors.brandPrimary.withValues(alpha: 0.06),
+                    ),
                   ),
-                ),
-                SafeArea(
-                  child: Column(
-                    children: [
-                      _Header(
-                        isSubmitting:
-                            data.isSubmitting || data.isAvatarUploadInProgress,
-                        canSave: _canSave(
-                          loadedState: data,
-                          name: nameController.text,
-                          bio: bioController.text,
-                        ),
-                        onBackPressed: () => _closeEditPage(
-                          context,
-                          latestProfile: data.profile,
-                        ),
-                        onSavePressed: () => _saveProfile(
-                          context,
-                          ref,
-                          name: nameController.text,
-                          bio: bioController.text,
-                        ),
-                      ),
-                      Expanded(
-                        child: _EditProfileBody(
-                          state: data,
-                          nameController: nameController,
-                          bioController: bioController,
-                          onChanged: () {
-                            ref
-                                .read(controllerProvider.notifier)
-                                .clearSubmissionError();
-                          },
-                          onSubmissionErrorDismissed: () {
-                            ref
-                                .read(controllerProvider.notifier)
-                                .clearSubmissionError();
-                          },
-                          onAvatarChangePressed: () => _changeAvatar(
+                  SafeArea(
+                    child: Column(
+                      children: [
+                        _Header(
+                          isSubmitting:
+                              data.isSubmitting ||
+                              data.isAvatarUploadInProgress ||
+                              isLogoutSubmitting,
+                          canSave: _canSave(
+                            loadedState: data,
+                            name: nameController.text,
+                            bio: bioController.text,
+                          ),
+                          onBackPressed: () => _closeEditPage(
+                            context,
+                            latestProfile: data.profile,
+                          ),
+                          onSavePressed: () => _saveProfile(
                             context,
                             ref,
+                            name: nameController.text,
+                            bio: bioController.text,
                           ),
                         ),
-                      ),
-                    ],
+                        Expanded(
+                          child: _EditProfileBody(
+                            state: data,
+                            nameController: nameController,
+                            bioController: bioController,
+                            isLogoutSubmitting: isLogoutSubmitting,
+                            onChanged: () {
+                              ref
+                                  .read(controllerProvider.notifier)
+                                  .clearSubmissionError();
+                            },
+                            onSubmissionErrorDismissed: () {
+                              ref
+                                  .read(controllerProvider.notifier)
+                                  .clearSubmissionError();
+                            },
+                            onAvatarChangePressed: () => _changeAvatar(
+                              context,
+                              ref,
+                            ),
+                            onLogoutPressed: () => _confirmLogout(context, ref),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -233,6 +262,10 @@ class ProfileEditPage extends HookConsumerWidget {
       return false;
     }
     if (name.trim().isEmpty) {
+      return false;
+    }
+    if (name.runes.length > _profileNameMaxLength ||
+        bio.runes.length > _profileBioMaxLength) {
       return false;
     }
 
@@ -267,6 +300,39 @@ class ProfileEditPage extends HookConsumerWidget {
     Navigator.of(
       context,
     ).pop<Profile>(latestProfile == initialProfile ? null : latestProfile);
+  }
+
+  void _completeLogout(BuildContext context) {
+    final container = ProviderScope.containerOf(context, listen: false);
+    const LoginRoute().go(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      container.read(authSessionControllerProvider.notifier).clear();
+    });
+  }
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showAlertDialog<bool>(
+      context: context,
+      dialog: ConfirmAlertDialogSheet.error(
+        title: context.t.profile.logout.confirmTitle,
+        message: context.t.profile.logout.confirmMessage,
+        cancelLabel: context.t.common.cancel,
+        onCancelPressed: () => Navigator.of(
+          context,
+          rootNavigator: true,
+        ).pop(false),
+        confirmLabel: context.t.profile.logout.confirmAction,
+        onConfirmPressed: () => Navigator.of(
+          context,
+          rootNavigator: true,
+        ).pop(true),
+      ),
+    );
+    if (!context.mounted || confirmed != true) {
+      return;
+    }
+
+    await ref.read(logoutActionProvider.notifier).run();
   }
 
   Future<void> _changeAvatar(BuildContext context, WidgetRef ref) async {
@@ -356,38 +422,49 @@ class _Header extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 16, 16),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: isSubmitting ? null : onBackPressed,
-            icon: Icon(
-              Icons.arrow_back_rounded,
-              color: colors.brandPrimary,
-              size: 22,
-            ),
-          ),
-          Expanded(
-            child: Text(
-              context.t.profileEdit.title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: colors.heading,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+      child: SizedBox(
+        height: 48,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 80),
+              child: Text(
+                context.t.profileEdit.title,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: colors.heading,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-          SizedBox(
-            width: 72,
-            child: Align(
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                onPressed: isSubmitting ? null : onBackPressed,
+                icon: Icon(
+                  Icons.arrow_back_rounded,
+                  color: colors.brandPrimary,
+                  size: 22,
+                ),
+              ),
+            ),
+            Align(
               alignment: Alignment.centerRight,
               child: isSubmitting
-                  ? SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        valueColor: AlwaysStoppedAnimation(colors.brandPrimary),
+                  ? Padding(
+                      padding: const EdgeInsets.only(right: 14),
+                      child: SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          valueColor: AlwaysStoppedAnimation(
+                            colors.brandPrimary,
+                          ),
+                        ),
                       ),
                     )
                   : TextButton(
@@ -403,8 +480,8 @@ class _Header extends StatelessWidget {
                       child: Text(context.t.common.save),
                     ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -430,17 +507,21 @@ class _EditProfileBody extends StatelessWidget {
     required this.state,
     required this.nameController,
     required this.bioController,
+    required this.isLogoutSubmitting,
     required this.onChanged,
     required this.onSubmissionErrorDismissed,
     required this.onAvatarChangePressed,
+    required this.onLogoutPressed,
   });
 
   final ProfileEditPageState state;
   final TextEditingController nameController;
   final TextEditingController bioController;
+  final bool isLogoutSubmitting;
   final VoidCallback onChanged;
   final VoidCallback onSubmissionErrorDismissed;
   final VoidCallback onAvatarChangePressed;
+  final VoidCallback onLogoutPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -478,6 +559,7 @@ class _EditProfileBody extends StatelessWidget {
                           label: context.t.profileEdit.fields.name,
                           controller: nameController,
                           onChanged: (_) => onChanged(),
+                          maxLength: _profileNameMaxLength,
                           errorText: isNameValid
                               ? null
                               : context.t.profileEdit.nameRequired,
@@ -489,6 +571,7 @@ class _EditProfileBody extends StatelessWidget {
                           isMultiline: true,
                           minLines: 4,
                           maxLines: 6,
+                          maxLength: _profileBioMaxLength,
                           hintText: context.t.profileEdit.bioPlaceholder,
                         ),
                       ],
@@ -513,6 +596,13 @@ class _EditProfileBody extends StatelessWidget {
                         onActionPressed: onSubmissionErrorDismissed,
                       ),
                     ],
+                    if (profile.isLoginUser) ...[
+                      const SizedBox(height: 32),
+                      _LogoutButton(
+                        isLoading: isLogoutSubmitting,
+                        onPressed: onLogoutPressed,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -520,6 +610,40 @@ class _EditProfileBody extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _LogoutButton extends StatelessWidget {
+  const _LogoutButton({required this.isLoading, required this.onPressed});
+
+  final bool isLoading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final labelStyle = Theme.of(context).textTheme.labelLarge;
+
+    return SizedBox(
+      height: 56,
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: isLoading ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colors.statusDangerForeground,
+          backgroundColor: colors.statusDangerSurface.withValues(alpha: 0.92),
+          side: BorderSide(
+            color: colors.statusDangerForeground.withValues(alpha: 0.18),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+          textStyle: labelStyle,
+        ),
+        icon: const Icon(Icons.logout_rounded, size: 22),
+        label: Text(context.t.profile.logout.button),
+      ),
     );
   }
 }
@@ -574,7 +698,7 @@ class _ProfileAvatarSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          statusMessage ?? context.t.profileEdit.avatarHint,
+          statusMessage ?? '',
           style: theme.textTheme.bodySmall?.copyWith(
             color: state.avatarUploadStatus == ProfileAvatarUploadStatus.failure
                 ? colors.statusDangerForeground
@@ -834,6 +958,7 @@ class _EditableField extends StatelessWidget {
     this.isMultiline = false,
     this.minLines,
     this.maxLines,
+    this.maxLength,
   });
 
   final String label;
@@ -844,6 +969,7 @@ class _EditableField extends StatelessWidget {
   final bool isMultiline;
   final int? minLines;
   final int? maxLines;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -866,20 +992,40 @@ class _EditableField extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              label,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: colors.brandPrimary,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-              ),
+            child: Row(
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: colors.brandPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                if (maxLength != null) ...[
+                  const Spacer(),
+                  Text(
+                    context.t.profileEdit.characterCounter(
+                      current: controller.text.runes.length,
+                      max: maxLength!,
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.fieldHint,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: controller,
             onChanged: onChanged,
+            inputFormatters: maxLength == null
+                ? null
+                : [_RuneLengthLimitingTextInputFormatter(maxLength!)],
             minLines: minLines,
             maxLines: maxLines ?? (isMultiline ? 6 : 1),
             keyboardType: isMultiline
@@ -908,6 +1054,30 @@ class _EditableField extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RuneLengthLimitingTextInputFormatter extends TextInputFormatter {
+  const _RuneLengthLimitingTextInputFormatter(this.maxLength);
+
+  final int maxLength;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.runes.length <= maxLength) {
+      return newValue;
+    }
+
+    final truncated = String.fromCharCodes(
+      newValue.text.runes.take(maxLength),
+    );
+    return TextEditingValue(
+      text: truncated,
+      selection: TextSelection.collapsed(offset: truncated.length),
     );
   }
 }

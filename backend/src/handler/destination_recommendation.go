@@ -13,7 +13,13 @@ import (
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	authhandler "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/handler/auth"
 	"github.com/CARookiesTraining2026/fresh26-team-k/backend/src/usecase"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var destinationRecommendationHandlerTracer = otel.Tracer("backend/src/handler/destination_recommendation")
 
 type DestinationRecommendationHandler struct {
 	interactionv1connect.UnimplementedDestinationRecommendationServiceHandler
@@ -36,6 +42,15 @@ func (h *DestinationRecommendationHandler) RequestDestinationRecommendation(
 	req *connect.Request[interactionv1.RequestDestinationRecommendationRequest],
 	stream *connect.ServerStream[interactionv1.RequestDestinationRecommendationResponse],
 ) error {
+	ctx, span := destinationRecommendationHandlerTracer.Start(ctx, "DestinationRecommendationHandler.RequestDestinationRecommendation")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("rpc.system", "connect"),
+		attribute.String("rpc.service", "public.interaction.v1.DestinationRecommendationService"),
+		attribute.String("rpc.method", "RequestDestinationRecommendation"),
+		attribute.String("meshica.party_id", req.Msg.GetPartyId()),
+	)
+
 	logger := slog.With(
 		"component", "destination_recommendation_handler",
 		"party_id", req.Msg.GetPartyId(),
@@ -45,15 +60,17 @@ func (h *DestinationRecommendationHandler) RequestDestinationRecommendation(
 	userID, err := h.resolveLoginUserID(ctx, req.Header())
 	if err != nil {
 		logger.Error("failed to resolve login user id", "err", err)
-		return err
+		return recordDestinationRecommendationError(span, err)
 	}
+	span.SetAttributes(attribute.String("meshica.login_user_id", userID.Value()))
 	logger = logger.With("requester_id", userID.Value())
 	logger.Info("login user resolved")
 	if strings.TrimSpace(req.Msg.GetPartyId()) == "" {
 		logger.Warn("party_id is missing")
-		return connect.NewError(connect.CodeInvalidArgument, errors.New("party_id is required"))
+		return recordConnectError(span, connect.CodeInvalidArgument, errors.New("party_id is required"))
 	}
 
+	statusCount := 0
 	err = h.requestDestinationRecommendationUseCase.Execute(
 		ctx,
 		usecase.RequestDestinationRecommendationInput{
@@ -61,11 +78,22 @@ func (h *DestinationRecommendationHandler) RequestDestinationRecommendation(
 			RequesterID: userID,
 		},
 		func(status usecase.RequestDestinationRecommendationStatus) error {
+			statusCount++
+			span.SetAttributes(
+				attribute.String("meshica.last_status", string(status)),
+				attribute.Int("meshica.status_count", statusCount),
+			)
+			span.AddEvent(
+				"destination_recommendation.status_sent",
+				trace.WithAttributes(attribute.String("meshica.status", string(status))),
+			)
 			logger.Info("sending destination recommendation stream status", "status", status)
 			if err := stream.Send(&interactionv1.RequestDestinationRecommendationResponse{
 				Status: newRequestDestinationRecommendationStatus(status),
 			}); err != nil {
 				logger.Error("failed to send destination recommendation stream status", "status", status, "err", err)
+				span.SetAttributes(attribute.String("meshica.stream_outcome", "send_error"))
+				span.RecordError(err)
 				return err
 			}
 			logger.Info("destination recommendation stream status sent", "status", status)
@@ -75,14 +103,15 @@ func (h *DestinationRecommendationHandler) RequestDestinationRecommendation(
 	if err != nil {
 		logger.Error("request destination recommendation usecase failed", "err", err)
 		if errors.Is(err, interactionmodel.ErrUserNotInParty) {
-			return connect.NewError(connect.CodePermissionDenied, err)
+			return recordConnectError(span, connect.CodePermissionDenied, err)
 		}
 		if errors.Is(err, usecase.ErrRequestDestinationRecommendationPartyNotFound) {
-			return connect.NewError(connect.CodeNotFound, err)
+			return recordConnectError(span, connect.CodeNotFound, err)
 		}
-		return connect.NewError(connect.CodeInternal, err)
+		return recordConnectError(span, connect.CodeInternal, err)
 	}
 
+	span.SetAttributes(attribute.String("meshica.stream_outcome", "completed"))
 	logger.Info("request destination recommendation rpc completed")
 	return nil
 }
@@ -115,4 +144,10 @@ func newRequestDestinationRecommendationStatus(
 	default:
 		return interactionv1.RequestDestinationRecommendationStatus_REQUEST_DESTINATION_RECOMMENDATION_STATUS_UNSPECIFIED
 	}
+}
+
+func recordDestinationRecommendationError(span trace.Span, err error) error {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
+	return err
 }

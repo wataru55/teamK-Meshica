@@ -1,23 +1,31 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:meshica_mobile_app/core/theme/app_theme.dart';
 import 'package:meshica_mobile_app/domain/model/image_upload.dart';
+import 'package:meshica_mobile_app/domain/model/login_session.dart';
 import 'package:meshica_mobile_app/domain/model/organization_model.dart';
 import 'package:meshica_mobile_app/domain/model/picked_local_image_file.dart';
 import 'package:meshica_mobile_app/domain/model/profile.dart';
+import 'package:meshica_mobile_app/domain/repository_interface/auth_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/avatar_upload_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/image_upload_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/local_image_picker_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart';
 import 'package:meshica_mobile_app/domain/repository_interface/providers.dart';
+import 'package:meshica_mobile_app/i18n/strings.g.dart';
 import 'package:meshica_mobile_app/presentation/pages/profile_edit/ui/page/profile_edit_page.dart';
+import 'package:meshica_mobile_app/presentation/shared/auth/auth_session_controller.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import '../../../test_i18n.dart';
 
-@GenerateNiceMocks([MockSpec<ProfileRepository>()])
+@GenerateNiceMocks([MockSpec<AuthRepository>(), MockSpec<ProfileRepository>()])
 import 'profile_edit_page_test.mocks.dart';
 
 void main() {
@@ -37,12 +45,67 @@ void main() {
 
       expect(find.text('Taro'), findsOneWidget);
       expect(find.text('Meshica'), findsOneWidget);
+      expect(find.text('ログアウト'), findsOneWidget);
       expect(_saveButton(tester).onPressed, isNull);
 
       await tester.enterText(find.byType(TextField).first, 'Updated Taro');
       await tester.pump();
 
       expect(_saveButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('ヘッダータイトルは画面中央に表示される', (tester) async {
+      addTearDown(() async {
+        await tester.binding.setSurfaceSize(null);
+      });
+      await tester.binding.setSurfaceSize(const Size(393, 852));
+
+      final repository = MockProfileRepository();
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [profileRepositoryProvider.overrideWithValue(repository)],
+          child: const ProfileEditPage(initialProfile: _initialProfile),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.getCenter(find.text('編集')).dx, closeTo(393 / 2, 1));
+    });
+
+    testWidgets('nameとbioの文字数上限を表示し、上限を超える入力を抑止する', (tester) async {
+      final repository = MockProfileRepository();
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [profileRepositoryProvider.overrideWithValue(repository)],
+          child: const ProfileEditPage(initialProfile: _initialProfile),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('4 / 50'), findsOneWidget);
+      expect(find.text('5 / 500'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextField).first,
+        List.filled(60, 'a').join(),
+      );
+      await tester.pump();
+
+      final nameField = tester.widget<TextField>(find.byType(TextField).first);
+      expect(nameField.controller?.text.runes.length, 50);
+      expect(find.text('50 / 50'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextField).at(1),
+        List.filled(510, 'あ').join(),
+      );
+      await tester.pump();
+
+      final bioField = tester.widget<TextField>(find.byType(TextField).at(1));
+      expect(bioField.controller?.text.runes.length, 500);
+      expect(find.text('500 / 500'), findsOneWidget);
     });
 
     testWidgets('画像変更CTAから画像ライブラリとカメラ撮影を選べる', (tester) async {
@@ -62,6 +125,115 @@ void main() {
       expect(find.text('プロフィール画像を選択'), findsOneWidget);
       expect(find.text('画像ライブラリから選択'), findsOneWidget);
       expect(find.text('カメラで撮影'), findsOneWidget);
+    });
+
+    testWidgets('ログアウト確認をキャンセルした場合はlogoutを実行しない', (tester) async {
+      final profileRepository = MockProfileRepository();
+      final authRepository = MockAuthRepository();
+
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: [
+            profileRepositoryProvider.overrideWithValue(profileRepository),
+            authRepositoryProvider.overrideWithValue(authRepository),
+          ],
+          child: const ProfileEditPage(initialProfile: _initialProfile),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _tapLogoutButton(tester);
+      expect(find.text('ログアウトしますか？'), findsOneWidget);
+
+      await tester.tap(find.text('キャンセル'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ログアウトしますか？'), findsNothing);
+      expect(find.text('Taro'), findsOneWidget);
+      verifyNever(authRepository.logout());
+    });
+
+    testWidgets('shell route配下でもログアウト確認確定でloginへ遷移する', (
+      tester,
+    ) async {
+      final profileRepository = MockProfileRepository();
+      final authRepository = MockAuthRepository();
+      final router = _buildProfileEditRouter();
+      addTearDown(router.dispose);
+      when(authRepository.logout()).thenAnswer((_) async {});
+
+      await tester.pumpWidget(
+        _RouterTestApp(
+          router: router,
+          overrides: [
+            profileRepositoryProvider.overrideWithValue(profileRepository),
+            authRepositoryProvider.overrideWithValue(authRepository),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _tapLogoutButton(tester);
+      expect(find.text('ログアウトしますか？'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.text('ログアウト'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(_loginPlaceholderText), findsOneWidget);
+      verify(authRepository.logout()).called(1);
+    });
+
+    testWidgets('ログアウト中は編集画面を維持し完了後にloginへ遷移する', (
+      tester,
+    ) async {
+      final profileRepository = MockProfileRepository();
+      final authRepository = MockAuthRepository();
+      final logoutCompleter = Completer<void>();
+      final router = _buildProfileEditRouter();
+      final container = ProviderContainer(
+        overrides: [
+          profileRepositoryProvider.overrideWithValue(profileRepository),
+          authRepositoryProvider.overrideWithValue(authRepository),
+        ],
+      );
+      addTearDown(router.dispose);
+      addTearDown(container.dispose);
+      when(authRepository.logout()).thenAnswer((_) => logoutCompleter.future);
+      container
+          .read(authSessionControllerProvider.notifier)
+          .setSession(_loginSession);
+
+      await tester.pumpWidget(
+        _RouterTestAppWithContainer(router: router, container: container),
+      );
+      await tester.pumpAndSettle();
+
+      await _tapLogoutButton(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.text('ログアウト'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(ProfileEditPage), findsOneWidget);
+      expect(find.text('Taro'), findsOneWidget);
+
+      logoutCompleter.complete();
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_loginPlaceholderText), findsOneWidget);
+      expect(container.read(authSessionControllerProvider), isNull);
+      verify(authRepository.logout()).called(1);
     });
 
     testWidgets('保存失敗時も入力値を保持したままエラー表示する', (tester) async {
@@ -175,10 +347,38 @@ void main() {
   });
 }
 
+GoRouter _buildProfileEditRouter() {
+  return GoRouter(
+    initialLocation: '/profile/edit',
+    routes: [
+      GoRoute(
+        path: '/profile/edit',
+        builder: (context, state) => const ProfileEditPage(
+          initialProfile: _initialProfile,
+        ),
+      ),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const Scaffold(
+          body: Center(child: Text(_loginPlaceholderText)),
+        ),
+      ),
+    ],
+  );
+}
+
 TextButton _saveButton(WidgetTester tester) {
   return tester.widget<TextButton>(
     find.ancestor(of: find.text('保存'), matching: find.byType(TextButton)),
   );
+}
+
+Future<void> _tapLogoutButton(WidgetTester tester) async {
+  final logoutButton = find.text('ログアウト');
+  await tester.ensureVisible(logoutButton);
+  await tester.pumpAndSettle();
+  await tester.tap(logoutButton);
+  await tester.pumpAndSettle();
 }
 
 class _TestApp extends StatelessWidget {
@@ -195,6 +395,66 @@ class _TestApp extends StatelessWidget {
     return buildLocalizedTestApp(overrides: overrides, child: child);
   }
 }
+
+class _RouterTestApp extends StatelessWidget {
+  const _RouterTestApp({required this.router, required this.overrides});
+
+  final GoRouter router;
+  final List<Override> overrides;
+
+  @override
+  Widget build(BuildContext context) {
+    return buildLocalizedTestApp(
+      overrides: overrides,
+      addMaterialApp: false,
+      child: Builder(
+        builder: (context) {
+          return MaterialApp.router(
+            theme: AppTheme.light(),
+            locale: TranslationProvider.of(context).flutterLocale,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            routerConfig: router,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RouterTestAppWithContainer extends StatelessWidget {
+  const _RouterTestAppWithContainer({
+    required this.router,
+    required this.container,
+  });
+
+  final GoRouter router;
+  final ProviderContainer container;
+
+  @override
+  Widget build(BuildContext context) {
+    LocaleSettings.setLocale(AppLocale.ja);
+
+    return TranslationProvider(
+      child: UncontrolledProviderScope(
+        container: container,
+        child: Builder(
+          builder: (context) {
+            return MaterialApp.router(
+              theme: AppTheme.light(),
+              locale: TranslationProvider.of(context).flutterLocale,
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              routerConfig: router,
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+const _loginPlaceholderText = 'Login Placeholder';
 
 const _initialProfile = Profile(
   userId: 'user-1',
@@ -241,6 +501,15 @@ const _updatedAvatarProfile = Profile(
   isLoginUser: true,
   bio: 'Hello',
   avatarUrl: 'https://example.com/avatar.png',
+);
+
+final _loginSession = LoginSession(
+  userId: 'user-1',
+  accessToken: 'access-token',
+  refreshToken: 'refresh-token',
+  accessTokenExpiresAt: DateTime.utc(2026, 4, 30, 12),
+  tokenEndpoint: Uri.parse('https://auth.example.com/oauth2/token'),
+  clientId: 'client-1',
 );
 
 class _NavigationHarness extends StatefulWidget {

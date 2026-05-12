@@ -44,22 +44,18 @@ class ChatMessageComposer extends StatelessWidget {
       borderRadius: composerBorderRadius,
       borderSide: BorderSide(color: colors.brandPrimary),
     );
-    final leadingIcon = isInputActive
-        ? Icons.keyboard_arrow_down_rounded
-        : Icons.add_rounded;
-    final leadingPressed = isInputActive ? focusNode.unfocus : onAddPressed;
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        CircularIconButton(
-          icon: leadingIcon,
-          size: 40,
-          onPressed: leadingPressed,
-          enabled: isInputActive || isAddEnabled,
-          keepEnabledStyle: true,
-        ),
-        const SizedBox(width: 12),
+        // 画像添付機能が実装されたら、通常時の追加ボタンを戻す。
+        // CircularIconButton(
+        //   icon: Icons.add_rounded,
+        //   size: 40,
+        //   onPressed: onAddPressed,
+        //   enabled: isAddEnabled,
+        //   keepEnabledStyle: true,
+        // ),
+        // const SizedBox(width: 12),
         Expanded(
           child: Theme(
             data: theme.copyWith(

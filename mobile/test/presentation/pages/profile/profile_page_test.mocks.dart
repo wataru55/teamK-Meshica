@@ -3,19 +3,11 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i7;
+import 'dart:async' as _i4;
 
-import 'package:meshica_mobile_app/domain/model/auth_identity.dart' as _i4;
-import 'package:meshica_mobile_app/domain/model/login_authorization_request.dart'
-    as _i3;
-import 'package:meshica_mobile_app/domain/model/login_session.dart' as _i5;
-import 'package:meshica_mobile_app/domain/model/logout_authorization_request.dart'
-    as _i9;
 import 'package:meshica_mobile_app/domain/model/profile.dart' as _i2;
-import 'package:meshica_mobile_app/domain/repository_interface/auth_repository.dart'
-    as _i8;
 import 'package:meshica_mobile_app/domain/repository_interface/profile_repository.dart'
-    as _i6;
+    as _i3;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -38,196 +30,45 @@ class _FakeProfile_0 extends _i1.SmartFake implements _i2.Profile {
     : super(parent, parentInvocation);
 }
 
-class _FakeLoginAuthorizationRequest_1 extends _i1.SmartFake
-    implements _i3.LoginAuthorizationRequest {
-  _FakeLoginAuthorizationRequest_1(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeUri_2 extends _i1.SmartFake implements Uri {
-  _FakeUri_2(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeLoginResult_3 extends _i1.SmartFake implements _i4.LoginResult {
-  _FakeLoginResult_3(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeLoginSession_4 extends _i1.SmartFake implements _i5.LoginSession {
-  _FakeLoginSession_4(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
 /// A class which mocks [ProfileRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockProfileRepository extends _i1.Mock implements _i6.ProfileRepository {
+class MockProfileRepository extends _i1.Mock implements _i3.ProfileRepository {
   @override
-  _i7.Future<_i2.Profile> getUserProfile({required String? userId}) =>
+  _i4.Future<_i2.Profile> getUserProfile({required String? userId}) =>
       (super.noSuchMethod(
             Invocation.method(#getUserProfile, [], {#userId: userId}),
-            returnValue: _i7.Future<_i2.Profile>.value(
+            returnValue: _i4.Future<_i2.Profile>.value(
               _FakeProfile_0(
                 this,
                 Invocation.method(#getUserProfile, [], {#userId: userId}),
               ),
             ),
-            returnValueForMissingStub: _i7.Future<_i2.Profile>.value(
+            returnValueForMissingStub: _i4.Future<_i2.Profile>.value(
               _FakeProfile_0(
                 this,
                 Invocation.method(#getUserProfile, [], {#userId: userId}),
               ),
             ),
           )
-          as _i7.Future<_i2.Profile>);
+          as _i4.Future<_i2.Profile>);
 
   @override
-  _i7.Future<_i2.Profile> updateMyProfile(_i2.ProfileUpdateInput? input) =>
+  _i4.Future<_i2.Profile> updateMyProfile(_i2.ProfileUpdateInput? input) =>
       (super.noSuchMethod(
             Invocation.method(#updateMyProfile, [input]),
-            returnValue: _i7.Future<_i2.Profile>.value(
+            returnValue: _i4.Future<_i2.Profile>.value(
               _FakeProfile_0(
                 this,
                 Invocation.method(#updateMyProfile, [input]),
               ),
             ),
-            returnValueForMissingStub: _i7.Future<_i2.Profile>.value(
+            returnValueForMissingStub: _i4.Future<_i2.Profile>.value(
               _FakeProfile_0(
                 this,
                 Invocation.method(#updateMyProfile, [input]),
               ),
             ),
           )
-          as _i7.Future<_i2.Profile>);
-}
-
-/// A class which mocks [AuthRepository].
-///
-/// See the documentation for Mockito's code generation for more information.
-class MockAuthRepository extends _i1.Mock implements _i8.AuthRepository {
-  @override
-  _i7.Future<_i3.LoginAuthorizationRequest> startLogin({
-    required String? email,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#startLogin, [], {#email: email}),
-            returnValue: _i7.Future<_i3.LoginAuthorizationRequest>.value(
-              _FakeLoginAuthorizationRequest_1(
-                this,
-                Invocation.method(#startLogin, [], {#email: email}),
-              ),
-            ),
-            returnValueForMissingStub:
-                _i7.Future<_i3.LoginAuthorizationRequest>.value(
-                  _FakeLoginAuthorizationRequest_1(
-                    this,
-                    Invocation.method(#startLogin, [], {#email: email}),
-                  ),
-                ),
-          )
-          as _i7.Future<_i3.LoginAuthorizationRequest>);
-
-  @override
-  _i7.Future<Uri> requestAuthorization(
-    _i3.LoginAuthorizationRequest? request,
-  ) =>
-      (super.noSuchMethod(
-            Invocation.method(#requestAuthorization, [request]),
-            returnValue: _i7.Future<Uri>.value(
-              _FakeUri_2(
-                this,
-                Invocation.method(#requestAuthorization, [request]),
-              ),
-            ),
-            returnValueForMissingStub: _i7.Future<Uri>.value(
-              _FakeUri_2(
-                this,
-                Invocation.method(#requestAuthorization, [request]),
-              ),
-            ),
-          )
-          as _i7.Future<Uri>);
-
-  @override
-  _i7.Future<Uri> requestLogout(_i9.LogoutAuthorizationRequest? request) =>
-      (super.noSuchMethod(
-            Invocation.method(#requestLogout, [request]),
-            returnValue: _i7.Future<Uri>.value(
-              _FakeUri_2(this, Invocation.method(#requestLogout, [request])),
-            ),
-            returnValueForMissingStub: _i7.Future<Uri>.value(
-              _FakeUri_2(this, Invocation.method(#requestLogout, [request])),
-            ),
-          )
-          as _i7.Future<Uri>);
-
-  @override
-  _i7.Future<_i4.LoginResult> completeAuthorizationCallback(Uri? callbackUrl) =>
-      (super.noSuchMethod(
-            Invocation.method(#completeAuthorizationCallback, [callbackUrl]),
-            returnValue: _i7.Future<_i4.LoginResult>.value(
-              _FakeLoginResult_3(
-                this,
-                Invocation.method(#completeAuthorizationCallback, [
-                  callbackUrl,
-                ]),
-              ),
-            ),
-            returnValueForMissingStub: _i7.Future<_i4.LoginResult>.value(
-              _FakeLoginResult_3(
-                this,
-                Invocation.method(#completeAuthorizationCallback, [
-                  callbackUrl,
-                ]),
-              ),
-            ),
-          )
-          as _i7.Future<_i4.LoginResult>);
-
-  @override
-  _i7.Future<_i5.LoginSession?> restoreSession() =>
-      (super.noSuchMethod(
-            Invocation.method(#restoreSession, []),
-            returnValue: _i7.Future<_i5.LoginSession?>.value(),
-            returnValueForMissingStub: _i7.Future<_i5.LoginSession?>.value(),
-          )
-          as _i7.Future<_i5.LoginSession?>);
-
-  @override
-  _i7.Future<String?> ensureValidAccessToken() =>
-      (super.noSuchMethod(
-            Invocation.method(#ensureValidAccessToken, []),
-            returnValue: _i7.Future<String?>.value(),
-            returnValueForMissingStub: _i7.Future<String?>.value(),
-          )
-          as _i7.Future<String?>);
-
-  @override
-  _i7.Future<_i5.LoginSession> refreshAccessToken(_i5.LoginSession? session) =>
-      (super.noSuchMethod(
-            Invocation.method(#refreshAccessToken, [session]),
-            returnValue: _i7.Future<_i5.LoginSession>.value(
-              _FakeLoginSession_4(
-                this,
-                Invocation.method(#refreshAccessToken, [session]),
-              ),
-            ),
-            returnValueForMissingStub: _i7.Future<_i5.LoginSession>.value(
-              _FakeLoginSession_4(
-                this,
-                Invocation.method(#refreshAccessToken, [session]),
-              ),
-            ),
-          )
-          as _i7.Future<_i5.LoginSession>);
-
-  @override
-  _i7.Future<void> logout() =>
-      (super.noSuchMethod(
-            Invocation.method(#logout, []),
-            returnValue: _i7.Future<void>.value(),
-            returnValueForMissingStub: _i7.Future<void>.value(),
-          )
-          as _i7.Future<void>);
+          as _i4.Future<_i2.Profile>);
 }

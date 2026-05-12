@@ -7,6 +7,10 @@ import (
 
 	interactionmodel "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/model"
 	interactionrepository "github.com/CARookiesTraining2026/fresh26-team-k/backend/src/domain/interaction/repository"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
 
 var (
@@ -18,6 +22,8 @@ var (
 	ErrRequestTopicRecommendationStatusHandlerNotConfigured   = errors.New("topic recommendation status handler is not configured")
 	ErrRequestTopicRecommendationPartyNotFound                = errors.New("party is not found")
 )
+
+var requestTopicRecommendationTracer = otel.Tracer("backend/src/usecase/request_topic_recommendation")
 
 type RequestTopicRecommendationStatus string
 
@@ -104,9 +110,35 @@ func (u *requestTopicRecommendationUseCase) Execute(
 	ctx context.Context,
 	input RequestTopicRecommendationInput,
 	onStatus TopicRecommendationStatusHandler,
-) error {
+) (err error) {
+	ctx, span := requestTopicRecommendationTracer.Start(ctx, "RequestTopicRecommendationUseCase.Execute")
+	defer func() {
+		if err != nil {
+			recordRequestTopicRecommendationUseCaseError(span, err)
+		}
+		span.End()
+	}()
+	span.SetAttributes(
+		attribute.String("meshica.party_id", input.PartyID.Value()),
+		attribute.String("meshica.requester_id", input.RequesterID.Value()),
+	)
+
 	if onStatus == nil {
 		return ErrRequestTopicRecommendationStatusHandlerNotConfigured
+	}
+	statusCount := 0
+	originalOnStatus := onStatus
+	onStatus = func(status RequestTopicRecommendationStatus) error {
+		statusCount++
+		span.SetAttributes(
+			attribute.String("meshica.last_status", string(status)),
+			attribute.Int("meshica.status_count", statusCount),
+		)
+		span.AddEvent(
+			"topic_recommendation.status",
+			trace.WithAttributes(attribute.String("meshica.status", string(status))),
+		)
+		return originalOnStatus(status)
 	}
 	if err := onStatus(RequestTopicRecommendationStatusInProgress); err != nil {
 		return err
@@ -128,6 +160,7 @@ func (u *requestTopicRecommendationUseCase) Execute(
 	if err != nil {
 		return err
 	}
+	span.SetAttributes(attribute.String("meshica.recommendation_request_id", requestID.Value()))
 
 	recommendation, err := u.loadRecommendation(ctx, input.PartyID)
 	if err != nil {
@@ -147,6 +180,7 @@ func (u *requestTopicRecommendationUseCase) Execute(
 		if err := onStatus(RequestTopicRecommendationStatusRateLimited); err != nil {
 			return err
 		}
+		span.SetAttributes(attribute.String("meshica.recommendation_outcome", "rate_limited"))
 		return nil
 	}
 
@@ -166,15 +200,19 @@ func (u *requestTopicRecommendationUseCase) Execute(
 		TopicCount: interactionmodel.PartyTopicRecommendationTopicCount,
 	})
 	if err != nil {
+		span.SetAttributes(attribute.String("meshica.recommendation_outcome", "failed"))
 		return u.recordFailure(ctx, recommendation, requestID, input.PartyID, onStatus)
 	}
 
 	topics, err := interactionmodel.NewGeneratedTopics(generatedTopics)
 	if err != nil {
+		span.SetAttributes(attribute.String("meshica.recommendation_outcome", "failed"))
 		return u.recordFailure(ctx, recommendation, requestID, input.PartyID, onStatus)
 	}
+	span.SetAttributes(attribute.Int("meshica.topic_count", len(generatedTopics)))
 
 	if err := recommendation.RecordRecommendationResult(requestID, topics); err != nil {
+		span.SetAttributes(attribute.String("meshica.recommendation_outcome", "failed"))
 		return u.recordFailure(ctx, recommendation, requestID, input.PartyID, onStatus)
 	}
 
@@ -191,7 +229,13 @@ func (u *requestTopicRecommendationUseCase) Execute(
 	if err := onStatus(RequestTopicRecommendationStatusSucceeded); err != nil {
 		return err
 	}
+	span.SetAttributes(attribute.String("meshica.recommendation_outcome", "succeeded"))
 	return nil
+}
+
+func recordRequestTopicRecommendationUseCaseError(span trace.Span, err error) {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
 }
 
 func (u *requestTopicRecommendationUseCase) loadRecommendation(

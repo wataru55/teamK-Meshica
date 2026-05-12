@@ -10,6 +10,4 @@ extension ProfileUIEx on Profile {
 
     return resolvedBio;
   }
-
-  String get formattedUserId => '@$userId';
 }

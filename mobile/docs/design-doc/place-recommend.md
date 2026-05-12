@@ -2,13 +2,13 @@
 
 Status: Draft
 
-mobile 観点で、チャット画面の「お店の再レコメンド」ボタン押下時の体験と実装境界を定義するドキュメントです。
+mobile 観点で、チャット画面の「お店のレコメンド」ボタン押下時の体験と実装境界を定義するドキュメントです。
 画面の細かな見た目は Figma と `../reference/DESIGN.md`、チャット画面全体の仕様は `./chat.md` を正とし、本書では目的地レコメンド API を押下アクションとして接続するために必要な状態、契約、責務を定義します。
 既存の `ChatRecommendationActions` の見た目を作り直すことはスコープ外です。
 
 ## 1. このタスクの目的
 
-- `ChatPage` 下部の `ChatRecommendationActions` にある「お店の再レコメンド」ボタンを、`DestinationRecommendationService.RequestDestinationRecommendation` へ接続する
+- `ChatPage` 下部の `ChatRecommendationActions` にある「お店のレコメンド」ボタンを、`DestinationRecommendationService.RequestDestinationRecommendation` へ接続する
 - 推薦結果を mobile が独自描画せず、backend が作成する bot メッセージを既存のチャットメッセージとして表示する前提を固定する
 - stream response の status と、mobile 側の loading / success / failure / empty 相当の扱いを明文化する
 
@@ -48,7 +48,7 @@ mobile 観点で、チャット画面の「お店の再レコメンド」ボタ�
 - `ChatPage` の `onRestaurantRecommendationPressed` から目的地レコメンド要求を開始する
 - `RequestDestinationRecommendationRequest.party_id` に、route から受け取った `partyId` をそのまま渡す
 - `RequestDestinationRecommendationResponse.status` の stream を購読し、terminal status まで action として待機する
-- 要求中は「お店の再レコメンド」ボタンの二重押下を防ぐ
+- 要求中は「お店のレコメンド」ボタンの二重押下を防ぐ
 - 推薦結果、0 件、制限超過、backend 側の処理失敗は、backend が作成する bot メッセージを既存チャットの message stream / 再取得経由で表示する
 - stream 自体の失敗、terminal status 未到達での終了、`UNSPECIFIED` など、bot メッセージを期待できない client 側失敗だけをローカル error として扱う
 - 「話題のレコメンド」ボタンは本書のスコープ外とし、目的地レコメンド API へ接続しない
@@ -68,8 +68,8 @@ mobile 観点で、チャット画面の「お店の再レコメンド」ボタ�
 
 1. ユーザーが履歴画面やマッチ結果画面から `ChatPage` を開く
 2. `ChatPage` は route の `partyId` を使ってチャット初期表示と message stream 購読を開始する
-3. チャット画面の下部に「お店の再レコメンド」ボタンが表示される
-4. ユーザーが「お店の再レコメンド」ボタンを押す
+3. チャット画面の下部に「お店のレコメンド」ボタンが表示される
+4. ユーザーが「お店のレコメンド」ボタンを押す
 5. mobile は `DestinationRecommendationServiceClient.requestDestinationRecommendation(RequestDestinationRecommendationRequest(partyId: partyId))` を開始する
 6. backend は party に受付 bot メッセージを投稿する
 7. mobile は stream の `IN_PROGRESS` を受け取りながら、ボタンを押下不可にして待機する
@@ -85,13 +85,13 @@ mobile 観点で、チャット画面の「お店の再レコメンド」ボタ�
 - `loading`
   - チャット初期表示の loading 中は `ChatBottomArea` 自体をまだ表示しないため、目的地レコメンド要求は開始できない
 - `success`
-  - 「お店の再レコメンド」ボタンを表示する
+  - 「お店のレコメンド」ボタンを表示する
   - ボタン押下時に目的地レコメンド action を開始する
   - action 実行中も会話一覧、メッセージ送信、過去メッセージ取得は通常通り維持する
-  - action 実行中は「お店の再レコメンド」ボタンだけを無効化する
+  - action 実行中は「お店のレコメンド」ボタンだけを無効化する
   - backend が投稿した bot メッセージは、自分 / 他ユーザーの通常メッセージと同じ `ChatMessageList` の入力として扱う
 - `empty`
-  - 会話履歴が 0 件でも、参加メンバー情報と入力欄が表示できているなら「お店の再レコメンド」ボタンは表示してよい
+  - 会話履歴が 0 件でも、参加メンバー情報と入力欄が表示できているなら「お店のレコメンド」ボタンは表示してよい
   - 推薦結果 0 件はチャット画面の empty 状態ではなく、backend の 0 件 bot メッセージとして扱う
 - `error`
   - チャット初期取得に失敗している場合は `ChatBottomArea` が表示されないため、目的地レコメンド要求は開始できない
@@ -200,8 +200,8 @@ mobile は URL を推薦結果モデルへ変換せず、通常の message conte
 
 ## 12. テスト観点
 
-- 「お店の再レコメンド」ボタン押下で `partyId` を使った目的地レコメンド action が 1 回発火する
-- action 実行中は「お店の再レコメンド」ボタンが無効化され、二重押下しても追加リクエストが発火しない
+- 「お店のレコメンド」ボタン押下で `partyId` を使った目的地レコメンド action が 1 回発火する
+- action 実行中は「お店のレコメンド」ボタンが無効化され、二重押下しても追加リクエストが発火しない
 - action 実行中もメッセージ入力欄と送信ボタンの通常操作は維持される
 - `RequestDestinationRecommendationRequest.party_id` に route 由来の `partyId` がそのまま入る
 - Repository / UseCase が `IN_PROGRESS` を受け取っても完了扱いにせず、terminal status まで待つ
@@ -259,7 +259,7 @@ mobile は URL を推薦結果モデルへ変換せず、通常の message conte
 やってほしいこと:
 1. DestinationRecommendationService の generated client を Data 層の ApiService で包む
 2. Domain に Repository / UseCase を追加し、stream status を mobile 用 terminal outcome へ正規化する
-3. ChatPage の「お店の再レコメンド」ボタンを一過性 Action Provider へ接続する
+3. ChatPage の「お店のレコメンド」ボタンを一過性 Action Provider へ接続する
 4. action 実行中の二重押下防止と transport 失敗時の error 表示を実装する
 5. 推薦結果は mobile で独自表示せず、backend bot メッセージを既存チャットメッセージとして表示する
 6. 他領域への依存や契約ギャップがあれば prompt ではなく docs に残す

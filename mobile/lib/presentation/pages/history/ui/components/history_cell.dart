@@ -10,14 +10,14 @@ class HistoryCellItem {
     required this.monthLabel,
     required this.dayLabel,
     required this.lastMessageContent,
-    this.lastMessageTimestampLabel,
+    required this.isToday,
   });
 
   final String partyId;
   final String monthLabel;
   final String dayLabel;
   final String lastMessageContent;
-  final String? lastMessageTimestampLabel;
+  final bool isToday;
 }
 
 /// 日付バッジと最新メッセージ概要を並べた履歴セルです。
@@ -43,6 +43,7 @@ class HistoryCell extends StatelessWidget {
               _HistoryDateBadge(
                 monthLabel: item.monthLabel,
                 dayLabel: item.dayLabel,
+                isToday: item.isToday,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -62,19 +63,6 @@ class HistoryCell extends StatelessWidget {
                           height: 1.4,
                         ),
                       ),
-                      if (item.lastMessageTimestampLabel != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          item.lastMessageTimestampLabel!,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: colors.fieldIcon,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.6,
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -91,21 +79,27 @@ class HistoryCell extends StatelessWidget {
 
 /// Figma の見た目に合わせた月日表示用の小さな日付バッジです。
 class _HistoryDateBadge extends StatelessWidget {
-  const _HistoryDateBadge({required this.monthLabel, required this.dayLabel});
+  const _HistoryDateBadge({
+    required this.monthLabel,
+    required this.dayLabel,
+    required this.isToday,
+  });
 
   final String monthLabel;
   final String dayLabel;
+  final bool isToday;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final theme = Theme.of(context);
+    final highlightColor = isToday ? colors.accent : colors.brandPrimary;
 
     return Container(
       width: 48,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: colors.brandPrimary.withValues(alpha: 0.2)),
+        border: Border.all(color: highlightColor.withValues(alpha: 0.2)),
         boxShadow: [
           BoxShadow(
             color: colors.shadowSoft,
@@ -121,7 +115,7 @@ class _HistoryDateBadge extends StatelessWidget {
           children: [
             Container(
               width: double.infinity,
-              color: colors.brandPrimary,
+              color: highlightColor,
               padding: const EdgeInsets.symmetric(vertical: 2),
               alignment: Alignment.center,
               child: Text(
@@ -142,7 +136,7 @@ class _HistoryDateBadge extends StatelessWidget {
               child: Text(
                 dayLabel,
                 style: theme.textTheme.bodyLarge?.copyWith(
-                  color: colors.brandPrimary,
+                  color: highlightColor,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   height: 1.4,

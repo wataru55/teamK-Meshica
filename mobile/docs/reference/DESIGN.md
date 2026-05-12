@@ -37,6 +37,7 @@
 | `fieldHint` | `#7A6954` at 55% | プレースホルダー文字色 |
 | `fieldIcon` | `#8D745B` | 入力欄アイコン色 |
 | `accent` | `#C96F4A` | 補助アクセント、丸バッジなど |
+| `onAccent` | `#FFFFFF` | accent 面の上に置く文字やアイコン |
 | `heroGlow` | `#E3A06E` | 背景グロー表現 |
 | `heroHaloInner` | `#F7E8CC` | ヒーロー画像内側ハロー |
 | `heroHaloMiddle` | `#FCF2DF` | ヒーロー画像中間ハロー |
@@ -46,6 +47,12 @@
 | `matchRipple` | `#34D399` | ホーム画面のマッチ開始CTA周辺の波紋とグロー |
 | `statusDangerSurface` | `#FFDAD6` | 警告ダイアログや危険状態アイコンの背景 |
 | `statusDangerForeground` | `#BA1A1A` | 警告アイコンや危険状態の強調色 |
+| `loginBackground` | `#FFF8F4` | ログイン画面の Figma 準拠背景色 |
+| `loginHeading` | `#181D18` | ログイン画面の見出し・説明テキスト |
+| `loginFieldFill` | `#FFF1E4` | ログイン画面のメール入力欄背景 |
+| `loginFieldText` | `#3F4A3D` | ログイン画面のメール入力文字・placeholder |
+| `loginFieldIcon` | `#3F4A3D` | ログイン画面のメール入力アイコン |
+| `loginButton` | `#006A35` | ログイン画面の CTA 背景と入力欄 focus border |
 
 ホーム画面の円形CTAでは、文字色・アイコン・白系の艶感も新しい直書き色を増やさず、`onBrandPrimary` や既存トークンの alpha 調整で表現する。
 

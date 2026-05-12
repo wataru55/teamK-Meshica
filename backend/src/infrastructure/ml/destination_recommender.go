@@ -11,6 +11,8 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
+const defaultDestinationRecommendationPriceLevel int32 = 2
+
 type DestinationRecommender struct {
 	endpoint string
 	conn     *grpc.ClientConn
@@ -78,6 +80,7 @@ func (r *DestinationRecommender) Recommend(
 
 	req := &destinationrecommenderv1.GetDestinationRecommendationRequest{
 		PartyId:             input.PartyID.Value(),
+		PriceLevel:          defaultDestinationRecommendationPriceLevel,
 		MaxDestinationCount: int32(input.MaxDestinationCount),
 		Blacklist:           placeIDsFromDestinationIDs(input.BlacklistDestinationIDs),
 	}
@@ -97,6 +100,7 @@ func (r *DestinationRecommender) Recommend(
 				"url", destination.GetUrl(),
 				"latitude", destination.GetLatitude(),
 				"longitude", destination.GetLongitude(),
+				"image_url", destination.GetImageUrl(),
 			)
 		}
 		logger.Info(
@@ -106,6 +110,7 @@ func (r *DestinationRecommender) Recommend(
 			"latitude", destination.GetLatitude(),
 			"longitude", destination.GetLongitude(),
 			"url", destination.GetUrl(),
+			"image_url", destination.GetImageUrl(),
 		)
 		destinations = append(destinations, interactionmodel.NewDestination(
 			interactionmodel.NewDestinationID(destination.GetId().GetValue()),
@@ -113,6 +118,7 @@ func (r *DestinationRecommender) Recommend(
 			float64(destination.GetLatitude()),
 			float64(destination.GetLongitude()),
 			destination.GetUrl(),
+			nonEmptyStringPtr(destination.GetImageUrl()),
 		))
 	}
 	logger.Info("destination recommender response mapped", "destination_count", len(destinations))
@@ -135,4 +141,11 @@ func placeIDsFromDestinationIDs(destinationIDs []interactionmodel.DestinationID)
 		})
 	}
 	return placeIDs
+}
+
+func nonEmptyStringPtr(value string) *string {
+	if value == "" {
+		return nil
+	}
+	return &value
 }

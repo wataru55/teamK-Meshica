@@ -51,5 +51,37 @@ void main() {
       expect(field.minLines, 1);
       expect(field.maxLines, 4);
     });
+
+    testWidgets('画像添付未実装の通常時は追加ボタンを表示しない', (
+      WidgetTester tester,
+    ) async {
+      final controller = TextEditingController();
+      final focusNode = FocusNode();
+
+      addTearDown(() {
+        controller.dispose();
+        focusNode.dispose();
+      });
+
+      await tester.pumpWidget(
+        buildTestApp(
+          ChatBottomArea(
+            controller: controller,
+            focusNode: focusNode,
+            messageHintText: 'メッセージを入力',
+            restaurantRecommendationLabel: 'お店をもう一度提案',
+            topicRecommendationLabel: '話題をもう一度提案',
+            onAddPressed: () {},
+            onSendPressed: () {},
+            onRestaurantRecommendationPressed: () {},
+            onTopicRecommendationPressed: () {},
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.add_rounded), findsNothing);
+      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
+      expect(find.byIcon(Icons.send_rounded), findsOneWidget);
+    });
   });
 }

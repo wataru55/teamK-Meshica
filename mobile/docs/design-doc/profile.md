@@ -29,7 +29,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 - `../../../docs/RELIABILITY.md`
 - `../reference/DESIGN.md`
 - `../../../proto/public/community/v1/user.proto`
-- `logout.md`（自分プロフィール画面に暫定配置するログアウト導線の正本）
+- `logout.md`（プロフィール編集画面に配置するログアウト導線の正本）
 
 ## 5. 今回扱う機能範囲
 
@@ -51,6 +51,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - `name` と `bio` を編集対象とする
   - `organization` は参照専用とする
   - avatar 画像の更新導線と状態は `profile-image-upload.md` を正とする
+  - ログアウト導線を画面下部に表示する
 
 ## 7. ユーザージャーニー
 
@@ -74,9 +75,13 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - 既存データの描画や編集 CTA は表示しない
 - `success`
   - アバター、名前、所属、自己紹介を表示する
+  - `name` は 1 行で表示し、表示幅を超える場合は省略表示にする
   - `avatar_url` が空のときは、デフォルトのプレースホルダー表示にフォールバックする
-  - `is_login_user = true` のときだけ編集 CTA を表示する
+  - `is_login_user = true` のときだけ設定アイコンの編集 CTA を表示する
   - `bio` が空または未設定のときは、画面全体を empty にはせず、自己紹介欄の中だけプレースホルダー文言を表示する
+  - `bio` が 3 行を超える場合は初期表示で 3 行に折り畳み、「もっと見る」/「閉じる」で展開状態を切り替える
+  - `bio` の「もっと見る」/「閉じる」は Bio 領域の高さ変化を伴うアニメーションで展開状態を切り替える
+  - `bio` 展開時は ProfilePage 全体ではなく bio 本文領域だけをスクロール対象にし、背景画像上へ本文が過度に広がらないよう最大 6 行ぶんの表示高さに収める
 - `error`
   - `not found` と `network error` は UI 上では区別せず、同一の error 状態として扱う
   - 汎用エラーメッセージと再試行 CTA を表示する
@@ -87,8 +92,11 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - 現在のプロフィール情報を初期値として表示する
   - `name` は単一行入力で編集可能とする
   - `bio` は複数行入力で編集可能とする
+  - backend の `UserName` / `UserBio` value object に合わせ、`name` は 1〜50 文字、`bio` は 0〜500 文字とする
+  - 文字数は backend と同じく Unicode code point（Go の `utf8.RuneCountInString` 相当）で数え、UI では現在文字数と上限を表示する
   - `organization` は表示のみで編集不可とする
   - avatar 画像更新は `profile-image-upload.md` の状態定義に従う
+  - 画面下部にログアウト導線を表示する
   - 初期値から変更がない間は保存 CTA を無効化する
   - `name` が空文字または空白のみになった場合は保存 CTA を無効化し、入力エラーとして扱う
 - `submitting`
@@ -118,12 +126,16 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - name
   - organization
   - bio
-- `ProfilePage` の編集 CTA は、自分画面でのみ表示する
+- `ProfilePage` の `name` は 1 行固定で表示し、長い場合は省略する
+- `ProfilePage` の `bio` は 3 行を超える場合のみ折り畳み操作を表示する
+- `ProfilePage` の `bio` 展開 / 再折り畳みはアニメーションさせ、展開後の長文は bio 本文領域内でスクロールする
+- `ProfilePage` の編集 CTA は、自分画面でのみ設定アイコンとして表示する
 - `EditProfilePage` では `name` を単一行入力、`bio` を複数行入力として扱う
+- `EditProfilePage` では `name` と `bio` の現在文字数 / 上限をフィールド近傍に表示し、上限を超える入力を抑止する
 - `organization` は読取専用の情報ブロックとして表示する
 - avatar 画像更新の UI と状態は `profile-image-upload.md` を正とする
 - 初回プロフィール入力でも専用の作成画面は追加せず、`EditProfilePage` を流用する
-- `ProfilePage` の自分画面（`is_login_user = true` の `success` 状態）には**ログアウト導線**を暫定配置する。表示条件、確認ダイアログ、失敗時の挙動など仕様の正本は `logout.md` を参照する
+- `EditProfilePage` の画面下部には**ログアウト導線**を配置する。表示条件、確認ダイアログ、失敗時の挙動など仕様の正本は `logout.md` を参照する
 
 ## 10. backend への依存
 
@@ -147,6 +159,8 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - `UpdateMyProfileRequest` の optional field は「未送信なら変更なし」として扱う
   - `avatar_url` は API 契約として扱う。プロフィール画像アップロードによる更新は `UpdateMyProfileRequest` ではなく `profile-image-upload.md` の avatar 専用 RPC で扱う
   - `UpdateMyProfileResponse.user` は保存成功後のローカル同期に利用する
+  - backend domain の `UserName` は 1〜50 文字、`UserBio` は 0〜500 文字を許可する
+  - backend の文字数判定は `utf8.RuneCountInString` による Unicode code point 数であり、mobile もこの上限表示と入力抑止に合わせる
   - 現時点の backend 実装では `UpdateMyProfile` handler が未実装のため、疎通時は failure 状態を通る可能性がある
 
 ## 11. 実装方針
@@ -166,18 +180,21 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
   - login identity 未解決時に案内表示へフォールバックする
   - `loading` でローディング表示が出る
   - `success` でプロフィール情報が表示される
-  - 自分画面でのみ編集 CTA が表示される
+  - 自分画面でのみ設定アイコンの編集 CTA が表示される
+  - 長い `name` は 1 行固定で省略表示される
+  - 3 行を超える `bio` は折り畳まれ、操作で展開 / 再折り畳みできる
   - `bio` 未設定時にプレースホルダー表示になる
   - `avatar_url` 未設定時にプレースホルダー表示へフォールバックする
   - `error` で共通エラー UI と再試行 CTA が表示される
-  - ログアウト導線の表示条件 / 動作テストは `logout.md` §12 を正とする（`is_login_user = true` の `success` でのみ表示、他状態では非表示）
 - `EditProfilePage`
   - 初期値がプロフィール情報で埋まる
   - `name` と `bio` が編集可能である
   - `organization` は編集不可である
+  - ログアウト導線の表示条件 / 動作テストは `logout.md` §12 を正とする
   - avatar 画像更新の状態と検証は `profile-image-upload.md` を正とする
   - 変更がない間は保存 CTA が無効である
   - `name` を空にすると保存できない
+  - `name` は 50 文字、`bio` は 500 文字の上限を表示し、上限を超えて入力できない
   - 変更された項目だけが request に含まれる
   - `bio` を空文字にした場合も field presence を保って送信される
   - 保存中は二重送信できない
@@ -196,7 +213,7 @@ mobile 観点でプロフィール閲覧 / 初回入力 / 編集機能を定義�
 ## 14. 未確定事項
 
 - `avatar_url` の CDN / cache / expiration など表示 URL としての運用詳細
-- `name` `bio` の文字数制限、改行制約、サーバ側バリデーション詳細
+- `name` / `bio` の改行制約と validation error の返却形式
 - 他ユーザープロフィールへの主な遷移元導線
 - `UpdateMyProfile` の backend 実装タイミングと、validation error の返却形式
 - Figma 上の細かなレイアウト差分

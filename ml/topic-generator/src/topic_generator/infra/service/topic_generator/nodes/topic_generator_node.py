@@ -1,3 +1,5 @@
+import random
+
 from pydantic import BaseModel
 from pydantic import Field
 
@@ -48,18 +50,28 @@ class TopicGeneratorNode:
         "## プロフィール一覧\n"
         "{bios}"
     )
-    _DEFAULT_FALLBACK_TOPICS = [
-        Topic(rank=1, name="普段はどのようなお仕事をしていますか？"),
-        Topic(rank=2, name="最近行ってよかった飲食店は？"),
-        Topic(rank=3, name="おすすめの生成AI活用法を教えて！"),
-        Topic(rank=4, name="最近ハマっていることは？"),
-        Topic(rank=5, name="休日はどのように過ごしていますか？"),
-        Topic(rank=6, name="最近見て面白かったコンテンツは？"),
-        Topic(rank=7, name="仕事で最近学んだことは？"),
-        Topic(rank=8, name="渋谷周辺で気になっているお店は？"),
-        Topic(rank=9, name="チームや部署で最近流行っていることは？"),
-        Topic(rank=10, name="今年挑戦してみたいことは？"),
-    ]
+    _FALLBACK_TOPIC_NAMES = (
+        "普段はどのようなお仕事をしていますか？",
+        "最近行ってよかった飲食店は？",
+        "おすすめの生成AI活用法を教えて！",
+        "最近ハマっていることは？",
+        "休日はどのように過ごしていますか？",
+        "最近見て面白かったコンテンツは？",
+        "仕事で最近学んだことは？",
+        "渋谷周辺で気になっているお店は？",
+        "チームや部署で最近流行っていることは？",
+        "今年挑戦してみたいことは？",
+        "最近試してよかった便利ツールは？",
+        "ランチでよく行くエリアは？",
+        "最近学びたいと思っていることは？",
+        "仕事中のちょっとした息抜きは？",
+        "最近印象に残ったニュースは？",
+        "旅行してみたい場所は？",
+        "今年買ってよかったものは？",
+        "最近おすすめしたい本や記事は？",
+        "チームでやってみたい取り組みは？",
+        "社内で気になっている制度やイベントは？",
+    )
 
     def __init__(self, llm: ILLM) -> None:
         """トピックジェネレーターに使うLLMを初期化する"""
@@ -80,6 +92,11 @@ class TopicGeneratorNode:
             raise ValueError("generated topics are fewer than requested topic_count")
         return topics[:topic_count]
 
+    def _build_fallback_topics(self, topic_count: int) -> list[Topic]:
+        """fallback 候補から指定件数をランダムに選んで rank を付ける"""
+        topic_names = random.sample(self._FALLBACK_TOPIC_NAMES, k=topic_count)
+        return [Topic(rank=rank, name=name) for rank, name in enumerate(topic_names, start=1)]
+
     def run(self, state: GenerateTopicState) -> GenerateTopicState:
         """トピックジェネレーターを実行してトピックを生成する"""
         topic_count = state["topic_count"]
@@ -91,7 +108,7 @@ class TopicGeneratorNode:
             )
             topics = self._to_topics(generated_topics, topic_count)
         except Exception as exc:
-            topics = self._DEFAULT_FALLBACK_TOPICS[:topic_count]
+            topics = self._build_fallback_topics(topic_count)
             logger.warning(
                 "topic generation fallback triggered bio_count=%s topic_count=%s error=%s",
                 len(state["bios"]),

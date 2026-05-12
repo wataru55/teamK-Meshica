@@ -141,16 +141,20 @@ func (x *User) GetAvatarUrl() string {
 	return ""
 }
 
+// FIXME: botのavatar_urlをbackendで指定できないのはきもい
 type Message struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	PartyId         string                 `protobuf:"bytes,2,opt,name=party_id,json=partyId,proto3" json:"party_id,omitempty"`
-	SenderId        string                 `protobuf:"bytes,3,opt,name=sender_id,json=senderId,proto3" json:"sender_id,omitempty"`
-	Content         string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
-	CreatedAtUnixMs int64                  `protobuf:"varint,5,opt,name=created_at_unix_ms,json=createdAtUnixMs,proto3" json:"created_at_unix_ms,omitempty"`
-	UpdatedAtUnixMs int64                  `protobuf:"varint,6,opt,name=updated_at_unix_ms,json=updatedAtUnixMs,proto3" json:"updated_at_unix_ms,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	Id                  string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	PartyId             string                 `protobuf:"bytes,2,opt,name=party_id,json=partyId,proto3" json:"party_id,omitempty"`
+	SenderId            string                 `protobuf:"bytes,3,opt,name=sender_id,json=senderId,proto3" json:"sender_id,omitempty"`
+	IsBot               bool                   `protobuf:"varint,5,opt,name=is_bot,json=isBot,proto3" json:"is_bot,omitempty"`
+	Content             string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
+	OgpImageUrl         *string                `protobuf:"bytes,6,opt,name=ogp_image_url,json=ogpImageUrl,proto3,oneof" json:"ogp_image_url,omitempty"`
+	OgpImageDescription *string                `protobuf:"bytes,7,opt,name=ogp_image_description,json=ogpImageDescription,proto3,oneof" json:"ogp_image_description,omitempty"`
+	CreatedAtUnixMs     int64                  `protobuf:"varint,8,opt,name=created_at_unix_ms,json=createdAtUnixMs,proto3" json:"created_at_unix_ms,omitempty"`
+	UpdatedAtUnixMs     int64                  `protobuf:"varint,9,opt,name=updated_at_unix_ms,json=updatedAtUnixMs,proto3" json:"updated_at_unix_ms,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *Message) Reset() {
@@ -204,9 +208,30 @@ func (x *Message) GetSenderId() string {
 	return ""
 }
 
+func (x *Message) GetIsBot() bool {
+	if x != nil {
+		return x.IsBot
+	}
+	return false
+}
+
 func (x *Message) GetContent() string {
 	if x != nil {
 		return x.Content
+	}
+	return ""
+}
+
+func (x *Message) GetOgpImageUrl() string {
+	if x != nil && x.OgpImageUrl != nil {
+		return *x.OgpImageUrl
+	}
+	return ""
+}
+
+func (x *Message) GetOgpImageDescription() string {
+	if x != nil && x.OgpImageDescription != nil {
+		return *x.OgpImageDescription
 	}
 	return ""
 }
@@ -738,14 +763,19 @@ const file_public_interaction_v1_interaction_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\x03 \x01(\tR\tavatarUrl\"\xc5\x01\n" +
+	"avatar_url\x18\x03 \x01(\tR\tavatarUrl\"\xea\x02\n" +
 	"\aMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
 	"\bparty_id\x18\x02 \x01(\tR\apartyId\x12\x1b\n" +
-	"\tsender_id\x18\x03 \x01(\tR\bsenderId\x12\x18\n" +
-	"\acontent\x18\x04 \x01(\tR\acontent\x12+\n" +
-	"\x12created_at_unix_ms\x18\x05 \x01(\x03R\x0fcreatedAtUnixMs\x12+\n" +
-	"\x12updated_at_unix_ms\x18\x06 \x01(\x03R\x0fupdatedAtUnixMs\"M\n" +
+	"\tsender_id\x18\x03 \x01(\tR\bsenderId\x12\x15\n" +
+	"\x06is_bot\x18\x05 \x01(\bR\x05isBot\x12\x18\n" +
+	"\acontent\x18\x04 \x01(\tR\acontent\x12'\n" +
+	"\rogp_image_url\x18\x06 \x01(\tH\x00R\vogpImageUrl\x88\x01\x01\x127\n" +
+	"\x15ogp_image_description\x18\a \x01(\tH\x01R\x13ogpImageDescription\x88\x01\x01\x12+\n" +
+	"\x12created_at_unix_ms\x18\b \x01(\x03R\x0fcreatedAtUnixMs\x12+\n" +
+	"\x12updated_at_unix_ms\x18\t \x01(\x03R\x0fupdatedAtUnixMsB\x10\n" +
+	"\x0e_ogp_image_urlB\x18\n" +
+	"\x16_ogp_image_description\"M\n" +
 	"\x11PartyMessageEvent\x128\n" +
 	"\amessage\x18\x01 \x01(\v2\x1e.public.interaction.v1.MessageR\amessage\"N\n" +
 	"\x17SendPartyMessageRequest\x12\x19\n" +
@@ -838,6 +868,7 @@ func file_public_interaction_v1_interaction_proto_init() {
 	if File_public_interaction_v1_interaction_proto != nil {
 		return
 	}
+	file_public_interaction_v1_interaction_proto_msgTypes[2].OneofWrappers = []any{}
 	file_public_interaction_v1_interaction_proto_msgTypes[9].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

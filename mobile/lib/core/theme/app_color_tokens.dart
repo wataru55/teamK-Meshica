@@ -21,11 +21,18 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.fieldHint,
     required this.fieldIcon,
     required this.accent,
+    required this.onAccent,
     required this.heroGlow,
     required this.heroHaloInner,
     required this.heroHaloMiddle,
     required this.statusDangerSurface,
     required this.statusDangerForeground,
+    required this.loginBackground,
+    required this.loginHeading,
+    required this.loginFieldFill,
+    required this.loginFieldText,
+    required this.loginFieldIcon,
+    required this.loginButton,
   });
 
   static const light = AppColorTokens(
@@ -47,11 +54,18 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     fieldHint: Color(0x8C7A6954),
     fieldIcon: Color(0xFF8D745B),
     accent: Color(0xFFC96F4A),
+    onAccent: Color(0xFFFFFFFF),
     heroGlow: Color(0xFFE3A06E),
     heroHaloInner: Color(0xFFF7E8CC),
     heroHaloMiddle: Color(0xFFFCF2DF),
     statusDangerSurface: Color(0xFFFFDAD6),
     statusDangerForeground: Color(0xFFBA1A1A),
+    loginBackground: Color(0xFFFFF8F4),
+    loginHeading: Color(0xFF181D18),
+    loginFieldFill: Color(0xFFFFF1E4),
+    loginFieldText: Color(0xFF3F4A3D),
+    loginFieldIcon: Color(0xFF3F4A3D),
+    loginButton: Color(0xFF006A35),
   );
 
   final Color brandPrimary;
@@ -72,11 +86,18 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color fieldHint;
   final Color fieldIcon;
   final Color accent;
+  final Color onAccent;
   final Color heroGlow;
   final Color heroHaloInner;
   final Color heroHaloMiddle;
   final Color statusDangerSurface;
   final Color statusDangerForeground;
+  final Color loginBackground;
+  final Color loginHeading;
+  final Color loginFieldFill;
+  final Color loginFieldText;
+  final Color loginFieldIcon;
+  final Color loginButton;
 
   @override
   AppColorTokens copyWith({
@@ -98,11 +119,18 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? fieldHint,
     Color? fieldIcon,
     Color? accent,
+    Color? onAccent,
     Color? heroGlow,
     Color? heroHaloInner,
     Color? heroHaloMiddle,
     Color? statusDangerSurface,
     Color? statusDangerForeground,
+    Color? loginBackground,
+    Color? loginHeading,
+    Color? loginFieldFill,
+    Color? loginFieldText,
+    Color? loginFieldIcon,
+    Color? loginButton,
   }) {
     return AppColorTokens(
       brandPrimary: brandPrimary ?? this.brandPrimary,
@@ -123,12 +151,19 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       fieldHint: fieldHint ?? this.fieldHint,
       fieldIcon: fieldIcon ?? this.fieldIcon,
       accent: accent ?? this.accent,
+      onAccent: onAccent ?? this.onAccent,
       heroGlow: heroGlow ?? this.heroGlow,
       heroHaloInner: heroHaloInner ?? this.heroHaloInner,
       heroHaloMiddle: heroHaloMiddle ?? this.heroHaloMiddle,
       statusDangerSurface: statusDangerSurface ?? this.statusDangerSurface,
       statusDangerForeground:
           statusDangerForeground ?? this.statusDangerForeground,
+      loginBackground: loginBackground ?? this.loginBackground,
+      loginHeading: loginHeading ?? this.loginHeading,
+      loginFieldFill: loginFieldFill ?? this.loginFieldFill,
+      loginFieldText: loginFieldText ?? this.loginFieldText,
+      loginFieldIcon: loginFieldIcon ?? this.loginFieldIcon,
+      loginButton: loginButton ?? this.loginButton,
     );
   }
 
@@ -168,6 +203,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       fieldHint: Color.lerp(fieldHint, other.fieldHint, t)!,
       fieldIcon: Color.lerp(fieldIcon, other.fieldIcon, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
       heroGlow: Color.lerp(heroGlow, other.heroGlow, t)!,
       heroHaloInner: Color.lerp(heroHaloInner, other.heroHaloInner, t)!,
       heroHaloMiddle: Color.lerp(heroHaloMiddle, other.heroHaloMiddle, t)!,
@@ -181,6 +217,16 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
         other.statusDangerForeground,
         t,
       )!,
+      loginBackground: Color.lerp(
+        loginBackground,
+        other.loginBackground,
+        t,
+      )!,
+      loginHeading: Color.lerp(loginHeading, other.loginHeading, t)!,
+      loginFieldFill: Color.lerp(loginFieldFill, other.loginFieldFill, t)!,
+      loginFieldText: Color.lerp(loginFieldText, other.loginFieldText, t)!,
+      loginFieldIcon: Color.lerp(loginFieldIcon, other.loginFieldIcon, t)!,
+      loginButton: Color.lerp(loginButton, other.loginButton, t)!,
     );
   }
 }

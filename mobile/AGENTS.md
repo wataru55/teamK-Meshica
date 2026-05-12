@@ -6,7 +6,7 @@
 
 - 言語 / FW: Dart / Flutter（iOS / Android 両プラットフォーム対応）
 - CI: GitHub Actions
-- CD: GitHub Actions + Fastlane + Firebase Distribution
+- CD: GitHub Actions + Fastlane + TestFlight
 - 状態管理: Riverpod + Flutter Hooks（画面内と外で状態管理を分割）
 - ルーティング: go_router（Navigator 2.0 対応、Flutter 公式）
 - データモデル: freezed + json_serializable（コード自動生成）

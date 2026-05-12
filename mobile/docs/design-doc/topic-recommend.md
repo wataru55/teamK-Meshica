@@ -52,7 +52,7 @@ mobile 観点で、チャット画面の「話題のレコメンド」ボタン�
 - 要求中は「話題のレコメンド」ボタンの二重押下を防ぐ
 - 推薦結果、0 件、制限超過、backend 側の処理失敗は、backend が DB に追加する bot メッセージを既存チャットの message stream / 再取得経由で表示する
 - stream 自体の失敗、terminal status 未到達での終了、`UNSPECIFIED` など、bot メッセージを期待できない client 側失敗だけをローカル error として扱う
-- 「お店の再レコメンド」ボタンは本書のスコープ外とし、話題レコメンド API へ接続しない
+- 「お店のレコメンド」ボタンは本書のスコープ外とし、話題レコメンド API へ接続しない
 
 ## 6. 画面一覧
 
@@ -207,7 +207,7 @@ mobile は件数固定の UI を組まない。
 - backend が DB に追加した bot メッセージは `SubscribeMyMessageEvents` 経由で通常メッセージとして表示される
 - bot メッセージと推薦 action の terminal status が前後しても、mobile はローカルで重複メッセージを追加しない
 - `ChatPage` が missing party / missing current user placeholder を表示している場合は話題レコメンド action を開始できない
-- 「お店の再レコメンド」ボタン押下では `TopicRecommendationService` が呼ばれない
+- 「お店のレコメンド」ボタン押下では `TopicRecommendationService` が呼ばれない
 
 ## 13. リクエスト制限
 
@@ -219,7 +219,7 @@ mobile は件数固定の UI を組まない。
 
 ## 14. 今回やらないこと
 
-- 「お店の再レコメンド」ボタンの backend 連携
+- 「お店のレコメンド」ボタンの backend 連携
 - mobile 側での話題結果カード、候補一覧、専用 timeline item の独自実装
 - mobile 側での bot メッセージ生成
 - mobile 側の独自 cooldown timer

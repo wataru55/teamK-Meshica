@@ -7,17 +7,14 @@ class _HomePageLayoutMetrics {
     required this.contentHeight,
     required this.topPadding,
     required this.bottomPadding,
-    required this.heroToCtaSpacing,
-    required this.ctaToCardSpacing,
     required this.titleFontSize,
     required this.badgeHorizontalPadding,
     required this.badgeVerticalPadding,
     required this.badgeDotSize,
     required this.badgeSpacing,
     required this.badgeFontSize,
-    required this.matchButtonMinSize,
-    required this.matchButtonMaxSize,
-    required this.matchCanvasPadding,
+    required this.matchButtonSize,
+    required this.matchCanvasSize,
     required this.matchHaloScale,
     required this.matchInnerRingScale,
     required this.matchOuterRingScale,
@@ -50,8 +47,37 @@ class _HomePageLayoutMetrics {
         .clamp(0.72, 1.0)
         .toDouble();
     final scale = math.min(widthScale, heightScale).toDouble();
-    final topPadding = _scaleBetween(28, 48, scale);
-    final bottomPadding = _scaleBetween(24, 40, scale);
+    final topPadding = _scaleBetween(4, 28, scale);
+    final bottomPadding = _scaleBetween(0, 20, scale);
+    const compactContentWidth = 327.0;
+    const compactMatchButtonSize = 216.0;
+    const matchButtonSideGap =
+        (compactContentWidth - compactMatchButtonSize) / 2;
+    const maxMatchButtonSize = 280.0;
+    final widthExpansionScale = ((contentWidth - 327) / 73).clamp(0.0, 1.0);
+    final heightExpansionScale = ((constraints.maxHeight - 667) / 177).clamp(
+      0.0,
+      1.0,
+    );
+    final matchScale = math.min(widthExpansionScale, heightExpansionScale);
+    final matchCanvasPadding = _lerpBetween(12, 28, matchScale);
+    final matchOuterRingScale = _lerpBetween(1.22, 1.3, matchScale);
+    final maxButtonSizeByWidth =
+        math.max(compactMatchButtonSize, contentWidth - matchCanvasPadding) /
+        matchOuterRingScale;
+    final targetButtonSizeBySideGap = contentWidth - (matchButtonSideGap * 2);
+    final targetButtonSize = _lerpBetween(
+      compactMatchButtonSize,
+      targetButtonSizeBySideGap,
+      heightExpansionScale,
+    );
+    final matchButtonSize = math
+        .min(
+          math.min(targetButtonSize, maxButtonSizeByWidth),
+          maxMatchButtonSize,
+        )
+        .clamp(compactMatchButtonSize, maxMatchButtonSize)
+        .toDouble();
 
     return _HomePageLayoutMetrics(
       scale: scale,
@@ -62,28 +88,26 @@ class _HomePageLayoutMetrics {
       ),
       topPadding: topPadding,
       bottomPadding: bottomPadding,
-      heroToCtaSpacing: _scaleBetween(20, 44, scale),
-      ctaToCardSpacing: _scaleBetween(14, 48, scale),
       titleFontSize: _scaleBetween(20, 28, scale),
       badgeHorizontalPadding: _scaleBetween(14, 18, scale),
       badgeVerticalPadding: _scaleBetween(8, 10, scale),
       badgeDotSize: _scaleBetween(7, 8, scale),
       badgeSpacing: _scaleBetween(8, 10, scale),
       badgeFontSize: _scaleBetween(13, 14, scale),
-      matchButtonMinSize: _scaleBetween(164, 216, scale),
-      matchButtonMaxSize: _scaleBetween(228, 272, scale),
-      matchCanvasPadding: _scaleBetween(18, 40, scale),
-      matchHaloScale: _scaleBetween(1.08, 1.125, scale),
-      matchInnerRingScale: _scaleBetween(1.18, 1.25, scale),
-      matchOuterRingScale: _scaleBetween(1.28, 1.375, scale),
-      buddyCardTopPadding: _scaleBetween(18, 40, scale),
-      buddyCardHorizontalPadding: _scaleBetween(18, 25, scale),
-      buddyCardBottomPadding: _scaleBetween(18, 24, scale),
-      buddyTitleFontSize: _scaleBetween(15, 18, scale),
-      buddyBodyFontSize: _scaleBetween(12, 14, scale),
-      buddyTextSpacing: _scaleBetween(6, 10, scale),
-      buddyButtonSpacing: _scaleBetween(14, 24, scale),
-      buddyButtonHeight: _scaleBetween(48, 64, scale),
+      matchButtonSize: matchButtonSize,
+      matchCanvasSize:
+          matchButtonSize * matchOuterRingScale + matchCanvasPadding,
+      matchHaloScale: _lerpBetween(1.06, 1.125, matchScale),
+      matchInnerRingScale: _lerpBetween(1.12, 1.25, matchScale),
+      matchOuterRingScale: matchOuterRingScale,
+      buddyCardTopPadding: _scaleBetween(14, 20, scale),
+      buddyCardHorizontalPadding: _scaleBetween(16, 25, scale),
+      buddyCardBottomPadding: _scaleBetween(8, 15, scale),
+      buddyTitleFontSize: _scaleBetween(14, 18, scale),
+      buddyBodyFontSize: _scaleBetween(11, 14, scale),
+      buddyTextSpacing: _scaleBetween(4, 4, scale),
+      buddyButtonSpacing: _scaleBetween(8, 24, scale),
+      buddyButtonHeight: _scaleBetween(36, 40, scale),
     );
   }
 
@@ -92,17 +116,14 @@ class _HomePageLayoutMetrics {
   final double contentHeight;
   final double topPadding;
   final double bottomPadding;
-  final double heroToCtaSpacing;
-  final double ctaToCardSpacing;
   final double titleFontSize;
   final double badgeHorizontalPadding;
   final double badgeVerticalPadding;
   final double badgeDotSize;
   final double badgeSpacing;
   final double badgeFontSize;
-  final double matchButtonMinSize;
-  final double matchButtonMaxSize;
-  final double matchCanvasPadding;
+  final double matchButtonSize;
+  final double matchCanvasSize;
   final double matchHaloScale;
   final double matchInnerRingScale;
   final double matchOuterRingScale;
@@ -117,5 +138,9 @@ class _HomePageLayoutMetrics {
 
   static double _scaleBetween(double min, double max, double scale) {
     return min + ((max - min) * ((scale - 0.72) / 0.28).clamp(0.0, 1.0));
+  }
+
+  static double _lerpBetween(double min, double max, num t) {
+    return min + ((max - min) * t.clamp(0.0, 1.0));
   }
 }

@@ -1,0 +1,78 @@
+require "shellwords"
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Build the production iOS IPA and distribute it through TestFlight"
+  lane :testflight_release do
+    required_envs = %w[
+      APP_STORE_CONNECT_API_KEY_CONTENT_BASE64
+      APP_STORE_CONNECT_API_KEY_ID
+      APP_STORE_CONNECT_ISSUER_ID
+      FLUTTER_BUILD_NUMBER
+      FLUTTER_DART_DEFINE_FILE
+      IOS_BUNDLE_IDENTIFIER
+      IOS_EXPORT_OPTIONS_PLIST
+      IOS_PROVISIONING_PROFILE_UUID
+      IOS_TEAM_ID
+    ]
+
+    missing_envs = required_envs.select { |name| ENV[name].to_s.empty? }
+    UI.user_error!("Missing required environment variables: #{missing_envs.join(', ')}") unless missing_envs.empty?
+
+    app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_API_KEY_ID"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+      key_content: ENV.fetch("APP_STORE_CONNECT_API_KEY_CONTENT_BASE64"),
+      is_key_content_base64: true,
+      duration: 1200
+    )
+
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: "ios/Runner.xcodeproj",
+      targets: ["Runner"],
+      build_configurations: ["Release"],
+      team_id: ENV.fetch("IOS_TEAM_ID"),
+      bundle_identifier: ENV.fetch("IOS_BUNDLE_IDENTIFIER"),
+      code_sign_identity: "Apple Distribution",
+      profile_uuid: ENV.fetch("IOS_PROVISIONING_PROFILE_UUID")
+    )
+
+    flutter_args = [
+      "mise exec -- flutter build ipa",
+      "--release",
+      "--build-number=#{Shellwords.escape(ENV.fetch('FLUTTER_BUILD_NUMBER'))}",
+      "--dart-define-from-file=#{Shellwords.escape(ENV.fetch('FLUTTER_DART_DEFINE_FILE'))}",
+      "--export-options-plist=#{Shellwords.escape(ENV.fetch('IOS_EXPORT_OPTIONS_PLIST'))}"
+    ]
+    sh(flutter_args.join(" "))
+
+    ipa_path = Dir["build/ios/ipa/*.ipa"].max_by { |path| File.mtime(path) }
+    UI.user_error!("No IPA was generated under mobile/build/ios/ipa") unless ipa_path
+
+    external_groups = ENV.fetch("TESTFLIGHT_EXTERNAL_GROUPS", "")
+                         .split(",")
+                         .map(&:strip)
+                         .reject(&:empty?)
+    notify_external_testers = ENV.fetch("TESTFLIGHT_NOTIFY_EXTERNAL_TESTERS", "false") == "true"
+
+    upload_options = {
+      ipa: ipa_path,
+      changelog: ENV.fetch("TESTFLIGHT_CHANGELOG", "release branch build"),
+      distribute_external: external_groups.any?,
+      skip_submission: false,
+      skip_waiting_for_build_processing: false,
+      uses_non_exempt_encryption: false,
+      wait_processing_interval: 30,
+      wait_processing_timeout_duration: 1800
+    }
+
+    if external_groups.any?
+      upload_options[:groups] = external_groups
+      upload_options[:notify_external_testers] = notify_external_testers
+    end
+
+    upload_to_testflight(**upload_options)
+  end
+end

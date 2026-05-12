@@ -85,19 +85,27 @@ final class MockChatRepository implements ChatRepository {
   Stream<ChatMessage> watchMyMessageEvents({required String currentUserId}) {
     return _messageEvents.stream.map(
       (message) => message.copyWith(
-        isMine: message.senderId == currentUserId,
+        isMine: _isMine(message, currentUserId: currentUserId),
       ),
     );
   }
 
   /// mock の目的地レコメンド bot メッセージを会話 stream に流します。
-  void addBotMessage({required String partyId, required String content}) {
+  void addBotMessage({
+    required String partyId,
+    required String content,
+    String? ogpImageUrl,
+    String? ogpImageDescription,
+  }) {
     final now = DateTime.now().toUtc();
     final message = ChatMessage(
       messageId: 'mock-bot-message-${_nextMessageSequence++}',
       partyId: partyId,
       senderId: 'mock-bot',
+      isBot: true,
       content: content,
+      ogpImageUrl: ogpImageUrl,
+      ogpImageDescription: ogpImageDescription,
       sentAt: now,
       lastUpdatedAt: now,
       isMine: false,
@@ -108,7 +116,7 @@ final class MockChatRepository implements ChatRepository {
   }
 
   bool _isMine(ChatMessage message, {required String currentUserId}) {
-    return message.senderId == currentUserId;
+    return !message.isBot && message.senderId == currentUserId;
   }
 }
 

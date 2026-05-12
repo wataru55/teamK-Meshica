@@ -67,15 +67,31 @@ class TestTopicGeneratorService:
         assert "- 生成AIに関心があります" in llm.received_prompt
         assert "- ランチ開拓が好きです" in llm.received_prompt
 
-    def test_returns_fallback_topics_when_llm_fails(self) -> None:
+    def test_returns_fallback_topics_when_llm_fails(self, monkeypatch: Any) -> None:
         """[正常系] LLM が失敗した場合は fallback topics を返すことができる"""
+        selected_topic_names = [
+            "ランチでよく行くエリアは？",
+            "最近学びたいと思っていることは？",
+            "最近印象に残ったニュースは？",
+            "社内で気になっている制度やイベントは？",
+        ]
+
+        def fake_sample(population: tuple[str, ...], k: int) -> list[str]:
+            assert len(population) == 20
+            assert k == 4
+            return selected_topic_names
+
+        monkeypatch.setattr(
+            "topic_generator.infra.service.topic_generator.nodes.topic_generator_node.random.sample",
+            fake_sample,
+        )
         service = TopicGeneratorService(llm=FailingLLM())
 
         topics = service.generate_topic([Bio(text="生成AIに関心があります")], 4)
 
         assert [(topic.rank, topic.name) for topic in topics] == [
-            (1, "普段はどのようなお仕事をしていますか？"),
-            (2, "最近行ってよかった飲食店は？"),
-            (3, "おすすめの生成AI活用法を教えて！"),
-            (4, "最近ハマっていることは？"),
+            (1, "ランチでよく行くエリアは？"),
+            (2, "最近学びたいと思っていることは？"),
+            (3, "最近印象に残ったニュースは？"),
+            (4, "社内で気になっている制度やイベントは？"),
         ]

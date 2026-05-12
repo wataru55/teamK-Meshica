@@ -1,3 +1,4 @@
+import 'package:meshica_mobile_app/core/normalization/string_ex.dart';
 import 'package:meshica_mobile_app/data/service/connect/generated/public/interaction/v1/interaction.pb.dart';
 import 'package:meshica_mobile_app/data/shared/mapper/unix_milliseconds_mapper.dart';
 import 'package:meshica_mobile_app/data/shared/validator/api_contract_field_validator.dart';
@@ -69,10 +70,13 @@ extension ChatMessageMapper on Message {
       messageId: id,
       partyId: partyId,
       senderId: senderId,
+      isBot: isBot,
       content: content,
+      ogpImageUrl: ogpImageUrl.trimmedNonEmptyOrNull,
+      ogpImageDescription: ogpImageDescription.trimmedNonEmptyOrNull,
       sentAt: utcDateTimeFromUnixMilliseconds(createdAtUnixMs.toInt()),
       lastUpdatedAt: utcDateTimeFromUnixMilliseconds(updatedAtUnixMs.toInt()),
-      isMine: senderId == currentUserId,
+      isMine: !isBot && senderId == currentUserId,
     );
   }
 }

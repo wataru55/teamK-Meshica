@@ -7,6 +7,10 @@ import (
 
 	authv1 "github.com/CARookiesTraining2026/fresh26-team-k/backend/gen/public/auth/v1"
 	"github.com/google/uuid"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
 
 var (
@@ -14,6 +18,8 @@ var (
 	ErrSyncIdentityUnauthenticated      = errors.New("unauthenticated")
 	ErrSyncIdentityOrganizationNotFound = errors.New("organization not found")
 )
+
+var syncIdentityTracer = otel.Tracer("backend/src/usecase/sync_identity")
 
 type SyncIdentityVerifiedProfile struct {
 	AuthID string
@@ -69,20 +75,31 @@ func NewSyncIdentityUseCase(
 }
 
 func (u *syncIdentityUseCase) Execute(ctx context.Context, accessToken string) (*authv1.SyncIdentityResponse, error) {
+	ctx, span := syncIdentityTracer.Start(ctx, "SyncIdentityUseCase.Execute")
+	defer span.End()
+
 	if strings.TrimSpace(accessToken) == "" {
+		recordSyncIdentityUseCaseError(span, ErrSyncIdentityAccessTokenRequired)
 		return nil, ErrSyncIdentityAccessTokenRequired
 	}
 
 	profile, err := u.tokenVerifier.VerifyAndFetchProfile(ctx, accessToken)
 	if err != nil {
+		recordSyncIdentityUseCaseError(span, err)
 		return nil, err
 	}
+	span.SetAttributes(attribute.String("meshica.email_domain", syncIdentityEmailDomain(profile.Email)))
 
 	existingUser, err := u.userStore.FindByAuthID(ctx, profile.AuthID)
 	if err != nil {
+		recordSyncIdentityUseCaseError(span, err)
 		return nil, err
 	}
 	if existingUser != nil {
+		span.SetAttributes(
+			attribute.Bool("meshica.is_new_user", false),
+			attribute.String("meshica.user_id", existingUser.UserID),
+		)
 		return &authv1.SyncIdentityResponse{
 			Identity:  &authv1.Identity{UserId: existingUser.UserID},
 			IsNewUser: false,
@@ -91,11 +108,14 @@ func (u *syncIdentityUseCase) Execute(ctx context.Context, accessToken string) (
 
 	organizationID, err := u.organizationResolver.ResolveByEmailDomain(ctx, profile.Email)
 	if err != nil {
+		recordSyncIdentityUseCaseError(span, err)
 		return nil, err
 	}
 	if strings.TrimSpace(organizationID) == "" {
+		recordSyncIdentityUseCaseError(span, ErrSyncIdentityOrganizationNotFound)
 		return nil, ErrSyncIdentityOrganizationNotFound
 	}
+	span.SetAttributes(attribute.String("meshica.organization_id", organizationID))
 
 	name := strings.TrimSpace(profile.Name)
 	if name == "" {
@@ -110,11 +130,29 @@ func (u *syncIdentityUseCase) Execute(ctx context.Context, accessToken string) (
 		Name:           name,
 	})
 	if err != nil {
+		recordSyncIdentityUseCaseError(span, err)
 		return nil, err
 	}
+	span.SetAttributes(
+		attribute.Bool("meshica.is_new_user", true),
+		attribute.String("meshica.user_id", createdUser.UserID),
+	)
 
 	return &authv1.SyncIdentityResponse{
 		Identity:  &authv1.Identity{UserId: createdUser.UserID},
 		IsNewUser: true,
 	}, nil
+}
+
+func recordSyncIdentityUseCaseError(span trace.Span, err error) {
+	span.RecordError(err)
+	span.SetStatus(codes.Error, err.Error())
+}
+
+func syncIdentityEmailDomain(email string) string {
+	_, domain, ok := strings.Cut(strings.ToLower(strings.TrimSpace(email)), "@")
+	if !ok {
+		return ""
+	}
+	return domain
 }

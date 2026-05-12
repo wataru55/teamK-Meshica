@@ -40,6 +40,7 @@ class TestEntities:
             rating_count=120,
             review="落ち着いた店内",
             place_id="google-place-id-1",
+            image_url="https://lh3.googleusercontent.com/photo",
         )
 
         assert destination.rank == 1
@@ -47,6 +48,7 @@ class TestEntities:
         assert destination.opening_hours == opening_hours
         assert destination.rating == 4.2
         assert destination.place_id == "google-place-id-1"
+        assert destination.image_url == "https://lh3.googleusercontent.com/photo"
 
     def test_price_level_matches_google_values(self) -> None:
         """[正常系] 価格帯は Google の値に対応する"""
