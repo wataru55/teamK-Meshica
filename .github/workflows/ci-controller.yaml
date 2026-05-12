@@ -39,6 +39,7 @@ jobs:
               - '.github/workflows/mobile-ci.yaml'
               - '.github/workflows/flutter_check.yaml'
               - '.github/workflows/build.yaml'
+              - '.github/workflows/mobile-testflight.yaml'
             backend:
               - 'backend/**'
               - '.github/workflows/backend-ci.yaml'
