@@ -10,7 +10,7 @@ GitHub Actions では merge commit が `release` ブランチへ push される�
 
 - `.github/workflows/` に TestFlight 配布 workflow を追加する
 - `mobile/` に Fastlane 設定を追加する
-- `mobile/ios/` に IPA export 設定を追加する
+- workflow 内で CI の署名情報から `ExportOptions.plist` を動的生成する
 - `mobile/README.md` に運用メモを追加する
 
 ## 非対象
@@ -27,8 +27,9 @@ GitHub Actions では merge commit が `release` ブランチへ push される�
 2. 既存の Flutter format / analyze / test を通してから配布 job へ進む。
 3. `mobile/dart_defines/production.json` を使って Flutter iOS release build を作成する。
 4. GitHub Secrets に入れた Apple Distribution certificate と App Store provisioning profile を CI 上の一時 keychain / Xcode provisioning profiles directory に復元する。
-5. Fastlane `upload_to_testflight` を App Store Connect API key 認証で実行する。
-6. `TESTFLIGHT_EXTERNAL_GROUPS` が空なら internal tester 向け、値があれば external tester group 向けに配布する。
+5. 復元した provisioning profile の UUID / team ID から `ExportOptions.plist` を `RUNNER_TEMP` 配下に生成する。
+6. Fastlane `upload_to_testflight` を App Store Connect API key 認証で実行する。
+7. `TESTFLIGHT_EXTERNAL_GROUPS` が空なら internal tester 向け、値があれば external tester group 向けに配布する。
 
 ## 必要な GitHub Secrets / Variables
 
