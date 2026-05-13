@@ -40,7 +40,7 @@ platform :ios do
     )
 
     flutter_args = [
-      "mise exec -- flutter build ipa",
+      "mise exec -- flutter --verbose build ipa",
       "--release",
       "--build-number=#{Shellwords.escape(ENV.fetch('FLUTTER_BUILD_NUMBER'))}",
       "--dart-define-from-file=#{Shellwords.escape(ENV.fetch('FLUTTER_DART_DEFINE_FILE'))}",
