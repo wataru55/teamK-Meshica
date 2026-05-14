@@ -59,6 +59,10 @@ jobs:
       - name: Flutter セットアップ
         uses: ./.github/actions/flutter-setup
 
+      - name: Set up Rive native iOS
+        working-directory: mobile
+        run: mise exec -- dart run rive_native:setup --verbose --platform ios
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -169,7 +173,6 @@ jobs:
         run: |
           set -euo pipefail
           echo "FLUTTER_BUILD_NUMBER=$(date -u +'%Y%m%d%H%M%S')" >> "${GITHUB_ENV}"
-
 
       - name: Build and upload to TestFlight
         working-directory: mobile
