@@ -46,7 +46,7 @@ jobs:
     name: Build and upload IPA
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
     needs: flutter-check
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 90
     environment: testflight
     permissions:
@@ -58,6 +58,12 @@ jobs:
 
       - name: Flutter セットアップ
         uses: ./.github/actions/flutter-setup
+
+      - name: Verify Xcode SDK
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Set up Rive native iOS
         working-directory: mobile
