@@ -56,6 +56,7 @@ Variables:
 - mobile / proto public / 配布 workflow 変更があったときだけ自動起動する
 - 配布前に既存 Flutter check が成功している
 - Fastlane lane が build number と dart-define file を CI から受け取れる
+- TestFlight 配布 job が `macos-26` runner 上の Xcode 26 / iOS 26 SDK で IPA を作成している
 - workflow に secret の直書きがない
 - IPA export method が App Store / TestFlight アップロード向けになっている
 
@@ -63,3 +64,4 @@ Variables:
 
 - 2026-05-09: 既存 CI は pull_request 前提で、release branch への配布 CD は未整備であることを確認した。
 - 2026-05-09: TestFlight 配布 workflow、Fastlane lane、運用 README を追加する方針にした。
+- 2026-05-14: App Store Connect upload が iOS 18.5 SDK ビルドを拒否したため、配布 job を `macos-latest` から `macos-26` に固定し、Xcode / iOS SDK バージョンをログへ出す確認ステップを追加した。

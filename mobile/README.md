@@ -28,6 +28,8 @@ make build-runner
 
 mobile 変更を含む PR が `release` ブランチへ merge されると、`.github/workflows/mobile-testflight.yaml` が production dart-define で署名付き IPA を作成し、Fastlane で TestFlight にアップロードします。
 
+App Store Connect upload は iOS 26 SDK 以降でビルドされた IPA を要求するため、配布 job は GitHub Actions の `macos-26` runner に固定しています。`macos-latest` は移行期間中に古い macOS / Xcode を指すことがあるため、TestFlight 配布 workflow では使いません。
+
 GitHub Actions の `testflight` environment に次の Secrets を登録します。
 
 - `IOS_DISTRIBUTION_CERTIFICATE_BASE64`
